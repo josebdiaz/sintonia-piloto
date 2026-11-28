@@ -1,0 +1,829 @@
+{
+ "name": "SW · Cruce de agendas",
+ "nodes": [
+  {
+   "id": "909ad9e5-d9de-5f6e-a9ee-73a0f7c60421",
+   "name": "Cruce de agendas (prueba)",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {
+    "formTitle": "Cruce de agendas",
+    "formDescription": "Sintonía E1.5 · Decide qué proponer cuando las agendas no coinciden. Solo grupos en modo prueba hasta conectarlo a W1.",
+    "path": "e15-cruce-agendas",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "plan_id",
+       "fieldType": "text",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "grupo_wa",
+       "fieldType": "text",
+       "requiredField": true,
+       "placeholder": "el JID del grupo (termina en @g.us)"
+      },
+      {
+       "fieldLabel": "total",
+       "fieldType": "number",
+       "requiredField": true,
+       "placeholder": "personas del parche"
+      },
+      {
+       "fieldLabel": "conteos",
+       "fieldType": "textarea",
+       "requiredField": true,
+       "placeholder": "la línea de la consola: Vie 4 dic 2 de 2 · Sáb 5 dic 2 de 2"
+      },
+      {
+       "fieldLabel": "franjas",
+       "fieldType": "text",
+       "requiredField": false,
+       "placeholder": "mañana, tarde, noche"
+      },
+      {
+       "fieldLabel": "ronda",
+       "fieldType": "dropdown",
+       "requiredField": true,
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "1"
+         },
+         {
+          "option": "2"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "responseMode": "onReceived",
+    "options": {
+     "respondWithOptions": {
+      "values": {
+       "formSubmittedText": "Listo. Revisamos las agendas del parche."
+      }
+     }
+    }
+   },
+   "webhookId": "35a8b3e0-8eb5-581b-a698-999e9c1c3c0c"
+  },
+  {
+   "id": "82c266cd-be91-5c8a-aa19-12c651290e42",
+   "name": "Desde W1 (automático)",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    400
+   ],
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "plan_id",
+       "type": "string"
+      },
+      {
+       "name": "grupo_wa",
+       "type": "string"
+      },
+      {
+       "name": "total",
+       "type": "string"
+      },
+      {
+       "name": "conteos",
+       "type": "string"
+      },
+      {
+       "name": "franjas",
+       "type": "string"
+      },
+      {
+       "name": "ronda",
+       "type": "string"
+      },
+      {
+       "name": "evo_url",
+       "type": "string"
+      },
+      {
+       "name": "evo_instancia",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "31df4d31-5b6f-50b7-9752-4f7a395f14a1",
+   "name": "Normalizar entrada",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// Las dos entradas dejan los mismos campos. No hay nombres: solo conteos.\nconst i = $input.first().json || {};\nconst s = (v) => String(v === undefined || v === null ? '' : v).trim();\nreturn [{ json: { plan_id: s(i.plan_id), grupo_wa: s(i.grupo_wa), total: s(i.total), conteos: s(i.conteos), franjas: s(i.franjas), ronda: s(i.ronda), evo_url: s(i.evo_url), evo_instancia: s(i.evo_instancia),\n  entrada: i.formMode !== undefined || i.submittedAt ? 'formulario' : 'w1' } }];"
+   }
+  },
+  {
+   "id": "2fe811ad-93d7-59ae-a9ad-0cebf96f2793",
+   "name": "Config",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": false,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c0",
+       "name": "enviar_solo",
+       "value": "false",
+       "type": "string"
+      },
+      {
+       "id": "c1",
+       "name": "piso",
+       "value": "3",
+       "type": "string"
+      },
+      {
+       "id": "c2",
+       "name": "max_fechas",
+       "value": "4",
+       "type": "string"
+      },
+      {
+       "id": "c3",
+       "name": "anticipacion_h",
+       "value": "0",
+       "type": "string"
+      },
+      {
+       "id": "c4",
+       "name": "plazo_dias",
+       "value": "1",
+       "type": "string"
+      },
+      {
+       "id": "c5",
+       "name": "plazo_hora",
+       "value": "18",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "932e8368-61f3-5c80-9e65-3ba047876a91",
+   "name": "Puertas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · cruce de agendas (v0.1, 28/11/2026)\n// Puertas de decisión cuando las agendas del parche no coinciden. Código fijo, sin Gemini: proponer fechas es\n// «cambiar hora» y por la regla del 27/11 solo sale solo si viene de plantilla sin texto libre.\n// Los textos son los del protocolo del mago en E1 (docs/protocolo-cruce-agendas.md); si cambian allá, cambian aquí.\n// Se pega en el nodo Code «Puertas» de `SW · Cruce de agendas` (lo hace n8n/motor/construir-agenda.py).\n// Prueba: node n8n/motor/prueba-agenda.js → ✓\n//\n// Entrada: { total, conteos, franjas, ronda, ahora }\n//   total    personas del parche\n//   conteos  la línea de la consola («Vie 4 dic 2 de 2 · Sáb 5 dic 2 de 2») o [{ fecha: 'AAAA-MM-DD', n, con_organiza }]\n//            Las fechas de la consola ya son días que marcó quien organiza; con_organiza = false las saca del nivel 1.\n//   franjas  'mañana, tarde, noche' o lista; ronda 1 (primera) o 2 (después de pedir más días)\n// Salida: { ok, nivel, motivo, fechas, seguir_w1, dia_w1, a_persona, mensajes: [{ paso, texto, encuesta }], marcas }\n//   Las fechas se ofrecen SIEMPRE en encuesta nativa ({ q, ops }, como /dia de la consola). Nivel 0 usa el /dia de W1 tal cual\n//   (dia_w1 = true: E1 y E1.5 iguales); nivel 1 manda su propia encuesta con conteos y W1 se salta /dia (dia_w1 = false).\n//   nivel 0 todos pueden · 1 todos menos uno · 2 pedir más días · 3 a una persona · 'escalar' datos que no sirven\nconst AGENDA = (() => {\n  const DEF = { piso: 3, max_fechas: 4, anticipacion_h: 0, plazo_dias: 1, plazo_hora: 18 };\n  const DSL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];\n  const MSL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\n  const MES = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, sept: 8, oct: 9, nov: 10, dic: 11 };\n  const FR = { manana: 'mañana', mañana: 'mañana', tarde: 'tarde', noche: 'noche' };\n  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();\n  // Todo en hora de Bogotá (UTC−5, sin horario de verano), sin depender de la zona del servidor de n8n:\n  // las fechas son «relojes de pared» guardados en UTC y se leen con getUTC*.\n  const BOG = 5 * 36e5;\n  const pared = (t) => new Date(new Date(t).getTime() - BOG);\n  const iso = (d) => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');\n  const deIso = (s) => { const q = String(s).split('-').map(Number); return q.length === 3 && q.every(isFinite) ? new Date(Date.UTC(q[0], q[1] - 1, q[2], 12)) : null; };\n\n  // «Vie 4 dic 2 de 2 · Sáb 5 dic 2 de 2» → [{ fecha, n, total }]. El año sale de «ahora» (diciembre en enero = año anterior no aplica: siempre hacia adelante).\n  function leerLinea(t, ahora) {\n    const out = [], rx = /(\\d{1,2})\\s+([a-záéíóú]{3,5})\\.?\\s+(\\d+)\\s+de\\s+(\\d+)/gi;\n    let m;\n    while ((m = rx.exec(norm(t)))) {\n      const mes = MES[m[2]]; if (mes === undefined) continue;\n      let y = ahora.getUTCFullYear();\n      if (mes < ahora.getUTCMonth() - 1) y++;   // la consola solo mira hacia adelante\n      out.push({ fecha: iso(new Date(Date.UTC(y, mes, +m[1], 12))), n: +m[3], total: +m[4] });\n    }\n    return out;\n  }\n  function leerConteos(c, ahora) {\n    if (Array.isArray(c)) return c;\n    const s = String(c || '').trim();\n    if (s.startsWith('[')) { try { return JSON.parse(s); } catch (e) { return []; } }\n    return leerLinea(s, ahora);\n  }\n  function leerFranjas(f) {\n    const l = (Array.isArray(f) ? f : String(f || '').split(/,|\\by\\b|\\bo\\b/)).map(norm).map((x) => FR[x]).filter(Boolean);\n    return Array.from(new Set(l));\n  }\n  // Fechas: «el vie 4, el sáb 5 y el vie 11 de diciembre» (mes una vez si todas son del mismo mes)\n  function corta(d) { return DSL[d.getUTCDay()].slice(0, 3) + ' ' + d.getUTCDate(); }\n  function yLista(a, conj) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ' + (conj || 'y') + ' ' + a[a.length - 1]; }\n  function horaTxt(h) { const p = h >= 12 ? 'p. m.' : 'a. m.'; return ((h % 12) || 12) + ':00 ' + p; }\n\n  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);\n  const opFecha = (x, total) => cap(corta(x.d)) + ' ' + MSL[x.d.getUTCMonth()].slice(0, 3) + ' · ' + x.n + ' de ' + total;   // «Sáb 5 dic · 4 de 5»\n  const OTRO = 'Buscar otro día';\n  const TXT = {\n    // Encuestas (WhatsApp: de 2 a 12 opciones, sin corchetes; lo valida SW · Enviar)\n    franja: (fr) => ({ q: '¿Qué momento del día les queda mejor?', ops: fr.map(cap) }),\n    cercaTexto: () => 'Ninguna fecha les sirve a todos.',\n    cerca: (ds, total) => ({ q: ds.length === 1 ? 'La que más se acerca es esta. ¿Les sirve?' : '¿Cuál de las que más se acercan eligen?',\n      ops: ds.map((x) => opFecha(x, total)).concat(ds.length === 1 ? [OTRO] : []) }),\n    ronda: (p) => 'Con los días que marcaron no logramos juntarlos. ¿Pueden marcar otros días de las próximas dos semanas antes del ' +\n      DSL[p.getUTCDay()] + ' ' + p.getUTCDate() + ' de ' + MSL[p.getUTCMonth()] + ' a las ' + horaTxt(p.getUTCHours()) + '? 🗓️',\n    recordatorio: (n, total, p) => 'Faltan ' + n + ' de ' + total + ' por marcar días. El plazo vence hoy a las ' + horaTxt(p.getUTCHours()) + '.',\n    organiza: (x, total) => x\n      ? 'No encontramos una fecha en la que pueda la mayoría. ¿Prefieres hacer el plan con quienes pueden el ' + corta(x.d) + ' de ' + MSL[x.d.getUTCMonth()] + ' (' + x.n + ' de ' + total + ') o buscar otra semana?'\n      : 'No encontramos una fecha en la que pueda la mayoría. ¿Buscamos otra semana?',\n  };\n\n  function plazoDe(ahora, c) {\n    const p = new Date(ahora.getTime()); p.setUTCDate(p.getUTCDate() + c.plazo_dias); p.setUTCHours(c.plazo_hora, 0, 0, 0); return p;   // reloj de pared\n  }\n\n  function decidir(e, cfg) {\n    const c = Object.assign({}, DEF, cfg || {});\n    Object.keys(DEF).forEach((k) => { c[k] = Number(c[k]); if (!isFinite(c[k])) c[k] = DEF[k]; });\n    const ahora = pared(e && e.ahora ? e.ahora : Date.now());\n    const total = Number(e && e.total), ronda = Number(e && e.ronda) || 1, marcas = [];\n    const R = (o) => Object.assign({ ok: true, fechas: [], seguir_w1: false, dia_w1: false, a_persona: false, mensajes: [], marcas, motivo: '' }, o);\n    const escalar = (motivo) => R({ ok: false, nivel: 'escalar', motivo, a_persona: true });\n\n    // Puerta 1 · datos que sirven\n    if (!isFinite(total) || total < 1) return escalar('sin_total');\n    const crudos = leerConteos(e.conteos, ahora);\n    if (!crudos.length) return escalar('sin_conteos');\n    if (crudos.some((x) => x.total && Number(x.total) !== total)) return escalar('total_distinto');\n    let ds = crudos.map((x) => ({ d: deIso(x.fecha), n: Number(x.n), org: x.con_organiza !== false }))\n      .filter((x) => x.d && isFinite(x.n) && x.n >= 0);\n    if (ds.some((x) => x.n > total)) return escalar('conteo_mayor_que_total');\n    // Puerta 2 · tamaño del parche (se marca, no frena: foco 3 a 6)\n    if (total < 3) marcas.push('parche_menor_de_3');\n    if (total > 6) marcas.push('parche_mayor_de_6');\n    // Puerta 3 · anticipación (fechas pasadas siempre fuera; el mínimo de horas es decisión del equipo, 0 = apagado)\n    const antes = ds.length, hoy = new Date(ahora.getTime()); hoy.setUTCHours(0, 0, 0, 0);\n    ds = ds.filter((x) => x.d >= hoy && (x.d.getTime() - ahora.getTime()) / 36e5 >= c.anticipacion_h - 12);   // d es mediodía\n    if (ds.length < antes) marcas.push('fechas_fuera_por_anticipacion');\n    ds.sort((a, b) => a.d - b.d);\n    const fr = leerFranjas(e.franjas), abierta = fr.length >= 2;\n\n    // Puerta 4 · nivel 0: hay fechas en las que pueden todos\n    const todos = ds.filter((x) => x.n === total).slice(0, c.max_fechas);\n    // Las fechas van en la encuesta /dia de W1 (la misma de la consola); aquí solo la franja, si quedó abierta\n    if (todos.length) return R({ nivel: 0, motivo: 'todos_pueden', fechas: todos.map((x) => iso(x.d)), seguir_w1: true, dia_w1: true,\n      mensajes: abierta ? [{ paso: '/agenda_franja', texto: '', encuesta: TXT.franja(fr) }] : [] });\n    // Puerta 5 · nivel 1: todos menos uno, con quien organiza y con el piso de personas\n    const cerca = ds.filter((x) => x.org && x.n >= total - 1 && x.n >= c.piso)\n      .sort((a, b) => b.n - a.n || a.d - b.d).slice(0, c.max_fechas).sort((a, b) => a.d - b.d);\n    if (cerca.length) {\n      const m = [{ paso: '/agenda_cerca', texto: TXT.cercaTexto(), encuesta: TXT.cerca(cerca, total) }];   // texto y luego encuesta\n      if (abierta) m.push({ paso: '/agenda_franja', texto: '', encuesta: TXT.franja(fr) });\n      return R({ nivel: 1, motivo: 'todos_menos_uno', fechas: cerca.map((x) => iso(x.d)), seguir_w1: true, dia_w1: false, mensajes: m });\n    }\n    // Puerta 6 · nivel 2: una sola ronda extra\n    if (ronda < 2) {\n      const p = plazoDe(ahora, c);\n      return R({ nivel: 2, motivo: 'sin_quorum_ronda_1', plazo: new Date(p.getTime() + BOG).toISOString(), mensajes: [{ paso: '/agenda_ronda', texto: TXT.ronda(p) }],\n        recordatorio_hora: horaTxt(p.getUTCHours()) });\n    }\n    // Puerta 7 · nivel 3: a una persona, con el texto listo para quien organiza (no al grupo)\n    const mejor = ds.filter((x) => x.org && x.n > 0).sort((a, b) => b.n - a.n || a.d - b.d)[0];\n    return R({ nivel: 3, motivo: 'sin_quorum_ronda_2', a_persona: true, fechas: mejor ? [iso(mejor.d)] : [],\n      mensajes: [{ paso: '/agenda_organiza', texto: TXT.organiza(mejor, total), a_quien: 'organiza' }] });\n  }\n  return { decidir, leerLinea, leerFranjas, TXT, DEF };\n})();\n\n// agenda.js v0.1: siete puertas en orden; la primera que decide, decide.\nconst e = $('Normalizar entrada').first().json, c = $('Config').first().json;\nconst d = AGENDA.decidir({ total: e.total, conteos: e.conteos, franjas: e.franjas, ronda: e.ronda, ahora: new Date().toISOString() }, c);\nconst sale_solo = String(c.enviar_solo) === 'true' && d.ok && !d.a_persona && d.mensajes.length > 0;\nreturn [{ json: Object.assign(d, { sale_solo }) }];"
+   }
+  },
+  {
+   "id": "6be730f4-ec07-5908-b19b-7b927b5b569a",
+   "name": "¿Sale solo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "0700b5a9-2ed6-5c92-8615-f11836f68d1e",
+       "leftValue": "={{ $json.sale_solo === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "8d3e80a1-d9a1-51e3-aa66-ff4763ee8e8e",
+   "name": "Un mensaje por ítem",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1100,
+    200
+   ],
+   "parameters": {
+    "jsCode": "return $('Puertas').first().json.mensajes.map((m, k) => ({ json: Object.assign({ orden: k + 1 }, m) }));"
+   }
+  },
+  {
+   "id": "68fd5bf1-221a-5c83-acdf-429c0259d387",
+   "name": "Uno por uno",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    1320,
+    200
+   ],
+   "parameters": {
+    "batchSize": 1,
+    "options": {}
+   }
+  },
+  {
+   "id": "cedd222c-a2bc-5a7a-b854-095ca4387abc",
+   "name": "Enviar al grupo",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    1540,
+    220
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "tI8cHPMw88jpu5XY",
+     "cachedResultName": "SW · Enviar mensaje"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "paso": "={{ $json.paso }}",
+      "texto": "={{ $json.texto || '' }}",
+      "encuesta": "={{ $json.encuesta ? JSON.stringify($json.encuesta) : '' }}",
+      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+      "evento_msg": "",
+      "grupo_wa": "={{ $('Normalizar entrada').first().json.grupo_wa }}",
+      "evo_url": "={{ $('Normalizar entrada').first().json.evo_url }}",
+      "evo_instancia": "={{ $('Normalizar entrada').first().json.evo_instancia }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "paso",
+       "displayName": "paso",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "texto",
+       "displayName": "texto",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "encuesta",
+       "displayName": "encuesta",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evento_msg",
+       "displayName": "evento_msg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evo_url",
+       "displayName": "evo_url",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evo_instancia",
+       "displayName": "evo_instancia",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "a2625090-6603-5ddf-b9f0-e7e55b645062",
+   "name": "¿Enviado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1760,
+    220
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "83f4321f-a47c-5049-a92f-a929b7b2f3ca",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "f4850e0f-02d5-576d-a36b-789c07b90ff3",
+   "name": "Pausa corta",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    1980,
+    200
+   ],
+   "parameters": {
+    "resume": "timeInterval",
+    "amount": 3,
+    "unit": "seconds"
+   },
+   "webhookId": "8071d59a-24ac-5f03-bf4b-522bb3297df4"
+  },
+  {
+   "id": "2a234bce-00ef-50c3-bd55-3ba537d042f1",
+   "name": "Avisar revisor: secuencia cortada",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    1980,
+    400
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+      "motivo": "={{ 'Cruce de agendas paró en ' + $('Uno por uno').first().json.paso + ': lo que sigue no salió. Termina desde la consola' }}",
+      "codigo": "={{ String($json.error || 'envio_fallido') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "0f4bf427-b36d-584f-b90a-d44864903e83",
+   "name": "¿Algo para una persona?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1100,
+    460
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "e7155218-7865-5a5f-ad74-963f6624b8d9",
+       "leftValue": "={{ $json.mensajes.length > 0 || $json.a_persona === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "095225fa-9c56-5d0d-ae05-5f1057fc8144",
+   "name": "Texto para el revisor",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    440
+   ],
+   "parameters": {
+    "jsCode": "// Lo que la persona del equipo revisa y envía (o adapta). Encuestas como pregunta + opciones.\nconst d = $input.first().json;\nconst QUIEN = { organiza: 'a quien organiza (en privado)' };\nconst partes = d.mensajes.map((m) => '— ' + (m.a_quien ? QUIEN[m.a_quien] || m.a_quien : 'al grupo') + ' (' + m.paso + '):\\n' +\n  [m.texto, m.encuesta ? 'ENCUESTA · ' + m.encuesta.q + '\\n  · ' + m.encuesta.ops.join('\\n  · ') : ''].filter(Boolean).join('\\n'));\nconst cab = d.nivel === 'escalar' ? 'Cruce de agendas: datos que no sirven (' + d.motivo + '). Revisa el plan en la consola'\n  : 'Cruce de agendas · nivel ' + d.nivel + ' (' + d.motivo + ')' + (d.marcas.length ? ' · marcas: ' + d.marcas.join(', ') : '');\nreturn [{ json: { motivo: [cab].concat(partes).join('\\n'), codigo: 'agenda_nivel_' + d.nivel } }];"
+   }
+  },
+  {
+   "id": "686aba0e-f588-5c12-a926-6a5168775430",
+   "name": "Avisar revisor: texto listo",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    1540,
+    440
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+      "motivo": "={{ $json.motivo }}",
+      "codigo": "={{ $json.codigo }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "d4b9e5df-17c2-5766-b5c6-29954737f4f8",
+   "name": "Resultado",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2200,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// Lo que recibe W1: con seguir_w1 sigue a proponer_ia con estas fechas; con dia_w1 = false se salta /dia.\nconst d = $('Puertas').first().json;\nreturn [{ json: { nivel: String(d.nivel), motivo: d.motivo, fechas: d.fechas.join(', '), seguir_w1: d.seguir_w1, dia_w1: d.dia_w1,\n  a_persona: d.a_persona, plazo: d.plazo || '', marcas: d.marcas.join(', '), via: d.sale_solo ? 'automatico' : 'persona' } }];"
+   }
+  },
+  {
+   "id": "eade3f4f-868d-5c29-a0f3-94cb311c567d",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -80
+   ],
+   "parameters": {
+    "width": 1100,
+    "height": 240,
+    "content": "## SW · Cruce de agendas v0.1 (generado por `n8n/motor/construir-agenda.py`; no editar a mano)\nPuertas: 1 datos · 2 tamaño (marca) · 3 anticipación · 4 nivel 0 todos pueden (fechas por /dia de W1, aquí solo la encuesta de franja) · 5 nivel 1 todos menos uno, con quien organiza y piso de 3 (texto + encuesta con conteos) · 6 nivel 2 pedir más días, una ronda · 7 nivel 3 a una persona.\nFechas siempre en encuesta nativa. Sin Gemini. Solo conteos, nunca nombres.\n`enviar_solo` = false: todo pasa por SW · Avisar revisor con el texto listo. True solo cuando el equipo confirme el protocolo de E1.\nPendiente: conectar desde W1 antes de `proponer_ia`; la ronda 2 la dispara quien opere (o el motor cuando exista `view=motor`, n8n.N27)."
+   }
+  }
+ ],
+ "connections": {
+  "Cruce de agendas (prueba)": {
+   "main": [
+    [
+     {
+      "node": "Normalizar entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Desde W1 (automático)": {
+   "main": [
+    [
+     {
+      "node": "Normalizar entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalizar entrada": {
+   "main": [
+    [
+     {
+      "node": "Config",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Config": {
+   "main": [
+    [
+     {
+      "node": "Puertas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Puertas": {
+   "main": [
+    [
+     {
+      "node": "¿Sale solo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Un mensaje por ítem": {
+   "main": [
+    [
+     {
+      "node": "Uno por uno",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar al grupo": {
+   "main": [
+    [
+     {
+      "node": "¿Enviado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pausa corta": {
+   "main": [
+    [
+     {
+      "node": "Uno por uno",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Avisar revisor: secuencia cortada": {
+   "main": [
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Texto para el revisor": {
+   "main": [
+    [
+     {
+      "node": "Avisar revisor: texto listo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Avisar revisor: texto listo": {
+   "main": [
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Sale solo?": {
+   "main": [
+    [
+     {
+      "node": "Un mensaje por ítem",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿Algo para una persona?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Uno por uno": {
+   "main": [
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Enviar al grupo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Enviado?": {
+   "main": [
+    [
+     {
+      "node": "Pausa corta",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar revisor: secuencia cortada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Algo para una persona?": {
+   "main": [
+    [
+     {
+      "node": "Texto para el revisor",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ }
+}

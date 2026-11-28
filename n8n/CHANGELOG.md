@@ -2,6 +2,13 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · SW · Cruce de agendas v0.1 (sin publicar)
+
+- [`motor/agenda.js`](motor/agenda.js) v0.1: siete puertas cuando las agendas no coinciden (datos, tamaño, anticipación, nivel 0 todos, nivel 1 todos menos uno con quien organiza y piso de 3, nivel 2 una ronda extra, nivel 3 a una persona). Fechas siempre en encuesta nativa; código fijo, sin Gemini; hora de Bogotá sin depender del servidor. Protocolo: [`docs/protocolo-cruce-agendas.md`](../docs/protocolo-cruce-agendas.md).
+- [`flujos/sw-cruce-agendas.json`](flujos/sw-cruce-agendas.json) (17 nodos), generado por `motor/construir-agenda.py`. `enviar_solo` = false: nada sale solo. `revisar-flujos.py`: 0 bloqueos.
+- Pruebas: `node n8n/motor/prueba-agenda.js` ✓ (datos ficticios, n = 0, verificación técnica).
+- Para Gemini: importar y publicar inactivo; conectar a W1 queda pendiente. Visto de paso: la «Pausa corta» de W1 no declara unidad (`unit`); revisar que sean segundos.
+
 ## 28 nov 2026 (noche) · Banco de 260 casos: resultado (n = 0, verificación técnica)
 
 Ejecución 1855 de «P2 · Banco de SW · Redactar» (15:41–16:57, 1 h 16 min), `max_ms` 30 s, Redactor `gemini-3.8-flash`, Revisor `gemini-3.1-pro-preview`. Bloques ficticios.

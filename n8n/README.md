@@ -8,6 +8,10 @@ Historial: [`CHANGELOG.md`](CHANGELOG.md). Arreglos y pruebas pendientes de los 
 
 Para construir y probar, empieza por [`PLAN-construccion.md`](PLAN-construccion.md) y [`PLAN-agentico.md`](PLAN-agentico.md). `GUIA-IMPLEMENTACION.md` y `PROMPT-n8n-builder.md` describen la opción C (copiar y pegar) y quedan solo como historia.
 
+## SW · Cruce de agendas (v0.1, sin publicar)
+
+Qué proponer cuando las agendas no coinciden: [`docs/protocolo-cruce-agendas.md`](../docs/protocolo-cruce-agendas.md). Lógica en `motor/agenda.js` (prueba: `node n8n/motor/prueba-agenda.js`); el flujo se genera con `python3 n8n/motor/construir-agenda.py`.
+
 ## E15-01 · Voto mínimo (superado por E15-00 el 27/11)
 
 > Se queda inactivo en la instancia como referencia. Lo que llega del grupo ahora lo lee `E15-00 · Entrada` directo de Evolution.
