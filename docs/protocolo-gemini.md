@@ -62,7 +62,7 @@ Al integrar (§4), Claude además compara el sha de los nodos Code en n8n con la
 1. Gemini termina con «Cierra la tarea»: deja `.gemini/traspasos/<id>.md` y, si hubo código, commits en `gemini/<id>`.
 2. En la conversación de Claude del frente, escribe: **«Integra el traspaso de Gemini `<id>`»**. Si tocó n8n, el traspaso trae la tabla de §3.1 (id, versión anterior, sha) y `.gemini/n8n-en-uso.md` ya no existe.
 3. Claude:
-   - Lee el traspaso y, si hay rama, el diff contra la base (`git log` y `git diff origin/main...gemini/<id>`).
+   - Lee el traspaso y, si hay rama, el diff contra la base (`git log` y `git diff gh/main...gemini/<id>`).
    - Revisa rigor (n, estatus, nada inventado), voz y privacidad, y corre `python3 tools/revisar-datos.py` sobre lo que entra.
    - Lleva el código a `main` con cherry-pick o rebase, sube los borradores que deban vivir en el Proyecto (`claude/…`) y descarta lo que no pase, diciendo por qué.
    - Hace el cierre liviano o completo según el traspaso («Cierre propuesto»), con el skill «sintonia-wow».

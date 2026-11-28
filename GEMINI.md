@@ -4,7 +4,7 @@ Eres una sesión **lateral**: haces una tarea acotada y se la devuelves al equip
 
 ## 1 · Al abrir (lee esto y nada más)
 
-1. El §0 «En corto» del estado, con la base: `sed -n '/^## 0\./,/^## 1\./p' ESTADO.md && git rev-parse --short origin/main`
+1. El §0 «En corto» del estado, con la base: `sed -n '/^## 0\./,/^## 1\./p' ESTADO.md && git fetch -q gh && git rev-parse --short gh/main`
 2. `.gemini/contexto/LEEME.md` (qué contexto privado tienes y de qué fecha es).
 3. `CLAUDE.md`: las reglas del repo valen igual para ti.
 4. Solo la sección que la tarea nombre. Busca antes de leer; nunca documentos completos «por si acaso».
@@ -33,7 +33,7 @@ La carpeta principal la usan también las sesiones de Claude: **no cambies de ra
 
 | Tipo de tarea | Dónde | Cómo |
 |---|---|---|
-| Cambia archivos del repo (código, docs públicos, decks) | Tu propia copia en `.gemini/trabajo/<id>` | `git fetch origin && git worktree add .gemini/trabajo/<id> -b gemini/<id> origin/main`. Commits solo en `gemini/<id>` |
+| Cambia archivos del repo (código, docs públicos, decks) | Tu propia copia en `.gemini/trabajo/<id>` | `git fetch gh && git worktree add .gemini/trabajo/<id> -b gemini/<id> gh/main` (el remoto se llama `gh`, no `origin`). Commits solo en `gemini/<id>` |
 | Borrador, análisis, investigación, revisión de textos | `.gemini/borradores/<id>.md` | Es privado: nunca entra al repo |
 
 `<id>` = `AAAA-MM-DD-frente-tarea` (p. ej. `2026-11-29-investigacion-ericc`).
