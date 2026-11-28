@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: agentes con Gemini, ensayo de voz y disparadores
+- `SW · Redactar` (Redactor → guardas → Revisor → texto o plantilla de E1) con lógica en `n8n/motor/redactar.js` (30 casos simulados ✓), banco de 240 entradas y tabla `e15_mensajes`, en n8n e inactivos. Primera corrida (n = 3): el Revisor rechazó 15 de 15 malos; 10–32 s por mensaje. Pendiente 45 → `n8n/PLAN-pruebas.md` §3.2.
+- Ensayo de voz con un plan ficticio (13 de 13 enviados, 6 de 11 del Redactor), flujo de errores publicado y reloj de W2 probado con datos fijados; corregida la conexión de Evolution por defecto en `SW · Enviar` y `SW · Avisar revisor`. Queda una fila de evento de prueba (`PRUEBA-W2-A`) en el backend → `n8n/PRUEBA-E2E.md` §0.1–0.2.
+- Grupo nuevo del equipo habilitado en E15-00 (dec. José); `docs/prueba-entrada.html` reordenada para Kathe, con los pasos pendientes arriba y los hechos abajo (pendiente 44).
+
 ### 2026-11-28 · Instrucciones del Proyecto v3.7 pegadas (pendiente 42)
 - José pegó en el Proyecto la v3.7 y la base de conocimiento §4, con las reglas del 27 y el 28/11, las métricas por fase y el Redactor y el Revisor con Gemini. Pendiente 42 cerrado.
 

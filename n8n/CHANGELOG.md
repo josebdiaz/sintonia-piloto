@@ -2,6 +2,16 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 · `SW · Redactar` y banco de `prueba.P2` (ag.F1, sin red)
+
+- [`motor/redactar.js`](motor/redactar.js): Redactor → guardas → Revisor → texto o plantilla de E1, con la fila de `e15_mensajes` (sin texto; sha-256 propio porque n8n Cloud puede no dejar usar `crypto`). Gemini por HTTP con salida JSON y esquema.
+- [`motor/prueba-redactar.js`](motor/prueba-redactar.js): rutas `prueba.P2.1`–`prueba.P2.9` con respuestas simuladas, 30 casos ✓. Incluye que el Redactor no ve los valores ni recibe llaves y que el Revisor no ve la entrada del Redactor.
+- [`motor/banco-redactar.js`](motor/banco-redactar.js) → [`qa/banco-redactar.json`](qa/banco-redactar.json): 240 entradas con las plantillas de la consola 2.16.0 (ficticias) y 18 casos del Revisor.
+- [`motor/construir-redactar.py`](motor/construir-redactar.py) → `flujos/sw-redactar.json` y `flujos/p2-banco-redactar.json`, inactivos. Falta la credencial de Gemini y la tabla `e15_mensajes` en n8n.
+- En n8n el mismo día: credencial de Gemini, tabla `e15_mensajes` y los dos flujos, inactivos. Primera corrida y modelos en [`PLAN-pruebas.md`](PLAN-pruebas.md) §3.2.
+- Ensayo de voz en el grupo del equipo con un plan ficticio: flujo «Ensayo · voz E1.5» y [`motor/ensayo-voz.js`](motor/ensayo-voz.js) → `qa/ensayo-voz.json` ([`PRUEBA-E2E.md`](PRUEBA-E2E.md) §0.1). Para el ensayo, `SW · Redactar` quedó con `max_ms` = 30 000 en n8n mientras el equipo decide el tope (§5.3 del plan); en el repo sigue en 10 000.
+- `/reprogramar` no redacta (regla del 27/11: lo que cambia día, hora, lugar o precio sale de plantilla).
+
 ## 26 nov 2026 · Revisión frente a E1 2.16.0, snippets y relay
 
 - Sin cambios en los flujos. Revisión contra la consola 2.16.0: N12–N27 en la §8 de [`GUIA-CONTINUACION.md`](GUIA-CONTINUACION.md).

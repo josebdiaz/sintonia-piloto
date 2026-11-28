@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "nota": "Ensayo de voz de E1.5 en el grupo del equipo. Plan ficticio, n = 0.",
+ "guion": [
+  {
+   "paso": "/ingreso",
+   "tipo": "/ingreso",
+   "a_quien": "grupo",
+   "momento": "Bienvenida (primer mensaje del grupo)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Soy Sintonía, su +1 de confianza para que el plan sí se dé\",\"Privacidad: https://sintonia.my/piloto/aviso.html\"]",
+   "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html"
+  },
+  {
+   "paso": "/opciones",
+   "tipo": "/opciones",
+   "a_quien": "grupo",
+   "momento": "Opciones · introducción",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Les traigo 3 planes para el domingo 6 de diciembre, el lunes 7 de diciembre o el domingo 13 de diciembre en la tarde.\"]",
+   "plantilla": "Les traigo 3 planes para el domingo 6 de diciembre, el lunes 7 de diciembre o el domingo 13 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇"
+  },
+  {
+   "paso": "/opcion_1",
+   "tipo": "/opcion_1",
+   "a_quien": "grupo",
+   "momento": "Opción 1",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Opción 1 · Tarde de juegos de mesa y café\",\"Dónde: Café Ficticio Uno (San Antonio) · aprox. $48.000 por persona\",\"Mapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\"]",
+   "plantilla": "Opción 1 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali"
+  },
+  {
+   "paso": "/opcion_2",
+   "tipo": "/opcion_2",
+   "a_quien": "grupo",
+   "momento": "Opción 2",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Opción 2 · Picnic al atardecer\",\"Dónde: Parque de Prueba (Oeste) · aprox. $20.000 por persona\",\"Mapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\"]",
+   "plantilla": "Opción 2 · Picnic al atardecer\nPara los que quieren aire libre.\nDónde: Parque de Prueba (Oeste) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali"
+  },
+  {
+   "paso": "/opcion_3",
+   "tipo": "/opcion_3",
+   "a_quien": "grupo",
+   "momento": "Opción 3",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Opción 3 · Karaoke\",\"Dónde: Lugar Ficticio Tres (Granada) · aprox. $45.000 por persona\",\"Mapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\"]",
+   "plantilla": "Opción 3 · Karaoke\nPara cantar en grupo.\nDónde: Lugar Ficticio Tres (Granada) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali"
+  },
+  {
+   "paso": "/recordatorio",
+   "tipo": "/recordatorio",
+   "a_quien": "grupo",
+   "momento": "Recordatorio de votación (al grupo a las 2 h; a una persona solo si a las 24 h falta su voto)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Van 2 de 4 votos.\"]",
+   "plantilla": "Van 2 de 4 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳"
+  },
+  {
+   "paso": "/confirmado",
+   "tipo": "/confirmado",
+   "a_quien": "grupo",
+   "momento": "Plan cerrado · tres mensajes cortos",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Tarde de juegos de mesa y café\",\"Dónde: Café Ficticio Uno (San Antonio)\",\"Cuándo: domingo, 6 de diciembre, 2:00 p. m.\",\"Salida sugerida: 1:00 p. m.\",\"Aprox. $48.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\",\"En el evento del grupo marquen si van, hasta el sábado 5 a las 6:00 p. m.\"]",
+   "plantilla": "¡Hay plan! Tarde de juegos de mesa y café 🙌\nDónde: Café Ficticio Uno (San Antonio)\nCuándo: domingo, 6 de diciembre, 2:00 p. m.\nSalida sugerida: 1:00 p. m.\nAprox. $48.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\nEn el evento del grupo marquen si van, hasta el sábado 5 a las 6:00 p. m."
+  },
+  {
+   "paso": "/hoy",
+   "tipo": "/hoy",
+   "a_quien": "grupo",
+   "momento": "Día del plan · en la mañana",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Van 3 confirmados.\",\"Nos vemos a las 2:00 p. m. en Café Ficticio Uno.\",\"Salida sugerida: 1:00 p. m.\"]",
+   "plantilla": "¡Es hoy! Van 3 confirmados. Nos vemos a las 2:00 p. m. en Café Ficticio Uno. Salida sugerida: 1:00 p. m. 🙌"
+  },
+  {
+   "paso": "/salida",
+   "tipo": "/salida",
+   "a_quien": "grupo",
+   "momento": "Hora de salida (2 h antes)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Para llegar a Café Ficticio Uno a las 2:00 p. m., salgan a las 1:00 p. m. (si llueve o hay trancón, mejor un poco antes)\"]",
+   "plantilla": "Para llegar a Café Ficticio Uno a las 2:00 p. m., salgan a las 1:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗"
+  },
+  {
+   "paso": "/todos",
+   "tipo": "/todos",
+   "a_quien": "grupo",
+   "momento": "Ya llegaron todos",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[]",
+   "plantilla": "Ya estamos todos. ¡Disfruten! 🙌"
+  },
+  {
+   "paso": "/retro",
+   "tipo": "/retro",
+   "a_quien": "grupo",
+   "momento": "Encuesta de cierre · aviso al grupo (los enlaces van por privado)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[]",
+   "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas."
+  }
+ ]
+}

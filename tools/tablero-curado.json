@@ -197,12 +197,12 @@
     },
     "44": {
       "frente": "motor",
-      "nota": "prueba.P1: 13 de 20 ✓; faltan stickers, V1, medios, fuera del grupo y bienvenida",
+      "nota": "prueba.P1 en el grupo nuevo (28/11): Kathe escribe desde su teléfono; faltan comprobación, bienvenida y pasos 13–18",
       "nivel": "adyacente"
     },
     "45": {
       "frente": "motor",
-      "nota": "Se retoma (28/11) con la credencial de Gemini que crea José",
+      "nota": "SW · Redactar en n8n con Gemini (28/11); faltan tope de latencia, voz, /confirmado y el banco completo",
       "nivel": "transformacional"
     },
     "46": {

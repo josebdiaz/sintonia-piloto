@@ -9,7 +9,7 @@
 |---|---|---|---|
 | P0 · Sin red | Código y textos con casos ficticios | En cada cambio y antes de cada push | **✓** (guardas 36, entrada 24, snippets 753) |
 | P1 · Entrada en el grupo del equipo | `E15-00` con mensajes reales del equipo (`tramo.T1`) | Ya: no depende de nada más | **En curso:** 13 de 20 ✓ (27/11; ver pendiente 44) |
-| P2 · `SW · Redactar` fuera del grupo | Redactor → guardas → Revisor → texto o plantilla (`ag.F1`) | Cuando existan las credenciales de los modelos | Por construir |
+| P2 · `SW · Redactar` fuera del grupo | Redactor → guardas → Revisor → texto o plantilla (`ag.F1`) | Cuando exista la credencial de Gemini | Construido el 28/11 (`flujos/sw-redactar.json` y el banco `flujos/p2-banco-redactar.json`); rutas P2.1–P2.9 ✓ sin red (`node n8n/motor/prueba-redactar.js`, 30 casos simulados). Primera corrida con Gemini el 28/11 (§3.2): el Revisor rechazó 15 de 15 malos; 10 s no alcanzan. Falta el banco completo |
 | P3 · Intérprete | Lo que la entrada no entiende, con salida cerrada (`ag.F3`) | Después de P2 | Por construir |
 | P4 · Salida con agentes en el grupo del equipo | W0 y W1 de punta a punta hasta `/confirmado` (`ag.F2`, `tramo.T2`) | Después de P1 y P2, con el verificador independiente | Por construir |
 | P5 · Continuidad | W3–W5 (`ag.F4`, `tramo.T3`) | Cuando exista `view=motor` (`n8n.N27`) | **Bloqueada** |
@@ -50,7 +50,9 @@ Listo cuando todo da ✓, salvo los bloqueos conocidos de `n8n/flujos/`, que se 
 
 ## 3. P2 · `SW · Redactar` fuera del grupo (`ag.F1`)
 
-**Antes:** José crea dos credenciales con los créditos de n8n (Anthropic para el Redactor, OpenAI para el Revisor: otro proveedor, §5.1 de `PLAN-agentico.md`) y las enlaza en los dos nodos de modelo. Claude no las ve. Tabla `e15_mensajes` creada con las columnas de `agentes/contrato.md` §6.
+**Antes:** José crea la credencial de Gemini en n8n (tipo «Google Gemini (PaLM) API»; dec. equipo 28/11: Redactor y Revisor con Gemini, la misma API del equipo) y la elige en los nodos HTTP «Redactor (Gemini)» y «Revisor (Gemini)». Claude no la ve. Tabla `e15_mensajes` creada con las columnas de `agentes/contrato.md` §6. Los modelos van en el nodo Config (propuesta: `gemini-2.5-flash` para el Redactor y `gemini-2.5-pro` para el Revisor, para que no sean el mismo modelo; se cambian si la clave no los tiene o si el banco dice otra cosa).
+
+**Sin red (28/11):** la lógica de los nodos está en `motor/redactar.js` y las rutas P2.1–P2.9 se prueban con respuestas simuladas: `node n8n/motor/prueba-redactar.js` (30 casos ✓). El flujo se genera con `python3 n8n/motor/construir-redactar.py`.
 
 ### 3.1 Rutas, sin llamar a los modelos (datos fijados)
 
@@ -70,8 +72,22 @@ Con `test_workflow` y datos fijados en los nodos de modelo. No gasta créditos.
 
 ### 3.2 Banco con los modelos
 
+**Primera corrida (28/11, n = 0, verificación técnica):** `/confirmado` × 3 por `SW · Redactar` y 18 casos directo al Revisor, en `sintonia.app.n8n.cloud` (credencial de Gemini y `e15_mensajes` creadas el 28/11; los flujos, inactivos). Los modelos 2.5 ya no están disponibles para claves nuevas: Redactor `gemini-3.8-flash`, Revisor `gemini-3.1-pro-preview` (también se probó `gemini-3.8-flash` como Revisor).
+
+| Qué | Pro como Revisor | Flash como Revisor |
+|---|---|---|
+| Malos sembrados rechazados | 15 de 15 (motivo igual: 14) | 15 de 15 (motivo igual: 15) |
+| Buenos aprobados | 1 de 3 | 1 de 3 (uno se cortó por tiempo) |
+| Redactor: guardas | 3 de 3 ok (0 errores de datos) | 3 de 3 ok |
+| Salió el texto del Redactor | 0 de 3: `dos_ideas` 1, tiempo 2 | 0 de 3: `dos_ideas` 1, tiempo 2 |
+| Latencia Redactor + Revisor | 4,5–8,5 s + 6,6–10 s (mediana 15 s) | 5–9 s + 8–10 s (mediana 17 s) |
+
+Lectura (Pendiente, n = 3): el respaldo funciona (todo salió con la plantilla de E1, nada escaló) y el Revisor frena lo que tiene que frenar, pero **10 s no alcanzan** para dos modelos que razonan, y el Revisor marca `dos_ideas` en el `/confirmado` de un solo mensaje (en E1 son tres). Las dos cosas van al equipo (§5.3 de `PLAN-agentico.md` y §7 de `agentes/contrato.md`). El banco completo (240) se corre después de decidirlas.
+
+
 - **Casos:** al menos 20 por tipo en los carriles de datos y social (`/opciones`, `/opcion_n`, `/confirmado`, `/hoy`, `/salida`, `/recordatorio`, `/ingreso` de E1.5, `/todos`, `/en_casa`, `/retro`), con bloques ficticios variados (con y sin precio, con y sin conteo, horas de mañana y de noche, una y tres paradas).
-- **Malos sembrados para el Revisor** (se saltan al Redactor con el modo de prueba): los ✗ de `agentes/voz.md` §4.2 y §5.2 y variantes de cada uno: dato cambiado, dato inventado, dos ideas, presión, señalar a alguien, fuera de voz, dos emojis, nombre, corchete.
+- **Banco (28/11):** `qa/banco-redactar.json`, generado con `node n8n/motor/banco-redactar.js` desde las plantillas reales de la consola 2.16.0 con planes ficticios: 240 entradas (20 por tipo, 12 tipos; `/en_casa` no sale con esos planes y queda por agregar) y 18 casos del Revisor (15 malos, 3 buenos). El bloque del banco es aproximado (cada frase con un dato va al bloque). El flujo «P2 · Banco de SW · Redactar» los corre y resume.
+- **Malos sembrados para el Revisor** (el banco los manda directo al Revisor, sin pasar por el Redactor ni tocar `SW · Redactar`): los ✗ de `agentes/voz.md` §4.2 y §5.2 y variantes de cada uno: dato cambiado, dato inventado, dos ideas, presión, señalar a alguien, fuera de voz, dos emojis, nombre, corchete.
 - **Se mide:** errores de datos (texto final distinto al bloque), tasa de respaldo a plantilla por tipo, rechazo de malos sembrados, rechazo de buenos (falsos positivos) y latencia (p50 y p95).
 
 **Listo cuando:** 0 errores de datos · el Revisor rechaza el 100 % de los malos sembrados · p95 de latencia ≤ 10 s · la tasa de respaldo queda medida por tipo (no hay meta: es la línea base de d3). Si un tipo pasa del 50 % de respaldo, se revisa su `momento` o su referencia antes de P4.

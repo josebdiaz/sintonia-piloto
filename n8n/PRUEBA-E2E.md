@@ -14,6 +14,23 @@ Hoy solo funciona la **entrada**: `E15-00` registra lo que llega, pero no le con
 
 **Recomendación:** primero `prueba.P1` (entrada, [`PRUEBA-P1.md`](PRUEBA-P1.md)), luego la Ruta A y la Ruta B cuando el pendiente 45 se retome. Así, si algo falla en B, ya se sabe que el cableado funciona y el problema está en los agentes.
 
+## 0.1 Ensayo de voz (28/11, sin backend)
+
+Mientras la Ruta A no está, el flujo «Ensayo · voz E1.5» (en n8n, manual, inactivo) recorre un plan ficticio en el grupo del equipo: aviso de inicio, `/ingreso` de E1.5, `/opciones`, las tres opciones, `/recordatorio`, `/confirmado`, `/hoy`, `/salida`, `/todos`, `/retro` y un aviso de cierre con cuántos mensajes escribió el Redactor. Cada mensaje pasa por `SW · Redactar` y `SW · Enviar`, con unos 20 s de espera. Guion: `qa/ensayo-voz.json`, generado con `node n8n/motor/ensayo-voz.js` desde las plantillas de la consola 2.16.0. No toca el backend ni lee lo que escribe el grupo. Sirve para ver la voz del motor en WhatsApp; no prueba el cableado. Autorizado por José el 28/11, solo en el grupo del equipo. n = 0.
+
+**Primera corrida (28/11, 9:20 a. m., n = 0):** 13 de 13 mensajes enviados, sin duplicados ni escalamientos. 6 de 11 los escribió el Redactor (`/recordatorio`, `/confirmado` en un mensaje, `/hoy`, `/salida`, `/todos`, `/retro`); 5 salieron con la plantilla: `/ingreso` por tiempo (32 s) y `/opciones` y las tres opciones porque el Revisor marcó `dato_inventado` (lectura: el «por qué» de cada opción y «se los mando uno por uno» están en la plantilla de E1 pero no en el bloque, y el Revisor no ve la plantilla; contrato §7). Latencia de 10 a 32 s por mensaje. El Redactor casi copia la plantilla; en `/salida` agregó «Parche, nos vemos pronto:» con mayúscula después de los dos puntos y el Revisor lo aprobó.
+
+## 0.2 Disparadores (28/11, n = 0)
+
+| Prueba | Cómo | Resultado |
+|---|---|---|
+| Flujo de errores (pendiente 39) | «SW · Errores del motor» (Error Trigger → resumen sin datos → `SW · Avisar revisor`). Se probó con «Prueba · flujo de errores», un webhook que falla a propósito (apagado después) | ✓ El aviso llegó al grupo del equipo con flujo, nodo y error. En esta versión de n8n el flujo de errores tiene que estar **publicado** para dispararse. Conectado como `errorWorkflow` en `SW · Redactar`, `SW · Enviar` y W1–W5; faltan E15-00 y W0 |
+| Reloj de W2 con datos fijados | «Prueba · reloj W2»: copia de W2 cada minuto sobre la tabla `e15_planes_prueba`, con la respuesta del backend fijada para tres planes ficticios (A: faltan votos · B: votaron todos · C: caído). Apagada después | ✓ Dispara cada minuto; A → un solo `/recordatorio` y no se repite; B → se marca sin enviar (`n8n.N15`); C → `caido`. Antes de la corrección el envío fallaba y se reintentaba cada minuto |
+| Corrección encontrada | `SW · Enviar` y `SW · Avisar revisor` caían a `INSTANCIA` y a un host de ejemplo cuando el flujo que llama no pasa la conexión de Evolution (W1–W5 y los avisos de `SW · Enviar` no la pasan) | Corregido y publicado el 28/11: el valor por defecto es la instancia de prueba. Antes del piloto real cambia con el número dedicado (pendiente 39) |
+| Efecto lateral | Al enviar, `SW · Enviar` registró el evento `recordatorio` del plan ficticio `PRUEBA-W2-A` en el backend (lo aceptó) | Hay una fila de prueba en los eventos del backend: marcarla o filtrarla (no hay plan con ese id). La próxima prueba de relojes va sin `evento_msg` |
+| Entrada en el grupo del equipo | Desde anoche no entró ninguna fila. Evolution conectado y con el webhook bien puesto; E15-00 activo. Causas: lo que se manda desde el teléfono donde está el número de prueba llega como enviado por ese número y E15-00 lo ignora (correcto), y editar la descripción del grupo no manda evento | Se creó un grupo nuevo con `g_0a1b2c3d4e` en la descripción y se habilitó en E15-00 (decisión de José, 28/11); los avisos de prueba y el ensayo de voz van a ese grupo. E15-00 ya tiene el flujo de errores. Las pruebas de entrada las escribe Kathe desde su teléfono (`docs/prueba-entrada.html`) |
+| Texto de W2 | Sigue el de antes de la consola 2.16.0 («⏳ Para cerrar los detalles con tiempo nos faltan N votos…») | Pendiente `n8n.N17` |
+
 ## 1. Lo que hay que tener antes (Ruta A)
 
 | # | Qué | Quién | Estado (27/11) |

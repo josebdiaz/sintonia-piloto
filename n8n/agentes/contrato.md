@@ -199,7 +199,10 @@ Una fila por mensaje que el motor decide mandar, salga o no. De aquí sale la ta
 
 ## 7. Abierto para `ag.F1`
 
-- Modelo de cada agente y su credencial (José, §5.1 del plan).
+- **Hecho el 28/11 (sin red):** lógica en `../motor/redactar.js` (preparar, leer Gemini, guardas, Revisor, cerrar y fila) y flujo `SW · Redactar` generado. Decisiones de construcción: v1 escribe `/confirmado` en **un** mensaje con todo el bloque; `/reprogramar` **no redacta** (cambia día u hora: regla del 27/11, solo plantilla); `/guardrail` va por el carril de seguridad; un tipo desconocido nunca redacta. Gemini se llama por HTTP con salida JSON y esquema (sin herramientas), un solo intento y tiempo máximo `max_ms`.
+
+- Modelo de cada agente: credencial de Gemini creada el 28/11. Los 2.5 ya no están para claves nuevas; en Config van `gemini-3.8-flash` (Redactor) y `gemini-3.1-pro-preview` (Revisor). Primera corrida en `PLAN-pruebas.md` §3.2.
+- `/confirmado` en un mensaje: en la primera corrida el Revisor lo marcó `dos_ideas` (1 de 3). Pesa a favor de mantener los tres mensajes de E1.
 - `/confirmado` en uno o tres mensajes con agentes (§2.2).
 - Si el Revisor puede ver la `referencia` de E1 para juzgar el tono (hoy no: se le pasa solo `voz.md`).
 - Qué datos de `view=motor` (`n8n.N27`) entran al bloque de W3–W5.
