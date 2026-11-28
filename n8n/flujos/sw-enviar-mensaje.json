@@ -41,6 +41,10 @@
             {
               "name": "evo_instancia",
               "type": "string"
+            },
+            {
+              "name": "encuesta",
+              "type": "string"
             }
           ]
         }
@@ -157,7 +161,7 @@
     },
     {
       "id": "a7574271-8b9f-4c9a-9964-1efe44f5ff6c",
-      "name": "¿Hay grupo y texto?",
+      "name": "¿Hay grupo y mensaje?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -185,7 +189,7 @@
             },
             {
               "id": "d2",
-              "leftValue": "={{ $json.tiene_texto }}",
+              "leftValue": "={{ $json.tiene_texto === true || $json.es_encuesta === true }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -195,7 +199,7 @@
             },
             {
               "id": "d3",
-              "leftValue": "={{ !/[\\[\\]]|\\{\\{|\\}\\}/.test(String($('Entrada').first().json.texto || '')) }}",
+              "leftValue": "={{ !/[\\[\\]]|\\{\\{|\\}\\}/.test(String($('Entrada').first().json.texto || '')) && $json.encuesta_valida !== false }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -399,7 +403,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "plan_id": "={{ $('Entrada').first().json.plan_id || '' }}",
-            "motivo": "={{ 'No hay grupo de WhatsApp, no hay texto o el texto tiene corchetes, en el paso ' + ($('Entrada').first().json.paso || 'sin nombre') }}",
+            "motivo": "={{ 'No hay grupo de WhatsApp, no hay texto ni encuesta, o el texto o la encuesta no se pueden enviar (' + ($json.motivo_encuesta || 'corchetes o vacío') + '), en el paso ' + ($('Entrada').first().json.paso || 'sin nombre') }}",
             "codigo": "={{ 'sin_grupo' }}"
           },
           "matchingColumns": [],
@@ -753,7 +757,7 @@
         608
       ],
       "parameters": {
-        "content": "## SW · Enviar mensaje\nSub-flujo compartido: todos los flujos del motor (W0–W5) lo llaman para publicar un mensaje en el grupo de WhatsApp.\n\n**Entrada:** paso, texto, plan_id, evento_msg (opcional), grupo_wa (opcional; si falta se busca en e15_planes).\n\n1. Envía el texto final al grupo vía Evolution API.\n2. Si hay evento_msg, lo registra en el backend (action evento, pid vacío) para que la consola lo marque como enviado automáticamente.\n3. Devuelve { ok, enviado, evento_ok, paso } al flujo que lo llamó.\n\nCualquier error avisa al revisor («Pasar al mago») y nunca improvisa en el grupo. No guarda el texto ni datos de ejecución. Claves solo en credenciales."
+        "content": "## SW · Enviar mensaje\nSub-flujo compartido: todos los flujos del motor (W0–W5) lo llaman para publicar un mensaje en el grupo de WhatsApp.\n\n**Entrada:** paso, texto, encuesta (opcional, JSON {q, ops, multi}), plan_id, evento_msg (opcional), grupo_wa (opcional; si falta se busca en e15_planes).\n\n1. Envía el texto final al grupo vía Evolution API y, si hay encuesta, la encuesta nativa (`sendPoll`), que queda en `e15_encuestas` con sus huellas.\n2. Si hay evento_msg, lo registra en el backend (action evento, pid vacío) para que la consola lo marque como enviado automáticamente.\n3. Devuelve { ok, enviado, evento_ok, paso } al flujo que lo llamó.\n\nCualquier error avisa al revisor («Pasar al mago») y nunca improvisa en el grupo. No guarda el texto ni datos de ejecución. Claves solo en credenciales."
       }
     },
     {
@@ -888,6 +892,159 @@
         "options": {}
       },
       "executeOnce": true
+    },
+    {
+      "name": "Validar encuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        830,
+        104
+      ],
+      "parameters": {
+        "jsCode": "// Generado desde n8n/motor/encuesta-enviar.js (v0.1). No editar a mano: se regenera.\nconst CORCHETES = /[\\[\\]]|\\{\\{|\\}\\}/;\nfunction validarEncuesta(enc, sha) {\n    if (enc == null || enc === '') return { es_encuesta: false, encuesta_valida: true, motivo_encuesta: '', poll: null, shas: '{}' };\n    const mal = (m) => ({ es_encuesta: false, encuesta_valida: false, motivo_encuesta: m, poll: null, shas: '{}' });\n    if (typeof enc === 'string') { try { enc = JSON.parse(enc); } catch (e) { return mal('encuesta_mal_formada'); } }\n    if (!enc || typeof enc !== 'object') return mal('encuesta_mal_formada');\n    const q = String(enc.q || enc.name || '').trim();\n    const ops = (enc.ops || enc.values || []).map(o => String(o).trim()).filter(Boolean);\n    if (!q) return mal('encuesta_sin_pregunta');\n    if (ops.length < 2 || ops.length > 12) return mal('encuesta_' + ops.length + '_opciones');   // WhatsApp: de 2 a 12\n    if (new Set(ops.map(o => o.toLowerCase())).size !== ops.length) return mal('encuesta_opciones_repetidas');\n    if (q.length > 255 || ops.some(o => o.length > 100)) return mal('encuesta_muy_larga');\n    if (CORCHETES.test([q].concat(ops).join(' '))) return mal('encuesta_con_corchetes');   // n8n.N3: nada sin completar al grupo\n    const poll = { name: q, values: ops, selectableCount: enc.multi ? ops.length : 1 };\n    const shas = {};   // huella sha256 (base64) → texto: así se traduce un voto que llega como huella\n    if (sha) for (const o of ops) { try { shas[sha(o)] = o; } catch (e) { /* sin huellas: el voto se traduce después */ } }\n    return { es_encuesta: true, encuesta_valida: true, motivo_encuesta: '', poll, shas: JSON.stringify(shas) };\n  }\nlet sha = null;\ntry { const c = require('crypto'); sha = (t) => c.createHash('sha256').update(t).digest('base64'); } catch (e) { sha = null; }\nconst e = $('Entrada').first().json;\nreturn [{ json: Object.assign({}, $json, validarEncuesta(e.encuesta, sha)) }];"
+      },
+      "id": "ba72eb4f-0d92-4098-bbdf-813b0b6c9bbd"
+    },
+    {
+      "name": "¿Hay texto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        914,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t1",
+              "leftValue": "={{ $json.tiene_texto }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5ad43fa9-546c-43bf-8539-00971d9537d0"
+    },
+    {
+      "name": "¿Es encuesta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1204,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "q1",
+              "leftValue": "={{ $('Validar encuesta').first().json.es_encuesta }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7f9d55a5-69ee-447c-a0f8-77e45f4f32c7"
+    },
+    {
+      "name": "Enviar encuesta (Evolution)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        60
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "M9rTWcIvJaTWnrt2",
+          "name": "Evolution API · Hostinger"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.evolution_url }}/message/sendPoll/{{ $('Config').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ number: $('Preparar envío').first().json.grupo }, $('Validar encuesta').first().json.poll)) }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "id": "8fef7b4e-85bb-4778-a9c0-34b9255f35f8"
+    },
+    {
+      "name": "Guardar encuesta",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1644,
+        60
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "e15_encuestas"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "encuesta_id": "={{ $('Enviar encuesta (Evolution)').first().json.key.id }}",
+            "plan_id": "={{ $('Entrada').first().json.plan_id || '' }}",
+            "grupo_wa": "={{ $('Preparar envío').first().json.grupo }}",
+            "paso": "={{ $('Entrada').first().json.paso || '' }}",
+            "pregunta": "={{ $('Validar encuesta').first().json.poll.name }}",
+            "opciones": "={{ JSON.stringify($('Validar encuesta').first().json.poll.values) }}",
+            "shas": "={{ $('Validar encuesta').first().json.shas }}",
+            "multi": "={{ $('Validar encuesta').first().json.poll.selectableCount > 1 ? 'si' : '' }}",
+            "t_envio": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "420d0456-940a-4320-a423-7af1397e728f"
     }
   ],
   "connections": {
@@ -928,25 +1085,7 @@
       "main": [
         [
           {
-            "node": "¿Envíos activos?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "¿Hay grupo y texto?": {
-      "main": [
-        [
-          {
-            "node": "Enviar al grupo (Evolution)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Avisar: sin grupo o texto",
+            "node": "Validar encuesta",
             "type": "main",
             "index": 0
           }
@@ -957,7 +1096,7 @@
       "main": [
         [
           {
-            "node": "¿Registrar evento?",
+            "node": "¿Es encuesta?",
             "type": "main",
             "index": 0
           }
@@ -1062,7 +1201,7 @@
       "main": [
         [
           {
-            "node": "¿Hay grupo y texto?",
+            "node": "¿Hay grupo y mensaje?",
             "type": "main",
             "index": 0
           }
@@ -1081,6 +1220,100 @@
         [
           {
             "node": "Resultado: pausado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar encuesta": {
+      "main": [
+        [
+          {
+            "node": "¿Envíos activos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay grupo y mensaje?": {
+      "main": [
+        [
+          {
+            "node": "¿Hay texto?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: sin grupo o texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay texto?": {
+      "main": [
+        [
+          {
+            "node": "Enviar al grupo (Evolution)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Es encuesta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es encuesta?": {
+      "main": [
+        [
+          {
+            "node": "Enviar encuesta (Evolution)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Registrar evento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar encuesta (Evolution)": {
+      "main": [
+        [
+          {
+            "node": "Guardar encuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: envío fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar encuesta": {
+      "main": [
+        [
+          {
+            "node": "¿Registrar evento?",
             "type": "main",
             "index": 0
           }

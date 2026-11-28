@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · entrada del motor (v0.4, 28/11/2026: la bienvenida solo sale cuando entra el número de Sintonía; sacar o promover a alguien se registra y nada más)
+// Sintonía · E1.5 · entrada del motor (v0.5, 28/11/2026: votos de la encuesta nativa, también en encuestas que manda Sintonía; v0.4: la bienvenida solo sale cuando entra el número)
 // Clasifica lo que Evolution API manda al webhook de n8n y devuelve SOLO lo mínimo.
 // Se pega completo en el nodo Code «Clasificar» de E15-00 y se prueba con `node n8n/motor/prueba-entrada.js`.
 // No devuelve el texto, el nombre (pushName) ni la apikey que Evolution incluye en el cuerpo.
@@ -47,15 +47,53 @@ const ENTRADA = (() => {
     try { return Buffer.from(Object.values(v)).toString('base64'); } catch (e) { return ''; }
   }
 
-  function votoEncuesta(d) {
-    // La forma exacta del voto descifrado en Evolution 2.3.8 está por verificar (V1). Se prueban candidatos conocidos.
+  // v0.5 · votos de la encuesta nativa. Formas posibles (por verificar con la sonda, V1):
+  //  a) Baileys `messages.update`: data.pollUpdates = [{ pollUpdateMessageKey, vote: { selectedOptions } }]
+  //  b) Evolution: message.pollUpdateMessage.vote.selectedOptions (texto de la opción o huella sha256)
+  //  c) agregado: [{ name, voters: [...] }] (getAggregateVotesInPollMessage) → solo conteos, nunca quién
+  // selectedOptions puede traer el texto de la opción o su huella (bytes o base64). Las huellas se traducen con
+  // cfg.opcionPorSha (sha base64 → texto), que arma n8n con las opciones que mandó; si no hay mapa, se devuelven tal cual.
+  const ES_HUELLA = /^[A-Za-z0-9+/]{43}=$/;   // sha256 en base64
+  function aTexto(x) {
+    if (x == null) return '';
+    if (typeof x === 'string') return x;
+    if (typeof x === 'object' && typeof x.name === 'string') return x.name;
+    try { return Buffer.from(x.data || Object.values(x)).toString('base64'); } catch (e) { return ''; }
+  }
+  // Seudónimo de quien vota: sha256(sal + autor), 12 caracteres. La sal vive solo en Config de n8n, nunca en el repo.
+  // Sin sal no se calcula (queda vacío): así nunca se guarda una huella del número que se pueda revertir.
+  function seudonimo(autor, sal) {
+    if (!autor || !sal) return '';
+    try { return require('crypto').createHash('sha256').update(String(sal) + '|' + String(autor).split('@')[0].split(':')[0]).digest('hex').slice(0, 12); }
+    catch (e) { return ''; }
+  }
+  function votoEncuesta(d, cfg = {}) {
     const msg = d.message || {};
-    const cands = [d.pollUpdates, msg.pollUpdateMessage && msg.pollUpdateMessage.vote, d.votes, d.pollVote];
+    const pu = msg.pollUpdateMessage || {};
+    // id del mensaje de la encuesta (no es dato personal): amarra el voto con la encuesta que guardó SW · Enviar
+    const encuesta_id = String((pu.pollCreationMessageKey && pu.pollCreationMessageKey.id) || (d.key && d.key.id) || d.keyId || '');
+    // c) agregado: conteos por opción (Evolution 2.3.8 lo manda junto con el voto, en data.pollUpdates)
+    const agg = [d.pollUpdates, d.votes, d.pollVotes].find(c => Array.isArray(c) && c.length && c[0] && Array.isArray(c[0].voters));
+    const conteos = agg ? agg.map(o => ({ opcion: String(o.name || ''), n: o.voters.length })) : null;
+    const n_votantes = agg ? new Set(agg.flatMap(o => o.voters.map(v => String(v && (v.id || v) || '')))).size : null;   // solo el número, nunca quién
+    const extra = conteos ? { conteos, n_votantes } : {};
+    // a) y b): la selección actual de quien votó (forma real 28/11: message.pollUpdateMessage.vote.selectedOptions, con el texto)
+    const cands = [
+      pu.vote,
+      Array.isArray(d.pollUpdates) && d.pollUpdates.length && d.pollUpdates[d.pollUpdates.length - 1].vote,
+      Array.isArray(d.pollUpdates) && d.pollUpdates.length && !agg && d.pollUpdates[d.pollUpdates.length - 1],
+      d.vote, d.pollVote];
     for (const c of cands) {
-      const sel = c && (c.selectedOptions || (Array.isArray(c) && c[0] && c[0].selectedOptions) || c.selectedOptionNames);
-      if (Array.isArray(sel)) return { descifrado: true, n_opciones: sel.length, opciones: sel.map(String) };
+      const sel = c && (c.selectedOptions || c.selectedOptionNames);
+      if (!Array.isArray(sel)) continue;
+      const crudo = sel.map(aTexto).filter(Boolean);
+      const mapa = cfg.opcionPorSha || {};
+      const opciones = crudo.map(o => (ES_HUELLA.test(o) && mapa[o]) || o);
+      const sin_traducir = opciones.filter(o => ES_HUELLA.test(o)).length;
+      return Object.assign({ descifrado: true, agregado: false, encuesta_id, n_opciones: opciones.length, opciones, sin_traducir }, extra);
     }
-    return { descifrado: false };
+    if (conteos) return Object.assign({ descifrado: true, agregado: true, encuesta_id }, extra);
+    return { descifrado: false, encuesta_id };
   }
 
   // Código del grupo de la consola (g_ + 10 hex) en la descripción del grupo de WhatsApp. Solo se toma el código, nunca la descripción.
@@ -69,8 +107,8 @@ const ENTRADA = (() => {
     const base = {
       v: 1,
       evento_evolution: String(b.event || ''),
-      id_mensaje: String(key.id || ''),
-      grupo: String(key.remoteJid || ''),
+      id_mensaje: String(key.id || d.keyId || d.messageId || ''),
+      grupo: String(key.remoteJid || d.remoteJid || ''),
       autor: String(key.participant || d.participant || ''),   // solo en memoria, para resolver el pid; nunca se guarda
       hora: d.messageTimestamp ? new Date(Number(d.messageTimestamp) * 1000).toISOString() : '',
       tipo_whatsapp: String(d.messageType || ''),
@@ -100,16 +138,21 @@ const ENTRADA = (() => {
         motivo: String(g.action || ''), codigo_grupo: codigoGrupo(g.desc || g.description || '') });
     }
     if (!/^messages\.(upsert|update)$/.test(ev)) return fin({ accion: 'ignorar', motivo: 'evento_no_mensaje' });
-    if (key.fromMe) return fin({ accion: 'ignorar', motivo: 'propio' });
+    const msg = d.message || {};
+    const tipo = base.tipo_whatsapp || Object.keys(msg)[0] || '';
+    const esVoto = /poll(Update|Vote)/i.test(tipo) || d.pollUpdates || msg.pollUpdateMessage || d.votes || d.pollVote;
+    // v0.5: un voto en una encuesta que mandó Sintonía llega amarrado al mensaje original (fromMe), así que se mira antes del filtro «propio»
+    if ((key.fromMe || d.fromMe === true) && !(esVoto && ev === 'messages.update')) return fin({ accion: 'ignorar', motivo: 'propio' });
     if (!base.grupo.endsWith('@g.us')) return fin({ accion: 'ignorar', motivo: 'no_es_grupo' });
     if (!grupos.includes(base.grupo)) return fin({ accion: 'ignorar', motivo: 'grupo_no_permitido' });
 
-    const msg = d.message || {};
-    const tipo = base.tipo_whatsapp || Object.keys(msg)[0] || '';
-
-    if (/poll(Update|Vote)/i.test(tipo) || d.pollUpdates || msg.pollUpdateMessage) {
-      const v = votoEncuesta(d);
-      return fin(v.descifrado ? { accion: 'voto_encuesta', tipo: 'voto', ...v } : { accion: 'escalar', tipo: 'voto', motivo: 'voto_sin_descifrar' });
+    if (esVoto) {
+      const v = votoEncuesta(d, cfg);
+      if (v.descifrado && !v.agregado) v.votante = seudonimo(base.autor, cfg.sal);   // para reemplazar el voto anterior de la misma persona
+      return fin(v.descifrado ? { accion: 'voto_encuesta', tipo: 'voto', ...v } : { accion: 'escalar', tipo: 'voto', motivo: 'voto_sin_descifrar', encuesta_id: v.encuesta_id });
+    }
+    if (/pollCreation/i.test(tipo) || Object.keys(msg).some(k => /^pollCreationMessage/.test(k))) {
+      return fin({ accion: 'registrar', tipo: 'encuesta', motivo: 'encuesta_de_participante' });   // alguien del grupo creó su propia encuesta: se anota, no se escala
     }
     if (ev === 'messages.update') return fin({ accion: 'ignorar', motivo: 'actualizacion' });
     if (/sticker/i.test(tipo)) {
@@ -137,7 +180,8 @@ const ENTRADA = (() => {
     const p = '🧪 Prueba · ';
     if (!r || r.accion === 'ignorar' || r.accion === 'grupo' || r.tipo === 'participantes') return '';
     if (r.accion === 'voto') return p + (r.veto ? 'entendí: ninguna opción te sirve.' : r.opcion === -1 ? 'entendí: te sirve cualquiera.' : 'entendí: voto por la opción ' + (r.opcion + 1) + '.');
-    if (r.accion === 'voto_encuesta') return p + 'llegó tu voto de la encuesta.';
+    if (r.accion === 'voto_encuesta') return p + (r.agregado ? 'llegaron los votos de la encuesta.' : r.n_opciones ? 'llegó tu voto de la encuesta (' + r.n_opciones + (r.n_opciones === 1 ? ' opción' : ' opciones') + ').' : 'quitaste tu voto de la encuesta.');
+    if (r.tipo === 'encuesta') return p + 'vi la encuesta y la anoté.';
     if (r.accion === 'evento') return p + 'entendí: ' + (EVENTOS[r.evento] || 'un evento') + '.';
     if (r.accion === 'registrar') return p + (ESCALAR[r.motivo] || 'lo anoté') + '.';
     return p + (ESCALAR[r.motivo] || 'esto pasaría a una persona del equipo') + '.';
@@ -155,6 +199,6 @@ const ENTRADA = (() => {
     return '';
   }
 
-  return { clasificar, interpretarTexto, forma, eco, aviso, codigoGrupo };
+  return { clasificar, interpretarTexto, forma, eco, aviso, codigoGrupo, votoEncuesta, seudonimo };
 })();
 if (typeof module !== 'undefined') module.exports = ENTRADA;

@@ -223,7 +223,7 @@ Lo que E1 cambió **en el backend** ya aplica a E1.5, porque los dos pasan por A
 ### 8.3 Snippets y V1
 
 - **Snippets (26/11):** `n8n/snippets/sintonia-e1.js` trae la lógica y los textos de la consola 2.16.0 para los nodos Code (N2, N3, N12–N15, N17, N18, N20). Probado contra la consola en 753 casos ficticios (verificación técnica, n = 0). Uso en `snippets/README.md`.
-- **V1 · votos de la encuesta nativa:** el CHANGELOG de Evolution dice que la 2.3.7 (5 dic 2025) agregó el descifrado de votos de encuestas, así que la 2.3.8 debería traerlo. Para descifrar un voto hace falta **el mensaje original de la encuesta** guardado en el conector (así funciona Baileys, la librería de Evolution). Eso choca con «apagar el guardado de historial» del pendiente 11: hay que guardar al menos los mensajes que manda Sintonía, con retención corta. **Por verificar con el número de prueba:** mandar una encuesta, votar y mirar qué llega al webhook.
+- **V1 · votos de la encuesta nativa:** el CHANGELOG de Evolution dice que la 2.3.7 (5 dic 2025) agregó el descifrado de votos de encuestas, así que la 2.3.8 debería traerlo. Para descifrar un voto hace falta **el mensaje original de la encuesta** guardado en el conector (así funciona Baileys, la librería de Evolution). Eso choca con «apagar el guardado de historial» del pendiente 11: hay que guardar al menos los mensajes que manda Sintonía, con retención corta. **Por verificar con el número de prueba:** mandar una encuesta, votar y mirar qué llega al webhook. **Verificado el 28/11 (n = 1):** Evolution 2.3.8 descifra los votos de las encuestas que manda el motor; llegan como `messages.upsert` con la selección en texto y el conteo total (`PRUEBA-E2E.md` §0.2).
 
 ### 8.4 Orden sugerido (superado: ver §9)
 

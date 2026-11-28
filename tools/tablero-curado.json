@@ -197,7 +197,7 @@
     },
     "44": {
       "frente": "motor",
-      "nota": "prueba.P1 en el grupo nuevo (28/11): Kathe escribe desde su teléfono; faltan comprobación, bienvenida y pasos 13–18",
+      "nota": "prueba.P1 (28/11): pasos 1–20 hechos salvo el 14 (la encuesta que crea alguien del grupo no dejó fila; las del motor sí llegan)",
       "nivel": "adyacente"
     },
     "45": {
@@ -226,6 +226,18 @@
       "estado": "espera",
       "nota": "Quitar el formulario temporal de W1 al abrir el backend",
       "nivel": "adyacente"
+    },
+    "50": {
+      "frente": "motor",
+      "estado": "espera",
+      "nota": "Recordatorio de aceptación: decidir d-acep.1–5; en E1.5 después del congelamiento",
+      "nivel": "adyacente"
+    },
+    "51": {
+      "frente": "motor",
+      "estado": "espera",
+      "nota": "Migración al número de Sintonía al cerrar E1 (n8n/PROTOCOLO-migracion-numero.md); decidir migracion.m1–m4",
+      "nivel": "cimientos"
     }
   },
   "hitos": [

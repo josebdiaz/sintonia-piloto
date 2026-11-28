@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: encuestas nativas de WhatsApp y protocolo de migración del número
+- Con aprobación de Néstor (28/11), `SW · Enviar` manda encuestas nativas (`sendPoll`) además de texto: valida de 2 a 12 opciones, sin repetidas ni corchetes, y guarda cada encuesta con las huellas de sus opciones en la tabla nueva `e15_encuestas`. Lógica en `n8n/motor/encuesta-enviar.js` v0.1 (`prueba-encuesta.js` ✓, con las encuestas de la consola 2.16.0). Publicado en n8n.
+- `n8n/motor/entrada.js` v0.5: lee el voto ya descifrado que manda Evolution 2.3.8 (la selección de quien vota, con un seudónimo de 12 caracteres cuya sal vive solo en n8n, y el conteo de toda la encuesta, sin quién). 65 casos ✓, publicado en n8n con el mismo sha-256 que el repo.
+- Prueba en el grupo del equipo (n = 1, Kathe): la encuesta del motor salió y quedó en `e15_encuestas`; sus 4 cambios de voto (A → A y B → B → ninguno) llegaron en orden. La encuesta que creó Kathe en el paso 14 de `prueba.P1` no dejó fila: por revisar.
+- `n8n/PROTOCOLO-migracion-numero.md` v0.1: cómo pasar el motor al número de Sintonía al cerrar E1 (decisiones `migracion.m1–m4`, preparar, migrar, 10 pruebas, devolverse y cerrar). Pendiente 51.
+
 ### 2026-11-28 · Motor E1.5: la bienvenida ya no sale al sacar a alguien del grupo
 - Sacar a una persona del grupo del equipo disparaba la bienvenida. `n8n/motor/entrada.js` v0.4: solo dispara cuando entra el número de Sintonía (lo busca en `participantsData`, la forma real de Evolution 2.3.8); lo demás se registra sin eco. 49 casos ✓, publicado en n8n y verificado con WhatsApp real (n = 1) → `n8n/PRUEBA-E2E.md` §0.2.
 - `docs/prueba-entrada.html`: el paso 20 ahora espera que no llegue nada (pendiente 44).

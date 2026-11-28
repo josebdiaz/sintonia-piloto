@@ -15,6 +15,7 @@ const cfg = {
   grupos: String(c.grupos_permitidos || '').split(',').map(s => s.trim()).filter(Boolean),
   sonda: String(c.sonda) === 'true',
   sticker_entrante: c.sticker_entrante,
+  sal: String(c.sal_votante || '').startsWith('PEGAR_') ? '' : String(c.sal_votante || ''),   // v0.5: seudónimo de quien vota
 };
 const eco = String(c.eco) === 'true';   // respuesta de prueba en el grupo del equipo; en el piloto real va en false
 return $('Evolution (entrada)').all().map(i => {
@@ -37,7 +38,8 @@ nodos = [
      {"id": "c1", "name": "grupos_permitidos", "value": "PEGAR_JID_DEL_GRUPO_DE_PRUEBA", "type": "string"},
      {"id": "c2", "name": "sonda", "value": "true", "type": "string"},
      {"id": "c3", "name": "sticker_entrante", "value": "escalar", "type": "string"},
-     {"id": "c4", "name": "eco", "value": "true", "type": "string"}]}, "options": {}}},
+     {"id": "c4", "name": "eco", "value": "true", "type": "string"},
+     {"id": "c5", "name": "sal_votante", "value": "PEGAR_SAL_EN_N8N", "type": "string"}]}, "options": {}}},
   {"id": nid('code'), "name": "Clasificar (entrada.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [440, 200],
    "parameters": {"jsCode": js + pie}},
   {"id": nid('if'), "name": "¿Se atiende?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [660, 200],
@@ -52,7 +54,10 @@ nodos = [
         "tipo": "={{ $json.tipo || '' }}", "motivo": "={{ $json.motivo || '' }}", "evento": "={{ $json.evento || '' }}",
         "opcion": "={{ $json.opcion ?? '' }}", "sticker": "={{ $json.sticker || '' }}", "sticker_sha": "={{ $json.sticker_sha || '' }}",
         "tipo_whatsapp": "={{ $json.tipo_whatsapp }}", "forma": "={{ $json.forma ? JSON.stringify($json.forma) : '' }}",
-        "veto": "={{ $json.veto ? 'si' : '' }}"},
+        "veto": "={{ $json.veto ? 'si' : '' }}",
+        "encuesta_id": "={{ $json.encuesta_id || '' }}", "votante": "={{ $json.votante || '' }}",
+        "opciones": "={{ $json.opciones ? JSON.stringify($json.opciones) : '' }}",
+        "conteos": "={{ $json.conteos ? JSON.stringify($json.conteos) : '' }}", "n_votantes": "={{ $json.n_votantes ?? '' }}"},
        "matchingColumns": [], "schema": []}, "options": {}},
    "onError": "continueRegularOutput"},
   {"id": nid('eco_if'), "name": "¿Responder (prueba)?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [880, 380],

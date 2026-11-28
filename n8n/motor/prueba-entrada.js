@@ -8,6 +8,11 @@ const msg = (message, extra = {}) => ({ body: { event: 'messages.upsert', apikey
   key: { remoteJid: G, fromMe: false, id: 'ABC', participant: P }, pushName: 'Nombre Ficticio', messageTimestamp: 1764280800,
   messageType: Object.keys(message)[0], message }, extra) } });
 const txt = (t) => msg({ conversation: t });
+const upd = (data, grupo = G) => ({ body: { event: 'messages.update', apikey: 'NO-DEBE-SALIR', data: Object.assign({
+  key: { remoteJid: grupo, fromMe: true, id: 'ENC1' }, participant: P, pushName: 'Nombre Ficticio' }, data) } });
+const SHA_A_BYTES = [...require('crypto').createHash('sha256').update('A').digest()];
+const SHA_A = Buffer.from(SHA_A_BYTES).toString('base64');
+
 const casos = [
   ['voto 2', txt('2'), { accion: 'voto', opcion: 1, veto: false }],
   ['«la 3»', txt('La 3'), { accion: 'voto', opcion: 2 }],
@@ -32,6 +37,21 @@ const casos = [
   ['otro grupo', msg({ conversation: '2' }, { key: { remoteJid: OTRO, fromMe: false, id: 'X' } }), { accion: 'ignorar', motivo: 'grupo_no_permitido' }],
   ['otro evento', { body: { event: 'connection.update', data: {} } }, { accion: 'ignorar', motivo: 'evento_no_mensaje' }],
   ['MESSAGES_UPSERT en mayúsculas', { body: Object.assign(txt('1').body, { event: 'MESSAGES_UPSERT' }) }, { accion: 'voto', opcion: 0 }],
+  // v0.5 · encuesta nativa (formas candidatas; la real se confirma con la sonda, V1)
+  ['voto en encuesta de Sintonía (update, fromMe)', upd({ pollUpdates: [{ pollUpdateMessageKey: { id: 'V1' }, vote: { selectedOptions: ['A'] } }] }), { accion: 'voto_encuesta', n_opciones: 1, opciones: ['A'], encuesta_id: 'ENC1', agregado: false }],
+  ['voto con huella traducida', upd({ pollUpdates: [{ vote: { selectedOptions: [SHA_A] } }] }), { accion: 'voto_encuesta', opciones: ['A'], sin_traducir: 0 }, { opcionPorSha: { [SHA_A]: 'A' } }],
+  ['voto con huella sin mapa', upd({ pollUpdates: [{ vote: { selectedOptions: [{ data: SHA_A_BYTES }] } }] }), { accion: 'voto_encuesta', opciones: [SHA_A], sin_traducir: 1 }],
+  ['voto quitado (selección vacía)', upd({ pollUpdates: [{ vote: { selectedOptions: [] } }] }), { accion: 'voto_encuesta', n_opciones: 0 }],
+  ['votos agregados (solo conteos)', upd({ pollUpdates: [{ name: 'A', voters: ['x', 'y'] }, { name: 'B', voters: [] }] }), { accion: 'voto_encuesta', agregado: true, conteos: [{ opcion: 'A', n: 2 }, { opcion: 'B', n: 0 }] }],
+  ['voto Evolution en upsert', msg({ pollUpdateMessage: { pollCreationMessageKey: { id: 'ENC2' }, vote: { selectedOptions: ['B'] } } }), { accion: 'voto_encuesta', opciones: ['B'], encuesta_id: 'ENC2' }],
+  ['voto cifrado guarda la encuesta', msg({ pollUpdateMessage: { pollCreationMessageKey: { id: 'ENC3' }, vote: { encPayload: 'x' } } }), { accion: 'escalar', motivo: 'voto_sin_descifrar', encuesta_id: 'ENC3' }],
+  ['encuesta creada por alguien del grupo', msg({ pollCreationMessageV3: { name: 'Prueba', options: [{ optionName: 'A' }] } }), { accion: 'registrar', tipo: 'encuesta', motivo: 'encuesta_de_participante' }],
+  ['voto propio en upsert se ignora', msg({ pollUpdateMessage: { vote: { selectedOptions: ['A'] } } }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), { accion: 'ignorar', motivo: 'propio' }],
+  ['estado de un mensaje propio (update plano)', { body: { event: 'messages.update', data: { keyId: 'K', remoteJid: G, fromMe: true, status: 'READ' } } }, { accion: 'ignorar', motivo: 'propio' }],
+  // forma real de Evolution 2.3.8 (28/11, grupo del equipo): upsert con la selección descifrada y el conteo de todos
+  ['voto real 2.3.8 (selección + conteo)', msg({ pollUpdateMessage: { metadata: {}, pollCreationMessageKey: { fromMe: true, id: 'ENC9', remoteJid: G }, vote: { encIv: { 0: 1 }, encPayload: { 0: 1 }, selectedOptions: ['Opción A', 'Opción B'] } } }, { pollUpdates: [{ name: 'Opción A', voters: ['x'] }, { name: 'Opción B', voters: ['x'] }, { name: 'Opción C', voters: [] }] }), { accion: 'voto_encuesta', agregado: false, encuesta_id: 'ENC9', n_opciones: 2, opciones: ['Opción A', 'Opción B'], n_votantes: 1, conteos: [{ opcion: 'Opción A', n: 1 }, { opcion: 'Opción B', n: 1 }, { opcion: 'Opción C', n: 0 }] }],
+  ['voto real 2.3.8 quitado', msg({ pollUpdateMessage: { pollCreationMessageKey: { id: 'ENC9' }, vote: { selectedOptions: [] } } }, { pollUpdates: [{ name: 'Opción A', voters: [] }, { name: 'Opción B', voters: [] }] }), { accion: 'voto_encuesta', n_opciones: 0, n_votantes: 0 }],
+  ['voto de otro grupo', upd({ pollUpdates: [{ vote: { selectedOptions: ['A'] } }] }, OTRO), { accion: 'ignorar', motivo: 'grupo_no_permitido' }],
 ];
 let fallas = 0;
 for (const [nombre, entrada, esperado, c] of casos) {
@@ -88,6 +108,13 @@ for (const [m, esp] of gcasos) {
   const malos = Object.entries(esp).filter(([k, v]) => JSON.stringify(r[k]) !== JSON.stringify(v));
   if (malos.length || /texto libre|NO-DEBE-SALIR/.test(s) || E.eco(r) || E.aviso(r)) { fallas++; console.log('✗ grupo', JSON.stringify(malos), s); }
 }
-const extra = ecos.length + 1 + avisos.length + gcasos.length;
+// Seudónimo de quien vota: vacío sin sal; con sal, 12 hex que no contienen el número
+const sv = E.clasificar(upd({ pollUpdates: [{ vote: { selectedOptions: ['A'] } }] }), Object.assign({ sal: 'sal-ficticia' }, cfg));
+if (E.seudonimo(P, '') !== '' || !/^[0-9a-f]{12}$/.test(sv.votante || '') || (sv.votante || '').includes('000000') || E.seudonimo(P, 's1') === E.seudonimo(P, 's2')) { fallas++; console.log('✗ seudónimo', sv.votante); }
+if (E.clasificar(upd({ pollUpdates: [{ vote: { selectedOptions: ['A'] } }] }), cfg).votante !== '') { fallas++; console.log('✗ seudónimo sin sal'); }
+// Eco de encuesta: sin nombres de opciones ni de personas
+const ev = E.eco(E.clasificar(upd({ pollUpdates: [{ vote: { selectedOptions: ['Opción secreta'] } }] }), cfg));
+if (!ev.includes('1 opción') || ev.includes('secreta')) { fallas++; console.log('✗ eco encuesta', ev); }
+const extra = ecos.length + 1 + avisos.length + gcasos.length + 3;
 console.log(fallas ? `✗ ${fallas} de ${casos.length + 1 + extra} casos fallan` : `✓ ${casos.length + 1 + extra} casos de entrada (ficticios, n = 0)`);
 process.exit(fallas ? 1 : 0);

@@ -2,6 +2,13 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 · Encuesta nativa: envío y lectura de votos
+
+- [`motor/encuesta-enviar.js`](motor/encuesta-enviar.js) v0.1: rama de encuesta de `SW · Enviar` (entrada `encuesta` = `{ q, ops, multi }`, nodo «Validar encuesta», `/message/sendPoll`, «Guardar encuesta» en `e15_encuestas`). Si llegan texto y encuesta, sale primero el texto. Se aplicó con `transformar()` a [`flujos/sw-enviar-mensaje.json`](flujos/sw-enviar-mensaje.json) y al flujo publicado (en n8n quedó en los grupos de nodos «Resolver grupo destino» y «Publicar en el grupo»). Prueba: [`motor/prueba-encuesta.js`](motor/prueba-encuesta.js).
+- [`motor/entrada.js`](motor/entrada.js) v0.5: forma real de Evolution 2.3.8 (28/11): `messages.upsert` con `message.pollUpdateMessage.vote.selectedOptions` (texto de las opciones) y `data.pollUpdates` = `[{ name, voters }]`. Devuelve `opciones`, `n_opciones`, `votante` (seudónimo con `sal_votante` de Config), `conteos` y `n_votantes`; un voto en `messages.update` amarrado a una encuesta propia ya no se descarta como «propio». La encuesta que crea alguien del grupo se registra sin escalar. 65 casos ✓.
+- En n8n: tabla `e15_encuestas`; columnas `encuesta_id`, `votante`, `opciones`, `conteos` y `n_votantes` en `e15_entrada`; `sal_votante` en Config de E15-00 (solo ahí); flujo «Prueba · encuesta nativa» (manual, inactivo; no se exporta porque lleva el grupo).
+- [`PROTOCOLO-migracion-numero.md`](PROTOCOLO-migracion-numero.md) v0.1.
+
 ## 28 nov 2026 · Entrada v0.4: la bienvenida solo sale cuando entra el número
 
 - [`motor/entrada.js`](motor/entrada.js): en el grupo del equipo, sacar a una persona disparó la bienvenida. Ahora un evento de participantes solo va a la bienvenida si `action` es `add` y entre quienes entran está el número de la instancia (`sender` de Evolution; busca el número en `participants` y `participantsData`). Sacar, promover, degradar o agregar a otra persona se registra (`registrar`, tipo `participantes`) sin eco ni aviso.
