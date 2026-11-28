@@ -23,7 +23,7 @@ const OPS = [
 
 const PLAN_VOTANDO = { ok: true, plan_id: 'p_001', grupo_id: 'g_0a1b2c3d4e', estado: 'votando', ronda: 1, n_invitados: 4, opciones: OPS };
 const ENC_PLAN = [{ encuesta_id: 'enc_1', plan_id: 'p_001', paso: '/encuesta', t_envio: '2026-12-01T15:00:00.000Z',
-  opciones: JSON.stringify(['Café y caminata en San', 'Tapas en Granada', 'Helado en el Peñón', 'Cualquiera me sirve', 'Ninguna me sirve']) }];
+  opciones: JSON.stringify(['Café y caminata en San Antonio', 'Tapas en Granada', 'Helado en el Peñón', 'Cualquiera me sirve', 'Ninguna me sirve']) }];
 const ENC_DIA = [{ encuesta_id: 'enc_dia_1', plan_id: 'p_001', paso: '/dia', t_envio: '2026-12-01T14:59:50.000Z',
   opciones: JSON.stringify(['Sáb 5 dic', 'Dom 6 dic']) }];
 
@@ -44,8 +44,8 @@ caso('2. Ganadora única cuando votaron todos: arma cerrar_plan con decision com
   const entradas = [
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
     // v1 cambia su voto de Tapas a Café
-    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
-    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:07:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Café y caminata en San Antonio']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:07:00Z', opciones: JSON.stringify(['Café y caminata en San Antonio']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v3', hora: '2026-12-01T15:08:00Z', opciones: JSON.stringify(['Cualquiera me sirve']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v4', hora: '2026-12-01T15:09:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
   ];
@@ -67,7 +67,7 @@ caso('2. Ganadora única cuando votaron todos: arma cerrar_plan con decision com
 
 caso('3. Empate en ronda 1 → /empate con encuesta nativa solo con las empatadas', () => {
   const entradas = [
-    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Café y caminata en San Antonio']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v3', hora: '2026-12-01T15:07:00Z', opciones: JSON.stringify(['Cualquiera me sirve']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v4', hora: '2026-12-01T15:08:00Z', opciones: JSON.stringify(['Cualquiera me sirve']) }
@@ -86,12 +86,12 @@ caso('3. Empate en ronda 1 → /empate con encuesta nativa solo con las empatada
 
 caso('4. Desempate resuelve usando solo la encuesta /empate más reciente', () => {
   const encs = ENC_PLAN.concat([{ encuesta_id: 'enc_emp_1', plan_id: 'p_001', paso: '/empate', t_envio: '2026-12-01T16:00:00.000Z',
-    opciones: JSON.stringify(['Café y caminata en San', 'Tapas en Granada']) }]);
+    opciones: JSON.stringify(['Café y caminata en San Antonio', 'Tapas en Granada']) }]);
   const entradas = [
-    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Café y caminata en San Antonio']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v1', hora: '2026-12-01T16:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v2', hora: '2026-12-01T16:06:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
-    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v3', hora: '2026-12-01T16:07:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v3', hora: '2026-12-01T16:07:00Z', opciones: JSON.stringify(['Café y caminata en San Antonio']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v4', hora: '2026-12-01T16:08:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
   ];
   const r = CIERRE.decidir({
@@ -108,7 +108,7 @@ caso('5. Empate persistente tras /empate escala al revisor (no entra en bucle)',
   const encs = ENC_PLAN.concat([{ encuesta_id: 'enc_emp_1', plan_id: 'p_001', paso: '/empate', t_envio: '2026-12-01T16:00:00.000Z' }]);
   const entradas = [
     { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v1', hora: '2026-12-01T16:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
-    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v2', hora: '2026-12-01T16:06:00Z', opciones: JSON.stringify(['Café y caminata en San']) }
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v2', hora: '2026-12-01T16:06:00Z', opciones: JSON.stringify(['Café y caminata en San Antonio']) }
   ];
   const r = CIERRE.decidir({
     plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: encs, plazo_min: 60,
