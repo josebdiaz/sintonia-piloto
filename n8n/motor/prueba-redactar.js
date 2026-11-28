@@ -66,8 +66,9 @@ const casos = [
       && !JSON.stringify(R.cuerpoRedactor(e, 'usa {{bloque}}').systemInstruction).includes('{{')],
   ['referencia sin valores', () => R.referenciaDe(PL_CONF, CONF), (t) => t === '¡Hay plan! Plan de prueba 🙌\n@@BLOQUE@@\nEn el evento del grupo marquen si van.'],
   ['referencia vacía si una línea no está', () => R.referenciaDe(PL_CONF, ['Dónde: Otro sitio']), (t) => t === ''],
-  ['el Revisor sí ve el bloque y no la entrada del Redactor', () => { const e = R.preparar(msg('/confirmado'), CFG); R.trasRedactor(e, BUENO); return e; },
-    (e) => { const s = JSON.stringify(R.cuerpoRevisor(e, 'reglas')); return s.includes(CONF[0]) && !s.includes('referencia') && !s.includes('P-PRUEBA'); }],
+  ['el Revisor sí ve el bloque y la plantilla de E1, no la entrada del Redactor', () => { const e = R.preparar(msg('/confirmado'), CFG); R.trasRedactor(e, BUENO); return e; },
+    (e) => { const c = R.cuerpoRevisor(e, 'reglas'); const u = JSON.parse(c.contents[0].parts[0].text); const s = JSON.stringify(c);
+      return s.includes(CONF[0]) && u.referencia_e1 === e.plantilla && !('referencia' in u) && !s.includes(R.MARCADOR) && !s.includes('P-PRUEBA'); }],
   ['la fila no guarda texto', () => correr(msg('/confirmado'), BUENO, OK),
     (r) => !JSON.stringify(r.fila).includes('Café Ficticio') && !JSON.stringify(r.fila).includes('Hay plan')],
   ['persona: marca tu', () => correr(msg('/en_casa', { a_quien: 'persona', bloque: { lineas: [] }, plantilla: '¿Ya en casa? Con un «ya en casa» basta.' }),

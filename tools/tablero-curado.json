@@ -197,12 +197,12 @@
     },
     "44": {
       "frente": "motor",
-      "nota": "prueba.P1 (28/11): pasos 1–20 hechos salvo el 14 (la encuesta que crea alguien del grupo no dejó fila; las del motor sí llegan)",
+      "nota": "prueba.P1 (28/11): pasos 1–20 hechos salvo el 14; diagnóstico: Evolution la descartó antes del webhook, José revisa los registros",
       "nivel": "adyacente"
     },
     "45": {
       "frente": "motor",
-      "nota": "SW · Redactar en n8n con Gemini (28/11); faltan tope de latencia, voz, /confirmado y el banco completo",
+      "nota": "redactar.js v0.2 y banco de 260 casos en el repo (28/11); faltan decidir latencia, voz y /confirmado, pegarlo en n8n y correr el banco",
       "nivel": "transformacional"
     },
     "46": {
@@ -248,7 +248,7 @@
     "53": {
       "frente": "motor",
       "estado": "pendiente",
-      "nota": "Evolution 2.3.8 con Baileys rc.9 (CVE-2026-48063): actualizar o mitigar antes del grupo real de E1.5",
+      "nota": "Sin versión estable con el arreglo (28/11): decidir s1-a–c (recomendado: parche sobre 2.3.8) antes del grupo real de E1.5",
       "nivel": "cimientos"
     }
   },

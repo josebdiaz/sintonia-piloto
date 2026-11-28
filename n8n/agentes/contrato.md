@@ -110,6 +110,7 @@ Otras instrucciones y, de preferencia, **otro modelo** que el Redactor (§5.1 de
   "momento": "confirmar el plan elegido con lugar, hora y salida",
   "texto_final": "¡Hay plan, parche! 🙌\nDónde: …\nCuándo: …\nEn el evento del grupo marquen si van.",
   "bloque": { "lineas": ["Dónde: …", "Cuándo: …", "Salida sugerida: …"] },
+  "referencia_e1": "¡Hay plan! …\nDónde: …\nCuándo: …\nSalida sugerida: …\nEn el evento del grupo marquen si van.",
   "reglas": "<voz.md §1–§3 y la lista de §4.3 de este contrato>"
 }
 ```
@@ -204,5 +205,5 @@ Una fila por mensaje que el motor decide mandar, salga o no. De aquí sale la ta
 - Modelo de cada agente: credencial de Gemini creada el 28/11. Los 2.5 ya no están para claves nuevas; en Config van `gemini-3.8-flash` (Redactor) y `gemini-3.1-pro-preview` (Revisor). Primera corrida en `PLAN-pruebas.md` §3.2.
 - `/confirmado` en un mensaje: en la primera corrida el Revisor lo marcó `dos_ideas` (1 de 3). Pesa a favor de mantener los tres mensajes de E1.
 - `/confirmado` en uno o tres mensajes con agentes (§2.2).
-- Si el Revisor puede ver la `referencia` de E1 para juzgar el tono (hoy no: se le pasa solo `voz.md`).
+- **Hecho el 28/11 (`redactar.js` v0.2, sin red):** el Revisor recibe `referencia_e1`, la plantilla aprobada de E1 con sus datos. Lo que ya dice la plantilla (como el «por qué» de una opción) no cuenta como dato inventado. Sigue sin ver la entrada del Redactor. Falta volver a correr el banco con Gemini.
 - Qué datos de `view=motor` (`n8n.N27`) entran al bloque de W3–W5.

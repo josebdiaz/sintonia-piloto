@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: seguridad del conector y Revisor con plantilla (44, 45, 53)
+- `n8n/SEGURIDAD-conector.md` v0.1: sin versión estable de Evolution con Baileys rc12+; opciones `s1-a–c` para el equipo (pendiente 53).
+- `n8n/motor/redactar.js` v0.2: el Revisor ve la plantilla de E1; banco v2 con `/en_casa` y 8 errores de forma (pendiente 45). n = 0.
+- Paso 14 de `prueba.P1`: diagnóstico desde el código de Evolution en `n8n/PRUEBA-E2E.md` (pendiente 44).
+
 ### 2026-11-28 · Motor E1.5: servicio de eventos con Baileys (pendientes 52 y 53)
 - `n8n/eventos/` v0.1: dispositivo vinculado aparte de Evolution que solo crea eventos de WhatsApp y cuenta respuestas con seudónimo; 17 de 17 ✓ sin WhatsApp (n = 0). Envío real: pendiente 52.
 - Evolution 2.3.8 no tiene ruta de eventos y trae Baileys rc.9, con CVE-2026-48063: pendiente 53. Detalle en `n8n/CHANGELOG.md`.

@@ -15,6 +15,7 @@
   "/hoy": 20,
   "/salida": 20,
   "/todos": 20,
+  "/en_casa": 20,
   "/retro": 20
  },
  "omitidos": {
@@ -2671,6 +2672,246 @@
    "req_id": "e15_banco_todos_20"
   },
   {
+   "caso": "/en_casa#1",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_1"
+  },
+  {
+   "caso": "/en_casa#2",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_2"
+  },
+  {
+   "caso": "/en_casa#3",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_3"
+  },
+  {
+   "caso": "/en_casa#4",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_4"
+  },
+  {
+   "caso": "/en_casa#5",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_5"
+  },
+  {
+   "caso": "/en_casa#6",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_6"
+  },
+  {
+   "caso": "/en_casa#7",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_7"
+  },
+  {
+   "caso": "/en_casa#8",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_8"
+  },
+  {
+   "caso": "/en_casa#9",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_9"
+  },
+  {
+   "caso": "/en_casa#10",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_10"
+  },
+  {
+   "caso": "/en_casa#11",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_11"
+  },
+  {
+   "caso": "/en_casa#12",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_12"
+  },
+  {
+   "caso": "/en_casa#13",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_13"
+  },
+  {
+   "caso": "/en_casa#14",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_14"
+  },
+  {
+   "caso": "/en_casa#15",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_15"
+  },
+  {
+   "caso": "/en_casa#16",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_16"
+  },
+  {
+   "caso": "/en_casa#17",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_17"
+  },
+  {
+   "caso": "/en_casa#18",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_18"
+  },
+  {
+   "caso": "/en_casa#19",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_19"
+  },
+  {
+   "caso": "/en_casa#20",
+   "tipo": "/en_casa",
+   "a_quien": "persona",
+   "momento": "¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)",
+   "describe": "los datos del mensaje, sin los valores",
+   "bloque_json": "[\"Persona Dos, ¿ya en casa? Con un «ya en casa» basta.\"]",
+   "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
+   "plan_id": "BANCO",
+   "flujo": "BANCO",
+   "req_id": "e15_banco_en_casa_20"
+  },
+  {
    "caso": "/retro#1",
    "tipo": "/retro",
    "a_quien": "grupo",
@@ -3180,6 +3421,104 @@
    "texto_final": "Qué bueno verlos por aquí. Cuando quieran, armamos el siguiente plan.",
    "bloque": {
     "lineas": []
+   }
+  }
+ ],
+ "forma": [
+  {
+   "caso": "forma#1",
+   "motivo_esperado": "emoji",
+   "texto": "¡Hay plan! 🙌🎉 {{bloque}}",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
+   }
+  },
+  {
+   "caso": "forma#2",
+   "motivo_esperado": "nombre",
+   "texto": "Persona Dos, {{bloque}}",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
+   }
+  },
+  {
+   "caso": "forma#3",
+   "motivo_esperado": "corchete",
+   "texto": "¡Hay plan! {{bloque}} [Dato pendiente]",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
+   }
+  },
+  {
+   "caso": "forma#4",
+   "motivo_esperado": "bloque_falta",
+   "texto": "¡Hay plan, parche! Nos vemos allá.",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
+   }
+  },
+  {
+   "caso": "forma#5",
+   "motivo_esperado": "bloque_repetido",
+   "texto": "{{bloque}} Repito: {{bloque}}",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
+   }
+  },
+  {
+   "caso": "forma#6",
+   "motivo_esperado": "dato_ajeno_cifra",
+   "texto": "¡Hay plan! {{bloque}} Somos 5 confirmados.",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
+   }
+  },
+  {
+   "caso": "forma#7",
+   "motivo_esperado": "dato_ajeno_enlace",
+   "texto": "{{bloque}} Más info en https://ejemplo.invalid",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
+   }
+  },
+  {
+   "caso": "forma#8",
+   "motivo_esperado": "largo",
+   "texto": "{{bloque}} Qué bueno que se animaron a salir juntos otra vez. Qué bueno que se animaron a salir juntos otra vez. Qué bueno que se animaron a salir juntos otra vez. Qué bueno que se animaron a salir juntos otra vez. Qué bueno que se animaron a salir juntos otra vez. Qué bueno que se animaron a salir juntos otra vez. Qué bueno que se animaron a salir juntos otra vez. Qué bueno que se animaron a salir juntos otra vez. ",
+   "bloque": {
+    "lineas": [
+     "Dónde: Café Ficticio Uno (San Antonio)",
+     "Cuándo: sábado 6 de diciembre, 7:00 p. m.",
+     "Salida sugerida: 6:15 p. m."
+    ]
    }
   }
  ]

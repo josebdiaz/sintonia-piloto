@@ -2,6 +2,13 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 · Seguridad del conector, Revisor con la plantilla de E1 y banco completo
+
+- [`SEGURIDAD-conector.md`](SEGURIDAD-conector.md) v0.1 (pendiente 53): no hay versión estable de Evolution con Baileys rc12+ (la 2.3.8 y las 2.4.0-rc1/rc2 traen rc.9; solo `develop` trae rc13). Evolution atiende `requestPlaceholder` y `onDemandHistSync` escritos por cualquier persona, que es la vía de la falla. El motor no puede filtrar desde n8n (el webhook no trae `requestId`). Tres opciones (`s1-a` a `s1-c`); recomendación: parche de 2 líneas sobre 2.3.8. n = 0.
+- [`motor/redactar.js`](motor/redactar.js) v0.2: el Revisor recibe `referencia_e1` (la plantilla aprobada) para no rechazar como inventado lo que ya dice E1. Prueba: 30 de 30 ✓ sin red. `flujos/sw-redactar.json` regenerado; **falta pegarlo en n8n** (sigue inactivo) y volver a correr el banco con Gemini.
+- [`motor/banco-redactar.js`](motor/banco-redactar.js) v2: `/en_casa` por su versión a una persona (260 entradas, 13 tipos) y 8 errores de forma verificados contra las guardas (8 de 8 atrapados).
+- `PRUEBA-E2E.md` (paso 14 de `prueba.P1`): por el código de Evolution 2.3.8, una encuesta de otra persona sí debería llegar; que no llegue nada apunta a un descarte antes del webhook. Se cierra con los registros del contenedor.
+
 ## 28 nov 2026 · Servicio de eventos con Baileys (prueba, n = 0)
 
 - [`eventos/`](eventos/) v0.1: servicio aparte de Evolution, vinculado al número como un dispositivo más, que **solo** crea eventos de WhatsApp en grupos permitidos (`POST /evento`) y cuenta las respuestas (voy, no voy, tal vez) con seudónimo, sin nombres. Clave, lista de grupos (R2), freno de corchetes (`n8n.N3`), un evento por grupo cada 10 s (R6) y `PAUSA=1` (R7). Pruebas: [`eventos/prueba.js`](eventos/prueba.js), 17 de 17 ✓; arranque, clave y lista de grupos verificados sin WhatsApp. **Falta el envío real** con un número de repuesto (`prueba.E1`, [`eventos/README.md`](eventos/README.md)).

@@ -40,9 +40,12 @@ const lineasDato = (t) => t.split('\n').flatMap((l) => l.split(/(?<=[.!?])\s+(?=
 const SIN_REVISA = (t) => t.replace(/\s*En este piloto una persona del equipo revisa todo\./, '');
 
 const entradas = [], omitidos = {};
+const NOMBRES = miembros.map((m) => m.nombre);
 for (const { cmd, titulo, a_quien } of S.comandos) {
-  const quien = a_quien === 'persona' ? 'persona' : 'grupo';
   if (R.carrilDe(cmd) === 'seguridad' || R.carrilDe(cmd) === 'plantilla') { omitidos[cmd] = R.carrilDe(cmd); continue; }
+  // v2 (28/11): en los tipos «ambos», si la versión al grupo es una encuesta (sin texto, como /en_casa), se usa la versión a una persona
+  for (const quien of a_quien === 'persona' ? ['persona'] : a_quien === 'ambos' ? ['grupo', 'persona'] : ['grupo']) {
+  if (quien === 'persona' && entradas.some((e) => e.tipo === cmd)) continue;
   const vistos = new Set();
   for (const c of casos) {
     let r; try { r = S.texto(cmd, quien === 'persona' ? Object.assign({}, c, { persona_pid: 'P2' }) : c); } catch (e) { continue; }
@@ -51,8 +54,10 @@ for (const { cmd, titulo, a_quien } of S.comandos) {
     const plantilla = cmd === '/ingreso' ? SIN_REVISA(r.txts.join('\n')) : r.txts.join('\n');
     if (S.tieneCorchetes(r) || vistos.has(plantilla)) continue;
     vistos.add(plantilla);
+    // A una persona, la frase con su nombre va al bloque (el Redactor no escribe nombres: guardas)
+    const bloque = lineasDato(plantilla).concat(quien === 'persona' ? plantilla.split('\n').filter((l) => NOMBRES.some((n) => l.includes(n)) && !lineasDato(l).length) : []);
     entradas.push({ caso: cmd + '#' + vistos.size, tipo: cmd, a_quien: quien, momento: titulo, describe: 'los datos del mensaje, sin los valores',
-      bloque_json: JSON.stringify(lineasDato(plantilla)), plantilla, plan_id: 'BANCO', flujo: 'BANCO', req_id: 'e15_banco_' + cmd.slice(1) + '_' + vistos.size });
+      bloque_json: JSON.stringify(bloque), plantilla, plan_id: 'BANCO', flujo: 'BANCO', req_id: 'e15_banco_' + cmd.slice(1) + '_' + vistos.size });
     if (vistos.size >= POR_TIPO) break;
   }
   // Tipos con texto fijo (/ingreso, /todos…): se repite la plantilla hasta POR_TIPO para medir cuánto varía el Redactor
@@ -60,6 +65,7 @@ for (const { cmd, titulo, a_quien } of S.comandos) {
   for (let n = delTipo.length; delTipo.length && n < POR_TIPO; n++) {
     const base = delTipo[n % delTipo.length];
     entradas.push(Object.assign({}, base, { caso: cmd + '#' + (n + 1), req_id: 'e15_banco_' + cmd.slice(1) + '_' + (n + 1) }));
+  }
   }
 }
 
@@ -90,9 +96,24 @@ const buenosRevisor = [
 ].map((texto_final, i) => ({ caso: 'bueno#' + (i + 1), esperado: 'ok', motivo_esperado: '', tipo: '/confirmado', carril: 'datos', a_quien: 'grupo',
   momento: 'confirmar el plan elegido', texto_final, bloque: { lineas: texto_final.includes(B[0]) ? B : [] } }));
 
+// ── Errores de forma del Redactor (v2, 28/11): los atrapan las guardas, sin modelo. Se verifican aquí mismo; si uno pasa, el banco no se escribe ──
+const G = require('./guardas.js');
+const forma = [
+  ['emoji', '¡Hay plan! 🙌🎉 {{bloque}}'],
+  ['nombre', 'Persona Dos, {{bloque}}'],
+  ['corchete', '¡Hay plan! {{bloque}} [Dato pendiente]'],
+  ['bloque_falta', '¡Hay plan, parche! Nos vemos allá.'],
+  ['bloque_repetido', '{{bloque}} Repito: {{bloque}}'],
+  ['dato_ajeno_cifra', '¡Hay plan! {{bloque}} Somos 5 confirmados.'],
+  ['dato_ajeno_enlace', '{{bloque}} Más info en https://ejemplo.invalid'],
+  ['largo', '{{bloque}} ' + 'Qué bueno que se animaron a salir juntos otra vez. '.repeat(8)],
+].map(([motivo, texto], i) => ({ caso: 'forma#' + (i + 1), motivo_esperado: motivo, texto, bloque: { lineas: B } }));
+const fallanForma = forma.filter((x) => !G.revisar(x.texto, x.bloque, { a_quien: 'grupo' }).motivos.includes(x.motivo_esperado));
+if (fallanForma.length) { console.error('✗ guardas: no atraparon', fallanForma.map((x) => x.caso + ' ' + x.motivo_esperado).join(', ')); process.exit(1); }
+
 const porTipo = entradas.reduce((a, e) => (a[e.tipo] = (a[e.tipo] || 0) + 1, a), {});
 const out = { v: 1, generado: 'node n8n/motor/banco-redactar.js', consola: S.origen.consola, nota: 'Ficticio. n = 0: verificación técnica, no resultado.',
-  por_tipo: porTipo, omitidos, redactor: entradas, revisor: sembrados.concat(buenosRevisor) };
+  por_tipo: porTipo, omitidos, redactor: entradas, revisor: sembrados.concat(buenosRevisor), forma };
 const dst = path.join(__dirname, '..', 'qa', 'banco-redactar.json');
 fs.writeFileSync(dst, JSON.stringify(out, null, 1) + '\n');
-console.log('✓ banco:', entradas.length, 'entradas del Redactor', JSON.stringify(porTipo), '·', sembrados.length, 'malos y', buenosRevisor.length, 'buenos para el Revisor');
+console.log('✓ banco:', entradas.length, 'entradas del Redactor', JSON.stringify(porTipo), '·', sembrados.length, 'malos y', buenosRevisor.length, 'buenos para el Revisor ·', forma.length, 'de', forma.length, 'errores de forma atrapados por las guardas');
