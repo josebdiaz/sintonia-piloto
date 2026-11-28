@@ -2,6 +2,11 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 · Entrada v0.4: la bienvenida solo sale cuando entra el número
+
+- [`motor/entrada.js`](motor/entrada.js): en el grupo del equipo, sacar a una persona disparó la bienvenida. Ahora un evento de participantes solo va a la bienvenida si `action` es `add` y entre quienes entran está el número de la instancia (`sender` de Evolution; busca el número en `participants` y `participantsData`). Sacar, promover, degradar o agregar a otra persona se registra (`registrar`, tipo `participantes`) sin eco ni aviso.
+- [`motor/prueba-entrada.js`](motor/prueba-entrada.js): 7 casos nuevos, 3 con la forma real que mandó Evolution 2.3.8 el 28/11 (el número solo viene en `participantsData`), 49 ✓. `E15-00-entrada.json` regenerado. Publicado en n8n el mismo día ([`PRUEBA-E2E.md`](PRUEBA-E2E.md) §0.2).
+
 ## 28 nov 2026 · `SW · Redactar` y banco de `prueba.P2` (ag.F1, sin red)
 
 - [`motor/redactar.js`](motor/redactar.js): Redactor → guardas → Revisor → texto o plantilla de E1, con la fila de `e15_mensajes` (sin texto; sha-256 propio porque n8n Cloud puede no dejar usar `crypto`). Gemini por HTTP con salida JSON y esquema.

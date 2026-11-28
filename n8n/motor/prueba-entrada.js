@@ -66,11 +66,22 @@ for (const [m, debe] of avisos) {
 // Eventos de grupo: el número entra o cambia la descripción → accion grupo con el código; otro grupo → ignorar; nunca la descripción
 const COD = 'g_' + 'a1'.repeat(5);
 const grp = (event, data) => ({ body: { event, apikey: 'NO-DEBE-SALIR', data } });
+const Q = '2'.repeat(12) + AT + 's.whatsapp.net';   // otra persona (ficticia)
+const grpS = (event, data) => ({ body: { event, apikey: 'NO-DEBE-SALIR', sender: P, data } });   // con el número de la instancia
 const gcasos = [
   [grp('group-participants.update', { id: G, participants: [P], action: 'add' }), { accion: 'grupo', tipo: 'participantes', motivo: 'add', codigo_grupo: '' }],
   [grp('groups.update', [{ id: G, desc: 'Grupo de prueba · ' + COD + ' · texto libre' }]), { accion: 'grupo', tipo: 'grupo_cambio', codigo_grupo: COD }],
   [grp('GROUPS_UPSERT', [{ id: G, subject: 'Parche', desc: COD }]), { accion: 'grupo', tipo: 'grupo_nuevo', codigo_grupo: COD }],
   [grp('groups.update', [{ id: OTRO, desc: COD }]), { accion: 'ignorar', motivo: 'grupo_no_permitido' }],
+  // v0.4: sacar, promover o agregar a otra persona no dispara la bienvenida (28/11: se sacó a alguien y salió la bienvenida)
+  [grp('group-participants.update', { id: G, participants: [P], action: 'remove' }), { accion: 'registrar', tipo: 'participantes', motivo: 'remove' }],
+  [grp('group-participants.update', { id: G, participants: [P], action: 'promote' }), { accion: 'registrar', tipo: 'participantes', motivo: 'promote' }],
+  [grpS('group-participants.update', { id: G, participants: [Q], action: 'add' }), { accion: 'registrar', tipo: 'participantes', motivo: 'add_otro' }],
+  [grpS('group-participants.update', { id: G, participants: [{ id: '9'.repeat(15) + AT + 'lid', phoneNumber: P }], action: 'add' }), { accion: 'grupo', tipo: 'participantes', motivo: 'add' }],
+  // forma real de Evolution 2.3.8 (28/11): el número solo viene en participantsData
+  [grpS('group-participants.update', { id: G, author: P, participants: [{ id: '9'.repeat(15) + AT + 'lid', admin: null }], participantsData: [{ jid: { id: '9'.repeat(15) + AT + 'lid', admin: null }, phoneNumber: P }], action: 'add' }), { accion: 'grupo', tipo: 'participantes', motivo: 'add' }],
+  [grpS('group-participants.update', { id: G, author: P, participants: [{ id: '9'.repeat(15) + AT + 'lid', admin: null }], participantsData: [{ jid: { id: '9'.repeat(15) + AT + 'lid', admin: null }, phoneNumber: Q }], action: 'add' }), { accion: 'registrar', tipo: 'participantes', motivo: 'add_otro' }],
+  [grpS('group-participants.update', { id: G, author: P, participants: [{ id: '9'.repeat(15) + AT + 'lid', admin: null }], participantsData: [{ jid: { id: '9'.repeat(15) + AT + 'lid', admin: null }, phoneNumber: Q }], action: 'remove' }), { accion: 'registrar', tipo: 'participantes', motivo: 'remove' }],
 ];
 for (const [m, esp] of gcasos) {
   const r = E.clasificar(m, cfg), s = JSON.stringify(r);

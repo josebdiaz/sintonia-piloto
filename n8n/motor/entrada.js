@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · entrada del motor (v0.3, 27/11/2026: + respuesta de prueba, aviso a una persona y eventos de grupo para la bienvenida automática)
+// Sintonía · E1.5 · entrada del motor (v0.4, 28/11/2026: la bienvenida solo sale cuando entra el número de Sintonía; sacar o promover a alguien se registra y nada más)
 // Clasifica lo que Evolution API manda al webhook de n8n y devuelve SOLO lo mínimo.
 // Se pega completo en el nodo Code «Clasificar» de E15-00 y se prueba con `node n8n/motor/prueba-entrada.js`.
 // No devuelve el texto, el nombre (pushName) ni la apikey que Evolution incluye en el cuerpo.
@@ -84,6 +84,18 @@ const ENTRADA = (() => {
       base.grupo = String(g.id || g.groupJid || '');
       if (!base.grupo.endsWith('@g.us')) return fin({ accion: 'ignorar', motivo: 'grupo_sin_id' });
       if (!grupos.includes(base.grupo)) return fin({ accion: 'ignorar', motivo: 'grupo_no_permitido' });
+      if (/participants/.test(evg)) {   // v0.4: solo cuenta que el NÚMERO de Sintonía entre. Sacar, promover o degradar a alguien no es bienvenida
+        const accionG = String(g.action || '').toLowerCase();
+        if (accionG !== 'add') return fin({ accion: 'registrar', tipo: 'participantes', motivo: accionG || 'sin_accion' });
+        const dig = (x) => String(x || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+        const propio = dig(b.sender);   // Evolution manda en `sender` el número de la instancia
+        // Evolution 2.3.8 (forma vista el 28/11): participants [{ id (LID), admin }] y participantsData [{ jid: { id }, phoneNumber }]
+        const lista = [].concat(Array.isArray(g.participants) ? g.participants : [], Array.isArray(g.participantsData) ? g.participantsData : []);
+        const entraron = lista.map(x => typeof x === 'string' ? [x]
+          : [x && x.id, x && x.phoneNumber, x && x.jid && (typeof x.jid === 'string' ? x.jid : x.jid.id), x && x.jid && x.jid.phoneNumber])
+          .flat().map(dig).filter(Boolean);
+        if (propio && !entraron.includes(propio)) return fin({ accion: 'registrar', tipo: 'participantes', motivo: 'add_otro' });
+      }
       return fin({ accion: 'grupo', tipo: /participants/.test(evg) ? 'participantes' : /upsert/.test(evg) ? 'grupo_nuevo' : 'grupo_cambio',
         motivo: String(g.action || ''), codigo_grupo: codigoGrupo(g.desc || g.description || '') });
     }
@@ -123,7 +135,7 @@ const ENTRADA = (() => {
     medio_no_soportado: 'este tipo de mensaje no lo leo, así que pasaría a una persona del equipo' };
   function eco(r) {
     const p = '🧪 Prueba · ';
-    if (!r || r.accion === 'ignorar' || r.accion === 'grupo') return '';
+    if (!r || r.accion === 'ignorar' || r.accion === 'grupo' || r.tipo === 'participantes') return '';
     if (r.accion === 'voto') return p + (r.veto ? 'entendí: ninguna opción te sirve.' : r.opcion === -1 ? 'entendí: te sirve cualquiera.' : 'entendí: voto por la opción ' + (r.opcion + 1) + '.');
     if (r.accion === 'voto_encuesta') return p + 'llegó tu voto de la encuesta.';
     if (r.accion === 'evento') return p + 'entendí: ' + (EVENTOS[r.evento] || 'un evento') + '.';

@@ -77,7 +77,7 @@ footer a{color:var(--noche)}
   </div>
 
   <h1>Prueba de entrada del motor</h1>
-  <p class="lede"><strong>Plan de Kathe, 28/11.</strong> La prueba sigue en el <strong>grupo nuevo</strong> que creó José (el que tiene el código <code>g_0a1b2c3d4e</code> en la descripción). Los pasos 1 a 12 y el 19 ya pasaron el 27/11 en el grupo anterior. Hoy: dos mensajes para comprobar el grupo nuevo, la bienvenida automática y los pasos 13 a 18. Después de cada mensaje, Sintonía responde «🧪 Prueba · entendí: …».</p>
+  <p class="lede"><strong>Plan de Kathe, 28/11.</strong> La prueba sigue en el <strong>grupo nuevo</strong> que creó José (el que tiene el código <code>g_0a1b2c3d4e</code> en la descripción). Los pasos 1 a 12 y el 19 ya pasaron el 27/11 en el grupo anterior. Hoy: dos mensajes para comprobar el grupo nuevo, que sacar y volver a agregar a alguien no trae bienvenida y los pasos 13 a 18. Después de cada mensaje, Sintonía responde «🧪 Prueba · entendí: …».</p>
 
   <div class="antes">
     <h2>Antes de empezar</h2>
@@ -100,7 +100,7 @@ footer a{color:var(--noche)}
     <p class="ayuda">Dos mensajes para saber que el motor escucha el grupo nuevo. Si no llega «🧪 Prueba» a alguno, para y avísale a José.</p>
     <div class="paso" data-n="r1"><span class="num">A</span><div class="cuerpo"><p class="msj">2</p><p class="espera">Debe llegar «🧪 Prueba · entendí: voto…».</p><div class="btns"><button class="copiar" data-copiar="2">Copiar</button><button class="listo">Llegó</button></div></div></div>
     <div class="paso" data-n="r2"><span class="num">B</span><div class="cuerpo"><p class="msj">HUMANO</p><p class="espera">Deben llegar «🧪 Prueba · …» y el aviso «⚠️ Sintonía E1.5: …» en el mismo grupo.</p><div class="btns"><button class="copiar" data-copiar="HUMANO">Copiar</button><button class="listo">Llegaron</button></div></div></div>
-    <div class="paso" data-n="20"><span class="num">C</span><div class="cuerpo"><p class="accion">Bienvenida automática (paso 20). El código ya está en la descripción; lo que la dispara es que alguien entre al grupo.</p><p class="espera">José te saca del grupo y te vuelve a agregar. En un minuto debe llegar <strong>una sola</strong> bienvenida de Sintonía, que empieza «¡Hola, parche! Soy Sintonía, su +1 de confianza…». El 28/11 se comprobó que editar la descripción no la dispara.</p><div class="btns"><button class="listo">Llegó</button></div></div></div>
+    <div class="paso" data-n="20"><span class="num">C</span><div class="cuerpo"><p class="accion">Sacar y volver a agregar (paso 20). La bienvenida sale solo cuando entra el número de Sintonía, no cuando entra o sale otra persona.</p><p class="espera">José te saca del grupo y te vuelve a agregar. <strong>No</strong> debe llegar ningún mensaje de Sintonía. Se comprobó el 28/11 con la entrada v0.4; la bienvenida al entrar el número se prueba con el primer grupo nuevo.</p><div class="btns"><button class="listo">No llegó nada</button></div></div></div>
   </section>
 
   <section aria-labelledby="s4">

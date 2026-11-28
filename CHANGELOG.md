@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: la bienvenida ya no sale al sacar a alguien del grupo
+- Sacar a una persona del grupo del equipo disparaba la bienvenida. `n8n/motor/entrada.js` v0.4: solo dispara cuando entra el número de Sintonía (lo busca en `participantsData`, la forma real de Evolution 2.3.8); lo demás se registra sin eco. 49 casos ✓, publicado en n8n y verificado con WhatsApp real (n = 1) → `n8n/PRUEBA-E2E.md` §0.2.
+- `docs/prueba-entrada.html`: el paso 20 ahora espera que no llegue nada (pendiente 44).
+
 ### 2026-11-28 · Motor E1.5: agentes con Gemini, ensayo de voz y disparadores
 - `SW · Redactar` (Redactor → guardas → Revisor → texto o plantilla de E1) con lógica en `n8n/motor/redactar.js` (30 casos simulados ✓), banco de 240 entradas y tabla `e15_mensajes`, en n8n e inactivos. Primera corrida (n = 3): el Revisor rechazó 15 de 15 malos; 10–32 s por mensaje. Pendiente 45 → `n8n/PLAN-pruebas.md` §3.2.
 - Ensayo de voz con un plan ficticio (13 de 13 enviados, 6 de 11 del Redactor), flujo de errores publicado y reloj de W2 probado con datos fijados; corregida la conexión de Evolution por defecto en `SW · Enviar` y `SW · Avisar revisor`. Queda una fila de evento de prueba (`PRUEBA-W2-A`) en el backend → `n8n/PRUEBA-E2E.md` §0.1–0.2.
