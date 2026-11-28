@@ -2,6 +2,16 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · Banco de 260 casos: resultado (n = 0, verificación técnica)
+
+Ejecución 1855 de «P2 · Banco de SW · Redactar» (15:41–16:57, 1 h 16 min), `max_ms` 30 s, Redactor `gemini-3.8-flash`, Revisor `gemini-3.1-pro-preview`. Bloques ficticios.
+
+- **La clave de Gemini se quedó sin cuota** («You exceeded your current quota») y hubo cortes de conexión hacia el final. Por eso **no valen**: la parte del Revisor directo (18 casos: los 18 con error de cuota; el 0 de 15 no es un resultado) ni los tipos `/en_casa` (17 errores), `/retro` (17) y parte de `/todos` (3).
+- Tipos válidos (n = 20 cada uno), salida del Redactor / respaldo a plantilla / mediana de latencia: `/opciones` 20/0/10,9 s · `/recordatorio` 20/0/11,5 s · `/empate` 20/0/12,3 s · `/confirmado` 19/1/14,2 s (1 `fuera_de_voz`; antes, `dos_ideas` en 3 de 3) · `/hoy` 19/1/14,3 s (1 `dato_inventado`) · `/salida` 19/1/19,3 s (1 `dato_inventado`) · `/opcion_2` 16/4/14,5 s · `/opcion_3` 11/9/20,8 s · `/opcion_1` 9/11/20,5 s (9 `fuera_de_voz`) · `/ingreso` 0/20/39,9 s (11 `fuera_de_voz`, 9 por tiempo).
+- Guardas: 0 errores de datos atrapados en lo que salió; los 2 `dato_inventado` los frenó el Revisor y salió la plantilla. Máximo observado: 57 s. **Ningún tipo cumple ≤ 10 s.**
+- Defecto de forma que pasó guardas y Revisor: en `/opcion_1#10` salió `\n` literal en vez de salto de línea (1 en 40 muestras). Va a las guardas.
+- Lectura (Pendiente): el respaldo funciona y el Revisor frena datos inventados; con 30 s, `/ingreso` y las opciones caen mucho a plantilla. Hay que repetir con cuota la parte del Revisor y los 3 tipos. Para E1.5 con personas, la clave necesita un plan con cuota suficiente.
+
 ## 28 nov 2026 (noche) · Filtro de entrada en el VPS (relay R2)
 
 - [`relay/filtro/`](relay/filtro/README.md) v0.1: entre Evolution y n8n, solo reenvía lo que E15-00 procesaría (misma regla que `entrada.js` v0.5); descarta chats privados, otros grupos y entregado / leído. 15 casos ✓ y cruce con `prueba-entrada.js` ✓ (36 casos: nada que E15-00 procese se descarta). n = 0.
