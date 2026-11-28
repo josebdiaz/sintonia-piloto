@@ -113,6 +113,8 @@ def revisar(w):
                 al_revisor = 'avisar' in nom.lower() or 'revisor' in (w.get('name') or '').lower()
                 if al_revisor:
                     add('Info', nom, f'corchetes {m.group(0)} en un aviso al revisor (no va al grupo)')
+                elif corto == 'code' and 'SINTONIA.tieneCorchetes(' in joined:
+                    add('Info', nom, f'corchetes {m.group(0)} en los snippets de la consola; el nodo frena con SINTONIA.tieneCorchetes (n8n.N3)')
                 else:
                     add('Bloquea', nom, f'texto con corchetes {m.group(0)} (n8n.N3: ningún [corchete] sale al grupo)')
 

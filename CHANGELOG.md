@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: W1 v2 con los textos de la consola y encuesta nativa
+- `n8n/motor/opciones.js` v0.1 y W1 v2 (`n8n/motor/construir-w1.py`): la secuencia de la consola 2.16.0 (opciones, día y encuesta nativa), `publicar_plan` antes de enviar (`n8n.B5`), `req_id` y Redactor opcional; 39 casos ✓, guardado en n8n inactivo (n = 0).
+- Los votos se quedan en n8n y el backend recibe la decisión de la ronda en W3, como en E1 (`votar` no se usa en WhatsApp); queda en `n8n/PRUEBA-E2E.md` §1.2 y en el pendiente 48.
+
 ### 2026-11-28 · Motor E1.5: encuestas nativas de WhatsApp y protocolo de migración del número
 - Con aprobación de Néstor (28/11), `SW · Enviar` manda encuestas nativas (`sendPoll`) además de texto: valida de 2 a 12 opciones, sin repetidas ni corchetes, y guarda cada encuesta con las huellas de sus opciones en la tabla nueva `e15_encuestas`. Lógica en `n8n/motor/encuesta-enviar.js` v0.1 (`prueba-encuesta.js` ✓, con las encuestas de la consola 2.16.0). Publicado en n8n.
 - `n8n/motor/entrada.js` v0.5: lee el voto ya descifrado que manda Evolution 2.3.8 (la selección de quien vota, con un seudónimo de 12 caracteres cuya sal vive solo en n8n, y el conteo de toda la encuesta, sin quién). 65 casos ✓, publicado en n8n con el mismo sha-256 que el repo.

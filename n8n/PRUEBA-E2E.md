@@ -40,8 +40,8 @@ Mientras la Ruta A no está, el flujo «Ensayo · voz E1.5» (en n8n, manual, in
 | # | Qué | Quién | Estado (27/11) |
 |---|---|---|---|
 | 1.1 | `prueba.P1` pasó | José y Claude | Lista para correr |
-| 1.2 | `E15-00` conectado al backend: un voto llama `votar` y un evento llama `evento`, con `req_id` (`n8n.N20`). Hoy solo registra | Claude | **Falta** |
-| 1.3 | W0, W1 y W3 con los textos de la consola 2.16.0 (`n8n.N2`, `n8n.N17`, `n8n.N14`), sin corchetes (`n8n.N3`) y con `req_id` (`n8n.N20`) | Claude | **Falta** (el revisor halla 5 bloqueos) |
+| 1.2 | `E15-00` conectado al backend: un evento llama `evento`, con `req_id` (`n8n.N20`). Los votos **no** van a `votar`: como en E1, el backend recibe solo la decisión de la ronda en `cerrar_plan` (W3, con los conteos de `e15_entrada`); `votar` además pide el `pid` y no está en `MOTOR_ACCIONES` (revisión del 28/11) | Claude | **Falta** |
+| 1.3 | W0, W1 y W3 con los textos de la consola 2.16.0 (`n8n.N2`, `n8n.N17`, `n8n.N14`), sin corchetes (`n8n.N3`) y con `req_id` (`n8n.N20`) | Claude | W1 v2 en el repo (28/11, `motor/opciones.js`, 39 casos ✓, revisor sin bloqueos): secuencia de la consola con encuesta nativa y `/dia`, `publicar_plan` antes de enviar (`n8n.B5`) y Redactor opcional; guardado en n8n, inactivo. **Falta** W3 y probar W1 en el grupo del equipo (necesita un plan de prueba en la consola, 1.8) |
 | 1.4 | `SW · Enviar` v2 con la credencial de Evolution enlazada, reintentos y freno de corchetes | Claude; José enlaza la credencial | **Falta** |
 | 1.5 | W2 con relojes cortos para el grupo en modo prueba (`n8n.N23`): 2 min en vez de 2 h | Claude | **Falta** |
 | 1.6 | La bienvenida de E1.5 elegida (pendiente 46) | Equipo | **Falta** |

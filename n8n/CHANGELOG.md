@@ -2,6 +2,13 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 · W1 v2: opciones con los textos de la consola y encuesta nativa
+
+- [`motor/opciones.js`](motor/opciones.js) v0.1: de la respuesta de `proponer_ia` a la secuencia de la consola 2.16.0 (`/opciones`, `/opcion_1–3`, `/dia` con 2 o más fechas, `/encuesta` nativa con `msg_opciones`), freno de corchetes (`n8n.N3`) y entrada de `SW · Redactar` solo para los textos. Prueba: [`motor/prueba-opciones.js`](motor/prueba-opciones.js), 39 casos ✓ (n = 0).
+- [`motor/construir-w1.py`](motor/construir-w1.py) → [`flujos/w1-plan-creado-opciones.json`](flujos/w1-plan-creado-opciones.json): dos entradas (formulario temporal con `fechas` y «Desde el motor»), `publicar_plan` con `req_id` antes de enviar (`n8n.B5`, `n8n.N20`), un mensaje por vuelta con pausa de 3 s y parada con aviso si uno falla; `redactar` en Config (false = Ruta A); flujo de errores conectado.
+- Guardado en n8n el mismo día, inactivo (versión `a012dfdd`; el código de «Armar mensajes» coincide con el repo por sha-256). Se quitaron los grupos de nodos de la versión anterior.
+- [`qa/revisar-flujos.py`](qa/revisar-flujos.py): los corchetes de los snippets pasan a Info cuando el nodo frena con `SINTONIA.tieneCorchetes`. Votos: se quedan en `e15_entrada` y el backend recibe la decisión en W3, como en E1 ([`PRUEBA-E2E.md`](PRUEBA-E2E.md) §1.2).
+
 ## 28 nov 2026 · Encuesta nativa: envío y lectura de votos
 
 - [`motor/encuesta-enviar.js`](motor/encuesta-enviar.js) v0.1: rama de encuesta de `SW · Enviar` (entrada `encuesta` = `{ q, ops, multi }`, nodo «Validar encuesta», `/message/sendPoll`, «Guardar encuesta» en `e15_encuestas`). Si llegan texto y encuesta, sale primero el texto. Se aplicó con `transformar()` a [`flujos/sw-enviar-mensaje.json`](flujos/sw-enviar-mensaje.json) y al flujo publicado (en n8n quedó en los grupos de nodos «Resolver grupo destino» y «Publicar en el grupo»). Prueba: [`motor/prueba-encuesta.js`](motor/prueba-encuesta.js).
