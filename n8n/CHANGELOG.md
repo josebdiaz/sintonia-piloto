@@ -2,6 +2,19 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · Filtro de entrada en el VPS (relay R2)
+
+- [`relay/filtro/`](relay/filtro/README.md) v0.1: entre Evolution y n8n, solo reenvía lo que E15-00 procesaría (misma regla que `entrada.js` v0.5); descarta chats privados, otros grupos y entregado / leído. 15 casos ✓ y cruce con `prueba-entrada.js` ✓ (36 casos: nada que E15-00 procese se descarta). n = 0.
+- Desplegado 16:4x en el VPS (contenedor `sintonia-filtro`) y el webhook de la instancia de prueba apunta a él; la configuración anterior está guardada para volver. Evento de prueba en el filtro ✓; falta ver pasar el primer mensaje real del grupo del equipo.
+- Motivo: ≈ 1.370 avisos de Evolution en 24 h (391 de chats privados, 208 de 7 grupos, 773 de entregado / leído) con un número personal; 1.522 ejecuciones de n8n en 24 h frente a 2.500 al mes del plan.
+
+## 28 nov 2026 (tarde) · En n8n: SW · Redactar v0.2, banco de 260 y E15-00 v0.6; s1-c sin construir
+
+- `SW · Redactar` v0.2 importado desde el commit `5e1e990` (inactivo, flujo de errores). `max_ms` quedó en 30 000 en n8n (tope provisional; en el repo, 10 000) mientras se decide `ag.F1-a`.
+- «P2 · Banco de SW · Redactar» con el banco de 260 casos (`/en_casa` incluido) y apuntado a `SW · Redactar`. Corrida completa iniciada a las 15:41 (n = 0, verificación técnica); resultados: [Dato pendiente].
+- `E15-00` v0.6 publicado (16:0x): los 5 nodos de la rama «¿Evento al backend?» con el mismo sha que el repo, conexión desde «¿Se atiende?» y `backend_eventos = false` y `backend_url` en Config. La Config del grupo, la sal y la ruta del webhook no se tocaron. Versión anterior publicada: `8ef28b32`.
+- s1-c (pendiente 53): `construir.sh` y el parche bajados al VPS con el mismo sha que el repo; el `docker build` se quedó sin memoria (KVM 1: 1 CPU, 4 GB, sin swap). El kernel mató Evolution, Postgres y Traefik; se reiniciaron solos y la instancia volvió a «CONNECTED TO WHATSAPP» (≈ 15:57–16:04, mensajes de esa ventana posiblemente perdidos). Se paró la construcción. Después (16:2x): swap de 4 GB permanente en el VPS (`/swapfile`, `vm.swappiness=10` hasta reiniciar) y Evolution con `oom_score_adj = -800` (se pierde si el contenedor se reinicia). `construir.sh` terminó en ✓: imagen `sintonia/evolution-api:2.3.8-s1` (`f3a5aa0f19d6`, 1,86 GB) con el arreglo de rc12 y sin los disparadores de texto. **No se cambió el contenedor**: sigue `evoapicloud/evolution-api:latest` (v2.3.8), que es la vuelta atrás. Faltan los pasos 2–5 y las pruebas con WhatsApp real del §3 de `conector/README.md`.
+
 ## 28 nov 2026 · Conector parchado (s1-c), SW · Redactar v0.2 y E15-00 → backend
 
 - [`conector/`](conector/README.md) v0.1 (pendiente 53): `sintonia-evolution-2.3.8.patch` amplía el `patch-package` de Baileys rc.9 con el arreglo de rc12 (descarta `HISTORY_SYNC_NOTIFICATION`, `APP_STATE_SYNC_KEY_SHARE`, `LID_MIGRATION_MAPPING_SYNC` y `PEER_DATA_OPERATION_REQUEST_RESPONSE_MESSAGE` que no vienen de un dispositivo propio) y quita los disparadores de texto de `whatsapp.baileys.service.ts`. Los mensajes con `requestId` se siguen recibiendo: con el arreglo solo vienen del propio teléfono. `prueba-cve.mjs`: 5 de 5 con el parche, 1 de 5 sin él; `tsc` y `tsup` ✓; `construir.sh` verificado hasta el `docker build` (sin Docker en la sesión). n = 0.

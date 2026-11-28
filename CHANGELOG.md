@@ -5,6 +5,16 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · n8n en vivo, s1-c construida y Gemini con acceso completo a n8n
+- En n8n: `SW · Redactar` v0.2 (inactivo), banco de 260 casos corriendo y `E15-00` v0.6 publicado con `backend_eventos = false` (pendientes 45 y 48). Detalle en `n8n/CHANGELOG.md`.
+- Conector: swap de 4 GB en el VPS e imagen `sintonia/evolution-api:2.3.8-s1` construida, sin aplicar (pendiente 53). El primer intento sin swap reinició Evolution unos 6 min.
+- `docs/protocolo-gemini.md` v1.1 y `GEMINI.md`: Gemini con acceso completo a n8n por MCP (dec. José, 28/11), con bloqueo de una sola sesión (`.gemini/n8n-en-uso.md`), versión nombrada y sha por nodo en el traspaso.
+
+### 2026-11-28 · Casa: protocolo de Gemini para tareas laterales
+- `GEMINI.md` y `docs/protocolo-gemini.md` v1.0: Gemini lee el §0, trabaja en su rama `gemini/<id>` o en borradores privados y deja un traspaso; Claude lo integra y cierra.
+- `.gemini/settings.json`, `.geminiignore` y plantilla del traspaso; contexto, borradores y copias de trabajo fuera del repo (`.gitignore`).
+- Enlace en la tarjeta «Documentación» del home.
+
 ### 2026-11-28 · Motor E1.5: conector parchado, SW · Redactar v0.2 y eventos al backend
 - `n8n/conector/` v0.1 (s1-c, pendiente 53): arreglo de Baileys rc12 traído a rc.9 y sin los disparadores `requestPlaceholder` y `onDemandHistSync`; `prueba-cve.mjs` 5 de 5 con el parche y 1 de 5 sin él; Evolution compila (n = 0). `SEGURIDAD-conector.md` v0.2.
 - `SW · Redactar` v0.2 con el flujo de errores; las decisiones `ag.F1-a–c` con opciones en `n8n/agentes/contrato.md` §7.1 (pendiente 45).

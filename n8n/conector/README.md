@@ -25,6 +25,7 @@ Los mensajes con `requestId` (mensajes reales que el propio teléfono reenvía c
 
 ## 2. Construir y cambiar la imagen (José, en Hostinger)
 
+0. **Memoria (28/11):** el VPS es KVM 1 (1 CPU, 4 GB). Sin swap, compilar Evolution se queda sin memoria y el kernel mata Evolution, Postgres y Traefik. Antes de construir, confirmar `swapon --show` (desde el 28/11 hay `/swapfile` de 4 GB en `/etc/fstab`) y hacerlo en un horario sin pruebas en el grupo.
 1. En el servidor, con este repo clonado o solo esta carpeta copiada: `bash n8n/conector/construir.sh`. Termina en `✓ sintonia/evolution-api:2.3.8-s1 lista`. Si dice `✗`, no se usa.
 2. Anotar la imagen que corre hoy (`docker ps`, columna IMAGE; debería ser la imagen oficial de Evolution 2.3.8 o `latest`). Es la vuelta atrás.
 3. En el `docker-compose.yml` de Evolution, cambiar solo la línea `image:` por `sintonia/evolution-api:2.3.8-s1`. **No tocar volúmenes, base de datos ni variables**: ahí vive la sesión del número.

@@ -6,3 +6,11 @@ __pycache__/
 # Fuera del repo público: datos de personas y salidas locales de Claude
 _archivo-2026-11-24/
 Claude outputs/
+
+# Gemini: contexto privado, borradores, traspasos y copias de trabajo (docs/protocolo-gemini.md)
+.gemini/contexto/
+.gemini/borradores/
+.gemini/traspasos/*
+.gemini/trabajo/
+.gemini/n8n-en-uso.md
+!.gemini/traspasos/PLANTILLA.md

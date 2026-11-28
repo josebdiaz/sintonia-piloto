@@ -147,6 +147,11 @@
           "nota": "22 nov"
         },
         {
+          "texto": "Gemini en tareas laterales",
+          "href": "docs/protocolo-gemini.md",
+          "nota": "28 nov · protocolo v1.0"
+        },
+        {
           "texto": "Seguridad del repositorio",
           "href": "https://github.com/josebdiaz/sintonia-piloto/blob/main/docs/seguridad-repo.md",
           "nota": "qué puede ser público"

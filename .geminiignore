@@ -1,0 +1,7 @@
+# Lo que Gemini no debe leer ni indexar (además de lo que dice .gemini/settings.json)
+_archivo-2026-11-24/
+archivo/
+Claude outputs/
+node_modules/
+__pycache__/
+.git/
