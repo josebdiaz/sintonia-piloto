@@ -50,7 +50,8 @@ def con(*pares):
         c[a]["main"][salida].append({"node": b, "type": "main", "index": 0})
     return c
 # SW · Redactar no guarda ejecuciones (privacidad); el banco sí, porque es ficticio y de ahí se leen los resultados
-AJUSTES = {"executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none", "saveDataErrorExecution": "none", "saveManualExecutions": False}
+ERRORES = "ZtjMHX8opJzakkm0"   # SW · Errores del motor (mismo que W1)
+AJUSTES = {"errorWorkflow": ERRORES, "executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none", "saveDataErrorExecution": "none", "saveManualExecutions": False}
 AJUSTES_BANCO = {"executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "all", "saveDataErrorExecution": "all", "saveManualExecutions": True}
 
 # ── SW · Redactar ─────────────────────────────────────────────────────────────────────────

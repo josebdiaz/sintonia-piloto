@@ -40,7 +40,7 @@ Mientras la Ruta A no está, el flujo «Ensayo · voz E1.5» (en n8n, manual, in
 | # | Qué | Quién | Estado (27/11) |
 |---|---|---|---|
 | 1.1 | `prueba.P1` pasó | José y Claude | Lista para correr |
-| 1.2 | `E15-00` conectado al backend: un evento llama `evento`, con `req_id` (`n8n.N20`). Los votos **no** van a `votar`: como en E1, el backend recibe solo la decisión de la ronda en `cerrar_plan` (W3, con los conteos de `e15_entrada`); `votar` además pide el `pid` y no está en `MOTOR_ACCIONES` (revisión del 28/11) | Claude | **Falta** |
+| 1.2 | `E15-00` conectado al backend: un evento llama `evento`, con `req_id` (`n8n.N20`). Los votos **no** van a `votar`: como en E1, el backend recibe solo la decisión de la ronda en `cerrar_plan` (W3, con los conteos de `e15_entrada`); `votar` además pide el `pid` y no está en `MOTOR_ACCIONES` (revisión del 28/11) | Claude | Construido el 28/11 (E15-00 v0.6, `motor/evento-backend.js`, 15 casos ✓, n = 0), apagado con `backend_eventos = false`. Va sin `pid` (`relay.D1`). Por correr: §6 |
 | 1.3 | W0, W1 y W3 con los textos de la consola 2.16.0 (`n8n.N2`, `n8n.N17`, `n8n.N14`), sin corchetes (`n8n.N3`) y con `req_id` (`n8n.N20`) | Claude | W1 v2 en el repo (28/11, `motor/opciones.js`, 39 casos ✓, revisor sin bloqueos): secuencia de la consola con encuesta nativa y `/dia`, `publicar_plan` antes de enviar (`n8n.B5`) y Redactor opcional; guardado en n8n, inactivo. **Falta** W3 y probar W1 en el grupo del equipo (necesita un plan de prueba en la consola, 1.8) |
 | 1.4 | `SW · Enviar` v2 con la credencial de Evolution enlazada, reintentos y freno de corchetes | Claude; José enlaza la credencial | **Falta** |
 | 1.5 | W2 con relojes cortos para el grupo en modo prueba (`n8n.N23`): 2 min en vez de 2 h | Claude | **Falta** |
@@ -98,6 +98,34 @@ Lo automatizado reemplaza las tareas que hoy hace una persona del equipo en E1.5
 | W3 | «Cerrar plan» | Cierre por votos o plazo | Ya (no toca el backend) |
 
 **Orden:** primero lo que no toca el backend (bienvenida automática, votos al backend, cierre automático). Los dos cambios de backend (`crear_plan` para el motor y `view=motor`) van juntos en un backend nuevo después del congelamiento; mientras tanto, crear el plan sigue en la consola y es la única tarea que no se automatiza todavía.
+
+## 6. Guion · W1 v2 y eventos al backend en el grupo del equipo (28/11, por correr)
+
+> Pendiente 48. Grupo del equipo en modo prueba, solo el equipo, con el número de prueba. Antes: s1-c aplicado (`n8n/conector/README.md`) o, si se corre antes, dejarlo anotado como prueba con el conector sin parche. Resultado esperado = lo que haría la consola 2.16.0. Es verificación técnica (n = 1), no resultado del piloto.
+
+**Preparar (José o Kathe, 15 min)**
+
+1. Consola `index.html?exp=E2&modo=prueba`: un plan de prueba para el grupo del equipo (1.8). Anotar `plan_id`, `pid_organizador` y, si hay, las fechas (`AAAA-MM-DD, …`). Solo se usa la consola; no se cambia.
+2. n8n, E15-00: antes de importar, **copiar** de Config el JID del grupo y la sal (`sal_votante`). Importar `n8n/E15-00-entrada.json` sobre el mismo flujo (no uno nuevo), volver a pegar JID y sal, enlazar la credencial «Sintonia MOTOR_KEY (body)» en `evento (backend)` y poner `backend_eventos = true`. Publicar.
+
+**Correr**
+
+| # | Paso | Se espera | ✓ / ✗ |
+|---|---|---|---|
+| W1.1 | Abrir el formulario «Plan creado» de W1 (URL de prueba) con `plan_id`, `pid_organizador`, `grupo_wa` y `fechas` | En el grupo, en orden: `/opciones`, `/opcion_1–3`, `/dia` (solo con 2 o más fechas) y la encuesta nativa. Sin corchetes |  |
+| W1.2 | Consola, vista del mago | El plan pasa a `votando` con las mismas opciones, títulos y precio que salieron en el grupo |  |
+| W1.3 | Tablas de n8n | `e15_planes`: el plan en `votando` con `t_publicado`; `e15_mensajes`: una fila por mensaje; `e15_encuestas`: la encuesta |  |
+| W1.4 | Enviar el formulario otra vez con el mismo `plan_id` | No sale nada al grupo (`n8n.T6`, deduplicación) |  |
+| W1.5 | Dos personas votan en la encuesta; una cambia su voto | En `e15_entrada`, filas `voto_encuesta` con seudónimo; el cambio reemplaza al anterior. Nada va a `votar` del backend (§1.2) |  |
+| EV.1 | Kathe escribe «me apunto» | Hoja `eventos` del backend: fila con el `plan_id`, `tipo = me_apunto`, `pid` vacío y `nota = e15 · seud:…`. Ningún número ni nombre |  |
+| EV.2 | Kathe escribe «no puedo»; otra persona «llegué» | Dos filas más (`no_puedo`, `checkpoint_llegada`) |  |
+| EV.3 | En n8n, volver a ejecutar EV.1 desde su ejecución | No aparece una segunda fila (`req_id` fijo, `n8n.N20`) |  |
+| EV.4 | «salir» | No va al backend: avisa a una persona, como hoy |  |
+| EV.5 | `backend_eventos = false` y «me apunto» | Queda en `e15_entrada` y no llega al backend |  |
+
+**Lo que esta prueba no cubre:** `n_apuntados` del plan **no** cambia con EV.1–EV.2, porque el evento va sin `pid` (`recontar_` solo cuenta eventos con `pid`). Que cuente depende de `relay.D1` / `n8n.N22` (quién resuelve el `pid`): decidirlo antes del grupo real de E1.5, porque el 60 % de llegadas se calcula sobre quienes se apuntaron.
+
+**Al terminar:** dejar `backend_eventos` como lo decida el equipo, anotar ✓/✗ en esta tabla y en `n8n/CHANGELOG.md`, y borrar en la consola el plan de prueba si sobra (es modo prueba: no cuenta).
 
 ## 4. Si algo falla
 

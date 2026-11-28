@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 · Conector parchado (s1-c), SW · Redactar v0.2 y E15-00 → backend
+
+- [`conector/`](conector/README.md) v0.1 (pendiente 53): `sintonia-evolution-2.3.8.patch` amplía el `patch-package` de Baileys rc.9 con el arreglo de rc12 (descarta `HISTORY_SYNC_NOTIFICATION`, `APP_STATE_SYNC_KEY_SHARE`, `LID_MIGRATION_MAPPING_SYNC` y `PEER_DATA_OPERATION_REQUEST_RESPONSE_MESSAGE` que no vienen de un dispositivo propio) y quita los disparadores de texto de `whatsapp.baileys.service.ts`. Los mensajes con `requestId` se siguen recibiendo: con el arreglo solo vienen del propio teléfono. `prueba-cve.mjs`: 5 de 5 con el parche, 1 de 5 sin él; `tsc` y `tsup` ✓; `construir.sh` verificado hasta el `docker build` (sin Docker en la sesión). n = 0.
+- `flujos/sw-redactar.json`: flujo de errores (`SW · Errores del motor`); `revisar-flujos.py` sin bloqueos ni validez. Decisiones `ag.F1-a–c` en `agentes/contrato.md` §7.1.
+- `E15-00-entrada.json` v0.6 con [`motor/evento-backend.js`](motor/evento-backend.js) v0.1: rama «¿Evento al backend?» → `e15_planes` del grupo → `evento` con `MOTOR_KEY` y `req_id` fijo por plan y mensaje. Apagada (`backend_eventos = false`); `pid` vacío y seudónimo en `nota` (`relay.D1`, `n8n.N22`). 15 casos ✓ y el nodo corrido con stubs de n8n. Guion en `PRUEBA-E2E.md` §6. n = 0.
+
 ## 28 nov 2026 · Seguridad del conector, Revisor con la plantilla de E1 y banco completo
 
 - [`SEGURIDAD-conector.md`](SEGURIDAD-conector.md) v0.1 (pendiente 53): no hay versión estable de Evolution con Baileys rc12+ (la 2.3.8 y las 2.4.0-rc1/rc2 traen rc.9; solo `develop` trae rc13). Evolution atiende `requestPlaceholder` y `onDemandHistSync` escritos por cualquier persona, que es la vía de la falla. El motor no puede filtrar desde n8n (el webhook no trae `requestId`). Tres opciones (`s1-a` a `s1-c`); recomendación: parche de 2 líneas sobre 2.3.8. n = 0.

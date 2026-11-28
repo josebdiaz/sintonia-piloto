@@ -8,6 +8,12 @@ import json, pathlib, uuid
 
 raiz = pathlib.Path(__file__).resolve().parent
 js = (raiz / 'entrada.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = ENTRADA;\n", '')
+js_ev = (raiz / 'evento-backend.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = EVENTO_BACKEND;\n", '')
+# Backend y credencial del motor: los mismos de W1 (construir-w1.py). La clave vive solo en n8n.
+BACKEND = "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec"
+CRED_MOTOR = {"httpCustomAuth": {"id": "Ejk44b6kRLGGSchK", "name": "Sintonia MOTOR_KEY (body)"}}
+T_PLANES = "Y4jUSn8qX988jY2A"
+ERRORES = "ZtjMHX8opJzakkm0"   # SW · Errores del motor
 pie = """
 // ── Uso en n8n ──
 const c = $('Config').first().json;
@@ -39,7 +45,9 @@ nodos = [
      {"id": "c2", "name": "sonda", "value": "true", "type": "string"},
      {"id": "c3", "name": "sticker_entrante", "value": "escalar", "type": "string"},
      {"id": "c4", "name": "eco", "value": "true", "type": "string"},
-     {"id": "c5", "name": "sal_votante", "value": "PEGAR_SAL_EN_N8N", "type": "string"}]}, "options": {}}},
+     {"id": "c5", "name": "sal_votante", "value": "PEGAR_SAL_EN_N8N", "type": "string"},
+     {"id": "c6", "name": "backend_eventos", "value": "false", "type": "string"},
+     {"id": "c7", "name": "backend_url", "value": BACKEND, "type": "string"}]}, "options": {}}},
   {"id": nid('code'), "name": "Clasificar (entrada.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [440, 200],
    "parameters": {"jsCode": js + pie}},
   {"id": nid('if'), "name": "¿Se atiende?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [660, 200],
@@ -117,6 +125,37 @@ nodos = [
        "matchingColumns": [], "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in ("grupo_id", "grupo_wa", "evo_url", "evo_instancia")]},
      "options": {"waitForSubWorkflow": False}},
    "onError": "continueRegularOutput"},
+  # v0.6 (28/11): «me apunto», «no puedo», «llegué» y «ya en casa» → `evento` del backend (pendiente 48, PRUEBA-E2E §1.2).
+  # Apagado por defecto (backend_eventos = false): publicar este flujo no cambia nada hasta encenderlo en Config.
+  {"id": nid('be_if'), "name": "¿Evento al backend?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [880, 980],
+   "parameters": {"conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2},
+     "conditions": [{"id": "b1", "leftValue": "={{ $json.accion === 'evento' && String($('Config').first().json.backend_eventos) === 'true' }}", "rightValue": True,
+                     "operator": {"type": "boolean", "operation": "true", "singleValue": True}}], "combinator": "and"}, "options": {}}},
+  {"id": nid('be_planes'), "name": "Planes del grupo", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [1100, 980],
+   "parameters": {"resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
+     "matchType": "allConditions", "filters": {"conditions": [{"keyName": "grupo_wa", "condition": "eq", "keyValue": "={{ $json.grupo }}"}]},
+     "returnAll": True}, "alwaysOutputData": True, "onError": "continueRegularOutput"},
+  {"id": nid('be_code'), "name": "Armar evento (evento-backend.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1320, 980],
+   "parameters": {"jsCode": js + js_ev + """
+// ── Uso en n8n ── un mensaje por ejecución (webhook de Evolution)
+const r = $('¿Evento al backend?').first().json;
+const c = $('Config').first().json;
+const sal = String(c.sal_votante || '').startsWith('PEGAR_') ? '' : String(c.sal_votante || '');
+const filas = $input.all().map(i => i.json).filter(f => f && f.plan_id);
+const a = EVENTO_BACKEND.armar(r, filas, ENTRADA.seudonimo(r.autor, sal));   // el número de quien escribe no sale de este nodo
+return [{ json: a }];
+"""}},
+  {"id": nid('be_si'), "name": "¿Hay plan vivo?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [1540, 980],
+   "parameters": {"conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2},
+     "conditions": [{"id": "b2", "leftValue": "={{ $json.enviar }}", "rightValue": True,
+                     "operator": {"type": "boolean", "operation": "true", "singleValue": True}}], "combinator": "and"}, "options": {}}},
+  {"id": nid('be_http'), "name": "evento (backend)", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1760, 960],
+   "parameters": {"method": "POST", "url": "={{ $('Config').first().json.backend_url }}", "authentication": "genericCredentialType",
+     "genericAuthType": "httpCustomAuth", "sendBody": True, "contentType": "json", "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json.cuerpo) }}",
+     "options": {"redirect": {"redirect": {"followRedirects": True}}, "response": {"response": {"neverError": True}}}},
+   "credentials": CRED_MOTOR, "onError": "continueRegularOutput", "retryOnFail": True, "maxTries": 2, "waitBetweenTries": 3000,
+   "notes": "req_id fijo por plan y mensaje (n8n.N20): un reintento no duplica el evento."},
   {"id": nid('nota'), "name": "Nota", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -160],
    "parameters": {"width": 900, "height": 300, "content":
      "## E15-00 · Entrada (modo prueba)\n"
@@ -125,13 +164,18 @@ nodos = [
      "2. En **Config** pega el JID del grupo de prueba (aquí, nunca en el repo).\n"
      "3. `sonda = true` guarda la *forma* del mensaje (llaves y tipos, sin valores): sirve para V1 y para el sha de los stickers.\n"
      "4. Con `eco = true` (solo el grupo del equipo) responde qué entendió, marcado «🧪 Prueba». En el piloto real va en false.\n\n"
-     "Se genera con `python3 n8n/motor/construir.py`; la lógica vive en `n8n/motor/entrada.js`."}},
+     "5. Con `backend_eventos = true`, «me apunto», «no puedo», «llegué» y «ya en casa» van a `evento` del backend en el plan vivo del grupo (`e15_planes`), con `req_id` y sin pid (relay.D1 por decidir).\n\n"
+     "Se genera con `python3 n8n/motor/construir.py`; la lógica vive en `n8n/motor/entrada.js` y `n8n/motor/evento-backend.js`."}},
 ]
 con = {
   "Evolution (entrada)": {"main": [[{"node": "Config", "type": "main", "index": 0}]]},
   "Config": {"main": [[{"node": "Clasificar (entrada.js)", "type": "main", "index": 0}]]},
   "Clasificar (entrada.js)": {"main": [[{"node": "¿Se atiende?", "type": "main", "index": 0}]]},
-  "¿Se atiende?": {"main": [[{"node": "Registrar en e15_entrada", "type": "main", "index": 0}, {"node": "¿Responder (prueba)?", "type": "main", "index": 0}, {"node": "¿Avisar a una persona?", "type": "main", "index": 0}, {"node": "¿Cambio de grupo?", "type": "main", "index": 0}], []]},
+  "¿Se atiende?": {"main": [[{"node": "Registrar en e15_entrada", "type": "main", "index": 0}, {"node": "¿Responder (prueba)?", "type": "main", "index": 0}, {"node": "¿Avisar a una persona?", "type": "main", "index": 0}, {"node": "¿Cambio de grupo?", "type": "main", "index": 0}, {"node": "¿Evento al backend?", "type": "main", "index": 0}], []]},
+  "¿Evento al backend?": {"main": [[{"node": "Planes del grupo", "type": "main", "index": 0}], []]},
+  "Planes del grupo": {"main": [[{"node": "Armar evento (evento-backend.js)", "type": "main", "index": 0}]]},
+  "Armar evento (evento-backend.js)": {"main": [[{"node": "¿Hay plan vivo?", "type": "main", "index": 0}]]},
+  "¿Hay plan vivo?": {"main": [[{"node": "evento (backend)", "type": "main", "index": 0}], []]},
   "¿Cambio de grupo?": {"main": [[{"node": "Leer grupo (Evolution)", "type": "main", "index": 0}], []]},
   "Leer grupo (Evolution)": {"main": [[{"node": "Código del grupo", "type": "main", "index": 0}]]},
   "Código del grupo": {"main": [[{"node": "¿Grupo sin bienvenida?", "type": "main", "index": 0}]]},
@@ -142,7 +186,7 @@ con = {
 }
 wf = {"name": "E15-00 · Entrada (modo prueba)", "nodes": nodos, "connections": con, "pinData": {},
       "settings": {"executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none",
-                   "saveDataErrorExecution": "none", "saveManualExecutions": False, "errorWorkflow": ""},
+                   "saveDataErrorExecution": "none", "saveManualExecutions": False, "errorWorkflow": ERRORES},
       "meta": {"templateCredsSetupCompleted": False}}
 out = raiz.parent / 'E15-00-entrada.json'
 out.write_text(json.dumps(wf, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

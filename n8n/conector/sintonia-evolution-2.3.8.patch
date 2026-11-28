@@ -1,0 +1,63 @@
+diff --git a/patches/baileys+7.0.0-rc.9.patch b/patches/baileys+7.0.0-rc.9.patch
+index 63622b2..5763c0e 100644
+--- a/patches/baileys+7.0.0-rc.9.patch
++++ b/patches/baileys+7.0.0-rc.9.patch
+@@ -38,3 +38,28 @@ index f2e2e10..b9d82c2 100644
+      ws.on('CB:ack,class:message', (node) => {
+          handleBadAck(node).catch(error => onUnexpectedError(error, 'handling bad ack'));
+      });
++diff --git a/node_modules/baileys/lib/Utils/process-message.js b/node_modules/baileys/lib/Utils/process-message.js
++--- a/node_modules/baileys/lib/Utils/process-message.js
+++++ b/node_modules/baileys/lib/Utils/process-message.js
++@@ -146,6 +146,21 @@
++     }
++     const protocolMsg = content?.protocolMessage;
++     if (protocolMsg) {
+++        // Sintonía: backport of the Baileys 7.0.0-rc12 fix for CVE-2026-48063 (GHSA-qvv5-jq5g-4cgg).
+++        // These protocol messages are only valid from our own devices; drop them from anyone else.
+++        const SELF_ONLY_TYPES = new Set([
+++            proto.Message.ProtocolMessage.Type.HISTORY_SYNC_NOTIFICATION,
+++            proto.Message.ProtocolMessage.Type.APP_STATE_SYNC_KEY_SHARE,
+++            proto.Message.ProtocolMessage.Type.LID_MIGRATION_MAPPING_SYNC,
+++            proto.Message.ProtocolMessage.Type.PEER_DATA_OPERATION_REQUEST_RESPONSE_MESSAGE
+++        ]);
+++        if (protocolMsg.type !== null &&
+++            protocolMsg.type !== undefined &&
+++            SELF_ONLY_TYPES.has(protocolMsg.type) &&
+++            !message.key.fromMe) {
+++            logger?.warn({ msgId: message.key.id, type: protocolMsg.type, from: message.key.participant || message.key.remoteJid }, 'dropping spoofed self-only protocolMessage from non-self origin');
+++            return;
+++        }
++         switch (protocolMsg.type) {
++             case proto.Message.ProtocolMessage.Type.HISTORY_SYNC_NOTIFICATION:
++                 const histNotification = protocolMsg.historySyncNotification;
+diff --git a/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts b/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
+index 60e857f..302d2f2 100644
+--- a/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
++++ b/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
+@@ -1102,21 +1102,10 @@ export class BaileysStartupService extends ChannelStartupService {
+             this.logger.warn(`Message ignored with messageStubParameters: ${JSON.stringify(received, null, 2)}`);
+             continue;
+           }
+-          if (received.message?.conversation || received.message?.extendedTextMessage?.text) {
+-            const text = received.message?.conversation || received.message?.extendedTextMessage?.text;
+-
+-            if (text == 'requestPlaceholder' && !requestId) {
+-              const messageId = await this.client.requestPlaceholderResend(received.key);
+-
+-              console.log('requested placeholder resync, id=', messageId);
+-            } else if (requestId) {
+-              console.log('Message received from phone, id=', requestId, received);
+-            }
+-
+-            if (text == 'onDemandHistSync') {
+-              const messageId = await this.client.fetchMessageHistory(50, received.key, received.messageTimestamp!);
+-              console.log('requested on-demand sync, id=', messageId);
+-            }
++          // Sintonía (CVE-2026-48063): the 'requestPlaceholder' and 'onDemandHistSync' text triggers
++          // let anyone who writes to the number ask for a resend or a history sync. Removed.
++          if (requestId) {
++            this.logger.verbose(`Message recovered from own phone via placeholder resend, requestId=${requestId}`);
+           }
+ 
+           const editedMessage =

@@ -505,6 +505,7 @@
   }
  },
  "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
   "executionOrder": "v1",
   "timezone": "America/Bogota",
   "saveDataSuccessExecution": "none",

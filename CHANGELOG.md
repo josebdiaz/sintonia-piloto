@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: conector parchado, SW · Redactar v0.2 y eventos al backend
+- `n8n/conector/` v0.1 (s1-c, pendiente 53): arreglo de Baileys rc12 traído a rc.9 y sin los disparadores `requestPlaceholder` y `onDemandHistSync`; `prueba-cve.mjs` 5 de 5 con el parche y 1 de 5 sin él; Evolution compila (n = 0). `SEGURIDAD-conector.md` v0.2.
+- `SW · Redactar` v0.2 con el flujo de errores; las decisiones `ag.F1-a–c` con opciones en `n8n/agentes/contrato.md` §7.1 (pendiente 45).
+- E15-00 v0.6 con `n8n/motor/evento-backend.js` v0.1 (15 casos ✓): eventos del grupo a `evento` con `req_id`, apagado por defecto y sin `pid` (`relay.D1`); guion de W1 en `n8n/PRUEBA-E2E.md` §6 (pendiente 48).
+
 ### 2026-11-28 · Motor E1.5: seguridad del conector y Revisor con plantilla (44, 45, 53)
 - `n8n/SEGURIDAD-conector.md` v0.1: sin versión estable de Evolution con Baileys rc12+; opciones `s1-a–c` para el equipo (pendiente 53).
 - `n8n/motor/redactar.js` v0.2: el Revisor ve la plantilla de E1; banco v2 con `/en_casa` y 8 errores de forma (pendiente 45). n = 0.

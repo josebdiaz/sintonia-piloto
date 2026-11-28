@@ -207,3 +207,15 @@ Una fila por mensaje que el motor decide mandar, salga o no. De aquí sale la ta
 - `/confirmado` en uno o tres mensajes con agentes (§2.2).
 - **Hecho el 28/11 (`redactar.js` v0.2, sin red):** el Revisor recibe `referencia_e1`, la plantilla aprobada de E1 con sus datos. Lo que ya dice la plantilla (como el «por qué» de una opción) no cuenta como dato inventado. Sigue sin ver la entrada del Redactor. Falta volver a correr el banco con Gemini.
 - Qué datos de `view=motor` (`n8n.N27`) entran al bloque de W3–W5.
+
+### 7.1 Las tres decisiones de `ag.F1` (para el equipo, 28/11)
+
+Con lo medido hasta hoy (n = 3, verificación técnica, `PLAN-pruebas.md` §3.2). Son parámetros técnicos del motor, no metas del piloto; se fijan antes de correr el banco de 260 casos y no se mueven después.
+
+| # | Decisión | Opciones | Qué pesa | Sugerencia (Claude) |
+|---|---|---|---|---|
+| ag.F1-a | Tope de latencia (`max_ms` en Config) | (1) 10 s, como pide `PLAN-pruebas.md` §3.2 · (2) 30 s, el provisional de n8n · (3) 10 s con Flash también de Revisor | Medido: 10–32 s por mensaje. Con 10 s, 2 de 3 salieron por plantilla por tiempo. Nadie espera en vivo un `/confirmado` o un recordatorio | (2) 30 s, y que el criterio del banco pase de «p95 ≤ 10 s» a «p95 ≤ 30 s» **antes** de correrlo |
+| ag.F1-b | `/confirmado` en uno o tres mensajes | (1) uno con todo el bloque, como hoy · (2) tres, como E1 | El Revisor marcó `dos_ideas` en 1 de 3. La comparación solo vale si E1.5 copia la lógica y los textos de E1 (instrucciones §4.1) | (2) tres mensajes |
+| ag.F1-c | Libertad de voz del Redactor | (1) baja: la plantilla de E1 con pocos cambios · (2) media: libre alrededor del bloque, como hoy | Ensayo de voz: 6 de 11 mensajes del Redactor. Más libertad = más respaldos y más diferencia con E1 | (1) baja, para la comparación; la media se prueba después del piloto |
+
+Después de decidir: ajustar `Config` y `redactar.js` si cambia ag.F1-b, `python3 n8n/motor/construir-redactar.py`, importar `n8n/flujos/sw-redactar.json` sobre el `SW · Redactar` de n8n (mismo flujo, no uno nuevo) y correr `P2 · Banco de SW · Redactar`.
