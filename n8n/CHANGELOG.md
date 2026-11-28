@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 · Servicio de eventos con Baileys (prueba, n = 0)
+
+- [`eventos/`](eventos/) v0.1: servicio aparte de Evolution, vinculado al número como un dispositivo más, que **solo** crea eventos de WhatsApp en grupos permitidos (`POST /evento`) y cuenta las respuestas (voy, no voy, tal vez) con seudónimo, sin nombres. Clave, lista de grupos (R2), freno de corchetes (`n8n.N3`), un evento por grupo cada 10 s (R6) y `PAUSA=1` (R7). Pruebas: [`eventos/prueba.js`](eventos/prueba.js), 17 de 17 ✓; arranque, clave y lista de grupos verificados sin WhatsApp. **Falta el envío real** con un número de repuesto (`prueba.E1`, [`eventos/README.md`](eventos/README.md)).
+- Por qué: Evolution 2.3.8 no tiene ruta para enviar eventos (13 rutas de envío, ninguna de eventos) y `/confirmado` en E1.5 pide marcar en un evento que nadie crea. Baileys sí trae el envío y el descifrado de respuestas. Su función de conteo (`getAggregateResponsesInEventMessage`) lee un campo que la librería no llena, así que el conteo es propio.
+- **Seguridad:** Baileys por debajo de 7.0.0-rc12 tiene una falla crítica de suplantación de mensajes (CVE-2026-48063, GHSA-qvv5-jq5g-4cgg, 20/05/2026). El servicio usa rc14. **Evolution 2.3.8 trae 7.0.0-rc.9**: el conector actual está expuesto. Pendiente: revisar si hay una versión de Evolution con rc12 o más, o aplicar la mitigación del aviso.
+
 ## 28 nov 2026 · W1 v2: opciones con los textos de la consola y encuesta nativa
 
 - [`motor/opciones.js`](motor/opciones.js) v0.1: de la respuesta de `proponer_ia` a la secuencia de la consola 2.16.0 (`/opciones`, `/opcion_1–3`, `/dia` con 2 o más fechas, `/encuesta` nativa con `msg_opciones`), freno de corchetes (`n8n.N3`) y entrada de `SW · Redactar` solo para los textos. Prueba: [`motor/prueba-opciones.js`](motor/prueba-opciones.js), 39 casos ✓ (n = 0).

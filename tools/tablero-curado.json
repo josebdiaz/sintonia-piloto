@@ -238,6 +238,18 @@
       "estado": "espera",
       "nota": "Migración al número de Sintonía al cerrar E1 (n8n/PROTOCOLO-migracion-numero.md); decidir migracion.m1–m4",
       "nivel": "cimientos"
+    },
+    "52": {
+      "frente": "motor",
+      "estado": "pendiente",
+      "nota": "Enviar un evento real con n8n/eventos/ desde un número de repuesto; luego decidir si entra a E1.5",
+      "nivel": "núcleo"
+    },
+    "53": {
+      "frente": "motor",
+      "estado": "pendiente",
+      "nota": "Evolution 2.3.8 con Baileys rc.9 (CVE-2026-48063): actualizar o mitigar antes del grupo real de E1.5",
+      "nivel": "cimientos"
     }
   },
   "hitos": [

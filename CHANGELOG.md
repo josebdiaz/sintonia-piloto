@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: servicio de eventos con Baileys (pendientes 52 y 53)
+- `n8n/eventos/` v0.1: dispositivo vinculado aparte de Evolution que solo crea eventos de WhatsApp y cuenta respuestas con seudónimo; 17 de 17 ✓ sin WhatsApp (n = 0). Envío real: pendiente 52.
+- Evolution 2.3.8 no tiene ruta de eventos y trae Baileys rc.9, con CVE-2026-48063: pendiente 53. Detalle en `n8n/CHANGELOG.md`.
+
 ### 2026-11-28 · Motor E1.5: W1 v2 con los textos de la consola y encuesta nativa
 - `n8n/motor/opciones.js` v0.1 y W1 v2 (`n8n/motor/construir-w1.py`): la secuencia de la consola 2.16.0 (opciones, día y encuesta nativa), `publicar_plan` antes de enviar (`n8n.B5`), `req_id` y Redactor opcional; 39 casos ✓, guardado en n8n inactivo (n = 0).
 - Los votos se quedan en n8n y el backend recibe la decisión de la ronda en W3, como en E1 (`votar` no se usa en WhatsApp); queda en `n8n/PRUEBA-E2E.md` §1.2 y en el pendiente 48.
