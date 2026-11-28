@@ -1,1763 +1,2674 @@
 {
-  "name": "W3 · Cierre y salida",
-  "nodes": [
-    {
-      "id": "7bde56b4-3f73-4d80-a752-239982d68f51",
-      "name": "Cerrar plan",
-      "type": "n8n-nodes-base.formTrigger",
-      "typeVersion": 2.2,
-      "position": [
-        0,
-        192
-      ],
-      "parameters": {
-        "formTitle": "Cerrar plan",
-        "formDescription": "Sintonía E1.5 · Cierra la votación: confirma la opción ganadora o marca el plan como caído.",
-        "path": "e15-cerrar-plan",
-        "formFields": {
-          "values": [
-            {
-              "fieldLabel": "plan_id",
-              "fieldType": "text",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "resultado",
-              "fieldType": "dropdown",
-              "requiredField": true,
-              "fieldOptions": {
-                "values": [
-                  {
-                    "option": "Confirmado"
-                  },
-                  {
-                    "option": "Se cayó"
-                  }
-                ]
-              }
-            },
-            {
-              "fieldLabel": "opcion_ganadora",
-              "fieldType": "dropdown",
-              "fieldOptions": {
-                "values": [
-                  {
-                    "option": "1"
-                  },
-                  {
-                    "option": "2"
-                  },
-                  {
-                    "option": "3"
-                  }
-                ]
-              }
-            },
-            {
-              "fieldLabel": "fecha_hora_encuentro",
-              "fieldType": "text",
-              "placeholder": "2026-10-31 19:00 (hora de Cali)"
-            },
-            {
-              "fieldLabel": "hora_salida",
-              "fieldType": "text",
-              "placeholder": "18:30"
-            },
-            {
-              "fieldLabel": "direccion",
-              "fieldType": "text"
-            },
-            {
-              "fieldLabel": "causa_caida",
-              "fieldType": "dropdown",
-              "fieldOptions": {
-                "values": [
-                  {
-                    "option": "trafico"
-                  },
-                  {
-                    "option": "lluvia"
-                  },
-                  {
-                    "option": "agenda"
-                  },
-                  {
-                    "option": "costo"
-                  },
-                  {
-                    "option": "desinteres"
-                  },
-                  {
-                    "option": "imprevisto"
-                  },
-                  {
-                    "option": "otro"
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        "responseMode": "lastNode",
-        "options": {}
-      },
-      "webhookId": "0cb55fa5-2b20-46b5-abd5-9c90239ea819"
-    },
-    {
-      "id": "159869db-e7cd-46a0-a46c-0afeac63c97c",
-      "name": "Config",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        272,
-        432
-      ],
-      "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
-        "assignments": {
-          "assignments": [
-            {
-              "id": "c1",
-              "name": "backend_url",
-              "value": "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
+ "name": "W3 · Cierre y salida",
+ "nodes": [
+  {
+   "id": "89654439-03b2-53cb-9c28-5ca34b7a4841",
+   "name": "Cada 15 minutos",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    120
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 15
       }
-    },
-    {
-      "id": "47e5ea12-842b-44e6-b639-f45baacd4871",
-      "name": "Ver plan",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        496,
-        432
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "={{ $('Config').first().json.backend_url }}",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "view",
-              "value": "plan"
-            },
-            {
-              "name": "plan_id",
-              "value": "={{ $('Cerrar plan').first().json.plan_id }}"
-            },
-            {
-              "name": "pid",
-              "value": "={{ $('Buscar pid en tabla').first().json.pid_organizador || '' }}"
-            }
-          ]
-        },
-        "options": {
-          "redirect": {
-            "redirect": {
-              "followRedirects": true
-            }
-          },
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
-      },
-      "executeOnce": true
-    },
-    {
-      "id": "f78c6068-853f-4979-ad29-222a9466bccb",
-      "name": "Analizar cierre",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        720,
-        432
-      ],
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "language": "javaScript",
-        "jsCode": "const f = $('Cerrar plan').first().json;\nlet r = $input.first().json || {};\nif (typeof r.data === 'string') {\n  try { r = JSON.parse(r.data); } catch (e) { r = { ok: false, error: 'respuesta_no_json' }; }\n}\nconst p = r.plan || r.data || r;\nconst opciones = Array.isArray(p.opciones) ? p.opciones : Array.isArray(p.options) ? p.options : [];\nconst estado = String(p.estado || '').toLowerCase();\nconst caido = String(f.resultado || '').toLowerCase().indexOf('cay') >= 0;\nconst idx = parseInt(f.opcion_ganadora, 10) - 1;\nconst op = opciones[idx];\nlet plan = '';\nlet lugar = '';\nif (op) {\n  plan = op.titulo || op.title || '';\n  const paradas = Array.isArray(op.paradas) ? op.paradas : Array.isArray(op.stops) ? op.stops : Array.isArray(op.lugares) ? op.lugares : [];\n  lugar = paradas.map((s) => (s.nombre || s.name || '[lugar]') + ' (' + (s.zona || s.zone || '[zona]') + ')').join(' → ');\n}\nconst zona = 'America/Bogota';\nconst crudo = String(f.fecha_hora_encuentro || '').trim();\nlet dt = DateTime.fromFormat(crudo, 'yyyy-MM-dd HH:mm', { zone: zona });\nif (!dt.isValid) dt = DateTime.fromISO(crudo, { zone: zona });\nif (!dt.isValid) dt = DateTime.fromFormat(crudo, 'd/M/yyyy HH:mm', { zone: zona });\nconst ahora = DateTime.now().setZone(zona);\nlet accion = 'error';\nlet codigo = '';\nlet motivo = '';\nif (r.ok !== true) { codigo = String(r.error || r.code || 'view_plan_fallido'); motivo = 'Cierre: no se pudo leer el plan (view=plan).'; }\nelse if (estado === 'caido') { codigo = 'plan_ya_caido'; motivo = 'Cierre: el plan ya estaba caído en el backend.'; }\nelse if (caido) { accion = 'caido'; }\nelse if (!(idx >= 0 && idx <= 2)) { codigo = 'opcion_invalida'; motivo = 'Cierre: falta la opción ganadora (1–3).'; }\nelse if (!op) { codigo = 'opcion_inexistente'; motivo = 'Cierre: la opción ganadora no existe en las opciones del motor.'; }\nelse if (!dt.isValid) { codigo = 'fecha_invalida'; motivo = 'Cierre: fecha_hora_encuentro no se pudo leer (usa 2026-10-31 19:00).'; }\nelse { accion = 'confirmar'; }\nlet tAviso = '';\nif (dt.isValid) {\n  let t = dt.minus({ hours: 2 });\n  if (t < ahora) t = ahora.plus({ seconds: 5 });\n  tAviso = t.toISO();\n}\nreturn [{ json: {\n  accion, codigo, motivo: motivo ? motivo + ' No se envió nada al grupo. Usa «Pasar al mago» en la consola' : '',\n  plan_id: f.plan_id,\n  elegida: idx,\n  causa_caida: f.causa_caida || 'otro',\n  n_votos: p.n_votos !== undefined ? p.n_votos : '?',\n  n_invitados: p.n_invitados !== undefined ? p.n_invitados : '?',\n  plan, lugar,\n  hora: dt.isValid ? dt.setLocale('es').toFormat(\"cccc d 'de' LLLL, h:mm a\") : '',\n  hora_encuentro: dt.isValid ? dt.toISO() : '',\n  t_aviso_salida: tAviso,\n  hora_salida: String(f.hora_salida || (op && op.hora_salida) || '').trim(),\n  presupuesto: op ? String(op.presupuesto_aprox || '') : '',\n  direccion: String(f.direccion || '').trim(),\n} }];"
-      }
-    },
-    {
-      "id": "b0983f51-4892-4377-8f6d-ae75738869bd",
-      "name": "Página de confirmación",
-      "type": "n8n-nodes-base.form",
-      "typeVersion": 2.5,
-      "position": [
-        944,
-        320
-      ],
-      "parameters": {
-        "operation": "completion",
-        "respondWith": "text",
-        "completionTitle": "Cierre recibido",
-        "completionMessage": "={{ 'Votos registrados: ' + $json.n_votos + ' de ' + $json.n_invitados + '. ' + ($json.accion === 'confirmar' ? 'Se enviará la confirmación al grupo.' : $json.accion === 'caido' ? 'El plan se marcará como caído; no se escribe al grupo.' : 'Hubo un problema; se avisó al revisor.') }}"
-      },
-      "webhookId": "b0ec2b7f-6151-4230-a33b-fa30d1fba5f0"
-    },
-    {
-      "id": "31c920d3-a7c1-432a-8c47-babdff7ac578",
-      "name": "Según resultado",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
-      "position": [
-        944,
-        512
-      ],
-      "parameters": {
-        "mode": "rules",
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.accion }}",
-                    "rightValue": "confirmar",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "confirmar"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.accion }}",
-                    "rightValue": "caido",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "caido"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.accion }}",
-                    "rightValue": "error",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "error"
-            }
-          ]
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "1ec5362f-3705-45f6-9526-fa4a97317603",
-      "name": "Buscar plan en tabla",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        800,
-        224
-      ],
-      "parameters": {
-        "resource": "row",
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "Y4jUSn8qX988jY2A",
-          "cachedResultName": "e15_planes"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "plan_id",
-              "condition": "eq",
-              "keyValue": "={{ $('Cerrar plan').first().json.plan_id }}"
-            }
-          ]
-        },
-        "returnAll": false,
-        "limit": 1
-      },
-      "executeOnce": true,
-      "alwaysOutputData": true
-    },
-    {
-      "id": "e959916d-ddf2-448d-b241-497ffff454e1",
-      "name": "¿Aún sin confirmar?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1024,
-        224
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "s1",
-              "leftValue": "={{ !$json.t_confirmado && $json.estado !== 'caido' }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "6a199766-df51-47af-ba21-9047f182ed41",
-      "name": "cerrar_plan (caído)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        800,
-        416
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Config').first().json.backend_url }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpCustomAuth",
-        "sendBody": true,
-        "contentType": "json",
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ action: 'cerrar_plan', plan_id: $('Analizar cierre').first().json.plan_id, caido: true, causa_caida: $('Analizar cierre').first().json.causa_caida }) }}",
-        "options": {
-          "redirect": {
-            "redirect": {
-              "followRedirects": true
-            }
-          },
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
-      },
-      "executeOnce": true,
-      "credentials": {
-        "httpCustomAuth": {
-          "id": "Ejk44b6kRLGGSchK",
-          "name": "Sintonia MOTOR_KEY (body)"
-        }
-      }
-    },
-    {
-      "id": "92b8bbca-a517-4748-af18-c5a31e6776e0",
-      "name": "¿Caída registrada?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1024,
-        416
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "k1",
-              "leftValue": "={{ $json.ok === true }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "2c2ccbed-b17b-44f8-a049-acefbb37bfed",
-      "name": "Avisar revisor: cierre inválido",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        912,
-        384
-      ],
-      "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "vH5Q2DxwhLl7rP4p",
-          "cachedResultName": "SW · Avisar revisor"
-        },
-        "mode": "once",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "plan_id": "={{ $json.plan_id }}",
-            "motivo": "={{ $json.motivo }}",
-            "codigo": "={{ $json.codigo }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "motivo",
-              "displayName": "motivo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "codigo",
-              "displayName": "codigo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ]
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      }
-    },
-    {
-      "id": "6bfc7e75-2ffd-4488-8672-9017a85b203c",
-      "name": "Guardar estado caído",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1248,
-        320
-      ],
-      "parameters": {
-        "resource": "row",
-        "operation": "upsert",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "Y4jUSn8qX988jY2A",
-          "cachedResultName": "e15_planes"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "plan_id",
-              "condition": "eq",
-              "keyValue": "={{ $('Cerrar plan').first().json.plan_id }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "plan_id": "={{ $('Cerrar plan').first().json.plan_id }}",
-            "estado": "caido"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "estado",
-              "displayName": "estado",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            }
-          ]
-        },
-        "options": {}
-      },
-      "executeOnce": true
-    },
-    {
-      "id": "151ad057-923b-4202-b7b1-2d0d77f92626",
-      "name": "Avisar revisor: caída no registrada",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1248,
-        512
-      ],
-      "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "vH5Q2DxwhLl7rP4p",
-          "cachedResultName": "SW · Avisar revisor"
-        },
-        "mode": "once",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "plan_id": "={{ $('Cerrar plan').first().json.plan_id }}",
-            "motivo": "={{ 'cerrar_plan (caído) falló en el backend. No se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
-            "codigo": "={{ String($json.error || $json.code || 'cerrar_caido_fallido') }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "motivo",
-              "displayName": "motivo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "codigo",
-              "displayName": "codigo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ]
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      }
-    },
-    {
-      "id": "63e05ab7-7a40-463a-bd04-422d3e159ed0",
-      "name": "cerrar_plan (elegida)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1248,
-        224
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Config').first().json.backend_url }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpCustomAuth",
-        "sendBody": true,
-        "contentType": "json",
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ action: 'cerrar_plan', plan_id: $('Analizar cierre').first().json.plan_id, elegida: $('Analizar cierre').first().json.elegida }) }}",
-        "options": {
-          "redirect": {
-            "redirect": {
-              "followRedirects": true
-            }
-          },
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
-      },
-      "executeOnce": true,
-      "credentials": {
-        "httpCustomAuth": {
-          "id": "Ejk44b6kRLGGSchK",
-          "name": "Sintonia MOTOR_KEY (body)"
-        }
-      }
-    },
-    {
-      "id": "72a81177-cf69-41ad-92d4-bbbe05d6dc81",
-      "name": "¿Cierre ok?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1472,
-        224
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "k2",
-              "leftValue": "={{ $json.ok === true }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "52c867fe-36db-4c7f-a896-db166c095669",
-      "name": "Textos",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1696,
-        128
-      ],
-      "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
-        "assignments": {
-          "assignments": [
-            {
-              "id": "t1",
-              "name": "plantilla_confirmado",
-              "value": "¡Quedó! Ruta clara, ganas intactas:\n📍 {plan} — {lugar}\n📌 Dirección: {direccion}\n🕒 Encuentro: {hora}\n🚗 Salida sugerida: {hora_salida}. En Cali la hora pico y la lluvia cambian los tiempos; mejor salir con margen.\n💰 Presupuesto aprox.: {presupuesto} por persona\nRespondan ME APUNTO si van o NO PUEDO si no alcanzan.",
-              "type": "string"
-            },
-            {
-              "id": "t2",
-              "name": "plantilla_salida",
-              "value": "🚗 Para llegar a {lugar} a la hora ({hora}), salgan a las {hora_salida} (si llueve o hay trancón, mejor un poco antes).",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "executeOnce": true
-    },
-    {
-      "id": "32e6787c-167a-40a5-a173-770d5ed56792",
-      "name": "Armar textos",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1920,
-        128
-      ],
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "language": "javaScript",
-        "jsCode": "const a = $('Analizar cierre').first().json;\nconst t = $('Textos').first().json;\nconst valores = { plan: a.plan, lugar: a.lugar, hora: a.hora, direccion: a.direccion, salida_sugerida: a.hora_salida, hora_salida: a.hora_salida, presupuesto: a.presupuesto };\nconst faltan = { plan: '[plan]', lugar: '[lugar]', hora: '[hora]', direccion: '[dirección]', salida_sugerida: '[hora de salida]', hora_salida: '[hora de salida]', presupuesto: '[presupuesto]' };\nconst llenar = (plantilla) => {\n  let s = String(plantilla || '');\n  for (const k of Object.keys(valores)) s = s.split('{' + k + '}').join(valores[k] ? String(valores[k]) : faltan[k]);\n  s = s.split('{dirección}').join(a.direccion ? a.direccion : '[dirección]');\n  return s;\n};\nreturn [{ json: { texto_confirmado: llenar(t.plantilla_confirmado), texto_salida: llenar(t.plantilla_salida) } }];"
-      }
-    },
-    {
-      "id": "30a7c3f0-fbe0-48cc-a797-4aa11455c474",
-      "name": "Enviar /confirmado",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        2144,
-        128
-      ],
-      "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "tI8cHPMw88jpu5XY",
-          "cachedResultName": "SW · Enviar mensaje"
-        },
-        "mode": "once",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "paso": "/confirmado",
-            "texto": "={{ $json.texto_confirmado }}",
-            "plan_id": "={{ $('Cerrar plan').first().json.plan_id }}",
-            "evento_msg": "msg_confirmado",
-            "grupo_wa": ""
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "paso",
-              "displayName": "paso",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "texto",
-              "displayName": "texto",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "evento_msg",
-              "displayName": "evento_msg",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "grupo_wa",
-              "displayName": "grupo_wa",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ]
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      }
-    },
-    {
-      "id": "4601c917-4eb2-4fe9-a397-25a8ce967693",
-      "name": "¿Confirmación enviada?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2368,
-        128
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "k3",
-              "leftValue": "={{ $json.ok === true }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "2c8ebd2e-9eb7-4c40-8273-83aa6de0d463",
-      "name": "Avisar revisor: cierre falló",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1696,
-        320
-      ],
-      "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "vH5Q2DxwhLl7rP4p",
-          "cachedResultName": "SW · Avisar revisor"
-        },
-        "mode": "once",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "plan_id": "={{ $('Cerrar plan').first().json.plan_id }}",
-            "motivo": "={{ 'cerrar_plan falló en el backend. No se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
-            "codigo": "={{ String($json.error || $json.code || 'cerrar_fallido') }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "motivo",
-              "displayName": "motivo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "codigo",
-              "displayName": "codigo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ]
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      }
-    },
-    {
-      "id": "a353ad62-df71-404f-bb61-7143c8bbf556",
-      "name": "Guardar hora de encuentro",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        2592,
-        128
-      ],
-      "parameters": {
-        "resource": "row",
-        "operation": "upsert",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "Y4jUSn8qX988jY2A",
-          "cachedResultName": "e15_planes"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "plan_id",
-              "condition": "eq",
-              "keyValue": "={{ $('Cerrar plan').first().json.plan_id }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "plan_id": "={{ $('Cerrar plan').first().json.plan_id }}",
-            "estado": "confirmado",
-            "hora_encuentro": "={{ $('Analizar cierre').first().json.hora_encuentro }}",
-            "t_encuentro": "={{ $('Analizar cierre').first().json.hora_encuentro }}",
-            "t_confirmado": "={{ $now.toISO() }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "estado",
-              "displayName": "estado",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "hora_encuentro",
-              "displayName": "hora_encuentro",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "t_encuentro",
-              "displayName": "t_encuentro",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "t_confirmado",
-              "displayName": "t_confirmado",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "canBeUsedToMatch": true
-            }
-          ]
-        },
-        "options": {}
-      },
-      "executeOnce": true
-    },
-    {
-      "id": "49b2bf0f-f145-4995-8e6f-9613f3c33079",
-      "name": "Esperar hasta 2 h antes",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        1328,
-        224
-      ],
-      "parameters": {
-        "resume": "specificTime",
-        "dateTime": "={{ $('Analizar cierre').first().json.t_aviso_salida }}"
-      },
-      "webhookId": "1786f108-b969-4881-a37c-4e63c519ac4c"
-    },
-    {
-      "id": "7c7ef522-8e1d-43fd-a6f8-dbd59ab2ea40",
-      "name": "Releer plan en tabla",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1552,
-        224
-      ],
-      "parameters": {
-        "resource": "row",
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "Y4jUSn8qX988jY2A",
-          "cachedResultName": "e15_planes"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "plan_id",
-              "condition": "eq",
-              "keyValue": "={{ $('Cerrar plan').first().json.plan_id }}"
-            }
-          ]
-        },
-        "returnAll": false,
-        "limit": 1
-      },
-      "executeOnce": true,
-      "alwaysOutputData": true
-    },
-    {
-      "id": "46194317-b998-4c93-93a4-d996f6f9feff",
-      "name": "Ver plan antes de salida",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1776,
-        224
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "={{ $('Config').first().json.backend_url }}",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "view",
-              "value": "plan"
-            },
-            {
-              "name": "plan_id",
-              "value": "={{ $('Cerrar plan').first().json.plan_id }}"
-            },
-            {
-              "name": "pid",
-              "value": "={{ $('Releer plan en tabla').first().json.pid_organizador }}"
-            }
-          ]
-        },
-        "options": {
-          "redirect": {
-            "redirect": {
-              "followRedirects": true
-            }
-          },
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
-      },
-      "executeOnce": true
-    },
-    {
-      "id": "efaa1895-0a3f-4196-a02f-c24db9ef0411",
-      "name": "Decidir salida",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        2000,
-        224
-      ],
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "language": "javaScript",
-        "jsCode": "const fila = $('Releer plan en tabla').first().json || {};\nlet r = $input.first().json || {};\nif (typeof r.data === 'string') {\n  try { r = JSON.parse(r.data); } catch (e) { r = { ok: false, error: 'respuesta_no_json' }; }\n}\nconst p = r.plan || r.data || r;\nconst estadoBackend = String(p.estado || '').toLowerCase();\nlet accion = 'enviar';\nlet codigo = '';\nif (String(fila.estado || '') === 'caido' || fila.salida_enviada) accion = 'parar';\nelse if (r.ok !== true) { accion = 'error'; codigo = String(r.error || r.code || 'view_plan_fallido'); }\nelse if (estadoBackend === 'caido') accion = 'parar';\nreturn [{ json: { accion, codigo } }];"
-      }
-    },
-    {
-      "id": "2dbfec44-80b1-482b-8349-3199ae887373",
-      "name": "¿Enviar salida?",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
-      "position": [
-        2224,
-        224
-      ],
-      "parameters": {
-        "mode": "rules",
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.accion }}",
-                    "rightValue": "enviar",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "enviar"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.accion }}",
-                    "rightValue": "error",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "error"
-            }
-          ]
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "4786bd5d-c5e4-4197-a409-6a0540b40c2e",
-      "name": "Enviar /salida",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        2448,
-        128
-      ],
-      "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "tI8cHPMw88jpu5XY",
-          "cachedResultName": "SW · Enviar mensaje"
-        },
-        "mode": "once",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "paso": "/salida",
-            "texto": "={{ $('Armar textos').first().json.texto_salida }}",
-            "plan_id": "={{ $('Cerrar plan').first().json.plan_id }}",
-            "evento_msg": "salida_sugerida",
-            "grupo_wa": ""
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "paso",
-              "displayName": "paso",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "texto",
-              "displayName": "texto",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "evento_msg",
-              "displayName": "evento_msg",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "grupo_wa",
-              "displayName": "grupo_wa",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ]
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      }
-    },
-    {
-      "id": "0292546e-ad12-4840-87ce-bc78abccee0f",
-      "name": "¿Salida enviada?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2672,
-        128
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "k4",
-              "leftValue": "={{ $json.ok === true }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "a0e844cd-9050-4de5-8f89-12fc3d81f750",
-      "name": "Avisar revisor: salida bloqueada",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        2448,
-        320
-      ],
-      "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "vH5Q2DxwhLl7rP4p",
-          "cachedResultName": "SW · Avisar revisor"
-        },
-        "mode": "once",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "plan_id": "={{ $('Cerrar plan').first().json.plan_id }}",
-            "motivo": "={{ 'Salida: no se pudo leer el plan antes de enviar /salida. No se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
-            "codigo": "={{ $json.codigo }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "plan_id",
-              "displayName": "plan_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "motivo",
-              "displayName": "motivo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "codigo",
-              "displayName": "codigo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ]
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      }
-    },
-    {
-      "id": "8ac1664d-5507-495c-93dc-021eb91d87a0",
-      "name": "Marcar salida enviada",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        2896,
-        128
-      ],
-      "parameters": {
-        "resource": "row",
-        "operation": "update",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "Y4jUSn8qX988jY2A",
-          "cachedResultName": "e15_planes"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "plan_id",
-              "condition": "eq",
-              "keyValue": "={{ $('Cerrar plan').first().json.plan_id }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "salida_enviada": "={{ $now.toISO() }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "salida_enviada",
-              "displayName": "salida_enviada",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "canBeUsedToMatch": true
-            }
-          ]
-        },
-        "options": {}
-      },
-      "executeOnce": true
-    },
-    {
-      "id": "41a26f48-a160-46e6-8148-17b7fb45786c",
-      "name": "Nota",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1376,
-        544
-      ],
-      "parameters": {
-        "content": "## W3 · Cierre y salida\nSe dispara con el formulario «Cerrar plan». La página final muestra cuántos votaron.\n\n**Se cayó:** llama cerrar_plan con caido:true y la causa (trafico, lluvia, agenda, costo, desinteres, imprevisto, otro), marca el plan como caído y NO escribe al grupo.\n\n**Confirmado:**\n1. Revisa que no se haya confirmado antes (dedup en e15_planes).\n2. cerrar_plan con elegida = opción − 1.\n3. Envía /confirmado con el texto exacto de «Textos»: {plan} = título ganador, {lugar} = paradas «nombre (zona)» unidas con →, {hora} = fecha amable en español. Lo que falte queda visible, p. ej. [dirección].\n4. Guarda hora_encuentro y espera hasta 2 h antes (hora de Cali).\n5. Si el plan sigue en pie y no se envió antes, manda /salida con la hora de salida sugerida.\n\nCualquier error o estado desconocido: avisa al revisor («Usa «Pasar al mago» en la consola») y no escribe al grupo. Solo usa lugares del motor. Sin datos de ejecución ni claves."
-      }
-    },
-    {
-      "id": "5faaab82-c0e8-410c-b8a5-a27c9f490b62",
-      "name": "Buscar pid en tabla",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        456,
-        252
-      ],
-      "parameters": {
-        "resource": "row",
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "Y4jUSn8qX988jY2A",
-          "cachedResultName": "e15_planes"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "plan_id",
-              "condition": "eq",
-              "keyValue": "={{ $('Cerrar plan').first().json.plan_id }}"
-            }
-          ]
-        },
-        "returnAll": false,
-        "limit": 1
-      },
-      "executeOnce": true,
-      "alwaysOutputData": true
+     ]
     }
-  ],
-  "connections": {
-    "Cerrar plan": {
-      "main": [
-        [
-          {
-            "node": "Config",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+   }
+  },
+  {
+   "id": "4e092228-280c-5acb-a2af-7e4cfb493981",
+   "name": "Planes votando",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    220,
+    120
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
     },
-    "Config": {
-      "main": [
-        [
-          {
-            "node": "Buscar pid en tabla",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "estado",
+       "condition": "eq",
+       "keyValue": "votando"
+      },
+      {
+       "keyName": "t_confirmado",
+       "condition": "isEmpty"
+      }
+     ]
     },
-    "Ver plan": {
-      "main": [
-        [
-          {
-            "node": "Analizar cierre",
-            "type": "main",
-            "index": 0
-          }
+    "returnAll": true
+   }
+  },
+  {
+   "id": "83d72fe6-1d16-5102-ad5f-216c4e79b9f7",
+   "name": "Cerrar plan",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    380
+   ],
+   "parameters": {
+    "formTitle": "Cerrar plan",
+    "formDescription": "Sintonía E1.5 · Cierra la votación (automático desde e15_entrada, opción manual o plan caído).",
+    "path": "e15-cerrar-plan",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "plan_id",
+       "fieldType": "text",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "resultado",
+       "fieldType": "dropdown",
+       "requiredField": true,
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Automático (contar votos)"
+         },
+         {
+          "option": "Confirmado"
+         },
+         {
+          "option": "Se cayó"
+         }
         ]
-      ]
+       }
+      },
+      {
+       "fieldLabel": "opcion_ganadora",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "1"
+         },
+         {
+          "option": "2"
+         },
+         {
+          "option": "3"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "fecha_hora_encuentro",
+       "fieldType": "text",
+       "placeholder": "2026-12-06 19:00 (hora de Cali)"
+      },
+      {
+       "fieldLabel": "hora_salida",
+       "fieldType": "text",
+       "placeholder": "18:00"
+      },
+      {
+       "fieldLabel": "causa_caida",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "trafico"
+         },
+         {
+          "option": "lluvia"
+         },
+         {
+          "option": "agenda"
+         },
+         {
+          "option": "costo"
+         },
+         {
+          "option": "desinteres"
+         },
+         {
+          "option": "imprevisto"
+         },
+         {
+          "option": "otro"
+         }
+        ]
+       }
+      }
+     ]
     },
-    "Analizar cierre": {
-      "main": [
-        [
-          {
-            "node": "Página de confirmación",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Según resultado",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Según resultado": {
-      "main": [
-        [
-          {
-            "node": "Buscar plan en tabla",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "cerrar_plan (caído)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Avisar revisor: cierre inválido",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Buscar plan en tabla": {
-      "main": [
-        [
-          {
-            "node": "¿Aún sin confirmar?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "¿Aún sin confirmar?": {
-      "main": [
-        [
-          {
-            "node": "cerrar_plan (elegida)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "cerrar_plan (caído)": {
-      "main": [
-        [
-          {
-            "node": "¿Caída registrada?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "¿Caída registrada?": {
-      "main": [
-        [
-          {
-            "node": "Guardar estado caído",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Avisar revisor: caída no registrada",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "cerrar_plan (elegida)": {
-      "main": [
-        [
-          {
-            "node": "¿Cierre ok?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "¿Cierre ok?": {
-      "main": [
-        [
-          {
-            "node": "Textos",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Avisar revisor: cierre falló",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Textos": {
-      "main": [
-        [
-          {
-            "node": "Armar textos",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Armar textos": {
-      "main": [
-        [
-          {
-            "node": "Enviar /confirmado",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Enviar /confirmado": {
-      "main": [
-        [
-          {
-            "node": "¿Confirmación enviada?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "¿Confirmación enviada?": {
-      "main": [
-        [
-          {
-            "node": "Guardar hora de encuentro",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Guardar hora de encuentro": {
-      "main": [
-        [
-          {
-            "node": "Esperar hasta 2 h antes",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Esperar hasta 2 h antes": {
-      "main": [
-        [
-          {
-            "node": "Releer plan en tabla",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Releer plan en tabla": {
-      "main": [
-        [
-          {
-            "node": "Ver plan antes de salida",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Ver plan antes de salida": {
-      "main": [
-        [
-          {
-            "node": "Decidir salida",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Decidir salida": {
-      "main": [
-        [
-          {
-            "node": "¿Enviar salida?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "¿Enviar salida?": {
-      "main": [
-        [
-          {
-            "node": "Enviar /salida",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Avisar revisor: salida bloqueada",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Enviar /salida": {
-      "main": [
-        [
-          {
-            "node": "¿Salida enviada?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "¿Salida enviada?": {
-      "main": [
-        [
-          {
-            "node": "Marcar salida enviada",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Buscar pid en tabla": {
-      "main": [
-        [
-          {
-            "node": "Ver plan",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "responseMode": "onReceived",
+    "options": {
+     "respondWithOptions": {
+      "values": {
+       "formSubmittedText": "Listo. Procesando el cierre del plan."
+      }
+     }
     }
+   },
+   "webhookId": "c7bc07a6-bb8c-5cdf-89c8-5dc06675a9ce"
   },
-  "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Bogota",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+  {
+   "id": "cc15915e-693d-5665-a20e-c4620d014698",
+   "name": "Normalizar entrada",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    260
+   ],
+   "parameters": {
+    "jsCode": "// Las dos entradas (reloj o formulario temporal) dejan los mismos campos.\nconst s = (v) => String(v === undefined || v === null ? '' : v).trim();\nreturn $input.all().map((item) => {\n  const i = item.json || {};\n  const esForm = i.formMode !== undefined || i.submittedAt !== undefined || i.resultado !== undefined;\n  return { json: {\n    plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa),\n    t_publicado: s(i.t_publicado), fechas: s(i.fechas),\n    modo_entrada: esForm ? 'formulario' : 'reloj',\n    resultado_manual: s(i.resultado), opcion_ganadora_manual: s(i.opcion_ganadora),\n    fecha_hora_encuentro: s(i.fecha_hora_encuentro), hora_salida_manual: s(i.hora_salida),\n    causa_caida: s(i.causa_caida || 'otro')\n  } };\n}).filter((x) => x.json.plan_id);"
+   }
   },
-  "id": "FJWe5nW8N3D29QUi"
+  {
+   "id": "bf3d2459-e574-5ec8-bf31-82ff3b57e5ff",
+   "name": "Config",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    660,
+    260
+   ],
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": false,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c1",
+       "name": "backend_url",
+       "value": "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec",
+       "type": "string"
+      },
+      {
+       "id": "c2",
+       "name": "redactar",
+       "value": "false",
+       "type": "string"
+      },
+      {
+       "id": "c3",
+       "name": "plazo_min",
+       "value": "1440",
+       "type": "string"
+      },
+      {
+       "id": "c4",
+       "name": "max_rondas",
+       "value": "2",
+       "type": "string"
+      },
+      {
+       "id": "c5",
+       "name": "pausa_s",
+       "value": "3",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "76d8cced-5b87-5392-a577-bf104b38678b",
+   "name": "Buscar plan en tabla",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    880,
+    260
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Normalizar entrada').first().json.plan_id }}"
+      }
+     ]
+    },
+    "returnAll": false,
+    "limit": 1
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "6fcba1e0-b04f-53b3-9053-5a836f8ed643",
+   "name": "Leer encuestas",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1100,
+    260
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_encuestas"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Normalizar entrada').first().json.plan_id }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "d8383f60-5961-5043-b2fb-b84b5be664f8",
+   "name": "Leer votos (e15_entrada)",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1320,
+    260
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_entrada"
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "5e20e3dc-85d7-519c-9447-15af9ea34e8c",
+   "name": "Ver plan",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    260
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "view",
+       "value": "plan"
+      },
+      {
+       "name": "plan_id",
+       "value": "={{ $('Normalizar entrada').first().json.plan_id }}"
+      },
+      {
+       "name": "pid",
+       "value": "={{ $('Buscar plan en tabla').first().json.pid_organizador || $('Normalizar entrada').first().json.pid_organizador || '' }}"
+      }
+     ]
+    },
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "c65ca880-79ff-53bf-98de-9eb4db376584",
+   "name": "Decidir ronda",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1760,
+    260
+   ],
+   "parameters": {
+    "jsCode": "/* ============================================================================================\n * Sintonía · lógica y textos de E1 para n8n (E1.5)\n * GENERADO por n8n/snippets/construir.py desde piloto/v2.16.0 (consola 2.16.0). No editar a mano:\n * cambia la consola, sube su versión y vuelve a generar. Así E1 y E1.5 dicen lo mismo (validez).\n *\n * Pegar completo al inicio de un nodo Code de n8n («Run Once for All Items») y usar SINTONIA.*.\n * Sin claves, sin nombres, sin números. Los datos entran por los argumentos.\n * ============================================================================================ */\nconst SINTONIA = (() => {\n  /* ---- Fecha fija en la hora de Cali (UTC-5, sin horario de verano). n8n corre en UTC. ---- */\n  const OFF = 5 * 3600e3;\n  const LOCAL_SIN_ZONA = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?$/;\n  class DL extends Date {\n    constructor(...a) {\n      if (a.length >= 2) { const [y, m, d = 1, h = 0, mi = 0, s = 0, ms = 0] = a; super(Date.UTC(y, m, d, h, mi, s, ms) + OFF); }\n      else if (a.length === 1 && typeof a[0] === 'string' && LOCAL_SIN_ZONA.test(a[0].trim())) super(a[0].trim() + '-05:00');\n      else super(...a);\n    }\n    _c() { return new Date(this.getTime() - OFF); }\n    getDay() { return this._c().getUTCDay(); }\n    getDate() { return this._c().getUTCDate(); }\n    getMonth() { return this._c().getUTCMonth(); }\n    getFullYear() { return this._c().getUTCFullYear(); }\n    getHours() { return this._c().getUTCHours(); }\n    getMinutes() { return this._c().getUTCMinutes(); }\n    getSeconds() { return this._c().getUTCSeconds(); }\n    getTimezoneOffset() { return 300; }\n    setHours(h, mi, s, ms) { const c = this._c(); c.setUTCHours(h, mi ?? c.getUTCMinutes(), s ?? c.getUTCSeconds(), ms ?? c.getUTCMilliseconds()); return this.setTime(c.getTime() + OFF); }\n    setDate(n) { const c = this._c(); c.setUTCDate(n); return this.setTime(c.getTime() + OFF); }\n    toLocaleTimeString(l, o) { return super.toLocaleTimeString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n    toLocaleDateString(l, o) { return super.toLocaleDateString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n    toLocaleString(l, o) { return super.toLocaleString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n  }\n\n  /* ---- Lo que la consola lee del navegador, aquí entra por argumentos ---- */\n  let BASE = 'https://sintonia.my/piloto/';\n  let D = { planes: [], grupos: [], inventario: [] }, sel = {}, dest = 'grupo', FV = {}, HUMANO = '';\n  function plan(id) { return (D.planes || []).filter(function (p) { return p.plan_id === id; })[0]; }\n  function grupo(id) { return (D.grupos || []).filter(function (g) { return g.grupo_id === id; })[0]; }\n  function invById(id) { return (D.inventario || []).filter(function (i) { return i.id === id; })[0]; }\n  function fv(id) { return FV[id] === undefined || FV[id] === null ? '' : String(FV[id]); }\n  function link(page, params) { var u = new URL(page, BASE); Object.keys(params || {}).forEach(function (k) { if (params[k] !== undefined && params[k] !== '') u.searchParams.set(k, params[k]); }); return u.toString(); }\n\n  /* ---- Copiado de la consola (sin cambios salvo new Date → new DL) ---- */\nvar DIAS = { entre_semana: 'entre semana', viernes: 'viernes', sabado: 'sábado', domingo: 'domingo' }, FRANJAS = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };\nvar DOW = { 'viernes': [5], 'sábado': [6], 'domingo': [0], 'entre semana': [1, 2, 3, 4] };\nvar DSL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MSL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\nvar MARCA_TU = 'tu +1 de confianza', MARCA_SU = 'su +1 de confianza';\nfunction aFecha(v) { if (!v) return null; var d = v instanceof Date ? v : new DL(String(v).replace(' ', 'T')); return isNaN(d) ? null : d; }\nfunction horaTxt(d) { return d ? d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true }) : ''; }\nfunction salidaDe(v, min) { var d = aFecha(v); return d ? horaTxt(new DL(d.getTime() - (min || 60) * 6e4)) : ''; }   // traslado conservador en Cali: 1 h\nfunction corto(s, n) { s = String(s || '').trim(); n = n || 30; if (s.length <= n) return s; var c = s.slice(0, n); var k = c.lastIndexOf(' '); c = (k > 12 ? c.slice(0, k) : c).replace(/[ ,;:·—-]+$/, ''); return c.replace(/\\s+(con|de|del|en|y|a|al|la|el|los|las|para|por|o)$/i, ''); }\nfunction dispoDe(g) {\n  var t = String((g && g.disponibilidad) || ''), m = t.match(/dias:\\s*([^·]*)/), f = t.match(/franjas:\\s*([^·]*)/), fx = t.match(/fechas:\\s*([^·]*)/);   // 2.8.0: + fechas\n  var l = function (x, M) { return x ? x[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return M[s] || s.replace(/_/g, ' '); }) : []; };\n  var hoy0 = new DL(); hoy0.setHours(0, 0, 0, 0);\n  var fechas = (fx ? fx[1].split(',') : []).map(function (s) { var q = s.trim().split(/[\\/-]/); return q.length === 3 ? new DL(+q[0], +q[1] - 1, +q[2], 12) : null; })\n    .filter(function (d) { return d && !isNaN(d) && d >= hoy0; }).sort(function (a, b) { return a - b; });\n  return { dias: l(m, DIAS), franjas: l(f, FRANJAS), fechas: fechas };\n}\nfunction fechasDe(g) {\n  var d = dispoDe(g);\n  if (d.fechas.length > 4) {   // 2.14.0: quien organiza puede marcar todos los días; el plan usa las 4 con más personas disponibles (empate: la más cercana)\n    var cnt = function (x) { var k = isoDia(x); return ((g && g.miembros) || []).filter(function (m) { return m.disponibilidad && dispoDe(m).fechas.some(function (y) { return isoDia(y) === k; }); }).length; };\n    var top = d.fechas.map(function (x) { return { x: x, n: cnt(x) }; }).sort(function (a, b) { return b.n - a.n || a.x - b.x; }).slice(0, 4).map(function (o) { return o.x; }).sort(function (a, b) { return a - b; });\n    return { lista: top, declaradas: true, recortadas: d.fechas.length };\n  }\n  if (d.fechas.length) return { lista: d.fechas, declaradas: true };\n  var hoy = new DL(); hoy.setHours(12, 0, 0, 0); var out = [];\n  if (d.dias.length) for (var k = 1; k <= 14 && out.length < 3; k++) { var x = new DL(hoy.getTime() + k * 864e5); if (d.dias.some(function (n) { return (DOW[n] || []).indexOf(x.getDay()) >= 0; })) out.push(x); }\n  return { lista: out, declaradas: false };\n}\nfunction fechaLarga(x) { return DSL[x.getDay()] + ' ' + x.getDate() + ' de ' + MSL[x.getMonth()]; }\nfunction fechaCortaTxt(x) { return cap(DSL[x.getDay()].slice(0, 3)) + ' ' + x.getDate() + ' ' + MSL[x.getMonth()].slice(0, 3); }\nfunction isoDia(x) { return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate()); }\nfunction plazoDe(p) {\n  var he = aFecha(p && p.hora_encuentro); if (!he) return null;\n  var base = aFecha(p.t_cerrado) || new DL(), d = he.getTime() - base.getTime();\n  if (d <= 4 * 36e5) return null;\n  if (d <= 24 * 36e5) return new DL(he.getTime() - 2 * 36e5);\n  var t = new DL(he); t.setDate(t.getDate() - 1); t.setHours(18, 0, 0, 0);\n  return t.getTime() - base.getTime() < 2 * 36e5 ? new DL(he.getTime() - 2 * 36e5) : t;\n}\nfunction plazoFrase(d) { return d.plazo ? ', hasta ' + d.plazo : ' ahora'; }\nfunction plazoTxt(t) { return t ? 'el ' + DSL[t.getDay()] + ' ' + t.getDate() + ' a las ' + horaTxt(t) : ''; }\nfunction cuandoTxt(g) {\n  var F = fechasDe(g), fr = dispoDe(g).franjas;\n  if (!F.lista.length) return diaTxt(g);\n  return oList(F.lista.map(function (x) { return 'el ' + fechaLarga(x); })) + (fr.length ? ' en la ' + oList(fr) : '');\n}\nfunction oList(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1]; }\nfunction diaTxt(g) { var d = dispoDe(g); if (!d.dias.length && !d.franjas.length) return ''; var dd = d.dias.map(function (x) { return x === 'entre semana' ? x : 'el ' + x; }); return (dd.length ? oList(dd) : '') + (d.franjas.length ? (dd.length ? ' en la ' : 'la ') + oList(d.franjas) : ''); }\nfunction cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }\nfunction coordCali(v, min, max) {\n  var n = Number(String(v === undefined || v === null ? '' : v).trim().replace(/\\s/g, '').replace(',', '.'));\n  if (!isFinite(n) || n === 0) return null;\n  for (var k = 0; k < 8 && (n < min || n > max) && Math.abs(n) > Math.max(Math.abs(min), Math.abs(max)); k++) n = n / 10;\n  return n >= min && n <= max ? Math.round(n * 1e6) / 1e6 : null;\n}\nfunction ubicacionDe(s) {\n  if (!s) return { ok: false };\n  var la = coordCali(s.latitud, 3.2, 3.6), lo = coordCali(s.longitud, -76.7, -76.3), dir = String(s.direccion || '').trim(), nom = String(s.nombre || '').trim();\n  if (nom || dir) return { ok: true, q: [nom, dir, 'Cali, Valle del Cauca'].filter(Boolean).join(', '), coords: la !== null && lo !== null };\n  if (la !== null && lo !== null) return { ok: true, q: la + ',' + lo, coords: true };\n  return { ok: false };\n}\nfunction mapaDe(s) { var u = ubicacionDe(s); return u.ok ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.q.replace(/, Valle del Cauca$/, '')).replace(/%2C%20/g, ',').replace(/%20/g, '+').replace(/%2C/g, ',') : ''; }\nfunction mezcla(a, b) { var o = Object.assign({}, a || {}); Object.keys(b || {}).forEach(function (k) { if (b[k] !== '' && b[k] !== null && b[k] !== undefined) o[k] = b[k]; }); return o; }\nfunction horasFranja(g) { var f = dispoDe(g).franjas[0] || 'tarde'; return f === 'mañana' ? ['9:00 a. m.', '10:00 a. m.', '11:00 a. m.'] : f === 'noche' ? ['7:00 p. m.', '8:00 p. m.', '9:00 p. m.'] : ['3:00 p. m.', '4:00 p. m.', '5:00 p. m.']; }\nfunction pad2(n) { return String(n).padStart(2, '0'); }\nfunction poll(q, ops, multi) { return { q: q, ops: ops, multi: !!multi }; }\nfunction txtPulso(nom, l) { return (nom ? nom + ', ¿c' : '¿C') + 'ómo te fue en el plan? Cuéntanos aquí: ' + l + '\\nTus respuestas son privadas.'; }\nfunction linkRetro(pid, planId) { return S.link('retro.html', { pid: pid, plan_id: planId }); }\nfunction opcionTxt(d, i) {\n  var o = d.ops[i]; if (!o) return null; var ps = o.paradas || [], s0 = ps[0];\n  var donde = dondeTxt(ps), precio = precioUno(o.presupuesto_aprox);\n  var mapa = s0 ? mapaDe(mezcla(invById(s0.id), s0)) : '';\n  return 'Opción ' + (i + 1) + ' · ' + corto(o.titulo) + (o.por_que ? '\\n' + o.por_que : '') + '\\nDónde: ' + donde + (precio ? ' · aprox. ' + precio + ' por persona' : '') + (mapa ? '\\nMapa: ' + mapa : '');\n}\nfunction dondeTxt(ps) {\n  var zonas = (ps || []).map(function (s) { return String(s.zona || '').trim(); }).filter(function (z, k, a) { return z && a.indexOf(z) === k; });\n  return (ps || []).map(function (s) { return corto(s.nombre, 32); }).join(' → ') + (zonas.length ? ' (' + zonas.join(' / ') + ')' : '');\n}\nfunction tplNorm(r) { if (r === null || r === undefined) return null; if (typeof r === 'string') return { txts: [r] }; var o = Object.assign({}, r); o.txts = o.txts || (o.txt ? [o.txt] : []); return o; }\nfunction tplData(forzar) {\n  var dsel = forzar || dest;\n  var p = plan(sel.plan), ops = []; if (p) { try { ops = JSON.parse(p.opciones_json || '[]'); } catch (x) {} }\n  var w = p && p.estado === 'cerrado' ? ops[Number(p.elegida)] || {} : {};\n  var g = p ? grupo(p.grupo_id) : grupo(sel.grupo);\n  var est = (p && p.estado_por_pid) || {};\n  var noLlegan = g ? g.miembros.filter(function (m) { return !(est[m.pid] || {}).llego && (est[m.pid] || {}).apuntado !== false; }).map(function (m) { return m.nombre; }) : [];\n  var s0 = (w.paradas || [])[0], i0 = s0 ? invById(s0.id) || {} : {};\n  var dir = s0 ? (s0.direccion || i0.direccion || '') : '';\n  var persona = dsel !== 'grupo' && g ? g.miembros.filter(function (m) { return m.pid === dsel; })[0] : null;\n  // conteos de la encuesta: vienen del formulario de la decisión (no se registran votos por persona)\n  var cnt = ops.map(function (o, k) { return Number(fv('dv' + k)) || 0; }), cq = Number(fv('dvc')) || 0, tot = cnt.map(function (c) { return c + cq; });\n  var tope = Math.max.apply(null, tot.concat([0]));\n  var empatadas = p && p.estado === 'votando' && tope > 0 && tot.filter(function (c) { return c === tope; }).length > 1 ? ops.filter(function (o, k) { return tot[k] === tope; }).map(function (o) { return corto(o.titulo); }) : [];\n  var hd = aFecha(p && p.hora_encuentro), habil = hd ? hd.getDay() >= 1 && hd.getDay() <= 5 : false;\n  var apuntados = g ? g.miembros.filter(function (m) { return (est[m.pid] || {}).apuntado === true; }).length : 0;\n  return {\n    ops: ops, votaron: fv('dvp') !== '' ? fv('dvp') : '[n]', total: g ? g.miembros.length : '[n]', empatadas: empatadas, habil: habil,\n    horas: hd ? [-1, 0, 1].map(function (k) { return horaTxt(new DL(hd.getTime() + k * 36e5)); }) : horasFranja(g),\n    salida: w.hora_salida || (hd ? salidaDe(hd) : '[hora de salida]'), dir: dir, presupuesto: w.presupuesto_aprox || '',\n    aviso: S.link('aviso.html', {}), humano: S.LS.get('sintonia_mago_nombre') || '[tu nombre]',\n    n: ops.length || 3, plan: w.titulo || '[plan elegido]', lugar: (w.paradas || []).map(function (s) { return s.nombre + (s.zona ? ' (' + s.zona + ')' : ''); }).join(' → ') || '[lugar]',\n    lugarCorto: s0 ? s0.nombre : '[lugar]', mapa: s0 ? mapaDe(mezcla(i0, s0)) : '',\n    hora: hd ? S.fecha(hd) : '[día y hora]', horaSola: hd ? horaTxt(hd) : '[hora]', fecha: hd ? hd.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }) : '[fecha]',\n    retro: persona && p ? linkRetro(persona.pid, p.plan_id) : '', apuntados: apuntados || '[n]', apuntadosN: apuntados, dia: g ? cuandoTxt(g) : '', dias: dispoDe(g).dias,\n    fechas: g ? fechasDe(g).lista : [], plazo: p && p.hora_encuentro ? plazoTxt(plazoDe(p)) : '[plazo]', lugarZ: w.paradas ? dondeTxt(w.paradas) : '[lugar]', precio1: precioUno(w.presupuesto_aprox), planCorto: w.titulo ? corto(w.titulo) : '[plan elegido]', votando: !!(p && p.estado === 'votando'),   // 2.8.0 (ola A, prompts 3 y 4)\n    p: p, g: g, persona: persona, nom: persona ? persona.nombre : '', noLlegan: noLlegan\n  };\n}\nvar TPL = [\n  ['/ingreso', 'Bienvenida (primer mensaje del grupo)', 'grupo', 'dar la bienvenida al grupo del plan y explicar con transparencia que una persona del equipo revisa todo', function (d) { return '¡Hola, parche! Soy Sintonía, ' + MARCA_SU + ' para que el plan sí se dé 👋\\nYo les propongo opciones, ustedes votan y yo cuadro la logística. En este piloto una persona del equipo revisa todo.\\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\\nPrivacidad: ' + d.aviso; }],\n  ['/opciones', 'Opciones · introducción', 'grupo', 'anunciar que van las opciones del plan, una por una, y que al final votan en la encuesta', function (d) { return 'Les traigo ' + d.n + ' planes' + (d.dia ? ' para ' + d.dia : '') + '. Se los mando uno por uno y al final votan ' + (d.fechas.length > 1 ? 'el plan y el día' : 'en la encuesta') + ' 👇'; }],\n  ['/opcion_1', 'Opción 1', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 0); }],\n  ['/opcion_2', 'Opción 2', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 1); }],\n  ['/opcion_3', 'Opción 3', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 2); }],\n  ['/encuesta', 'Encuesta para votar', 'grupo', 'pregunta y opciones de la encuesta de votación', function (d) { return d.ops.length ? { poll: poll('¿Cuál les suena más?', d.ops.map(function (o) { return corto(o.titulo); }).concat(['Cualquiera me sirve', 'Ninguna me sirve']), true) } : null; }],\n  ['/recordatorio', 'Recordatorio de votación (al grupo a las 2 h; a una persona solo si a las 24 h falta su voto)', 'ambos', 'recordar que falta votar, sin presión', function (d) { if (!d.votando || (!d.persona && d.votaron !== '[n]' && Number(d.votaron) >= Number(d.total))) return null; return d.persona ? d.nom + ', ¿cuál te suena más del plan? Puedes votar en la encuesta del grupo. Con tu voto cerramos los detalles.' : (d.votaron === '[n]' ? '' : 'Van ' + d.votaron + ' de ' + d.total + ' votos. ') + '¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳'; }],   // 2.8.1: sin votos anotados, sin conteo\n  ['/empate', 'Empate · encuesta solo con las empatadas', 'grupo', 'desempatar con una encuesta rápida', function (d) { return d.empatadas.length ? { txt: 'Quedó empate. Desempatemos rápido 👇', poll: poll('¿Cuál va?', d.empatadas, false) } : null; }],\n  ['/dia', 'Día · encuesta con las fechas posibles', 'grupo', 'preguntar qué día les queda mejor', function (d) { return d.fechas.length > 1 ? { poll: poll('¿Qué día les queda mejor?', d.fechas.map(fechaCortaTxt), true) } : d.dias.length > 1 ? { poll: poll('¿Qué día les queda mejor?', d.dias.map(cap), true) } : null; }],   // 2.8.0: fechas concretas\n  ['/horario', 'Hora del encuentro · encuesta (horas de encuentro, no de salida)', 'grupo', 'preguntar a qué hora les queda mejor', function (d) { return { poll: poll('¿A qué hora nos encontramos?', d.horas, true) }; }],\n  ['/confirmado', 'Plan cerrado · tres mensajes cortos', 'grupo', 'confirmar el plan elegido con lugar, hora y salida', function (d) { return d.p && d.p.estado === 'cerrado' ? { txts: ['¡Hay plan! ' + d.planCorto + ' 🙌\\nDónde: ' + d.lugarZ + (d.dir ? '\\n' + d.dir : ''), 'Cuándo: ' + d.hora + '\\nSalida sugerida: ' + d.salida + (d.precio1 ? '\\nAprox. ' + d.precio1 + ' por persona' : ''), (d.mapa ? 'Cómo llegar: ' + d.mapa + '\\n' : '') + 'En el evento del grupo marquen si van' + plazoFrase(d) + (/\\.$/.test(plazoFrase(d)) ? '' : '.')] } : null; }],\n  ['/evento', 'Evento del grupo (WhatsApp: Adjuntar → Evento)', 'grupo', 'datos del evento del grupo', function (d) { return d.p && d.p.estado === 'cerrado' ? { evento: { titulo: d.planCorto, descripcion: d.lugarZ + ' · salida sugerida ' + d.salida + (d.plazo ? ' · marquen si van hasta ' + d.plazo : ''), fecha: cap(d.fecha), hora: d.horaSola, ubicacion: [d.lugarCorto, d.dir].filter(Boolean).join(', '), mapa: d.mapa } } : null; }],\n  ['/asistencia', 'Asistencia · solo si no creaste el evento', 'grupo', 'pregunta y opciones de la encuesta de asistencia', function () { return { poll: poll('¿Van?', ['Me apunto', 'No puedo'], false) }; }],\n  ['/reprogramar', 'Si alguien no puede · otro día u otra hora', 'grupo', 'proponer con calma buscar otro día u otra hora, sin señalar a nadie', function () { return { txt: 'A parte del parche no le cuadra. Busquemos algo que nos sirva a todos.', poll: poll('¿Qué les sirve más?', ['Otro día', 'Otra hora', 'Así está bien'], false) }; }],\n  ['/hoy', 'Día del plan · en la mañana', 'grupo', 'recordar que hoy es el plan, con el conteo de confirmados', function (d) { return d.p && d.p.estado === 'cerrado' ? '¡Es hoy! ' + (d.apuntadosN ? 'Van ' + d.apuntadosN + ' confirmados. ' : '') + 'Nos vemos a las ' + d.horaSola + ' en ' + d.lugarCorto + '. Salida sugerida: ' + d.salida + ' 🙌' : null; }],\n  ['/salida', 'Hora de salida (2 h antes)', 'ambos', 'avisar la hora de salida sugerida según el tráfico, dos horas antes del encuentro', function (d) { return (d.persona ? d.nom + ', ' : '') + 'Para llegar a ' + d.lugarCorto + ' a las ' + d.horaSola + ', salgan a las ' + d.salida + ' (si llueve o hay trancón, mejor un poco antes) 🚗' + (d.habil ? '\\nSi van en carro, revisen el pico y placa.' : ''); }],\n  ['/checkpoint', 'Llegada · encuesta a la hora del encuentro', 'grupo', 'preguntar al grupo si ya llegaron', function () { return { poll: poll('¿Ya llegaron?', ['Ya llegué', 'Voy en camino', 'No voy a poder'], false) }; }],\n  ['/no_llega', 'Alguien no ha llegado', 'persona', 'preguntar con cuidado a una persona que todavía no llega cómo va y si está bien, sin culpa ni presión', function (d) { return d.nom + ', ¿cómo vas? El parche ya está en ' + d.lugarCorto + '. ¿Todo bien? Si se te complicó llegar, cuéntanos y lo ajustamos 🙌'; }],\n  ['/todos', 'Ya llegaron todos', 'grupo', 'celebrar breve que ya llegó todo el parche', function () { return 'Ya estamos todos. ¡Disfruten! 🙌'; }],\n  ['/en_casa', '¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)', 'ambos', 'preguntar si ya llegaron bien a la casa después del plan', function (d) { return d.persona ? d.nom + ', ¿ya en casa? Con un «ya en casa» basta.' : { poll: poll('¿Ya en casa?', ['Ya en casa', 'Todavía no'], false) }; }],\n  ['/retro', 'Encuesta de cierre · aviso al grupo (los enlaces van por privado)', 'ambos', 'invitar a responder la encuesta de cierre después del plan', function (d) { return d.persona ? (d.retro ? txtPulso(d.nom, d.retro) : null) : '¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.'; }],\n  ['/guardrail', 'Fuera de alcance (política de IA de WhatsApp)', 'ambos', 'decir con amabilidad que solo ayudamos a armar planes y volver al plan', function () { return 'Mi tarea es ayudarles a armar y coordinar planes en Cali, así que en eso no les puedo ayudar. ¿Volvemos al plan?'; }],\n  ['/humano', 'Escalar a una persona', 'ambos', 'presentarse como persona del equipo que toma la conversación', function (d) { return 'Hola' + (d.persona ? ' ' + d.nom : '') + ', soy ' + d.humano + ', del equipo de investigación de Sintonía. Tomo la conversación para ayudarles con lo que necesiten. Si es una emergencia, llamen al 123.'; }]\n];\nfunction precioUno(x) {\n  x = String(x || '').trim(); if (!x) return '';\n  var n = (x.match(/\\d[\\d.,]*/g) || []).map(function (t) { var v = Number(t.replace(/[.,](?=\\d{3}(\\D|$))/g, '').replace(',', '.')); return /mil|k\\b/i.test(x) && v < 1000 ? v * 1000 : v; }).filter(function (v) { return v >= 1000; });\n  if (!n.length) return x.replace(/\\s*por persona/i, '');\n  var v = n.length > 1 ? (Math.min.apply(null, n) + Math.max.apply(null, n)) / 2 : n[0];\n  return '$' + (Math.round(v / 1000) * 1000).toLocaleString('es-CO');\n}\nfunction fecha(v) {\n  if (!v) return ''; var d = new DL(v); if (isNaN(d)) return String(v);\n  return d.toLocaleString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });\n}\n\n  const S = { precioUno: precioUno, fecha: fecha, link: link, LS: { get: function (k) { return k === 'sintonia_mago_nombre' ? HUMANO : ''; } } };\n\n  /* ---- API para los nodos de n8n ---- */\n  /**\n   * Texto de un comando, igual que en la consola.\n   * @param {string} cmd  '/opciones', '/opcion_1', '/encuesta', '/confirmado', '/salida', '/retro', …\n   * @param {object} x    { plan, grupo, persona_pid?, conteos?, humano?, inventario? }\n   *   plan:  { plan_id, grupo_id, estado, opciones_json | opciones, elegida, hora_encuentro, t_cerrado?, estado_por_pid? }\n   *   grupo: { grupo_id, disponibilidad, miembros: [{ pid, nombre?, disponibilidad? }] }\n   *   conteos: { dv0, dv1, dv2, dvc, dvp } como el formulario de la decisión (votos por opción, «cualquiera», cuántos votaron)\n   * @returns {null | { txts: string[], poll?: {q, ops, multi}, evento?: object }}  null = no aplica todavía (igual que la consola)\n   */\n  function texto(cmd, x) {\n    x = x || {};\n    var p = x.plan ? Object.assign({}, x.plan) : null;\n    if (p && !p.opciones_json && Array.isArray(p.opciones)) p.opciones_json = JSON.stringify(p.opciones);\n    D = { planes: p ? [p] : [], grupos: x.grupo ? [x.grupo] : [], inventario: x.inventario || [] };\n    sel = { plan: p ? p.plan_id : '', grupo: x.grupo ? x.grupo.grupo_id : '' };\n    FV = x.conteos || {}; HUMANO = x.humano || '';\n    var i = -1; for (var k = 0; k < TPL.length; k++) if (TPL[k][0] === cmd) i = k;\n    if (i < 0) throw new Error('comando_desconocido: ' + cmd);\n    var d = tplData(x.persona_pid || 'grupo');\n    return tplNorm(TPL[i][4](d));\n  }\n  /** Las fechas del plan (máximo 4, las de más coincidencias) como 'AAAA-MM-DD', para `proponer_ia` y «¿Qué día?». */\n  function fechasPlan(g) { return fechasDe(g).lista.map(isoDia); }\n  /** Plazo para confirmar (G1 de 2.8.1). null = sin plazo («marquen si van ahora»). */\n  function plazo(p) { var t = plazoDe(p); return { iso: t ? t.toISOString() : null, texto: t ? plazoTxt(t) : '' }; }\n  /** `req_id` estable para el backend 2.9.3 (8–80 caracteres [A-Za-z0-9_-]): el mismo intento da el mismo id. */\n  function reqId() { var s = Array.prototype.slice.call(arguments).map(function (v) { return String(v === undefined ? '' : v).replace(/[^\\w-]+/g, '-'); }).join('_'); return ('e15_' + s).slice(0, 80); }\n  /** ¿Quedan [corchetes]? N3: un texto así no sale al grupo. */\n  function tieneCorchetes(r) { var t = r ? [].concat(r.txts || [], r.poll ? [r.poll.q].concat(r.poll.ops) : []).join('\\n') : ''; return /\\[[^\\]]+\\]/.test(t); }\n\n  return {\n    texto: texto, fechasPlan: fechasPlan, plazo: plazo, reqId: reqId, tieneCorchetes: tieneCorchetes,\n    precioUno: precioUno, dondeTxt: dondeTxt, corto: corto, linkRetro: linkRetro,\n    comandos: TPL.map(function (t) { return { cmd: t[0], titulo: t[1], a_quien: t[2] }; }),\n    configurar: function (o) { if (o && o.base) BASE = o.base; },\n    origen: { tag: 'piloto/v2.16.0', consola: '2.16.0' }\n  };\n})();\n\n// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.1, 28/11/2026).\n// Cuenta los votos de `e15_entrada` (encuesta nativa y texto, sin pasar por `votar` del backend),\n// decide la ronda (empate → /empate; ninguna → ronda 2 con `reabrir_opciones`; ganadora → `cerrar_plan`\n// con los conteos completos en `decision`) y arma los mensajes de la consola 2.16.0 (/empate, /confirmado, /salida).\n// Se pega en los nodos Code de W3 DESPUÉS de `snippets/sintonia-e1.js` (usa `SINTONIA`) y se prueba con\n// `node n8n/motor/prueba-cierre.js`. Sin claves, nombres ni números: los datos entran por los argumentos.\nconst CIERRE = (() => {\n  const DATO = /\\d|https?:\\/\\/|\\b(Dónde|Cuándo|Salida|Aprox|Mapa|Cómo llegar|Privacidad)\\b/;\n  const EMOJI_FIN = /\\s*\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\u200d\\ufe0f\\u{1F3FB}-\\u{1F3FF}]*\\s*$/u;\n\n  function norm(s) {\n    return String(s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n      .replace(/[^a-z0-9\\s]/g, ' ').replace(/\\s+/g, ' ').trim();\n  }\n\n  function bloque(t, valores) {\n    valores = valores || [];\n    return String(t || '').split('\\n').flatMap((l) => l.split(/(?<=[.!?])\\s+(?=[¡¿\\p{Lu}])/u))\n      .map((x) => x.replace(EMOJI_FIN, '').trim()).filter((x) => x && (DATO.test(x) || valores.some((v) => v && x.includes(v))));\n  }\n\n  function parseJson(v, def) {\n    if (v === undefined || v === null || v === '') return def;\n    if (typeof v !== 'string') return v;\n    try { return JSON.parse(v); } catch (e) { return def; }\n  }\n\n  function normalizarPlan(r) {\n    let d = r || {};\n    if (typeof d.data === 'string') {\n      try { d = JSON.parse(d.data); } catch (e) { return { ok: false, error: 'respuesta_no_json', plan: {} }; }\n    }\n    if (typeof d === 'string') {\n      try { d = JSON.parse(d); } catch (e) { return { ok: false, error: 'respuesta_no_json', plan: {} }; }\n    }\n    const p = d.plan || d.data || d || {};\n    const ops = Array.isArray(p.opciones) ? p.opciones : parseJson(p.opciones_json, []);\n    return {\n      ok: d.ok === true,\n      error: d.ok === true ? '' : String(d.error || d.code || 'view_plan_fallido'),\n      plan: Object.assign({}, p, { opciones: Array.isArray(ops) ? ops.slice(0, 3) : [] })\n    };\n  }\n\n  function ts(v) {\n    if (!v) return 0;\n    const t = Date.parse(String(v));\n    return Number.isFinite(t) ? t : 0;\n  }\n\n  /**\n   * Encuentra la encuesta activa para opciones (`/empate` más reciente si existe, si no `/encuesta` más reciente)\n   * y la encuesta de fechas (`/dia` más reciente) entre las filas de `e15_encuestas` del plan.\n   */\n  function seleccionarEncuestas(encuestas, planId) {\n    const delPlan = (Array.isArray(encuestas) ? encuestas : [])\n      .filter((e) => e && (!planId || String(e.plan_id || '') === String(planId)))\n      .sort((a, b) => ts(a.t_envio || a.createdAt) - ts(b.t_envio || b.createdAt));\n    const empates = delPlan.filter((e) => String(e.paso || '') === '/empate');\n    const principales = delPlan.filter((e) => String(e.paso || '') === '/encuesta');\n    const dias = delPlan.filter((e) => String(e.paso || '') === '/dia');\n    const encuestaOpciones = empates.length ? empates[empates.length - 1] : (principales[principales.length - 1] || null);\n    return {\n      encuesta: encuestaOpciones,\n      es_desempate: empates.length > 0,\n      n_empates: empates.length,\n      encuesta_dia: dias.length ? dias[dias.length - 1] : null\n    };\n  }\n\n  // Mapea una etiqueta de encuesta a índice 0..2, 'cualquiera', 'ninguna' o null.\n  function clasificarEtiqueta(etiqueta, opcionesPlan) {\n    const n = norm(etiqueta);\n    if (!n) return null;\n    if (/cualquiera|todas/.test(n)) return 'cualquiera';\n    if (/ninguna/.test(n)) return 'ninguna';\n    for (let k = 0; k < opcionesPlan.length; k++) {\n      const o = opcionesPlan[k] || {};\n      const corto = norm(SINTONIA.corto(o.titulo || ''));\n      const full = norm(o.titulo || '');\n      if ((corto && n === corto) || (full && n === full) || (corto && n.includes(corto))) return k;\n    }\n    const m = n.match(/^(?:opcion\\s*)?([123])$/);\n    if (m) {\n      const idx = Number(m[1]) - 1;\n      if (idx >= 0 && idx < opcionesPlan.length) return idx;\n    }\n    return null;\n  }\n\n  /**\n   * Cuenta los votos de `e15_entrada` para la encuesta activa y votos de texto del plan.\n   * No envía votos a `votar` del backend: produce el objeto `decision` completo para `cerrar_plan` / `reabrir_opciones`.\n   *\n   * @param {object} x  { plan_id, opciones, n_invitados, t_publicado?, encuestas?, entradas? }\n   * @returns {{ votaron, total, votos, cualquiera, ninguna, es_desempate, n_empates, encuesta_id, fuente, fecha_ganadora, conteo_fechas }}\n   */\n  function contarVotos(x) {\n    x = x || {};\n    const ops = Array.isArray(x.opciones) ? x.opciones.slice(0, 3) : [];\n    const nOps = ops.length || 3;\n    const total = Number(x.n_invitados) > 0 ? Number(x.n_invitados) : 0;\n    const sel = seleccionarEncuestas(x.encuestas, x.plan_id);\n    const enc = sel.encuesta;\n    const encId = enc ? String(enc.encuesta_id || '') : '';\n    const desde = Math.max(ts(x.t_publicado), enc ? ts(enc.t_envio) : 0);\n\n    const filas = (Array.isArray(x.entradas) ? x.entradas : [])\n      .slice()\n      .sort((a, b) => ts(a.hora || a.createdAt) - ts(b.hora || b.createdAt));\n\n    // 1. Votos de encuesta nativa (por votante seudonimizado: último voto reemplaza al anterior)\n    const porVotante = {};   // votante -> { opciones: Set<number>, cualquiera: bool, ninguna: bool }\n    let ultimoAgregado = null;\n    let hayIndividual = false;\n\n    for (const f of filas) {\n      if (!f) continue;\n      if (f.accion === 'voto_encuesta') {\n        if (encId && String(f.encuesta_id || '') !== encId) continue;\n        if (!encId && sel.encuesta_dia && String(f.encuesta_id || '') === String(sel.encuesta_dia.encuesta_id || '')) continue;\n        const votante = String(f.votante || '').trim();\n        const opts = parseJson(f.opciones, null);\n        const agg = parseJson(f.conteos, null);\n        if (votante && Array.isArray(opts)) {\n          hayIndividual = true;\n          const reg = { opciones: new Set(), cualquiera: false, ninguna: false };\n          for (const et of opts) {\n            const c = clasificarEtiqueta(et, ops);\n            if (typeof c === 'number' && c >= 0 && c < nOps) reg.opciones.add(c);\n            else if (c === 'cualquiera') reg.cualquiera = true;\n            else if (c === 'ninguna') reg.ninguna = true;\n          }\n          if (reg.opciones.size || reg.cualquiera || reg.ninguna) porVotante[votante] = reg;\n          else delete porVotante[votante];   // quitó todos sus votos\n        } else if (Array.isArray(agg) && agg.length) {\n          ultimoAgregado = { conteos: agg, n_votantes: Number(f.n_votantes) || 0 };\n        }\n      }\n    }\n\n    // 2. Votos por texto (`accion === 'voto'`) posteriores al inicio de la ronda/desempate\n    let textoAnonimos = 0;\n    const votosTextoExtra = Array(nOps).fill(0);\n    let cqTextoExtra = 0;\n    let ningTextoExtra = 0;\n\n    for (const f of filas) {\n      if (!f || f.accion !== 'voto') continue;\n      const tFila = ts(f.hora || f.createdAt);\n      if (desde && tFila && tFila < desde) continue;\n      const votante = String(f.votante || '').trim();\n      const veto = f.veto === true || String(f.veto || '').toLowerCase() === 'si';\n      const opNum = f.opcion === '' || f.opcion === null || f.opcion === undefined ? NaN : Number(f.opcion);\n\n      if (votante) {\n        hayIndividual = true;\n        const reg = { opciones: new Set(), cualquiera: false, ninguna: false };\n        if (veto) reg.ninguna = true;\n        else if (opNum === -1) reg.cualquiera = true;\n        else if (Number.isInteger(opNum) && opNum >= 0 && opNum < nOps) reg.opciones.add(opNum);\n        else continue;\n        porVotante[votante] = reg;\n      } else {\n        if (veto) { ningTextoExtra++; textoAnonimos++; }\n        else if (opNum === -1) { cqTextoExtra++; textoAnonimos++; }\n        else if (Number.isInteger(opNum) && opNum >= 0 && opNum < nOps) { votosTextoExtra[opNum]++; textoAnonimos++; }\n      }\n    }\n\n    const votos = Array(nOps).fill(0);\n    let cualquiera = 0;\n    let ninguna = 0;\n    let votaron = 0;\n    let fuente = 'sin_votos';\n\n    if (hayIndividual) {\n      const llaves = Object.keys(porVotante);\n      votaron = llaves.length + textoAnonimos;\n      for (const k of llaves) {\n        const reg = porVotante[k];\n        reg.opciones.forEach((idx) => { votos[idx]++; });\n        if (reg.cualquiera) cualquiera++;\n        if (reg.ninguna) ninguna++;\n      }\n      for (let i = 0; i < nOps; i++) votos[i] += votosTextoExtra[i];\n      cualquiera += cqTextoExtra;\n      ninguna += ningTextoExtra;\n      fuente = encId ? (sel.es_desempate ? 'desempate' : 'encuesta_nativa') : 'texto';\n    } else if (ultimoAgregado) {\n      for (const item of ultimoAgregado.conteos) {\n        const c = clasificarEtiqueta(item && item.opcion, ops);\n        const n = Number(item && item.n) || 0;\n        if (typeof c === 'number' && c >= 0 && c < nOps) votos[c] += n;\n        else if (c === 'cualquiera') cualquiera += n;\n        else if (c === 'ninguna') ninguna += n;\n      }\n      for (let i = 0; i < nOps; i++) votos[i] += votosTextoExtra[i];\n      cualquiera += cqTextoExtra;\n      ninguna += ningTextoExtra;\n      votaron = (ultimoAgregado.n_votantes || Math.max(...votos, cualquiera, ninguna, 0)) + textoAnonimos;\n      fuente = sel.es_desempate ? 'desempate_agregado' : 'encuesta_agregada';\n    } else if (textoAnonimos > 0) {\n      for (let i = 0; i < nOps; i++) votos[i] = votosTextoExtra[i];\n      cualquiera = cqTextoExtra;\n      ninguna = ningTextoExtra;\n      votaron = textoAnonimos;\n      fuente = 'texto';\n    }\n\n    // 3. Encuesta de día (`/dia`), si existe\n    const diaRes = contarDia(sel.encuesta_dia, filas);\n\n    return {\n      votaron,\n      total,\n      votos,\n      cualquiera,\n      ninguna,\n      es_desempate: sel.es_desempate,\n      n_empates: sel.n_empates,\n      encuesta_id: encId,\n      fuente,\n      fecha_ganadora: diaRes.ganadora,\n      conteo_fechas: diaRes.conteos\n    };\n  }\n\n  function contarDia(encDia, filas) {\n    if (!encDia || !encDia.encuesta_id) return { ganadora: '', conteos: {} };\n    const id = String(encDia.encuesta_id);\n    const orden = parseJson(encDia.opciones, []);\n    const porVotante = {};\n    let ultimoAgg = null;\n    for (const f of filas) {\n      if (!f || f.accion !== 'voto_encuesta' || String(f.encuesta_id || '') !== id) continue;\n      const votante = String(f.votante || '').trim();\n      const opts = parseJson(f.opciones, null);\n      const agg = parseJson(f.conteos, null);\n      if (votante && Array.isArray(opts)) {\n        if (opts.length) porVotante[votante] = opts;\n        else delete porVotante[votante];\n      } else if (Array.isArray(agg) && agg.length) {\n        ultimoAgg = agg;\n      }\n    }\n    const conteos = {};\n    const llaves = Object.keys(porVotante);\n    if (llaves.length) {\n      for (const k of llaves) for (const et of porVotante[k]) conteos[et] = (conteos[et] || 0) + 1;\n    } else if (ultimoAgg) {\n      for (const item of ultimoAgg) if (item && item.opcion) conteos[String(item.opcion)] = Number(item.n) || 0;\n    }\n    const etiquetas = orden.length ? orden : Object.keys(conteos);\n    let ganadora = '';\n    let maxN = 0;\n    for (const et of etiquetas) {\n      const n = conteos[et] || 0;\n      if (n > maxN) { maxN = n; ganadora = et; }   // empate de fechas: gana la primera (más cercana)\n    }\n    return { ganadora, conteos };\n  }\n\n  /**\n   * Resuelve una etiqueta de `/dia` (ej. 'Sáb 6 dic') o fecha ISO ('2026-12-06') contra la lista de fechas del plan.\n   */\n  function resolverFechaIso(etiqueta, fechasPlan) {\n    const s = String(etiqueta || '').trim();\n    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return s;\n    const lista = (Array.isArray(fechasPlan) ? fechasPlan : String(fechasPlan || '').split(/[,\\s]+/))\n      .map((f) => String(f).trim().replace(/\\//g, '-'))\n      .filter((f) => /^\\d{4}-\\d{2}-\\d{2}$/.test(f));\n    if (!lista.length) return '';\n    if (!s) return lista[0];\n    const nEt = norm(s);\n    for (const iso of lista) {\n      const p = iso.split('-').map(Number);\n      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2], 17, 0, 0));\n      const dia = d.getUTCDate();\n      if (nEt.includes(String(dia))) return iso;\n    }\n    return lista[0];\n  }\n\n  /**\n   * Extrae 'HH:mm' (24 h) de textos como '19:00', '7:00 p. m.', '7:30 pm', '18:30'.\n   */\n  function aHora24(txt) {\n    const s = String(txt || '').trim().toLowerCase();\n    let m = s.match(/\\b(\\d{1,2}):(\\d{2})\\s*(a\\.?\\s*m\\.?|p\\.?\\s*m\\.?)?\\b/);\n    if (!m) return '';\n    let h = Number(m[1]), mi = Number(m[2]);\n    const ap = (m[3] || '').replace(/[\\s.]/g, '');\n    if (ap === 'pm' && h < 12) h += 12;\n    if (ap === 'am' && h === 12) h = 0;\n    if (h < 0 || h > 23 || mi < 0 || mi > 59) return '';\n    return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');\n  }\n\n  function sumarMinHora(hhmm, deltaMin) {\n    const m = String(hhmm || '').match(/^(\\d{2}):(\\d{2})$/);\n    if (!m) return '';\n    let tot = (Number(m[1]) * 60 + Number(m[2]) + deltaMin) % 1440;\n    if (tot < 0) tot += 1440;\n    return String(Math.floor(tot / 60)).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0');\n  }\n\n  /**\n   * Calcula `hora_encuentro` ('YYYY-MM-DD HH:mm') y `hora_salida` ('HH:mm' o texto).\n   */\n  function resolverHorario(op, fechaHoraManual, fechaGanadora, fechasPlan) {\n    const crudo = String(fechaHoraManual || '').trim();\n    if (/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}/.test(crudo)) {\n      const he = crudo.slice(0, 16).replace('T', ' ');\n      const sal = (op && op.hora_salida) ? String(op.hora_salida).trim() : sumarMinHora(he.slice(11, 16), -60);\n      return { hora_encuentro: he, hora_salida: sal };\n    }\n    const iso = resolverFechaIso(fechaGanadora, fechasPlan);\n    if (!iso) return { hora_encuentro: '', hora_salida: String((op && op.hora_salida) || '').trim() };\n    let hhmm = aHora24(op && (op.hora_encuentro || op.hora));\n    const salRaw = String((op && op.hora_salida) || '').trim();\n    if (!hhmm && salRaw) {\n      const sal24 = aHora24(salRaw);\n      if (sal24) hhmm = sumarMinHora(sal24, 60);   // consola: salida sugerida = encuentro - 1 h\n    }\n    if (!hhmm) return { hora_encuentro: '', hora_salida: salRaw };\n    return { hora_encuentro: iso + ' ' + hhmm, hora_salida: salRaw || sumarMinHora(hhmm, -60) };\n  }\n\n  /**\n   * Decide qué debe hacer W3 con un plan en votación (o cerrado por formulario).\n   *\n   * @param {object} x  {\n   *   plan_id, grupo_id?, grupo_wa?, respuesta (de view=plan),\n   *   encuestas?, entradas?, t_publicado?, fechas?,\n   *   modo_entrada? ('reloj' | 'formulario'),\n   *   resultado_manual? ('Confirmado' | 'Se cayó' | 'Automático'),\n   *   opcion_ganadora_manual? (1..3), fecha_hora_encuentro?, hora_salida_manual?, causa_caida?,\n   *   ahora_iso?, plazo_min? (minutos para cerrar por reloj sin todos los votos; default 1440 = 24 h),\n   *   max_rondas? (default 2), redactar? (bool)\n   * }\n   */\n  function decidir(x) {\n    x = x || {};\n    const np = normalizarPlan(x.respuesta);\n    const base = {\n      accion: 'error', codigo: '', motivo: '',\n      plan_id: String(x.plan_id || ''), grupo_wa: String(x.grupo_wa || ''),\n      elegida: null, hora_encuentro: '', hora_salida: '', causa_caida: String(x.causa_caida || 'otro'),\n      decision: null, req_id: '', mensajes: [], evento: null,\n      texto_salida: '', t_aviso_salida: '', n_votos: 0, n_invitados: 0\n    };\n\n    if (!np.ok) {\n      return Object.assign(base, {\n        codigo: np.error,\n        motivo: 'Cierre: no se pudo leer el plan (view=plan). No se envió nada al grupo. Usa «Pasar al mago» en la consola'\n      });\n    }\n\n    const p = np.plan;\n    const estado = String(p.estado || '').toLowerCase();\n    const ops = p.opciones || [];\n    const nInv = Number(p.n_invitados) || 0;\n    const ronda = Number(p.ronda) || 1;\n    const maxRondas = Number(x.max_rondas) || 2;\n\n    if (estado === 'caido') return Object.assign(base, { accion: 'omitir', codigo: 'plan_ya_caido', n_invitados: nInv });\n    if (estado === 'cerrado') return Object.assign(base, { accion: 'omitir', codigo: 'plan_ya_cerrado', n_invitados: nInv });\n\n    // Caso manual: marcado como «Se cayó» desde el formulario\n    const resManual = norm(x.resultado_manual);\n    if (resManual.includes('cay')) {\n      return Object.assign(base, {\n        accion: 'caido',\n        n_invitados: nInv,\n        req_id: SINTONIA.reqId(x.plan_id, 'cerrar_caido', ronda)\n      });\n    }\n\n    if (estado !== 'votando') {\n      return Object.assign(base, {\n        accion: 'omitir',\n        codigo: 'estado_' + (estado || 'desconocido'),\n        n_invitados: nInv\n      });\n    }\n\n    // Contar votos desde e15_entrada (nunca desde `votar` del backend)\n    const c = contarVotos({\n      plan_id: x.plan_id,\n      opciones: ops,\n      n_invitados: nInv,\n      t_publicado: x.t_publicado,\n      encuestas: x.encuestas,\n      entradas: x.entradas\n    });\n\n    const decision = {\n      votaron: c.votaron,\n      total: c.total || nInv,\n      votos: c.votos.slice(0, ops.length || 3),\n      cualquiera: c.cualquiera,\n      ninguna: c.ninguna,\n      nota: 'e15 · ' + c.fuente\n    };\n\n    base.decision = decision;\n    base.n_votos = c.votaron;\n    base.n_invitados = decision.total;\n\n    // Caso manual con opción explícita (1–3) desde el formulario temporal\n    const idxManual = x.opcion_ganadora_manual !== undefined && x.opcion_ganadora_manual !== '' ? (Number(x.opcion_ganadora_manual) - 1) : NaN;\n    if (x.modo_entrada === 'formulario' && Number.isInteger(idxManual) && idxManual >= 0 && idxManual < ops.length) {\n      return armarConfirmacion(base, p, ops, idxManual, x, c, decision, ronda);\n    }\n\n    // En modo reloj, verificar si ya votaron todos o venció el plazo\n    if (x.modo_entrada !== 'formulario') {\n      const todosVotaron = decision.total > 0 && c.votaron >= decision.total;\n      const ahoraMs = x.ahora_iso ? ts(x.ahora_iso) : Date.now();\n      const pubMs = ts(x.t_publicado);\n      const plazoMin = x.plazo_min !== undefined ? Number(x.plazo_min) : 1440;   // 24 h por defecto\n      const vencio = pubMs > 0 && plazoMin > 0 && (ahoraMs - pubMs) >= plazoMin * 60000;\n      if (!todosVotaron && !vencio) {\n        return Object.assign(base, { accion: 'esperar', codigo: 'faltan_votos' });\n      }\n    }\n\n    // Sin votos al vencer el plazo o al cerrar\n    if (c.votaron === 0) {\n      return Object.assign(base, {\n        accion: 'error',\n        codigo: 'sin_votos',\n        motivo: 'Cierre: venció el plazo sin votos registrados en e15_entrada. No se envió nada al grupo. Usa «Pasar al mago» en la consola'\n      });\n    }\n\n    // Calcular puntajes efectivos (igual que consola 2.16.0: votos[k] + cualquiera)\n    const efectivos = c.votos.map((v) => v + c.cualquiera);\n    const tope = Math.max.apply(null, efectivos.concat([0]));\n\n    // 1. Ninguna → ronda 2 (reabrir_opciones)\n    if (c.ninguna > tope || (c.ninguna > 0 && tope === 0)) {\n      if (ronda < maxRondas) {\n        return Object.assign(base, {\n          accion: 'ronda_2',\n          codigo: 'ninguna_ronda_2',\n          req_id: SINTONIA.reqId(x.plan_id, 'reabrir', ronda),\n          motivo: 'Ninguna opción sirvió en ronda ' + ronda + '; el plan vuelve a borrador para ronda ' + (ronda + 1)\n        });\n      }\n      return Object.assign(base, {\n        accion: 'error',\n        codigo: 'ninguna_sin_rondas',\n        motivo: 'Ninguna opción sirvió y ya se completaron ' + ronda + ' rondas. No se envió nada al grupo. Usa «Pasar al mago» en la consola'\n      });\n    }\n\n    // 2. Empate → /empate (una sola vez por ronda; si ya hubo desempate, escala al revisor)\n    const empatadasIdx = [];\n    for (let k = 0; k < efectivos.length; k++) if (efectivos[k] === tope && tope > 0) empatadasIdx.push(k);\n\n    if (empatadasIdx.length > 1) {\n      if (c.es_desempate) {\n        return Object.assign(base, {\n          accion: 'error',\n          codigo: 'empate_persistente',\n          motivo: 'Volvió a quedar empate tras el desempate. No se envió nada al grupo. Usa «Pasar al mago» en la consola'\n        });\n      }\n      const grupo = { grupo_id: x.grupo_id || p.grupo_id || 'G', disponibilidad: '', miembros: [] };\n      const planCtx = { plan_id: x.plan_id, grupo_id: grupo.grupo_id, estado: 'votando', opciones: ops };\n      const conteos = { dv0: c.votos[0] || 0, dv1: c.votos[1] || 0, dv2: c.votos[2] || 0, dvc: c.cualquiera, dvp: c.votaron };\n      const t = SINTONIA.texto('/empate', { plan: planCtx, grupo, conteos });\n      if (!t || SINTONIA.tieneCorchetes(t)) {\n        return Object.assign(base, {\n          accion: 'error',\n          codigo: 'empate_texto_invalido',\n          motivo: 'No se pudo armar /empate sin corchetes. Usa «Pasar al mago» en la consola'\n        });\n      }\n      const texto = (t.txts || []).join('\\n');\n      const encuesta = t.poll ? JSON.stringify(t.poll) : '';\n      return Object.assign(base, {\n        accion: 'empate',\n        codigo: 'empate_ronda_' + ronda,\n        mensajes: [{\n          paso: '/empate',\n          texto,\n          encuesta,\n          evento_msg: '',\n          redactar: x.redactar && texto ? {\n            tipo: '/empate', a_quien: 'grupo', carril: 'datos', momento: 'Empate · encuesta solo con las empatadas',\n            describe: 'aviso corto antes de la encuesta de desempate', bloque_json: JSON.stringify(bloque(texto, [])),\n            plantilla: texto, plan_id: x.plan_id, flujo: 'W3', req_id: SINTONIA.reqId(x.plan_id, 'redactar', 'empate_' + ronda)\n          } : null\n        }]\n      });\n    }\n\n    // 3. Ganadora única → cerrar_plan + /confirmado + /salida\n    const elegida = empatadasIdx[0];\n    if (elegida === undefined || !ops[elegida]) {\n      return Object.assign(base, {\n        accion: 'error',\n        codigo: 'sin_ganadora',\n        motivo: 'Cierre: no se pudo determinar opción ganadora. Usa «Pasar al mago» en la consola'\n      });\n    }\n\n    return armarConfirmacion(base, p, ops, elegida, x, c, decision, ronda);\n  }\n\n  function armarConfirmacion(base, p, ops, elegida, x, c, decision, ronda) {\n    const op = ops[elegida];\n    const horario = resolverHorario(op, x.fecha_hora_encuentro, c.fecha_ganadora, x.fechas);\n    if (x.hora_salida_manual) horario.hora_salida = String(x.hora_salida_manual).trim();\n    if (!horario.hora_encuentro) {\n      return Object.assign(base, {\n        accion: 'error',\n        codigo: 'falta_hora_encuentro',\n        motivo: 'Cierre: falta la fecha/hora de encuentro para cerrar_plan (YYYY-MM-DD HH:mm). No se envió nada al grupo. Usa «Pasar al mago» en la consola'\n      });\n    }\n\n    const opConSalida = Object.assign({}, op, { hora_salida: horario.hora_salida || op.hora_salida || '' });\n    const opsCerradas = ops.map((o, k) => (k === elegida ? opConSalida : o));\n    const grupo = { grupo_id: x.grupo_id || p.grupo_id || 'G', disponibilidad: '', miembros: [] };\n    const planCerrado = {\n      plan_id: x.plan_id,\n      grupo_id: grupo.grupo_id,\n      estado: 'cerrado',\n      opciones: opsCerradas,\n      elegida,\n      hora_encuentro: horario.hora_encuentro,\n      t_cerrado: x.ahora_iso || new Date().toISOString()\n    };\n\n    const tConf = SINTONIA.texto('/confirmado', { plan: planCerrado, grupo });\n    if (!tConf || !tConf.txts || !tConf.txts.length || SINTONIA.tieneCorchetes(tConf)) {\n      return Object.assign(base, {\n        accion: 'error',\n        codigo: 'corchetes_confirmado',\n        motivo: 'Cierre: /confirmado quedó con datos faltantes ([corchetes]). No se envió nada al grupo. Usa «Pasar al mago» en la consola'\n      });\n    }\n\n    const tSal = SINTONIA.texto('/salida', { plan: planCerrado, grupo });\n    const textoSalida = tSal && tSal.txts && !SINTONIA.tieneCorchetes(tSal) ? tSal.txts.join('\\n') : '';\n    const tEv = SINTONIA.texto('/evento', { plan: planCerrado, grupo });\n\n    const valores = [op.titulo].concat((op.paradas || []).map((s) => s.nombre));\n    const mensajes = tConf.txts.map((txt, idx) => ({\n      paso: '/confirmado',\n      texto: txt,\n      encuesta: '',\n      evento_msg: idx === 0 ? 'msg_confirmado' : '',\n      redactar: x.redactar ? {\n        tipo: '/confirmado', a_quien: 'grupo', carril: 'datos',\n        momento: 'Plan cerrado · mensaje ' + (idx + 1) + ' de ' + tConf.txts.length,\n        describe: 'los datos del plan confirmado, sin los valores',\n        bloque_json: JSON.stringify(bloque(txt, valores)),\n        plantilla: txt, plan_id: x.plan_id, flujo: 'W3',\n        req_id: SINTONIA.reqId(x.plan_id, 'redactar', 'confirmado_' + (idx + 1))\n      } : null\n    }));\n\n    // Hora del aviso /salida: 2 h antes del encuentro (Cali UTC-5), respetando plazo de confirmación (n8n.N13)\n    const encMs = Date.parse(horario.hora_encuentro.replace(' ', 'T') + '-05:00');\n    const ahoraMs = x.ahora_iso ? ts(x.ahora_iso) : Date.now();\n    let avisoMs = encMs - 2 * 3600e3;\n    const plazoObj = SINTONIA.plazo(planCerrado);\n    if (plazoObj && plazoObj.iso) {\n      const plazoMs = ts(plazoObj.iso);\n      if (avisoMs < plazoMs) avisoMs = plazoMs;\n    }\n    if (!Number.isFinite(avisoMs) || avisoMs < ahoraMs) avisoMs = ahoraMs + 5000;\n\n    return Object.assign(base, {\n      accion: 'confirmar',\n      elegida,\n      hora_encuentro: horario.hora_encuentro,\n      hora_salida: horario.hora_salida,\n      decision,\n      req_id: SINTONIA.reqId(x.plan_id, 'cerrar_plan', ronda),\n      mensajes,\n      evento: tEv && tEv.evento ? tEv.evento : null,\n      texto_salida: textoSalida,\n      t_aviso_salida: new Date(avisoMs).toISOString()\n    });\n  }\n\n  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.1' };\n})();\n\n// cierre.js v0.1 sobre sintonia-e1.js (consola 2.16.0). Cuenta votos de e15_entrada sin tocar `votar`.\nconst e = $('Normalizar entrada').first().json;\nconst cfg = $('Config').first().json || {};\nconst fila = $('Buscar plan en tabla').first().json || {};\nconst encuestas = $('Leer encuestas').all().map((i) => i.json).filter((x) => x && x.encuesta_id);\nconst entradas = $('Leer votos (e15_entrada)').all().map((i) => i.json).filter((x) => x && (x.accion === 'voto_encuesta' || x.accion === 'voto'));\nconst r = CIERRE.decidir({\n  plan_id: e.plan_id, grupo_wa: fila.grupo_wa || e.grupo_wa,\n  respuesta: $input.first().json, encuestas, entradas,\n  t_publicado: fila.t_publicado || e.t_publicado, fechas: fila.fechas || e.fechas,\n  modo_entrada: e.modo_entrada, resultado_manual: e.resultado_manual,\n  opcion_ganadora_manual: e.opcion_ganadora_manual, fecha_hora_encuentro: e.fecha_hora_encuentro,\n  hora_salida_manual: e.hora_salida_manual, causa_caida: e.causa_caida,\n  ahora_iso: new Date().toISOString(), plazo_min: Number(cfg.plazo_min) || 1440,\n  max_rondas: Number(cfg.max_rondas) || 2, redactar: String(cfg.redactar) === 'true'\n});\nreturn [{ json: r }];"
+   }
+  },
+  {
+   "id": "f470cab1-7e39-545c-a321-0cf6c44e1690",
+   "name": "Según decisión",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1980,
+    260
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.accion }}",
+          "rightValue": "confirmar",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "confirmar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.accion }}",
+          "rightValue": "empate",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "empate"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.accion }}",
+          "rightValue": "ronda_2",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ronda_2"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.accion }}",
+          "rightValue": "caido",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "caido"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.accion }}",
+          "rightValue": "error",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "error"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "bbc32bd9-f3c0-58d7-a1e5-c659abe98911",
+   "name": "¿Aún sin confirmar?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2200,
+    40
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "b4584dec-08e4-5207-a880-2ca97442e1bd",
+       "leftValue": "={{ !$('Buscar plan en tabla').first().json.t_confirmado && $('Buscar plan en tabla').first().json.estado !== 'caido' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "a67977b6-ed7b-571d-9b26-cc20dbfc817a",
+   "name": "cerrar_plan (elegida)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2420,
+    20
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ action: 'cerrar_plan', plan_id: $('Decidir ronda').first().json.plan_id, elegida: $('Decidir ronda').first().json.elegida, hora_encuentro: $('Decidir ronda').first().json.hora_encuentro, hora_salida: $('Decidir ronda').first().json.hora_salida || undefined, decision: $('Decidir ronda').first().json.decision, req_id: $('Decidir ronda').first().json.req_id }) }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "Ejk44b6kRLGGSchK",
+     "name": "Sintonia MOTOR_KEY (body)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "5275e0b2-07fb-5158-a1e6-0ec372627d50",
+   "name": "¿Cierre ok?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2640,
+    20
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "042a448e-a8d2-502a-b630-8c2ea92caf44",
+       "leftValue": "={{ (typeof $json.data === 'string' ? JSON.parse($json.data) : $json).ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4e0552ae-18ab-590a-8fda-ebea165bb45b",
+   "name": "Avisar revisor: cierre falló",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2860,
+    180
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "motivo": "={{ 'cerrar_plan falló en el backend. No se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
+      "codigo": "={{ String($json.error || 'cerrar_fallido') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "d2f0d5c9-e04e-5798-b679-dac26ffd87bf",
+   "name": "Mensajes de /confirmado",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2860,
+    -20
+   ],
+   "parameters": {
+    "jsCode": "return $('Decidir ronda').first().json.mensajes.map((m, k) => ({ json: Object.assign({ orden: k + 1 }, m) }));"
+   }
+  },
+  {
+   "id": "60dafa7f-1c3d-52b1-802a-02baf26328a1",
+   "name": "Uno por uno",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    3080,
+    -20
+   ],
+   "parameters": {
+    "batchSize": 1,
+    "options": {}
+   }
+  },
+  {
+   "id": "2f942430-b11e-5e13-9f49-61b2323b7017",
+   "name": "¿Redactar?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3300,
+    40
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "0636bb12-8e25-5b5b-8508-8b7e072971df",
+       "leftValue": "={{ !!$json.redactar && String($('Config').first().json.redactar) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "03e90f36-05ec-5e77-805d-1fec74aa6edf",
+   "name": "SW · Redactar",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    3520,
+    -60
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "x0K2uJGrLhbwKSlm",
+     "cachedResultName": "SW · Redactar"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "tipo": "={{ $json.redactar.tipo }}",
+      "a_quien": "={{ $json.redactar.a_quien }}",
+      "carril": "={{ $json.redactar.carril }}",
+      "momento": "={{ $json.redactar.momento }}",
+      "describe": "={{ $json.redactar.describe }}",
+      "bloque_json": "={{ $json.redactar.bloque_json }}",
+      "plantilla": "={{ $json.redactar.plantilla }}",
+      "plan_id": "={{ $json.redactar.plan_id }}",
+      "flujo": "={{ $json.redactar.flujo }}",
+      "req_id": "={{ $json.redactar.req_id }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "tipo",
+       "displayName": "tipo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "a_quien",
+       "displayName": "a_quien",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "carril",
+       "displayName": "carril",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "momento",
+       "displayName": "momento",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "describe",
+       "displayName": "describe",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "bloque_json",
+       "displayName": "bloque_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plantilla",
+       "displayName": "plantilla",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "flujo",
+       "displayName": "flujo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "req_id",
+       "displayName": "req_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "28d22255-852e-567f-b97f-f14efd9d92e7",
+   "name": "Mensaje a enviar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3740,
+    40
+   ],
+   "parameters": {
+    "jsCode": "const x = $input.first().json || {};\nconst redactado = Object.prototype.hasOwnProperty.call(x, 'origen') && !Object.prototype.hasOwnProperty.call(x, 'paso');\nconst m = redactado ? $('¿Redactar?').first(0).json : x;\nreturn [{ json: Object.assign({}, m, { texto: redactado ? String(x.texto || '') : m.texto, origen: redactado ? x.origen : 'plantilla' }) }];"
+   }
+  },
+  {
+   "id": "70a6f661-ce10-5ecf-b619-61c90a2ee79b",
+   "name": "Enviar /confirmado",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    3960,
+    40
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "tI8cHPMw88jpu5XY",
+     "cachedResultName": "SW · Enviar mensaje"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "paso": "={{ $json.paso }}",
+      "texto": "={{ $json.texto }}",
+      "encuesta": "={{ $json.encuesta }}",
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "evento_msg": "={{ $json.evento_msg }}",
+      "grupo_wa": "={{ $('Decidir ronda').first().json.grupo_wa }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "paso",
+       "displayName": "paso",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "texto",
+       "displayName": "texto",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "encuesta",
+       "displayName": "encuesta",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evento_msg",
+       "displayName": "evento_msg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "864164b7-12b8-5ccd-9539-d531999b5d41",
+   "name": "¿Confirmado enviado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    4180,
+    40
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "fe7d372e-0ef0-5325-b627-5bd8d7fecf92",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4fbe946b-228d-557f-880a-4129d97148ce",
+   "name": "Pausa corta",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    4400,
+    20
+   ],
+   "parameters": {
+    "amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}"
+   },
+   "webhookId": "d95994b1-83de-5b99-a028-bb77bc5494e8"
+  },
+  {
+   "id": "07e73dee-f811-5db2-a7e3-e9b5102bed98",
+   "name": "Avisar revisor: /confirmado cortado",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    4400,
+    180
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "motivo": "={{ 'W3 paró en /confirmado (' + $('Mensaje a enviar').first().json.orden + ' de ' + $('Decidir ronda').first().json.mensajes.length + '). Termina desde la consola' }}",
+      "codigo": "={{ String($json.error || 'envio_fallido') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "30f2b586-3cbb-56b4-9c16-13759b882948",
+   "name": "Guardar confirmación",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    3300,
+    -240
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Decidir ronda').first().json.plan_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "estado": "confirmado",
+      "hora_encuentro": "={{ $('Decidir ronda').first().json.hora_encuentro }}",
+      "t_encuentro": "={{ $('Decidir ronda').first().json.hora_encuentro }}",
+      "t_confirmado": "={{ $now.toISO() }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "estado",
+       "displayName": "estado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "hora_encuentro",
+       "displayName": "hora_encuentro",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "t_encuentro",
+       "displayName": "t_encuentro",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "t_confirmado",
+       "displayName": "t_confirmado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "17c21517-e0ce-5053-ae03-c7ff016a74c4",
+   "name": "Esperar hasta 2 h antes",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    3520,
+    -240
+   ],
+   "parameters": {
+    "resume": "specificTime",
+    "dateTime": "={{ $('Decidir ronda').first().json.t_aviso_salida }}"
+   },
+   "webhookId": "9430a7ce-bbdb-5e29-a2d3-1dc446ad2be2"
+  },
+  {
+   "id": "f208a82a-8a71-5b48-bde8-edd8a1df5ab5",
+   "name": "Releer plan en tabla",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    3740,
+    -240
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Decidir ronda').first().json.plan_id }}"
+      }
+     ]
+    },
+    "returnAll": false,
+    "limit": 1
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "c0367c2c-421d-5df6-a333-649084cff14b",
+   "name": "Ver plan antes de salida",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3960,
+    -240
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "view",
+       "value": "plan"
+      },
+      {
+       "name": "plan_id",
+       "value": "={{ $('Decidir ronda').first().json.plan_id }}"
+      },
+      {
+       "name": "pid",
+       "value": "={{ $('Releer plan en tabla').first().json.pid_organizador || '' }}"
+      }
+     ]
+    },
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "12297583-0fa8-5d15-9e67-d797d53dced9",
+   "name": "Decidir salida",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    4180,
+    -240
+   ],
+   "parameters": {
+    "jsCode": "const fila = $('Releer plan en tabla').first().json || {};\nlet r = $input.first().json || {};\nif (typeof r.data === 'string') { try { r = JSON.parse(r.data); } catch (e) { r = { ok: false, error: 'respuesta_no_json' }; } }\nconst p = r.plan || r.data || r;\nconst est = String(p.estado || '').toLowerCase();\nlet accion = 'enviar', codigo = '';\nif (String(fila.estado || '') === 'caido' || fila.salida_enviada || !$('Decidir ronda').first().json.texto_salida) accion = 'parar';\nelse if (r.ok !== true) { accion = 'error'; codigo = String(r.error || 'view_plan_fallido'); }\nelse if (est === 'caido') accion = 'parar';\nreturn [{ json: { accion, codigo } }];"
+   }
+  },
+  {
+   "id": "750a0298-af2d-571f-8fd8-42a66adfb3fa",
+   "name": "¿Enviar salida?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    4400,
+    -240
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.accion }}",
+          "rightValue": "enviar",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "enviar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "leftValue": "={{ $json.accion }}",
+          "rightValue": "error",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "error"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "e9d4e46b-c448-5868-a933-51be2ba107ee",
+   "name": "Enviar /salida",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    4620,
+    -300
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "tI8cHPMw88jpu5XY",
+     "cachedResultName": "SW · Enviar mensaje"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "paso": "/salida",
+      "texto": "={{ $('Decidir ronda').first().json.texto_salida }}",
+      "encuesta": "",
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "evento_msg": "salida_sugerida",
+      "grupo_wa": "={{ $('Decidir ronda').first().json.grupo_wa }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "paso",
+       "displayName": "paso",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "texto",
+       "displayName": "texto",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "encuesta",
+       "displayName": "encuesta",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evento_msg",
+       "displayName": "evento_msg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "547dec66-0cc3-5e99-a2db-43e4c448fac0",
+   "name": "¿Salida enviada?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    4840,
+    -300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "4d404aa5-c4ff-5bea-a86e-a6981e53ae76",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "e9245780-fc42-59fa-89d8-01e385543d20",
+   "name": "Marcar salida enviada",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    5060,
+    -300
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Decidir ronda').first().json.plan_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "salida_enviada": "={{ $now.toISO() }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "salida_enviada",
+       "displayName": "salida_enviada",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "36d23419-efc1-5ccf-a317-35728e37ed1b",
+   "name": "Avisar revisor: salida bloqueada",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    4620,
+    -140
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "motivo": "={{ 'Salida: no se pudo leer el plan antes de enviar /salida. No se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
+      "codigo": "={{ $json.codigo }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "9b9bfdc8-5fbd-5ac6-a5b6-b83f2072455a",
+   "name": "Enviar /empate",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2200,
+    260
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "tI8cHPMw88jpu5XY",
+     "cachedResultName": "SW · Enviar mensaje"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "paso": "/empate",
+      "texto": "={{ $('Decidir ronda').first().json.mensajes[0].texto }}",
+      "encuesta": "={{ $('Decidir ronda').first().json.mensajes[0].encuesta }}",
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "evento_msg": "",
+      "grupo_wa": "={{ $('Decidir ronda').first().json.grupo_wa }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "paso",
+       "displayName": "paso",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "texto",
+       "displayName": "texto",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "encuesta",
+       "displayName": "encuesta",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evento_msg",
+       "displayName": "evento_msg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "1505a3d8-afa7-5bff-8431-071337b78f8b",
+   "name": "reabrir_opciones (ronda 2)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2200,
+    440
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ action: 'reabrir_opciones', plan_id: $('Decidir ronda').first().json.plan_id, resultado: 'ninguna', decision: $('Decidir ronda').first().json.decision, req_id: $('Decidir ronda').first().json.req_id }) }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "Ejk44b6kRLGGSchK",
+     "name": "Sintonia MOTOR_KEY (body)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "ad916dc8-6ca5-5bc6-b9dd-24f60905c4ee",
+   "name": "¿Reabierto ok?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2420,
+    440
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "378976ac-53c8-5600-934d-f7ae94ef8b05",
+       "leftValue": "={{ (typeof $json.data === 'string' ? JSON.parse($json.data) : $json).ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "954c89f4-8ba2-5f7d-b865-7e5607bd7fa3",
+   "name": "Limpiar t_publicado (ronda 2)",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2640,
+    400
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Decidir ronda').first().json.plan_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "estado": "borrador",
+      "t_publicado": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "estado",
+       "displayName": "estado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "t_publicado",
+       "displayName": "t_publicado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "6c8b827b-de92-5cec-a329-f6aa73c81ca7",
+   "name": "Avisar revisor: ronda 2",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2860,
+    400
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "motivo": "={{ $('Decidir ronda').first().json.motivo + '. Dispara W1 para proponer nuevas opciones.' }}",
+      "codigo": "ronda_2"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "500fe123-df13-5856-92fd-f6ecb1567fb6",
+   "name": "Avisar revisor: reabrir falló",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2640,
+    560
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "motivo": "={{ 'reabrir_opciones falló en el backend. Usa «Pasar al mago» en la consola' }}",
+      "codigo": "={{ String($json.error || 'reabrir_fallido') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "519dac30-ced2-593f-ad1d-e7a599e46913",
+   "name": "cerrar_plan (caído)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2200,
+    680
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ action: 'cerrar_plan', plan_id: $('Decidir ronda').first().json.plan_id, caido: true, causa_caida: $('Decidir ronda').first().json.causa_caida, req_id: $('Decidir ronda').first().json.req_id }) }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "Ejk44b6kRLGGSchK",
+     "name": "Sintonia MOTOR_KEY (body)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "e6487d5b-5d2f-5401-be12-d89e44f66b69",
+   "name": "¿Caída registrada?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2420,
+    680
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "730ecaf5-1792-520b-8c76-28379eb64d34",
+       "leftValue": "={{ (typeof $json.data === 'string' ? JSON.parse($json.data) : $json).ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "74438b34-0e9f-5393-93cd-7338c85f4cc3",
+   "name": "Guardar estado caído",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2640,
+    640
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Decidir ronda').first().json.plan_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "estado": "caido"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "estado",
+       "displayName": "estado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "11890467-50c2-576f-97d9-81bbc0cb5c98",
+   "name": "Avisar revisor: caída no registrada",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2640,
+    780
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "motivo": "={{ 'cerrar_plan (caído) falló en el backend. No se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
+      "codigo": "={{ String($json.error || 'cerrar_caido_fallido') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "f56749a2-d340-5635-abfd-136e89a114f7",
+   "name": "Avisar revisor: cierre inválido",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2200,
+    880
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
+      "motivo": "={{ $('Decidir ronda').first().json.motivo }}",
+      "codigo": "={{ $('Decidir ronda').first().json.codigo }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "50fa0943-847e-5377-b4d6-55f918d970cb",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -140
+   ],
+   "parameters": {
+    "width": 980,
+    "height": 210,
+    "content": "## W3 v2 · cierre automático y salida (generado por `n8n/motor/construir-w3.py`; no editar a mano)\nDos entradas (reloj cada 15 min y formulario temporal «Cerrar plan») → «Normalizar entrada».\nLee votos de `e15_entrada` y encuestas de `e15_encuestas` (los votos NO van a `votar`, n8n/PRUEBA-E2E.md §1.2).\nEmpate → `/empate` (encuesta nativa, una vez por ronda) · Ninguna → ronda 2 (`reabrir_opciones`) · Ganadora → `cerrar_plan` con conteos en `decision`, 3 mensajes `/confirmado` (consola 2.16.0, sin corchetes) y `/salida` 2 h antes.\nAl importar en n8n: elegir las tablas `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`."
+   }
+  }
+ ],
+ "connections": {
+  "Cada 15 minutos": {
+   "main": [
+    [
+     {
+      "node": "Planes votando",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Planes votando": {
+   "main": [
+    [
+     {
+      "node": "Normalizar entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cerrar plan": {
+   "main": [
+    [
+     {
+      "node": "Normalizar entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalizar entrada": {
+   "main": [
+    [
+     {
+      "node": "Config",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Config": {
+   "main": [
+    [
+     {
+      "node": "Buscar plan en tabla",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Buscar plan en tabla": {
+   "main": [
+    [
+     {
+      "node": "Leer encuestas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer encuestas": {
+   "main": [
+    [
+     {
+      "node": "Leer votos (e15_entrada)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer votos (e15_entrada)": {
+   "main": [
+    [
+     {
+      "node": "Ver plan",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ver plan": {
+   "main": [
+    [
+     {
+      "node": "Decidir ronda",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decidir ronda": {
+   "main": [
+    [
+     {
+      "node": "Según decisión",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cerrar_plan (elegida)": {
+   "main": [
+    [
+     {
+      "node": "¿Cierre ok?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mensajes de /confirmado": {
+   "main": [
+    [
+     {
+      "node": "Uno por uno",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "SW · Redactar": {
+   "main": [
+    [
+     {
+      "node": "Mensaje a enviar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mensaje a enviar": {
+   "main": [
+    [
+     {
+      "node": "Enviar /confirmado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar /confirmado": {
+   "main": [
+    [
+     {
+      "node": "¿Confirmado enviado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pausa corta": {
+   "main": [
+    [
+     {
+      "node": "Uno por uno",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar confirmación": {
+   "main": [
+    [
+     {
+      "node": "Esperar hasta 2 h antes",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Esperar hasta 2 h antes": {
+   "main": [
+    [
+     {
+      "node": "Releer plan en tabla",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Releer plan en tabla": {
+   "main": [
+    [
+     {
+      "node": "Ver plan antes de salida",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ver plan antes de salida": {
+   "main": [
+    [
+     {
+      "node": "Decidir salida",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decidir salida": {
+   "main": [
+    [
+     {
+      "node": "¿Enviar salida?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar /salida": {
+   "main": [
+    [
+     {
+      "node": "¿Salida enviada?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "reabrir_opciones (ronda 2)": {
+   "main": [
+    [
+     {
+      "node": "¿Reabierto ok?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Limpiar t_publicado (ronda 2)": {
+   "main": [
+    [
+     {
+      "node": "Avisar revisor: ronda 2",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cerrar_plan (caído)": {
+   "main": [
+    [
+     {
+      "node": "¿Caída registrada?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Según decisión": {
+   "main": [
+    [
+     {
+      "node": "¿Aún sin confirmar?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Enviar /empate",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "reabrir_opciones (ronda 2)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "cerrar_plan (caído)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar revisor: cierre inválido",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Aún sin confirmar?": {
+   "main": [
+    [
+     {
+      "node": "cerrar_plan (elegida)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Cierre ok?": {
+   "main": [
+    [
+     {
+      "node": "Mensajes de /confirmado",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar revisor: cierre falló",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Uno por uno": {
+   "main": [
+    [
+     {
+      "node": "Guardar confirmación",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿Redactar?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Redactar?": {
+   "main": [
+    [
+     {
+      "node": "SW · Redactar",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mensaje a enviar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Confirmado enviado?": {
+   "main": [
+    [
+     {
+      "node": "Pausa corta",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar revisor: /confirmado cortado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Enviar salida?": {
+   "main": [
+    [
+     {
+      "node": "Enviar /salida",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar revisor: salida bloqueada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Salida enviada?": {
+   "main": [
+    [
+     {
+      "node": "Marcar salida enviada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Reabierto ok?": {
+   "main": [
+    [
+     {
+      "node": "Limpiar t_publicado (ronda 2)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar revisor: reabrir falló",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Caída registrada?": {
+   "main": [
+    [
+     {
+      "node": "Guardar estado caído",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar revisor: caída no registrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ },
+ "id": "FJWe5nW8N3D29QUi"
 }

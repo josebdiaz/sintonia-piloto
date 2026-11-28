@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+// Pruebas sin red de n8n/motor/cierre.js (W3 v2 · cierre automático de ronda y salida).
+// Uso: node n8n/motor/prueba-cierre.js
+const assert = require('assert');
+const SINTONIA = require('../snippets/sintonia-e1.js');
+global.SINTONIA = SINTONIA;
+const CIERRE = require('./cierre.js');
+
+let ok = 0;
+function caso(nombre, fn) {
+  try { fn(); ok++; console.log('  ✓', nombre); }
+  catch (e) { console.error('  ✗', nombre, '\n   ', e.message); process.exitCode = 1; }
+}
+
+const OPS = [
+  { titulo: 'Café y caminata en San Antonio', por_que: 'Tranquilo', presupuesto_aprox: '$35.000', hora_salida: '4:00 p. m.',
+    paradas: [{ nombre: 'Café Macondo', zona: 'San Antonio', direccion: 'Cra 6 #3-12' }] },
+  { titulo: 'Tapas en Granada', por_que: 'Cerca de todos', presupuesto_aprox: '$50.000', hora_salida: '6:00 p. m.',
+    paradas: [{ nombre: 'La Pérgola', zona: 'Granada', direccion: 'Av 9N #15-20' }] },
+  { titulo: 'Helado en el Peñón', por_que: 'Corto y económico', presupuesto_aprox: '$25.000', hora_salida: '3:30 p. m.',
+    paradas: [{ nombre: 'Crepes Peñón', zona: 'El Peñón', direccion: 'Cra 2 Oeste #2-10' }] }
+];
+
+const PLAN_VOTANDO = { ok: true, plan_id: 'p_001', grupo_id: 'g_0a1b2c3d4e', estado: 'votando', ronda: 1, n_invitados: 4, opciones: OPS };
+const ENC_PLAN = [{ encuesta_id: 'enc_1', plan_id: 'p_001', paso: '/encuesta', t_envio: '2026-12-01T15:00:00.000Z',
+  opciones: JSON.stringify(['Café y caminata en San', 'Tapas en Granada', 'Helado en el Peñón', 'Cualquiera me sirve', 'Ninguna me sirve']) }];
+const ENC_DIA = [{ encuesta_id: 'enc_dia_1', plan_id: 'p_001', paso: '/dia', t_envio: '2026-12-01T14:59:50.000Z',
+  opciones: JSON.stringify(['Sáb 5 dic', 'Dom 6 dic']) }];
+
+console.log('Pruebas de cierre.js v' + CIERRE.version);
+
+caso('1. Reloj espera si faltan votos y no venció el plazo', () => {
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T17:00:00.000Z', fechas: '2026-12-05',
+    entradas: [{ accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:10:00Z', opciones: JSON.stringify(['Tapas en Granada']) }]
+  });
+  assert.strictEqual(r.accion, 'esperar');
+  assert.strictEqual(r.decision.votaron, 1);
+  assert.deepStrictEqual(r.decision.votos, [0, 1, 0]);
+});
+
+caso('2. Ganadora única cuando votaron todos: arma cerrar_plan con decision completa, /confirmado (3 msgs) y /salida sin corchetes', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
+    // v1 cambia su voto de Tapas a Café
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:07:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v3', hora: '2026-12-01T15:08:00Z', opciones: JSON.stringify(['Cualquiera me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v4', hora: '2026-12-01T15:09:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.strictEqual(r.elegida, 0);
+  assert.deepStrictEqual(r.decision, { votaron: 4, total: 4, votos: [2, 1, 0], cualquiera: 1, ninguna: 0, nota: 'e15 · encuesta_nativa' });
+  assert.strictEqual(r.hora_encuentro, '2026-12-05 17:00');   // salida 4:00 p. m. + 1 h
+  assert.strictEqual(r.mensajes.length, 3);
+  assert.strictEqual(r.mensajes[0].evento_msg, 'msg_confirmado');
+  assert.strictEqual(r.mensajes[1].evento_msg, '');
+  assert.ok(!/\[[^\]]+\]/.test(r.mensajes.map((m) => m.texto).join('\n')));
+  assert.ok(r.texto_salida.includes('Café Macondo'));
+  assert.ok(r.req_id.startsWith('e15_'));
+});
+
+caso('3. Empate en ronda 1 → /empate con encuesta nativa solo con las empatadas', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v3', hora: '2026-12-01T15:07:00Z', opciones: JSON.stringify(['Cualquiera me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v4', hora: '2026-12-01T15:08:00Z', opciones: JSON.stringify(['Cualquiera me sirve']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'empate');
+  assert.strictEqual(r.mensajes.length, 1);
+  assert.strictEqual(r.mensajes[0].paso, '/empate');
+  const poll = JSON.parse(r.mensajes[0].encuesta);
+  assert.strictEqual(poll.multi, false);
+  assert.strictEqual(poll.ops.length, 2);
+});
+
+caso('4. Desempate resuelve usando solo la encuesta /empate más reciente', () => {
+  const encs = ENC_PLAN.concat([{ encuesta_id: 'enc_emp_1', plan_id: 'p_001', paso: '/empate', t_envio: '2026-12-01T16:00:00.000Z',
+    opciones: JSON.stringify(['Café y caminata en San', 'Tapas en Granada']) }]);
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v1', hora: '2026-12-01T16:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v2', hora: '2026-12-01T16:06:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v3', hora: '2026-12-01T16:07:00Z', opciones: JSON.stringify(['Café y caminata en San']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v4', hora: '2026-12-01T16:08:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: encs,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T16:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.strictEqual(r.elegida, 1);
+  assert.deepStrictEqual(r.decision.votos, [1, 3, 0]);
+  assert.strictEqual(r.decision.nota, 'e15 · desempate');
+});
+
+caso('5. Empate persistente tras /empate escala al revisor (no entra en bucle)', () => {
+  const encs = ENC_PLAN.concat([{ encuesta_id: 'enc_emp_1', plan_id: 'p_001', paso: '/empate', t_envio: '2026-12-01T16:00:00.000Z' }]);
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v1', hora: '2026-12-01T16:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v2', hora: '2026-12-01T16:06:00Z', opciones: JSON.stringify(['Café y caminata en San']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: encs, plazo_min: 60,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T17:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'error');
+  assert.strictEqual(r.codigo, 'empate_persistente');
+});
+
+caso('6. Mayoría «Ninguna me sirve» en ronda 1 → ronda_2 (reabrir_opciones)', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v3', hora: '2026-12-01T15:07:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v4', hora: '2026-12-01T15:08:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'ronda_2');
+  assert.strictEqual(r.decision.ninguna, 3);
+  assert.deepStrictEqual(r.decision.votos, [0, 1, 0]);
+});
+
+caso('7. «Ninguna» en ronda 2 (ya sin rondas) → escala al revisor', () => {
+  const planR2 = Object.assign({}, PLAN_VOTANDO, { ronda: 2 });
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v3', hora: '2026-12-01T15:07:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v4', hora: '2026-12-01T15:08:00Z', opciones: JSON.stringify(['Ninguna me sirve']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: planR2, encuestas: ENC_PLAN,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'error');
+  assert.strictEqual(r.codigo, 'ninguna_sin_rondas');
+});
+
+caso('8. Quitar voto (selección vacía) descuenta al votante', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify([]) }
+  ];
+  const c = CIERRE.contarVotos({ plan_id: 'p_001', opciones: OPS, n_invitados: 4, encuestas: ENC_PLAN, entradas });
+  assert.strictEqual(c.votaron, 0);
+  assert.deepStrictEqual(c.votos, [0, 0, 0]);
+});
+
+caso('9. Encuesta /dia elige la fecha ganadora para hora_encuentro', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Helado en el Peñón']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Helado en el Peñón']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_dia_1', votante: 'v1', hora: '2026-12-01T15:05:30Z', opciones: JSON.stringify(['Dom 6 dic']) },
+    { accion: 'voto_encuesta', encuesta_id: 'enc_dia_1', votante: 'v2', hora: '2026-12-01T15:06:30Z', opciones: JSON.stringify(['Dom 6 dic']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN.concat(ENC_DIA), plazo_min: 10,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:20:00.000Z', fechas: '2026-12-05, 2026-12-06', entradas
+  });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.strictEqual(r.elegida, 2);
+  assert.strictEqual(r.hora_encuentro, '2026-12-06 16:30');
+});
+
+caso('10. Votos por texto (1/2/3/TODAS/NINGUNA) se suman igual que encuesta', () => {
+  const entradas = [
+    { accion: 'voto', opcion: 1, veto: '', hora: '2026-12-01T15:05:00Z' },
+    { accion: 'voto', opcion: 1, veto: '', hora: '2026-12-01T15:06:00Z' },
+    { accion: 'voto', opcion: -1, veto: '', hora: '2026-12-01T15:07:00Z' },
+    { accion: 'voto', opcion: -1, veto: 'si', hora: '2026-12-01T15:08:00Z' }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: [],
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.strictEqual(r.elegida, 1);
+  assert.deepStrictEqual(r.decision, { votaron: 4, total: 4, votos: [0, 2, 0], cualquiera: 1, ninguna: 1, nota: 'e15 · texto' });
+});
+
+caso('11. Formulario temporal «Se cayó» devuelve accion caido con causa y req_id', () => {
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, modo_entrada: 'formulario',
+    resultado_manual: 'Se cayó', causa_caida: 'lluvia'
+  });
+  assert.strictEqual(r.accion, 'caido');
+  assert.strictEqual(r.causa_caida, 'lluvia');
+  assert.ok(r.req_id.includes('cerrar_caido'));
+});
+
+caso('12. Formulario temporal «Confirmado» con opción explícita adjunta conteos de e15_entrada en decision', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas, modo_entrada: 'formulario',
+    resultado_manual: 'Confirmado', opcion_ganadora_manual: '2', fecha_hora_encuentro: '2026-12-05 19:00', hora_salida_manual: '6:00 p. m.'
+  });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.strictEqual(r.elegida, 1);
+  assert.strictEqual(r.hora_encuentro, '2026-12-05 19:00');
+  assert.deepStrictEqual(r.decision.votos, [0, 1, 0]);
+});
+
+caso('13. Falta fecha/hora válida → error limpio sin enviar nada al grupo', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas,
+    plazo_min: 1, t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:10:00.000Z'
+  });
+  assert.strictEqual(r.accion, 'error');
+  assert.strictEqual(r.codigo, 'falta_hora_encuentro');
+});
+
+caso('14. Modo Ruta B (redactar = true) incluye payload de SW · Redactar en /confirmado', () => {
+  const entradas = [
+    { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) }
+  ];
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas, fechas: '2026-12-05',
+    plazo_min: 1, t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:10:00.000Z', redactar: true
+  });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.ok(r.mensajes[0].redactar && r.mensajes[0].redactar.tipo === '/confirmado');
+  assert.strictEqual(r.mensajes[0].redactar.flujo, 'W3');
+});
+
+console.log(process.exitCode ? '✗ Fallaron pruebas' : '✓ ' + ok + ' casos pasaron');
