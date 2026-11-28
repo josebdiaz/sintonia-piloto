@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Integrados el cierre de W3 (Gemini) y el cruce de agendas
+- `n8n/motor/cierre.js` y `n8n/flujos/w3-cierre-y-salida.json` desde la rama de Gemini, 14 de 14 ✓ (pendiente 48); sin importar a n8n.
+- `SW · Cruce de agendas` v0.1 y `docs/protocolo-cruce-agendas.md`, que habían quedado sin commit en el Mac; pendiente 54 y decisión d7.
+- ESTADO §0: la conexión MCP de Gemini con n8n aún no funciona (falta el token, José).
+
 ### 2026-11-28 · n8n en vivo, s1-c construida y Gemini con acceso completo a n8n
 - En n8n: `SW · Redactar` v0.2 (inactivo), banco de 260 casos corriendo y `E15-00` v0.6 publicado con `backend_eventos = false` (pendientes 45 y 48). Detalle en `n8n/CHANGELOG.md`.
 - Conector: swap de 4 GB en el VPS e imagen `sintonia/evolution-api:2.3.8-s1` construida, sin aplicar (pendiente 53). El primer intento sin swap reinició Evolution unos 6 min.

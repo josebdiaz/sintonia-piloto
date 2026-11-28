@@ -218,7 +218,7 @@
     },
     "48": {
       "frente": "motor",
-      "nota": "Ruta A: faltan, sin backend, votos al backend, W1, cierre de W3, relojes y verificador",
+      "nota": "Ruta A: faltan, sin backend, guion de W1 y eventos, importar W3 (cierre.js en el repo), relojes y verificador",
       "nivel": "adyacente"
     },
     "49": {
@@ -250,6 +250,11 @@
       "estado": "pendiente",
       "nota": "Sin versión estable con el arreglo (28/11): decidir s1-a–c (recomendado: parche sobre 2.3.8) antes del grupo real de E1.5",
       "nivel": "cimientos"
+    },
+    "54": {
+      "frente": "motor",
+      "nota": "Cruce de agendas en el repo; falta n8n, W1 y umbrales",
+      "nivel": "adyacente"
     }
   },
   "hitos": [
@@ -358,6 +363,15 @@
       "fecha": "",
       "frente": "motor",
       "por_que": "Con agentes nadie revisa cada mensaje: la carga se mide en los escalamientos para comparar con el mago de E1",
+      "nivel": "adyacente"
+    },
+    {
+      "id": "d7",
+      "decision": "Umbrales del cruce de agendas (anticipación, piso del nivel 1, plazo del nivel 2) y si el mago lo aplica en Cali",
+      "decide": "José y Katherine",
+      "fecha": "2026-11-30",
+      "frente": "motor",
+      "por_que": "La comparación solo vale si E1.5 copia la lógica de E1; los umbrales se escriben antes de los datos",
       "nivel": "adyacente"
     }
   ],
