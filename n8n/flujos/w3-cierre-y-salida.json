@@ -1016,7 +1016,8 @@
     20
    ],
    "parameters": {
-    "amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}"
+    "amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}",
+    "unit": "seconds"
    },
    "webhookId": "d95994b1-83de-5b99-a028-bb77bc5494e8"
   },

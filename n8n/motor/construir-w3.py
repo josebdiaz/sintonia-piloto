@@ -195,7 +195,7 @@ nodos = [
         "paso": "={{ $json.paso }}", "texto": "={{ $json.texto }}", "encuesta": "={{ $json.encuesta }}",
         "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "={{ $json.evento_msg }}", "grupo_wa": "={{ " + A + ".grupo_wa }}"}),
     si("¿Confirmado enviado?", [4180, 40], "={{ $json.ok === true }}"),
-    nodo("Pausa corta", "n8n-nodes-base.wait", 1.1, [4400, 20], {"amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}"}, webhookId=nid('wait_msg')),
+    nodo("Pausa corta", "n8n-nodes-base.wait", 1.1, [4400, 20], {"amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}", "unit": "seconds"}, webhookId=nid('wait_msg')),
     avisar("Avisar revisor: /confirmado cortado", [4400, 180], "={{ " + A + ".plan_id }}",
            "={{ 'W3 paró en /confirmado (' + $('Mensaje a enviar').first().json.orden + ' de ' + " + A + ".mensajes.length + '). Termina desde la consola' }}",
            "={{ String($json.error || 'envio_fallido') }}"),

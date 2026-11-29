@@ -23,6 +23,7 @@ CRED_MOTOR = {"httpCustomAuth": {"id": "Ejk44b6kRLGGSchK", "name": "Sintonia MOT
 T_PLANES = "Y4jUSn8qX988jY2A"
 SW_ENVIAR, SW_AVISAR = "tI8cHPMw88jpu5XY", "vH5Q2DxwhLl7rP4p"
 SW_REDACTAR = os.environ.get("SW_REDACTAR_ID", "x0K2uJGrLhbwKSlm")
+SW_AGENDA = "QyGlYm3lAo8SOJEK"
 ERRORES = "ZtjMHX8opJzakkm0"   # SW · Errores del motor
 
 F = 'w1'
@@ -53,7 +54,7 @@ def avisar(nombre, pos, motivo, codigo):
     return sub(nombre, pos, SW_AVISAR, "SW · Avisar revisor", {"plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}", "motivo": motivo, "codigo": codigo})
 
 E = "$('Normalizar entrada').first().json"
-ENTRADAS = ["plan_id", "pid_organizador", "grupo_wa", "fechas", "evo_url", "evo_instancia"]
+ENTRADAS = ["plan_id", "pid_organizador", "grupo_wa", "fechas", "total", "conteos", "franjas", "ronda", "evo_url", "evo_instancia"]
 nodos = [
     nodo("Plan creado", "n8n-nodes-base.formTrigger", 2.2, [0, 200], {
         "formTitle": "Plan creado", "formDescription": "Sintonía E1.5 · Pide opciones al motor y las publica en el grupo. Temporal: se apaga cuando el motor cree el plan (pendiente 49).",
@@ -71,6 +72,7 @@ nodos = [
          "const i = $input.first().json || {};\n"
          "const s = (v) => String(v === undefined || v === null ? '' : v).trim();\n"
          "return [{ json: { plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa), fechas: s(i.fechas),\n"
+         "  total: s(i.total), conteos: s(i.conteos), franjas: s(i.franjas), ronda: s(i.ronda),\n"
          "  evo_url: s(i.evo_url), evo_instancia: s(i.evo_instancia), entrada: i.formMode !== undefined || i.submittedAt ? 'formulario' : 'motor' } }];"),
     nodo("Config", "n8n-nodes-base.set", 3.4, [440, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
         {"id": "c1", "name": "backend_url", "value": BACKEND, "type": "string"},
@@ -81,11 +83,20 @@ nodos = [
         "matchType": "allConditions", "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + E + ".plan_id }}"}]},
         "returnAll": False, "limit": 1}, alwaysOutputData=True),
     si("¿Plan sin publicar?", [880, 300], "={{ !!" + E + ".plan_id && !!" + E + ".grupo_wa && !$json.t_publicado }}"),
-    http("proponer_ia", [1100, 280], "={{ JSON.stringify({ action: 'proponer_ia', plan_id: " + E + ".plan_id, fechas: " + E + ".fechas || undefined, req_id: SINTONIA_REQ }) }}".replace('SINTONIA_REQ', "'e15_' + " + E + ".plan_id.replace(/[^\\w-]+/g, '-') + '_proponer_ia'")),
+    si("¿Cruzar agendas?", [990, 200], "={{ !!" + E + ".conteos }}"),
+    sub("SW · Cruce de agendas", [1100, 100], SW_AGENDA, "SW · Cruce de agendas", {
+        "plan_id": "={{ " + E + ".plan_id }}", "grupo_wa": "={{ " + E + ".grupo_wa }}", "total": "={{ " + E + ".total }}",
+        "conteos": "={{ " + E + ".conteos }}", "franjas": "={{ " + E + ".franjas }}", "ronda": "={{ " + E + ".ronda || '1' }}",
+        "evo_url": "={{ " + E + ".evo_url }}", "evo_instancia": "={{ " + E + ".evo_instancia }}"}),
+    si("¿Seguir a opciones?", [1210, 100], "={{ $json.seguir_w1 === true }}"),
+    http("proponer_ia", [1100, 280], "={{ JSON.stringify({ action: 'proponer_ia', plan_id: " + E + ".plan_id, fechas: (" + E + ".conteos ? $('SW · Cruce de agendas').first().json.fechas : " + E + ".fechas) || undefined, req_id: SINTONIA_REQ }) }}".replace('SINTONIA_REQ', "'e15_' + " + E + ".plan_id.replace(/[^\\w-]+/g, '-') + '_proponer_ia'")),
     code("Armar mensajes", [1320, 280],
          "// opciones.js v0.1 sobre los snippets de la consola 2.16.0. Un solo ítem con la secuencia completa.\n"
          "const e = " + E + ";\n"
-         "const r = OPCIONES.armar({ plan_id: e.plan_id, respuesta: $input.first().json, fechas: e.fechas,\n"
+         "const cruce = e.conteos ? $('SW · Cruce de agendas').first().json : null;\n"
+         "const fechas = cruce ? cruce.fechas : e.fechas;\n"
+         "const incluir_dia = cruce ? cruce.dia_w1 !== false : true;\n"
+         "const r = OPCIONES.armar({ plan_id: e.plan_id, respuesta: $input.first().json, fechas, incluir_dia,\n"
          "  redactar: String($('Config').first().json.redactar) === 'true' });\n"
          "return [{ json: Object.assign(r, { req_publicar: SINTONIA.reqId(e.plan_id, 'publicar_plan', 1) }) }];", lib=True),
     si("¿Hay mensajes?", [1540, 280], "={{ $json.ok === true && $json.mensajes.length > 0 }}"),
@@ -120,7 +131,7 @@ nodos = [
         "plan_id": "={{ " + E + ".plan_id }}", "evento_msg": "={{ $json.evento_msg }}", "grupo_wa": "={{ " + E + ".grupo_wa }}",
         "evo_url": "={{ " + E + ".evo_url }}", "evo_instancia": "={{ " + E + ".evo_instancia }}"}),
     si("¿Enviado?", [3740, 260], "={{ $json.ok === true }}"),
-    nodo("Pausa corta", "n8n-nodes-base.wait", 1.1, [3960, 240], {"amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}"}, webhookId=nid('wait')),
+    nodo("Pausa corta", "n8n-nodes-base.wait", 1.1, [3960, 240], {"amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}", "unit": "seconds"}, webhookId=nid('wait')),
     avisar("Avisar revisor: secuencia cortada", [3960, 440],
            "={{ 'W1 paró en ' + $('Mensaje a enviar').first().json.paso + ' (' + ($('Mensaje a enviar').first().json.orden) + ' de ' + $('Armar mensajes').first().json.mensajes.length + '): lo que sigue no salió. Termina desde la consola' }}",
            "={{ String($json.error || 'envio_fallido') }}"),
@@ -136,11 +147,14 @@ def con(a, b, salida=0):
     while len(m) <= salida: m.append([])
     m[salida].append({"node": b, "type": "main", "index": 0})
 for a, b in [("Plan creado", "Normalizar entrada"), ("Desde el motor (automático)", "Normalizar entrada"), ("Normalizar entrada", "Config"),
-             ("Config", "Buscar plan"), ("Buscar plan", "¿Plan sin publicar?"), ("proponer_ia", "Armar mensajes"), ("Armar mensajes", "¿Hay mensajes?"),
+             ("Config", "Buscar plan"), ("Buscar plan", "¿Plan sin publicar?"), ("SW · Cruce de agendas", "¿Seguir a opciones?"),
+             ("proponer_ia", "Armar mensajes"), ("Armar mensajes", "¿Hay mensajes?"),
              ("publicar_plan", "¿Plan publicado?"), ("Guardar plan", "Un mensaje por ítem"), ("Un mensaje por ítem", "Uno por uno"),
              ("SW · Redactar", "Mensaje a enviar"), ("Mensaje a enviar", "Enviar al grupo"), ("Enviar al grupo", "¿Enviado?"), ("Pausa corta", "Uno por uno")]:
     con(a, b)
-con("¿Plan sin publicar?", "proponer_ia")
+con("¿Plan sin publicar?", "¿Cruzar agendas?")
+con("¿Cruzar agendas?", "SW · Cruce de agendas"); con("¿Cruzar agendas?", "proponer_ia", 1)
+con("¿Seguir a opciones?", "proponer_ia")
 con("¿Hay mensajes?", "publicar_plan"); con("¿Hay mensajes?", "Avisar revisor: sin opciones", 1)
 con("¿Plan publicado?", "Guardar plan"); con("¿Plan publicado?", "Avisar revisor: publicar falló", 1)
 con("Uno por uno", "¿Redactar?", 1)   # salida 0 = terminó; 1 = el ítem de esta vuelta

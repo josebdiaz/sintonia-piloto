@@ -44,7 +44,7 @@ const OPCIONES = (() => {
     const grupo = { grupo_id: x.grupo_id || 'G', disponibilidad: f ? 'fechas: ' + f : '', miembros: [] };
     const plan = { plan_id: x.plan_id, grupo_id: grupo.grupo_id, estado: 'votando', opciones: r.opciones };
     const ctx = { plan, grupo };
-    const variasF = SINTONIA.fechasPlan(grupo).length > 1;
+    const variasF = (x.incluir_dia !== false) && SINTONIA.fechasPlan(grupo).length > 1;
     const pasos = ['/opciones', '/opcion_1', '/opcion_2', '/opcion_3'].concat(variasF ? ['/dia'] : []).concat(['/encuesta']);
     const titulos = Object.fromEntries(SINTONIA.comandos.map((c) => [c.cmd, c.titulo]));
     const valores = r.opciones.flatMap((o) => [o.titulo].concat((o.paradas || []).map((p) => p.nombre)));
