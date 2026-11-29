@@ -242,11 +242,25 @@ body.tarjetas { --t-fondo: #f3e9b8; }
 .t-segs { display: flex; gap: 6px; }
 .t-segs span { flex: 1; height: 6px; border-radius: 999px; background: rgba(14,17,22,.12); overflow: hidden; }
 .t-segs i { display: block; height: 100%; width: 0; border-radius: inherit; background: #0e1116; transition: width .4s cubic-bezier(.16,1,.3,1); }
-body.tarjetas .t-card { min-height: min(56svh, 520px); display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 26px 22px; transition: background-color .3s ease; }
-body.tarjetas .t-card[data-tono="mostaza"] { background: #f8e6ad; border-color: transparent; }
-body.tarjetas .t-card[data-tono="naranja"] { background: #ffe3d3; border-color: transparent; }
-body.tarjetas .t-card[data-tono="vitral"] { background: #dceaef; border-color: transparent; }
-body.tarjetas .t-card[data-tono] .hint, body.tarjetas .t-card[data-tono] .muted, body.tarjetas .t-card[data-tono] .scale-ends { color: #3d3f43; }
+body.tarjetas .t-card { min-height: min(56svh, 520px); color: #0e1116; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 26px 22px; transition: background-color .3s ease; }
+/* el momento se nombra con un campo completo de la familia: mostaza, naranja o vitral (papel en lo demás) */
+body.tarjetas .t-card[data-tono="mostaza"] { background: #ebc46a; border-color: transparent; }
+body.tarjetas .t-card[data-tono="naranja"] { background: #f3e9b8; border-color: transparent; }   /* «naranja» = el momento cálido; desde el 29/11 en crema, para no saturar de naranja */
+body.tarjetas .t-card[data-tono="vitral"] { background: #2c6a86; border-color: transparent; color: #faf9f6; }
+body.tarjetas .t-card[data-tono="mostaza"] .hint, body.tarjetas .t-card[data-tono="mostaza"] .muted, body.tarjetas .t-card[data-tono="mostaza"] .scale-ends, body.tarjetas .t-card[data-tono="mostaza"] .enc-bajada, body.tarjetas .t-card[data-tono="mostaza"] .t-titulo p { color: #2a2b2e; }
+body.tarjetas .t-card[data-tono="naranja"] .hint, body.tarjetas .t-card[data-tono="naranja"] .muted, body.tarjetas .t-card[data-tono="naranja"] .scale-ends, body.tarjetas .t-card[data-tono="naranja"] .enc-bajada, body.tarjetas .t-card[data-tono="naranja"] .t-titulo p { color: #0e1116; }
+body.tarjetas .t-card[data-tono="vitral"] h2, body.tarjetas .t-card[data-tono="vitral"] .label, body.tarjetas .t-card[data-tono="vitral"] label, body.tarjetas .t-card[data-tono="vitral"] .hint, body.tarjetas .t-card[data-tono="vitral"] .muted, body.tarjetas .t-card[data-tono="vitral"] .scale-ends, body.tarjetas .t-card[data-tono="vitral"] .enc-bajada, body.tarjetas .t-card[data-tono="vitral"] .t-titulo p, body.tarjetas .t-card[data-tono="vitral"] .counter { color: #faf9f6; }
+body.tarjetas .t-card[data-tono="vitral"] a { color: #faf9f6; text-decoration-color: #ebc46a; }
+body.tarjetas .t-card[data-tono="vitral"] .btn-ghost { color: #faf9f6; border-color: #faf9f6; background: transparent; }
+body.tarjetas .t-card[data-tono="vitral"] .btn:focus-visible { outline-color: #ebc46a; }
+body.tarjetas .t-card[data-tono="vitral"] .consent .check, body.tarjetas .t-card[data-tono="vitral"] .chip span, body.tarjetas .t-card[data-tono="vitral"] .prefix span { color: #0e1116; }
+body.tarjetas .t-card[data-tono="vitral"] .consent .check a { color: #0e1116; text-decoration-color: #c23a00; }
+body.tarjetas .t-card[data-tono="vitral"] .field.falta > .label, body.tarjetas .t-card[data-tono="vitral"] .field.falta > label { color: #ffd9cf; }
+body.tarjetas .t-card[data-tono] input, body.tarjetas .t-card[data-tono] select, body.tarjetas .t-card[data-tono] textarea, body.tarjetas .t-card[data-tono] .scale button, body.tarjetas .t-card[data-tono] .chip span { border-color: transparent; }
+body.tarjetas .t-card[data-tono] .t-fig { border: 2px solid #0e1116; }
+/* 7 opciones en el celular: el borde se acorta para que cada botón mida 44 px */
+body.tarjetas .t-card { padding-left: 14px; padding-right: 14px; }
+body.tarjetas .t-card .scale { gap: 3px; }
 body.tarjetas .t-card > h2 { margin: 0 0 6px; font-size: clamp(1.45rem, 6.4vw, 1.8rem); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
 body.tarjetas .t-titulo { margin: 0 0 18px; }
 body.tarjetas .t-titulo h2 { margin: 0 0 6px; font-size: clamp(1.45rem, 6.4vw, 1.8rem); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
@@ -259,7 +273,7 @@ body.tarjetas .chips { gap: 10px; }
 body.tarjetas form .actions:not(.t-botones):not(.enc-botones) { display: none; }
 .t-botones { position: sticky; bottom: 0; z-index: 3; margin: 12px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--t-fondo, var(--bg)); }
 .t-botones [hidden] { display: none !important; }
-.t-card > .t-botones { margin: 18px -22px -26px; padding-left: 22px; padding-right: 22px; border-radius: 0 0 18px 18px; background: inherit; }   /* cuando el formulario es la tarjeta, la barra toma su color */
+.t-card > .t-botones { margin: 18px -14px -26px; padding-left: 14px; padding-right: 14px; border-radius: 0 0 18px 18px; background: inherit; }   /* cuando el formulario es la tarjeta, la barra toma su color */
 .t-in { animation: tIn .34s cubic-bezier(.16,1,.3,1); }
 .t-back { animation: tBack .34s cubic-bezier(.16,1,.3,1); }
 @keyframes tIn { from { opacity: .35; transform: translateX(18px); } }

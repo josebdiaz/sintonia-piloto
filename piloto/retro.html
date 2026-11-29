@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sintonía · ¿Cómo les fue?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="assets/sintonia.css">
 <link rel="stylesheet" href="assets/ds3.css">
+<link rel="stylesheet" href="assets/marca.css">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -58,7 +59,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
 <body class="publico">
 <main class="wrap">
   <header class="top">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span class="wm" aria-label="Sintonía">sinton<span class="i">ı</span>a</span></a>
+    <a class="brand" href="./"><img class="brand-iso" src="assets/marca/isotipo.svg" alt="" width="32" height="32"><img class="brand-logo" src="assets/marca/logo-noche.svg" alt="Sintonía" width="110" height="24"></a>
     <span class="tag" id="tagDur">Encuesta de cierre</span>
   </header>
 
@@ -228,7 +229,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   /* 2.11.0 · pasos. Un paso cuenta si tiene alguna pregunta visible en el modo actual (pulso completo, complemento o sin usabilidad). */
   var pasos = [], idx = 0;
 
-  /* 2.17.0 (propuesta, apagada) · encuesta en tarjetas: 8 tarjetas en el celular (6 sin las frases de usabilidad), agrupadas por momento: antes, durante, Sintonía, las diez frases en dos tarjetas de cinco, precio y cierre.
+  /* 2.17.0 (propuesta, apagada) · encuesta en tarjetas: 10 tarjetas en el celular (8 sin las frases de usabilidad), de una o dos preguntas, agrupadas por momento: antes, durante, Sintonía, las diez frases en dos tarjetas de cinco, precio y cierre.
      Se enciende con CONFIG.TARJETAS_MOVIL (solo en pantallas de hasta 720 px) o con ?tarjetas=1. Las preguntas, sus textos, su orden
      y lo que se guarda no cambian: cambia cuántas se ven a la vez. Sin puntos, premios ni conteos de «ganancia». */
   var modoT = S.tarjetasActivas();
@@ -236,8 +237,8 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   if (modoT) document.body.classList.add('tarjetas');
   var TONO = { antes: 'mostaza', durante: 'naranja', sintonia: '', precio: 'vitral', cierre: '' };   // el color nombra el momento
   var GRUPOS = [
-    ['antes', ['#fatiga', '#carga', '#seqActivacion', '#seqContinuidad']],
-    ['durante', ['#satisfaccion', '#seqInteraccion', '#sentimiento']],
+    ['antes', ['#fatiga', '#carga']], ['antes', ['#seqActivacion', '#seqContinuidad']],
+    ['durante', ['#satisfaccion', '#sentimiento']], ['durante', ['#seqInteraccion']],
     ['sintonia', ['#confort', '#repetiria']],
     ['sintonia', 'sus', 0, 5], ['sintonia', 'sus', 5, 10],
     ['precio', ['#suscripcion', '#bloquePrecios']],

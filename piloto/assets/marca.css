@@ -1,0 +1,54 @@
+/* Sintonía · capa de marca (evolución del 29/11, propuesta para frontend 2.17.0).
+   Se carga después de sintonia.css y ds3.css en las páginas de participantes. Mismo mundo que la landing:
+   papel para leer y llenar, campos de color sólidos que nombran el momento, titulares de cartel condensados y la píldora negra.
+   No cambia estructura, textos ni comportamiento: solo cómo se ven. */
+body.publico {
+  --marca-noche: #0e1116; --marca-naranja: #ff4f00; --marca-naranja-700: #c23a00; --marca-mostaza: #ebc46a; --marca-crema: #f3e9b8; --marca-vitral: #2c6a86; --marca-papel: #faf9f6;
+  --f-cartel: 'Archivo', 'Inter', system-ui, sans-serif;
+  --t-fondo: var(--marca-papel);
+  --bg: var(--marca-papel); --line: rgba(14,17,22,.14);
+  background: var(--marca-papel);
+}
+body.publico ::selection { background: var(--marca-noche); color: var(--marca-mostaza); }
+html:has(body.publico) { scrollbar-color: var(--marca-noche) #efede7; caret-color: var(--marca-naranja-700); }
+
+/* encabezado: el wordmark y una etiqueta con borde, sin línea divisoria */
+body.publico .top { border-bottom: 0; margin-bottom: 8px; }
+body.publico .brand { gap: 10px; }
+body.publico .brand-iso { display: block; width: 32px; height: 32px; }
+body.publico .brand-logo { display: block; width: 104px; height: auto; }
+body.publico .top .tag { background: transparent; border: 1.5px solid var(--marca-noche); color: var(--marca-noche); font-weight: 600; padding: 5px 12px; }
+
+/* portada: un campo mostaza con el titular de cartel (antes, caja noche); el naranja queda para el subrayado */
+body.publico .hero.portada { background: var(--marca-mostaza); color: var(--marca-noche); border-radius: 24px; padding: 26px 22px 24px; }
+body.publico .hero.portada h1 { color: var(--marca-noche); font-family: var(--f-cartel); font-stretch: 75%; font-weight: 850; font-size: clamp(2.6rem, 12.5vw, 3.6rem); line-height: .92; letter-spacing: -.02em; max-width: 11ch; text-wrap: balance; }
+body.publico .hero.portada p:not(.eyebrow) { color: var(--marca-noche); font-size: 1.02rem; line-height: 1.45; }
+body.publico .hero.portada .hl { background: none; text-decoration: underline; text-decoration-color: var(--marca-naranja-700); text-decoration-thickness: .09em; text-underline-offset: .1em; }
+
+/* títulos de tarjeta y estados: cartel, más compacto */
+body.publico .card > h2, body.publico .card.empty h2, body.publico #vistaOk h2 { font-family: var(--f-cartel); font-stretch: 85%; font-weight: 800; font-size: clamp(1.45rem, 6vw, 1.75rem); line-height: 1.05; letter-spacing: -.015em; text-wrap: balance; }
+
+/* tarjetas: borde fino, sombra con desplazamiento, radio de la landing */
+body.publico .card { border-radius: 22px; border: 1px solid rgba(14,17,22,.1); box-shadow: 0 1px 0 rgba(14,17,22,.04), 0 14px 30px -22px rgba(14,17,22,.35); }
+body.publico .card.soft { background: var(--marca-crema); border-color: transparent; box-shadow: none; }
+body.publico .card.warn { background: #fdf1c9; border-color: transparent; box-shadow: none; }
+
+/* acción: la píldora negra, con toque */
+body.publico .btn:not(.btn-sm):not(.top .btn) { min-height: 54px; }
+body.publico .btn { border-radius: 999px; font-weight: 700; transition: transform .2s cubic-bezier(.16,1,.3,1), background-color .2s; }
+body.publico .btn:active { transform: scale(.97); }
+body.publico .btn-primary { background: var(--marca-noche); border-color: var(--marca-noche); color: var(--marca-papel); }
+body.publico .btn-primary:hover { background: #262a31; }
+body.publico .btn-ghost { background: transparent; border: 1.5px solid var(--marca-noche); color: var(--marca-noche); }
+
+/* controles: elegido = noche, con borde visible en papel */
+body.publico .scale button, body.publico .chip span, body.publico .agenda .ag-dia span, body.publico input, body.publico select, body.publico textarea { border-color: rgba(14,17,22,.28); }
+body.publico .scale button { border-radius: 14px; }
+body.publico input:focus-visible, body.publico select:focus-visible, body.publico textarea:focus-visible, body.publico .scale button:focus-visible { outline: 3px solid var(--marca-noche); outline-offset: 2px; }
+
+/* pasos de la inscripción: segmentos como en las tarjetas */
+body.publico .steps span { height: 6px; background: rgba(14,17,22,.12); }
+body.publico .steps span.on { background: var(--marca-noche); }
+body.publico .step-label { color: #47494d; text-transform: none; letter-spacing: 0; font-size: .9rem; }
+
+@media (prefers-reduced-motion: reduce) { body.publico .btn { transition: none; } body.publico .btn:active { transform: none; } }
