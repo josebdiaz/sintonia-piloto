@@ -54,7 +54,7 @@ nodos = [
      {"id": "c5", "name": "sal_votante", "value": "PEGAR_SAL_EN_N8N", "type": "string"},
      {"id": "c6", "name": "backend_eventos", "value": "false", "type": "string"},
      {"id": "c7", "name": "relay_pid", "value": "false", "type": "string"},
-     {"id": "c7", "name": "backend_url", "value": BACKEND, "type": "string"},
+     {"id": "c7b", "name": "backend_url", "value": BACKEND, "type": "string"},   # id propio (antes repetía c7 con relay_pid)
      {"id": "c8", "name": "pausa_grupo", "value": "false", "type": "string"},
      {"id": "c9", "name": "interprete", "value": "false", "type": "string"},
      {"id": "c10", "name": "grupos_motor", "value": "false", "type": "string"},
