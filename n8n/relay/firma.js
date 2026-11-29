@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · firma de salida (relay.D2, v0.1, 28/11/2026)
+// Sintonía · E1.5 · firma de salida (relay.D2, v0.2, 29/11/2026: firma el pid de un mensaje a una persona; v0.1, 28/11/2026)
 // Decisión del equipo (José, 28/11): token firmado, HMAC-SHA256 sobre el texto exacto y el req_id, con una clave
 // compartida entre n8n y el relay que nunca va al repo. Falla cerrado: sin clave, sin firma, firma vieja o texto
 // cambiado después de firmar → no sale.
@@ -22,7 +22,10 @@ const FIRMA = (() => {
     }
     return String(m.texto ?? '');
   }
-  function base(m, t) { return [V, String(t), String(m.req_id || ''), String(m.grupo || ''), String(m.tipo || 'texto'), contenido(m)].join('\n'); }
+  // v0.2 (29/11): un mensaje a una persona (relay salida v0.2) firma también su pid: lo aprobado para una persona no sale a otra.
+  // Sin pid, la base es la misma de v0.1 (los mensajes al grupo no cambian).
+  function base(m, t) { return [V, String(t), String(m.req_id || ''), String(m.grupo || ''), String(m.tipo || 'texto'), contenido(m)]
+    .concat(m.pid ? ['pid:' + String(m.pid)] : []).join('\n'); }
   function hmac(clave, s) { return crypto.createHmac('sha256', String(clave)).update(s, 'utf8').digest('hex'); }
 
   // m: { req_id, grupo, tipo: 'texto' | 'encuesta', texto?, encuesta? } · clave: la de Config/credencial · ahoraMs opcional

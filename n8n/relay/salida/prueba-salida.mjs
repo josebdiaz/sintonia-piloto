@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { crearSalida, validar } from './salida.mjs';
+import { crearSalida, validar, resolverMiembros, carrilDe, conNombre } from './salida.mjs';
 
 const F = createRequire(import.meta.url)('../firma.js');
 const AT = String.fromCharCode(64);   // arroba armada: el revisor de datos del repo no confunde los JID ficticios con correos
@@ -101,5 +101,39 @@ ok('T11 · registros y avisos sin texto ni números', !/Primero|Segundo|direcci�
 ok('archivo de la cola con permisos 600', (fs.statSync(archivo).mode & 0o777) === 0o600, (fs.statSync(archivo).mode & 0o777).toString(8));
 
 s.server.close(); fs.rmSync(dir, { recursive: true, force: true });
+
+// --- v0.2 · a una persona por pid (B1 del motor). Números ficticios armados por partes ---
+const PA = 'p_' + 'a'.repeat(10), PB = 'p_' + 'b'.repeat(10), PZ = 'p_' + 'z'.repeat(10);
+const NUM_A = ['3', '00', '0000001'].join(''), NUM_B = ['3', '00', '0000002'].join('');
+const persona = (req_id, pid, texto, grupo = G1) => firmado({ req_id, grupo, pid, tipo: 'texto', texto });
+ok('v0.2 · persona firmada pasa con su grupo y código', (() => { const v = V(persona('e15_p6_acep_0001', PA, 'Hola')); return v.ok && v.msj.pid === PA && v.msj.grupo_id === 'g_0000000001'; })());
+const otro = persona('e15_p6_acep_0002', PA, 'Hola'); otro.pid = PB;
+ok('v0.2 · la firma de una persona no sirve para otra', V(otro).motivo === 'firma_firma_alterada');
+ok('v0.2 · pid inválido', V(persona('e15_p6_acep_0003', 'p_1', 'Hola')).motivo === 'pid_invalido');
+ok('v0.2 · a una persona solo texto', V(firmado({ req_id: 'e15_p6_acep_0004', grupo: G1, pid: PA, tipo: 'encuesta', encuesta: { pregunta: 'x', opciones: ['A', 'B'] } })).motivo === 'persona_solo_texto');
+ok('v0.2 · grupo sin código en GRUPOS no sirve para personas', validar(persona('e15_p6_acep_0005', PA, 'Hola'), { grupos: new Map([[G1, '']]), clave: CLAVE }).motivo === 'persona_sin_codigo_de_grupo');
+ok('v0.2 · carril propio por persona', carrilDe({ grupo: G1, pid: PA }) !== carrilDe({ grupo: G1 }) && carrilDe({ grupo: G1, pid: PA }) !== carrilDe({ grupo: G1, pid: PB }));
+const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'salida2-')), archivo2 = path.join(dir2, 'cola.json');
+const llegados2 = [], avisos2 = [], registro2 = [], consultas = [];
+const fetchFalso = async (url) => { consultas.push(url.includes('miembros_relay') && url.includes('g_0000000001'));
+  return { json: async () => ({ ok: true, miembros: [{ pid: PA, whatsapp: '+57' + NUM_A, nombre_pila: 'Ana María' }, { pid: PB, whatsapp: '+57' + NUM_B, nombre_pila: '' }] }) }; };
+const resolver = resolverMiembros({ backend: 'https://backend.invalid/exec', llave: 'llave-relay-ficticia', fetch: fetchFalso });
+const cfg2 = Object.assign({}, cfg, { archivo: archivo2, resolver, enviar: async (m) => { llegados2.push({ req_id: m.req_id, destino: m.destino || m.grupo, texto: m.cuerpo.text }); return { status: 201 }; },
+  avisar: async (o) => { avisos2.push(o); }, log: (k) => registro2.push(k) });
+let s2 = crearSalida(Object.assign({}, cfg2, { resolver: undefined }));
+ok('v0.2 · sin BACKEND_URL ni RELAY_KEY, a una persona se rechaza', s2.recibir(persona('e15_p7_acep_0001', PA, 'Hola')).motivo === 'persona_sin_backend');
+s2 = crearSalida(cfg2);
+s2.recibir(persona('e15_p7_acep_0002', PA, 'Hola, @@NOMBRE@@. En tu parche aún faltan 2 de 5.'));
+s2.recibir(persona('e15_p7_acep_0003', PZ, 'No está en el grupo'));
+s2.recibir(msj('e15_p7_grupo_0001', G1, 'Al grupo'));
+await espera(300);
+ok('v0.2 · sale al número que resuelve el relay, con el nombre de pila (d-acep.3)', llegados2.some((x) => x.req_id === 'e15_p7_acep_0002' && x.destino === '57' + NUM_A && x.texto === 'Hola, Ana. En tu parche aún faltan 2 de 5.') && consultas.every(Boolean), llegados2);
+ok('v0.2 · sin nombre, la marca y su coma se van', conNombre({ text: '@@NOMBRE@@, ¿cómo te fue en el plan?' }, '').text === '¿Cómo te fue en el plan?' && conNombre({ text: 'Hola, @@NOMBRE@@. Ya casi.' }, '').text === 'Hola. Ya casi.');
+ok('v0.2 · el nombre no queda en la cola', !JSON.stringify(s2.st.cola).includes('Ana'));
+ok('v0.2 · al grupo sigue saliendo al grupo', llegados2.some((x) => x.req_id === 'e15_p7_grupo_0001' && x.destino === G1));
+ok('v0.2 · pid que no está: no sale y avisa sin número', !llegados2.some((x) => x.req_id === 'e15_p7_acep_0003') && avisos2.some((a) => a.codigo === 'relay_persona_no_encontrada' && !JSON.stringify(a).includes(NUM_A)), avisos2);
+const disco = fs.existsSync(archivo2) ? fs.readFileSync(archivo2, 'utf8') : '';
+ok('v0.2 · el número nunca queda en la cola ni en los registros', !disco.includes(NUM_A) && !registro2.join('\n').includes(NUM_A) && !JSON.stringify(s2.st.cola).includes(NUM_A));
+fs.rmSync(dir2, { recursive: true, force: true });
 console.log(fallas ? `✗ ${total - fallas} de ${total}` : `✓ ${total} casos del relay de salida (ficticios, n = 0)`);
 process.exit(fallas ? 1 : 0);

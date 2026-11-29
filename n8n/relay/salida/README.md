@@ -1,4 +1,4 @@
-# Relay de salida · R4–R8 · v0.1 (28 nov 2026)
+# Relay de salida · R4–R8 · v0.2 (29 nov 2026; v0.1 del 28/11 instalada en el servidor)
 
 n8n → **relay** → Evolution. Es la mitad de salida de [`../SPEC.md`](../SPEC.md); la de entrada es [`../filtro/`](../filtro/). **Instalada en pausa el 29/11** (n = 0): no manda nada; se enciende después de cerrar E1 (pendiente 38, fase B), junto con el cambio de `SW · Enviar` para que mande aquí en vez de a Evolution.
 
@@ -12,23 +12,24 @@ n8n → **relay** → Evolution. Es la mitad de salida de [`../SPEC.md`](../SPEC
 | R4 | Cola que sobrevive a un reinicio | Archivo `COLA` (permisos 600), se escribe completo y se renombra. Reintentos a 2, 4, 8, 16, 32 y 64 s; máximo 24 h en cola. Un error 4xx de Evolution no se reintenta |
 | R6 | Ritmo y orden | Por grupo: un mensaje a la vez, `PAUSA_MS` entre dos y `POR_MINUTO` en 60 s. Si el primero de un grupo falla, los de atrás esperan (no se desordena `/confirmado` × 3) |
 | R7 | Interruptor | `POST /pausa` y `POST /reanudar` con `RELAY_ADMIN`; `PAUSA=1` arranca pausado. Con pausa, `/out` responde 503 y lo que ya estaba en cola no sale hasta reanudar. Es aparte de la pausa por grupo de n8n (`../../PAUSA-grupo.md`) |
+| — | **A una persona (v0.2, 29/11, B1 del motor)** | Con `pid` en el mensaje (y `GRUPOS` con `jid=g_código`): el relay resuelve el número con `view=miembros_relay` del backend 2.11.0 (`BACKEND_URL` + `RELAY_KEY`), en memoria y 5 min, y cambia `@@NOMBRE@@` por el nombre de pila (d-acep.3). La firma de relay.D2 incluye el `pid` (`../firma.js` v0.2). Solo texto. El número y el nombre nunca van a la cola, a los registros ni a n8n; un `pid` que no está → `relay_persona_no_encontrada`. Sin `BACKEND_URL`/`RELAY_KEY` → 422 `persona_sin_backend` |
 | R8 | Fallos a una persona | A `ERRORES_URL` (webhook de `SW · Avisar revisor` o del flujo de errores): `codigo` (`relay_corchetes`, `relay_evolution_400`, `relay_sin_entregar`, `relay_caducado`), `req_id` y `grupo_id`. **Nunca el texto** |
 
 Respuestas de `POST /out`: `202 en_cola` · `409 repetido` · `422 <motivo>` · `401` · `413` · `503 pausado`. `GET /salud` (sin datos de nadie) y `GET /metricas` (conteos, con `RELAY_ADMIN`).
 
 ## Variables (`.env` del servidor; nunca en el repo)
 
-`EVOLUTION_URL`, `EVOLUTION_KEY`, `INSTANCIA`, `RELAY_TOKEN`, `RELAY_ADMIN` (distinta de la anterior), `FIRMA_CLAVE` (la misma de la credencial de n8n, 32 caracteres o más), `GRUPOS` (los mismos del filtro), `ERRORES_URL` (opcional), `PUERTO` (8791), `COLA` (`./cola-salida.json`), `POR_MINUTO` (6), `PAUSA_MS` (1500), `LOG=1`.
+`EVOLUTION_URL`, `EVOLUTION_KEY`, `INSTANCIA`, `BACKEND_URL` y `RELAY_KEY` (v0.2, para enviar a una persona; `RELAY_KEY` = la del backend 2.11.0), `RELAY_TOKEN`, `RELAY_ADMIN` (distinta de la anterior), `FIRMA_CLAVE` (la misma de la credencial de n8n, 32 caracteres o más), `GRUPOS` (los mismos del filtro), `ERRORES_URL` (opcional), `PUERTO` (8791), `COLA` (`./cola-salida.json`), `POR_MINUTO` (6), `PAUSA_MS` (1500), `LOG=1`.
 
 **`POR_MINUTO` y `PAUSA_MS` son provisionales** hasta relay.D3, que se calcula con los registros de E1 después de Cali (`../SPEC.md` §10).
 
 ## Pruebas (n = 0)
 
 ```bash
-node n8n/relay/salida/prueba-salida.mjs   # 33 casos con un Evolution falso: T5–T11 de SPEC §8, firma, cola en disco, reinicio y R8
+node n8n/relay/salida/prueba-salida.mjs   # 46 casos (v0.2: 13 de personas) con un Evolution falso: T5–T11 de SPEC §8, firma, cola en disco, reinicio y R8
 ```
 
-## En el servidor (29/11) · v0.1 instalada y en pausa
+## En el servidor (29/11) · v0.1 instalada y en pausa (la v0.2 se instala con el paso B3 del pendiente 38)
 
 **En pausa:** `PAUSA=1` y nadie la llama: `SW · Enviar` sigue mandando directo a Evolution y `FIRMA_CLAVE` todavía no está en n8n. Instalada el 29/11 a las 13:34 UTC (Claude por la terminal de hPanel, con José).
 
