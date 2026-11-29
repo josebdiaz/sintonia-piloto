@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: /confirmado en una llamada y pausa del grupo (repo)
+- `redactar.js` v0.4: `/confirmado` con una llamada al Redactor y un Revisor, todo o nada (49 ✓). Pendiente 45.
+- Pausa del grupo construida y apagada: `pausa.js`, `entrada.js` v0.7, E15-00, `SW · Enviar` y `SW · Pausa del grupo` (`n8n/PAUSA-grupo.md` v0.2). Pendiente 51.
+- Sin importar a n8n (lo tenía Gemini). Detalle en `n8n/CHANGELOG.md`.
+
 ### 2026-11-28 · Decisiones del motor E1.5: modelo único y pausa del grupo
 - Equipo: Redactor y Revisor en `gemini-3.8-flash`, sin control con Pro (`n8n/agentes/contrato.md` §7.1); `pausa.P1–P3` = (a) (`n8n/PAUSA-grupo.md` §6). Pendientes 45 y 51.
 - Propuestas para Néstor: d3 = B por etapa, d4 = tabla recomendada (pendiente 26). Plan por olas en el artifact «Roadmap del motor E1.5».
