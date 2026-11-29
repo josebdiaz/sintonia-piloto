@@ -1,1531 +1,1519 @@
 {
- "name": "W1 · Plan creado → opciones",
- "nodes": [
-  {
-   "id": "2e358fa9-3e4a-50d0-83af-8396e27f1c66",
-   "name": "Plan creado",
-   "type": "n8n-nodes-base.formTrigger",
-   "typeVersion": 2.2,
-   "position": [
-    0,
-    200
-   ],
-   "parameters": {
-    "formTitle": "Plan creado",
-    "formDescription": "Sintonía E1.5 · Pide opciones al motor y las publica en el grupo. Temporal: se apaga cuando el motor cree el plan (pendiente 49).",
-    "path": "e15-plan-creado",
-    "formFields": {
-     "values": [
-      {
-       "fieldLabel": "plan_id",
-       "fieldType": "text",
-       "requiredField": true
+  "name": "W1 · Plan creado → opciones",
+  "nodes": [
+    {
+      "id": "2e358fa9-3e4a-50d0-83af-8396e27f1c66",
+      "name": "Plan creado",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "formTitle": "Plan creado",
+        "formDescription": "Sintonía E1.5 · Pide opciones al motor y las publica en el grupo. Temporal: se apaga cuando el motor cree el plan (pendiente 49).",
+        "path": "e15-plan-creado",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "plan_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "pid_organizador",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "grupo_wa",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "el JID del grupo (termina en @g.us)"
+            },
+            {
+              "fieldLabel": "fechas",
+              "fieldType": "text",
+              "requiredField": false,
+              "placeholder": "2026-12-06, 2026-12-07 (las de la consola; vacío si no hay)"
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Listo. Estamos preparando las opciones para el grupo."
+            }
+          }
+        }
       },
-      {
-       "fieldLabel": "pid_organizador",
-       "fieldType": "text",
-       "requiredField": true
-      },
-      {
-       "fieldLabel": "grupo_wa",
-       "fieldType": "text",
-       "requiredField": true,
-       "placeholder": "el JID del grupo (termina en @g.us)"
-      },
-      {
-       "fieldLabel": "fechas",
-       "fieldType": "text",
-       "requiredField": false,
-       "placeholder": "2026-12-06, 2026-12-07 (las de la consola; vacío si no hay)"
-      }
-     ]
+      "webhookId": "c61ab552-0119-5a7f-af22-8d1c295673ec"
     },
-    "responseMode": "onReceived",
-    "options": {
-     "respondWithOptions": {
-      "values": {
-       "formSubmittedText": "Listo. Estamos preparando las opciones para el grupo."
+    {
+      "id": "117539f5-0d0f-5165-bcce-4941b8dcd565",
+      "name": "Desde el motor (automático)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "plan_id",
+              "type": "string"
+            },
+            {
+              "name": "pid_organizador",
+              "type": "string"
+            },
+            {
+              "name": "grupo_wa",
+              "type": "string"
+            },
+            {
+              "name": "fechas",
+              "type": "string"
+            },
+            {
+              "name": "total",
+              "type": "string"
+            },
+            {
+              "name": "conteos",
+              "type": "string"
+            },
+            {
+              "name": "franjas",
+              "type": "string"
+            },
+            {
+              "name": "ronda",
+              "type": "string"
+            },
+            {
+              "name": "evo_url",
+              "type": "string"
+            },
+            {
+              "name": "evo_instancia",
+              "type": "string"
+            }
+          ]
+        }
       }
-     }
+    },
+    {
+      "id": "6d5a6c5a-5e16-5144-b83f-33d0480ac4ac",
+      "name": "Normalizar entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Las dos entradas dejan los mismos campos; el resto del flujo no sabe cuál fue.\nconst i = $input.first().json || {};\nconst s = (v) => String(v === undefined || v === null ? '' : v).trim();\nreturn [{ json: { plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa), fechas: s(i.fechas),\n  total: s(i.total), conteos: s(i.conteos), franjas: s(i.franjas), ronda: s(i.ronda),\n  evo_url: s(i.evo_url), evo_instancia: s(i.evo_instancia), entrada: i.formMode !== undefined || i.submittedAt ? 'formulario' : 'motor' } }];"
+      }
+    },
+    {
+      "id": "38c545cc-fa3f-54b0-8be2-4f99714c8c9c",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "backend_url",
+              "value": "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "redactar",
+              "value": "false",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "pausa_s",
+              "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "opcion_n",
+              "value": "inventario",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d3e89bd7-22ff-55c5-bf57-4635b37b849b",
+      "name": "Buscar plan",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Y4jUSn8qX988jY2A",
+          "cachedResultName": "e15_planes"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "plan_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Normalizar entrada').first().json.plan_id }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "1e0c46ad-a5d6-5e90-9ae3-8715dd30e21e",
+      "name": "¿Plan sin publicar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ed8ec7e4-174b-54a0-b05f-d92f20cc8209",
+              "leftValue": "={{ !!$('Normalizar entrada').first().json.plan_id && !!$('Normalizar entrada').first().json.grupo_wa && !$json.t_publicado }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8eb50acf-9668-5c36-a0dd-af2cf39b7e25",
+      "name": "¿Cruzar agendas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        990,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ee8dc912-7920-503b-9e3f-bf7b44de3f22",
+              "leftValue": "={{ !!$('Normalizar entrada').first().json.conteos }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "08305702-5f0f-541f-b112-263c0b0bdfa9",
+      "name": "SW · Cruce de agendas",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QyGlYm3lAo8SOJEK",
+          "cachedResultName": "SW · Cruce de agendas"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+            "grupo_wa": "={{ $('Normalizar entrada').first().json.grupo_wa }}",
+            "total": "={{ $('Normalizar entrada').first().json.total }}",
+            "conteos": "={{ $('Normalizar entrada').first().json.conteos }}",
+            "franjas": "={{ $('Normalizar entrada').first().json.franjas }}",
+            "ronda": "={{ $('Normalizar entrada').first().json.ronda || '1' }}",
+            "evo_url": "={{ $('Normalizar entrada').first().json.evo_url }}",
+            "evo_instancia": "={{ $('Normalizar entrada').first().json.evo_instancia }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "grupo_wa",
+              "displayName": "grupo_wa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "conteos",
+              "displayName": "conteos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "franjas",
+              "displayName": "franjas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ronda",
+              "displayName": "ronda",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "evo_url",
+              "displayName": "evo_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "evo_instancia",
+              "displayName": "evo_instancia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "0e63d5ff-4033-5072-97d0-09dc83cb9cb4",
+      "name": "¿Seguir a opciones?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1210,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0551441e-2e08-5c95-b084-5df0baea3bd5",
+              "leftValue": "={{ $json.seguir_w1 === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b0fc9380-44ac-5c7d-aba0-5dd5631e5adc",
+      "name": "proponer_ia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        280
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.backend_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ action: 'proponer_ia', plan_id: $('Normalizar entrada').first().json.plan_id, fechas: ($('Normalizar entrada').first().json.conteos ? $('SW · Cruce de agendas').first().json.fechas : $('Normalizar entrada').first().json.fechas) || undefined, req_id: 'e15_' + $('Normalizar entrada').first().json.plan_id.replace(/[^\\w-]+/g, '-') + '_proponer_ia' }) }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "719b64a5-5fe1-5e54-b224-b5ea08cf435d",
+      "name": "Armar mensajes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        280
+      ],
+      "parameters": {
+        "jsCode": "/* ============================================================================================\n * Sintonía · lógica y textos de E1 para n8n (E1.5)\n * GENERADO por n8n/snippets/construir.py desde piloto/v2.16.0 (consola 2.16.0). No editar a mano:\n * cambia la consola, sube su versión y vuelve a generar. Así E1 y E1.5 dicen lo mismo (validez).\n *\n * Pegar completo al inicio de un nodo Code de n8n («Run Once for All Items») y usar SINTONIA.*.\n * Sin claves, sin nombres, sin números. Los datos entran por los argumentos.\n * ============================================================================================ */\nconst SINTONIA = (() => {\n  /* ---- Fecha fija en la hora de Cali (UTC-5, sin horario de verano). n8n corre en UTC. ---- */\n  const OFF = 5 * 3600e3;\n  const LOCAL_SIN_ZONA = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?$/;\n  class DL extends Date {\n    constructor(...a) {\n      if (a.length >= 2) { const [y, m, d = 1, h = 0, mi = 0, s = 0, ms = 0] = a; super(Date.UTC(y, m, d, h, mi, s, ms) + OFF); }\n      else if (a.length === 1 && typeof a[0] === 'string' && LOCAL_SIN_ZONA.test(a[0].trim())) super(a[0].trim() + '-05:00');\n      else super(...a);\n    }\n    _c() { return new Date(this.getTime() - OFF); }\n    getDay() { return this._c().getUTCDay(); }\n    getDate() { return this._c().getUTCDate(); }\n    getMonth() { return this._c().getUTCMonth(); }\n    getFullYear() { return this._c().getUTCFullYear(); }\n    getHours() { return this._c().getUTCHours(); }\n    getMinutes() { return this._c().getUTCMinutes(); }\n    getSeconds() { return this._c().getUTCSeconds(); }\n    getTimezoneOffset() { return 300; }\n    setHours(h, mi, s, ms) { const c = this._c(); c.setUTCHours(h, mi ?? c.getUTCMinutes(), s ?? c.getUTCSeconds(), ms ?? c.getUTCMilliseconds()); return this.setTime(c.getTime() + OFF); }\n    setDate(n) { const c = this._c(); c.setUTCDate(n); return this.setTime(c.getTime() + OFF); }\n    toLocaleTimeString(l, o) { return super.toLocaleTimeString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n    toLocaleDateString(l, o) { return super.toLocaleDateString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n    toLocaleString(l, o) { return super.toLocaleString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n  }\n\n  /* ---- Lo que la consola lee del navegador, aquí entra por argumentos ---- */\n  let BASE = 'https://sintonia.my/piloto/';\n  let D = { planes: [], grupos: [], inventario: [] }, sel = {}, dest = 'grupo', FV = {}, HUMANO = '';\n  function plan(id) { return (D.planes || []).filter(function (p) { return p.plan_id === id; })[0]; }\n  function grupo(id) { return (D.grupos || []).filter(function (g) { return g.grupo_id === id; })[0]; }\n  function invById(id) { return (D.inventario || []).filter(function (i) { return i.id === id; })[0]; }\n  function fv(id) { return FV[id] === undefined || FV[id] === null ? '' : String(FV[id]); }\n  function link(page, params) { var u = new URL(page, BASE); Object.keys(params || {}).forEach(function (k) { if (params[k] !== undefined && params[k] !== '') u.searchParams.set(k, params[k]); }); return u.toString(); }\n\n  /* ---- Copiado de la consola (sin cambios salvo new Date → new DL) ---- */\nvar DIAS = { entre_semana: 'entre semana', viernes: 'viernes', sabado: 'sábado', domingo: 'domingo' }, FRANJAS = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };\nvar DOW = { 'viernes': [5], 'sábado': [6], 'domingo': [0], 'entre semana': [1, 2, 3, 4] };\nvar DSL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MSL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\nvar MARCA_TU = 'tu +1 de confianza', MARCA_SU = 'su +1 de confianza';\nfunction aFecha(v) { if (!v) return null; var d = v instanceof Date ? v : new DL(String(v).replace(' ', 'T')); return isNaN(d) ? null : d; }\nfunction horaTxt(d) { return d ? d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true }) : ''; }\nfunction salidaDe(v, min) { var d = aFecha(v); return d ? horaTxt(new DL(d.getTime() - (min || 60) * 6e4)) : ''; }   // traslado conservador en Cali: 1 h\nfunction corto(s, n) { s = String(s || '').trim(); n = n || 30; if (s.length <= n) return s; var c = s.slice(0, n); var k = c.lastIndexOf(' '); c = (k > 12 ? c.slice(0, k) : c).replace(/[ ,;:·—-]+$/, ''); return c.replace(/\\s+(con|de|del|en|y|a|al|la|el|los|las|para|por|o)$/i, ''); }\nfunction dispoDe(g) {\n  var t = String((g && g.disponibilidad) || ''), m = t.match(/dias:\\s*([^·]*)/), f = t.match(/franjas:\\s*([^·]*)/), fx = t.match(/fechas:\\s*([^·]*)/);   // 2.8.0: + fechas\n  var l = function (x, M) { return x ? x[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return M[s] || s.replace(/_/g, ' '); }) : []; };\n  var hoy0 = new DL(); hoy0.setHours(0, 0, 0, 0);\n  var fechas = (fx ? fx[1].split(',') : []).map(function (s) { var q = s.trim().split(/[\\/-]/); return q.length === 3 ? new DL(+q[0], +q[1] - 1, +q[2], 12) : null; })\n    .filter(function (d) { return d && !isNaN(d) && d >= hoy0; }).sort(function (a, b) { return a - b; });\n  return { dias: l(m, DIAS), franjas: l(f, FRANJAS), fechas: fechas };\n}\nfunction fechasDe(g) {\n  var d = dispoDe(g);\n  if (d.fechas.length > 4) {   // 2.14.0: quien organiza puede marcar todos los días; el plan usa las 4 con más personas disponibles (empate: la más cercana)\n    var cnt = function (x) { var k = isoDia(x); return ((g && g.miembros) || []).filter(function (m) { return m.disponibilidad && dispoDe(m).fechas.some(function (y) { return isoDia(y) === k; }); }).length; };\n    var top = d.fechas.map(function (x) { return { x: x, n: cnt(x) }; }).sort(function (a, b) { return b.n - a.n || a.x - b.x; }).slice(0, 4).map(function (o) { return o.x; }).sort(function (a, b) { return a - b; });\n    return { lista: top, declaradas: true, recortadas: d.fechas.length };\n  }\n  if (d.fechas.length) return { lista: d.fechas, declaradas: true };\n  var hoy = new DL(); hoy.setHours(12, 0, 0, 0); var out = [];\n  if (d.dias.length) for (var k = 1; k <= 14 && out.length < 3; k++) { var x = new DL(hoy.getTime() + k * 864e5); if (d.dias.some(function (n) { return (DOW[n] || []).indexOf(x.getDay()) >= 0; })) out.push(x); }\n  return { lista: out, declaradas: false };\n}\nfunction fechaLarga(x) { return DSL[x.getDay()] + ' ' + x.getDate() + ' de ' + MSL[x.getMonth()]; }\nfunction fechaCortaTxt(x) { return cap(DSL[x.getDay()].slice(0, 3)) + ' ' + x.getDate() + ' ' + MSL[x.getMonth()].slice(0, 3); }\nfunction isoDia(x) { return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate()); }\nfunction plazoDe(p) {\n  var he = aFecha(p && p.hora_encuentro); if (!he) return null;\n  var base = aFecha(p.t_cerrado) || new DL(), d = he.getTime() - base.getTime();\n  if (d <= 4 * 36e5) return null;\n  if (d <= 24 * 36e5) return new DL(he.getTime() - 2 * 36e5);\n  var t = new DL(he); t.setDate(t.getDate() - 1); t.setHours(18, 0, 0, 0);\n  return t.getTime() - base.getTime() < 2 * 36e5 ? new DL(he.getTime() - 2 * 36e5) : t;\n}\nfunction plazoFrase(d) { return d.plazo ? ', hasta ' + d.plazo : ' ahora'; }\nfunction plazoTxt(t) { return t ? 'el ' + DSL[t.getDay()] + ' ' + t.getDate() + ' a las ' + horaTxt(t) : ''; }\nfunction cuandoTxt(g) {\n  var F = fechasDe(g), fr = dispoDe(g).franjas;\n  if (!F.lista.length) return diaTxt(g);\n  return oList(F.lista.map(function (x) { return 'el ' + fechaLarga(x); })) + (fr.length ? ' en la ' + oList(fr) : '');\n}\nfunction oList(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1]; }\nfunction diaTxt(g) { var d = dispoDe(g); if (!d.dias.length && !d.franjas.length) return ''; var dd = d.dias.map(function (x) { return x === 'entre semana' ? x : 'el ' + x; }); return (dd.length ? oList(dd) : '') + (d.franjas.length ? (dd.length ? ' en la ' : 'la ') + oList(d.franjas) : ''); }\nfunction cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }\nfunction coordCali(v, min, max) {\n  var n = Number(String(v === undefined || v === null ? '' : v).trim().replace(/\\s/g, '').replace(',', '.'));\n  if (!isFinite(n) || n === 0) return null;\n  for (var k = 0; k < 8 && (n < min || n > max) && Math.abs(n) > Math.max(Math.abs(min), Math.abs(max)); k++) n = n / 10;\n  return n >= min && n <= max ? Math.round(n * 1e6) / 1e6 : null;\n}\nfunction ubicacionDe(s) {\n  if (!s) return { ok: false };\n  var la = coordCali(s.latitud, 3.2, 3.6), lo = coordCali(s.longitud, -76.7, -76.3), dir = String(s.direccion || '').trim(), nom = String(s.nombre || '').trim();\n  if (nom || dir) return { ok: true, q: [nom, dir, 'Cali, Valle del Cauca'].filter(Boolean).join(', '), coords: la !== null && lo !== null };\n  if (la !== null && lo !== null) return { ok: true, q: la + ',' + lo, coords: true };\n  return { ok: false };\n}\nfunction mapaDe(s) { var u = ubicacionDe(s); return u.ok ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.q.replace(/, Valle del Cauca$/, '')).replace(/%2C%20/g, ',').replace(/%20/g, '+').replace(/%2C/g, ',') : ''; }\nfunction mezcla(a, b) { var o = Object.assign({}, a || {}); Object.keys(b || {}).forEach(function (k) { if (b[k] !== '' && b[k] !== null && b[k] !== undefined) o[k] = b[k]; }); return o; }\nfunction horasFranja(g) { var f = dispoDe(g).franjas[0] || 'tarde'; return f === 'mañana' ? ['9:00 a. m.', '10:00 a. m.', '11:00 a. m.'] : f === 'noche' ? ['7:00 p. m.', '8:00 p. m.', '9:00 p. m.'] : ['3:00 p. m.', '4:00 p. m.', '5:00 p. m.']; }\nfunction pad2(n) { return String(n).padStart(2, '0'); }\nfunction poll(q, ops, multi) { return { q: q, ops: ops, multi: !!multi }; }\nfunction txtPulso(nom, l) { return (nom ? nom + ', ¿c' : '¿C') + 'ómo te fue en el plan? Cuéntanos aquí: ' + l + '\\nTus respuestas son privadas.'; }\nfunction linkRetro(pid, planId) { return S.link('retro.html', { pid: pid, plan_id: planId }); }\nfunction opcionTxt(d, i) {\n  var o = d.ops[i]; if (!o) return null; var ps = o.paradas || [], s0 = ps[0];\n  var donde = dondeTxt(ps), precio = precioUno(o.presupuesto_aprox);\n  var mapa = s0 ? mapaDe(mezcla(invById(s0.id), s0)) : '';\n  return 'Opción ' + (i + 1) + ' · ' + corto(o.titulo) + (o.por_que ? '\\n' + o.por_que : '') + '\\nDónde: ' + donde + (precio ? ' · aprox. ' + precio + ' por persona' : '') + (mapa ? '\\nMapa: ' + mapa : '');\n}\nfunction dondeTxt(ps) {\n  var zonas = (ps || []).map(function (s) { return String(s.zona || '').trim(); }).filter(function (z, k, a) { return z && a.indexOf(z) === k; });\n  return (ps || []).map(function (s) { return corto(s.nombre, 32); }).join(' → ') + (zonas.length ? ' (' + zonas.join(' / ') + ')' : '');\n}\nfunction tplNorm(r) { if (r === null || r === undefined) return null; if (typeof r === 'string') return { txts: [r] }; var o = Object.assign({}, r); o.txts = o.txts || (o.txt ? [o.txt] : []); return o; }\nfunction tplData(forzar) {\n  var dsel = forzar || dest;\n  var p = plan(sel.plan), ops = []; if (p) { try { ops = JSON.parse(p.opciones_json || '[]'); } catch (x) {} }\n  var w = p && p.estado === 'cerrado' ? ops[Number(p.elegida)] || {} : {};\n  var g = p ? grupo(p.grupo_id) : grupo(sel.grupo);\n  var est = (p && p.estado_por_pid) || {};\n  var noLlegan = g ? g.miembros.filter(function (m) { return !(est[m.pid] || {}).llego && (est[m.pid] || {}).apuntado !== false; }).map(function (m) { return m.nombre; }) : [];\n  var s0 = (w.paradas || [])[0], i0 = s0 ? invById(s0.id) || {} : {};\n  var dir = s0 ? (s0.direccion || i0.direccion || '') : '';\n  var persona = dsel !== 'grupo' && g ? g.miembros.filter(function (m) { return m.pid === dsel; })[0] : null;\n  // conteos de la encuesta: vienen del formulario de la decisión (no se registran votos por persona)\n  var cnt = ops.map(function (o, k) { return Number(fv('dv' + k)) || 0; }), cq = Number(fv('dvc')) || 0, tot = cnt.map(function (c) { return c + cq; });\n  var tope = Math.max.apply(null, tot.concat([0]));\n  var empatadas = p && p.estado === 'votando' && tope > 0 && tot.filter(function (c) { return c === tope; }).length > 1 ? ops.filter(function (o, k) { return tot[k] === tope; }).map(function (o) { return corto(o.titulo); }) : [];\n  var hd = aFecha(p && p.hora_encuentro), habil = hd ? hd.getDay() >= 1 && hd.getDay() <= 5 : false;\n  var apuntados = g ? g.miembros.filter(function (m) { return (est[m.pid] || {}).apuntado === true; }).length : 0;\n  return {\n    ops: ops, votaron: fv('dvp') !== '' ? fv('dvp') : '[n]', total: g ? g.miembros.length : '[n]', empatadas: empatadas, habil: habil,\n    horas: hd ? [-1, 0, 1].map(function (k) { return horaTxt(new DL(hd.getTime() + k * 36e5)); }) : horasFranja(g),\n    salida: w.hora_salida || (hd ? salidaDe(hd) : '[hora de salida]'), dir: dir, presupuesto: w.presupuesto_aprox || '',\n    aviso: S.link('aviso.html', {}), humano: S.LS.get('sintonia_mago_nombre') || '[tu nombre]',\n    n: ops.length || 3, plan: w.titulo || '[plan elegido]', lugar: (w.paradas || []).map(function (s) { return s.nombre + (s.zona ? ' (' + s.zona + ')' : ''); }).join(' → ') || '[lugar]',\n    lugarCorto: s0 ? s0.nombre : '[lugar]', mapa: s0 ? mapaDe(mezcla(i0, s0)) : '',\n    hora: hd ? S.fecha(hd) : '[día y hora]', horaSola: hd ? horaTxt(hd) : '[hora]', fecha: hd ? hd.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }) : '[fecha]',\n    retro: persona && p ? linkRetro(persona.pid, p.plan_id) : '', apuntados: apuntados || '[n]', apuntadosN: apuntados, dia: g ? cuandoTxt(g) : '', dias: dispoDe(g).dias,\n    fechas: g ? fechasDe(g).lista : [], plazo: p && p.hora_encuentro ? plazoTxt(plazoDe(p)) : '[plazo]', lugarZ: w.paradas ? dondeTxt(w.paradas) : '[lugar]', precio1: precioUno(w.presupuesto_aprox), planCorto: w.titulo ? corto(w.titulo) : '[plan elegido]', votando: !!(p && p.estado === 'votando'),   // 2.8.0 (ola A, prompts 3 y 4)\n    p: p, g: g, persona: persona, nom: persona ? persona.nombre : '', noLlegan: noLlegan\n  };\n}\nvar TPL = [\n  ['/ingreso', 'Bienvenida (primer mensaje del grupo)', 'grupo', 'dar la bienvenida al grupo del plan y explicar con transparencia que una persona del equipo revisa todo', function (d) { return '¡Hola, parche! Soy Sintonía, ' + MARCA_SU + ' para que el plan sí se dé 👋\\nYo les propongo opciones, ustedes votan y yo cuadro la logística. En este piloto una persona del equipo revisa todo.\\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\\nPrivacidad: ' + d.aviso; }],\n  ['/opciones', 'Opciones · introducción', 'grupo', 'anunciar que van las opciones del plan, una por una, y que al final votan en la encuesta', function (d) { return 'Les traigo ' + d.n + ' planes' + (d.dia ? ' para ' + d.dia : '') + '. Se los mando uno por uno y al final votan ' + (d.fechas.length > 1 ? 'el plan y el día' : 'en la encuesta') + ' 👇'; }],\n  ['/opcion_1', 'Opción 1', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 0); }],\n  ['/opcion_2', 'Opción 2', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 1); }],\n  ['/opcion_3', 'Opción 3', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 2); }],\n  ['/encuesta', 'Encuesta para votar', 'grupo', 'pregunta y opciones de la encuesta de votación', function (d) { return d.ops.length ? { poll: poll('¿Cuál les suena más?', d.ops.map(function (o) { return corto(o.titulo); }).concat(['Cualquiera me sirve', 'Ninguna me sirve']), true) } : null; }],\n  ['/recordatorio', 'Recordatorio de votación (al grupo a las 2 h; a una persona solo si a las 24 h falta su voto)', 'ambos', 'recordar que falta votar, sin presión', function (d) { if (!d.votando || (!d.persona && d.votaron !== '[n]' && Number(d.votaron) >= Number(d.total))) return null; return d.persona ? d.nom + ', ¿cuál te suena más del plan? Puedes votar en la encuesta del grupo. Con tu voto cerramos los detalles.' : (d.votaron === '[n]' ? '' : 'Van ' + d.votaron + ' de ' + d.total + ' votos. ') + '¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳'; }],   // 2.8.1: sin votos anotados, sin conteo\n  ['/empate', 'Empate · encuesta solo con las empatadas', 'grupo', 'desempatar con una encuesta rápida', function (d) { return d.empatadas.length ? { txt: 'Quedó empate. Desempatemos rápido 👇', poll: poll('¿Cuál va?', d.empatadas, false) } : null; }],\n  ['/dia', 'Día · encuesta con las fechas posibles', 'grupo', 'preguntar qué día les queda mejor', function (d) { return d.fechas.length > 1 ? { poll: poll('¿Qué día les queda mejor?', d.fechas.map(fechaCortaTxt), true) } : d.dias.length > 1 ? { poll: poll('¿Qué día les queda mejor?', d.dias.map(cap), true) } : null; }],   // 2.8.0: fechas concretas\n  ['/horario', 'Hora del encuentro · encuesta (horas de encuentro, no de salida)', 'grupo', 'preguntar a qué hora les queda mejor', function (d) { return { poll: poll('¿A qué hora nos encontramos?', d.horas, true) }; }],\n  ['/confirmado', 'Plan cerrado · tres mensajes cortos', 'grupo', 'confirmar el plan elegido con lugar, hora y salida', function (d) { return d.p && d.p.estado === 'cerrado' ? { txts: ['¡Hay plan! ' + d.planCorto + ' 🙌\\nDónde: ' + d.lugarZ + (d.dir ? '\\n' + d.dir : ''), 'Cuándo: ' + d.hora + '\\nSalida sugerida: ' + d.salida + (d.precio1 ? '\\nAprox. ' + d.precio1 + ' por persona' : ''), (d.mapa ? 'Cómo llegar: ' + d.mapa + '\\n' : '') + 'En el evento del grupo marquen si van' + plazoFrase(d) + (/\\.$/.test(plazoFrase(d)) ? '' : '.')] } : null; }],\n  ['/evento', 'Evento del grupo (WhatsApp: Adjuntar → Evento)', 'grupo', 'datos del evento del grupo', function (d) { return d.p && d.p.estado === 'cerrado' ? { evento: { titulo: d.planCorto, descripcion: d.lugarZ + ' · salida sugerida ' + d.salida + (d.plazo ? ' · marquen si van hasta ' + d.plazo : ''), fecha: cap(d.fecha), hora: d.horaSola, ubicacion: [d.lugarCorto, d.dir].filter(Boolean).join(', '), mapa: d.mapa } } : null; }],\n  ['/asistencia', 'Asistencia · solo si no creaste el evento', 'grupo', 'pregunta y opciones de la encuesta de asistencia', function () { return { poll: poll('¿Van?', ['Me apunto', 'No puedo'], false) }; }],\n  ['/reprogramar', 'Si alguien no puede · otro día u otra hora', 'grupo', 'proponer con calma buscar otro día u otra hora, sin señalar a nadie', function () { return { txt: 'A parte del parche no le cuadra. Busquemos algo que nos sirva a todos.', poll: poll('¿Qué les sirve más?', ['Otro día', 'Otra hora', 'Así está bien'], false) }; }],\n  ['/hoy', 'Día del plan · en la mañana', 'grupo', 'recordar que hoy es el plan, con el conteo de confirmados', function (d) { return d.p && d.p.estado === 'cerrado' ? '¡Es hoy! ' + (d.apuntadosN ? 'Van ' + d.apuntadosN + ' confirmados. ' : '') + 'Nos vemos a las ' + d.horaSola + ' en ' + d.lugarCorto + '. Salida sugerida: ' + d.salida + ' 🙌' : null; }],\n  ['/salida', 'Hora de salida (2 h antes)', 'ambos', 'avisar la hora de salida sugerida según el tráfico, dos horas antes del encuentro', function (d) { return (d.persona ? d.nom + ', ' : '') + 'Para llegar a ' + d.lugarCorto + ' a las ' + d.horaSola + ', salgan a las ' + d.salida + ' (si llueve o hay trancón, mejor un poco antes) 🚗' + (d.habil ? '\\nSi van en carro, revisen el pico y placa.' : ''); }],\n  ['/checkpoint', 'Llegada · encuesta a la hora del encuentro', 'grupo', 'preguntar al grupo si ya llegaron', function () { return { poll: poll('¿Ya llegaron?', ['Ya llegué', 'Voy en camino', 'No voy a poder'], false) }; }],\n  ['/no_llega', 'Alguien no ha llegado', 'persona', 'preguntar con cuidado a una persona que todavía no llega cómo va y si está bien, sin culpa ni presión', function (d) { return d.nom + ', ¿cómo vas? El parche ya está en ' + d.lugarCorto + '. ¿Todo bien? Si se te complicó llegar, cuéntanos y lo ajustamos 🙌'; }],\n  ['/todos', 'Ya llegaron todos', 'grupo', 'celebrar breve que ya llegó todo el parche', function () { return 'Ya estamos todos. ¡Disfruten! 🙌'; }],\n  ['/en_casa', '¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)', 'ambos', 'preguntar si ya llegaron bien a la casa después del plan', function (d) { return d.persona ? d.nom + ', ¿ya en casa? Con un «ya en casa» basta.' : { poll: poll('¿Ya en casa?', ['Ya en casa', 'Todavía no'], false) }; }],\n  ['/retro', 'Encuesta de cierre · aviso al grupo (los enlaces van por privado)', 'ambos', 'invitar a responder la encuesta de cierre después del plan', function (d) { return d.persona ? (d.retro ? txtPulso(d.nom, d.retro) : null) : '¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.'; }],\n  ['/guardrail', 'Fuera de alcance (política de IA de WhatsApp)', 'ambos', 'decir con amabilidad que solo ayudamos a armar planes y volver al plan', function () { return 'Mi tarea es ayudarles a armar y coordinar planes en Cali, así que en eso no les puedo ayudar. ¿Volvemos al plan?'; }],\n  ['/humano', 'Escalar a una persona', 'ambos', 'presentarse como persona del equipo que toma la conversación', function (d) { return 'Hola' + (d.persona ? ' ' + d.nom : '') + ', soy ' + d.humano + ', del equipo de investigación de Sintonía. Tomo la conversación para ayudarles con lo que necesiten. Si es una emergencia, llamen al 123.'; }]\n];\nfunction precioUno(x) {\n  x = String(x || '').trim(); if (!x) return '';\n  var n = (x.match(/\\d[\\d.,]*/g) || []).map(function (t) { var v = Number(t.replace(/[.,](?=\\d{3}(\\D|$))/g, '').replace(',', '.')); return /mil|k\\b/i.test(x) && v < 1000 ? v * 1000 : v; }).filter(function (v) { return v >= 1000; });\n  if (!n.length) return x.replace(/\\s*por persona/i, '');\n  var v = n.length > 1 ? (Math.min.apply(null, n) + Math.max.apply(null, n)) / 2 : n[0];\n  return '$' + (Math.round(v / 1000) * 1000).toLocaleString('es-CO');\n}\nfunction fecha(v) {\n  if (!v) return ''; var d = new DL(v); if (isNaN(d)) return String(v);\n  return d.toLocaleString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });\n}\n\n  const S = { precioUno: precioUno, fecha: fecha, link: link, LS: { get: function (k) { return k === 'sintonia_mago_nombre' ? HUMANO : ''; } } };\n\n  /* ---- API para los nodos de n8n ---- */\n  /**\n   * Texto de un comando, igual que en la consola.\n   * @param {string} cmd  '/opciones', '/opcion_1', '/encuesta', '/confirmado', '/salida', '/retro', …\n   * @param {object} x    { plan, grupo, persona_pid?, conteos?, humano?, inventario? }\n   *   plan:  { plan_id, grupo_id, estado, opciones_json | opciones, elegida, hora_encuentro, t_cerrado?, estado_por_pid? }\n   *   grupo: { grupo_id, disponibilidad, miembros: [{ pid, nombre?, disponibilidad? }] }\n   *   conteos: { dv0, dv1, dv2, dvc, dvp } como el formulario de la decisión (votos por opción, «cualquiera», cuántos votaron)\n   * @returns {null | { txts: string[], poll?: {q, ops, multi}, evento?: object }}  null = no aplica todavía (igual que la consola)\n   */\n  function texto(cmd, x) {\n    x = x || {};\n    var p = x.plan ? Object.assign({}, x.plan) : null;\n    if (p && !p.opciones_json && Array.isArray(p.opciones)) p.opciones_json = JSON.stringify(p.opciones);\n    D = { planes: p ? [p] : [], grupos: x.grupo ? [x.grupo] : [], inventario: x.inventario || [] };\n    sel = { plan: p ? p.plan_id : '', grupo: x.grupo ? x.grupo.grupo_id : '' };\n    FV = x.conteos || {}; HUMANO = x.humano || '';\n    var i = -1; for (var k = 0; k < TPL.length; k++) if (TPL[k][0] === cmd) i = k;\n    if (i < 0) throw new Error('comando_desconocido: ' + cmd);\n    var d = tplData(x.persona_pid || 'grupo');\n    return tplNorm(TPL[i][4](d));\n  }\n  /** Las fechas del plan (máximo 4, las de más coincidencias) como 'AAAA-MM-DD', para `proponer_ia` y «¿Qué día?». */\n  function fechasPlan(g) { return fechasDe(g).lista.map(isoDia); }\n  /** Plazo para confirmar (G1 de 2.8.1). null = sin plazo («marquen si van ahora»). */\n  function plazo(p) { var t = plazoDe(p); return { iso: t ? t.toISOString() : null, texto: t ? plazoTxt(t) : '' }; }\n  /** `req_id` estable para el backend 2.9.3 (8–80 caracteres [A-Za-z0-9_-]): el mismo intento da el mismo id. */\n  function reqId() { var s = Array.prototype.slice.call(arguments).map(function (v) { return String(v === undefined ? '' : v).replace(/[^\\w-]+/g, '-'); }).join('_'); return ('e15_' + s).slice(0, 80); }\n  /** ¿Quedan [corchetes]? N3: un texto así no sale al grupo. */\n  function tieneCorchetes(r) { var t = r ? [].concat(r.txts || [], r.poll ? [r.poll.q].concat(r.poll.ops) : []).join('\\n') : ''; return /\\[[^\\]]+\\]/.test(t); }\n\n  return {\n    texto: texto, fechasPlan: fechasPlan, plazo: plazo, reqId: reqId, tieneCorchetes: tieneCorchetes,\n    precioUno: precioUno, dondeTxt: dondeTxt, corto: corto, linkRetro: linkRetro,\n    comandos: TPL.map(function (t) { return { cmd: t[0], titulo: t[1], a_quien: t[2] }; }),\n    configurar: function (o) { if (o && o.base) BASE = o.base; },\n    origen: { tag: 'piloto/v2.16.0', consola: '2.16.0' }\n  };\n})();\n\n// Sintonía · E1.5 · W1: de la respuesta de `proponer_ia` a la secuencia de mensajes del grupo (v0.2, 28/11/2026, noche).\n// v0.2 · d4 (dec. equipo 28/11, noche, opción B): `/opcion_n` sale sola, armada solo con campos del inventario: sin el «por qué»\n//   de Gemini y con el precio desde `costo_aprox` de las paradas (un solo valor por persona; si falta uno, no va precio).\n//   El título se queda: es la misma etiqueta de la encuesta para votar. `/opcion_n` nunca pasa por el Redactor.\n//   Diferencia de texto frente a E1: se declara en la comparación (como `/ingreso`). Con `opcion_n: 'consola'` sale como en E1.\n// Misma secuencia y mismos textos que la consola 2.16.0 (piloto/mago.html, paso «Enviar las opciones y la encuesta»):\n//   /opciones → /opcion_1 → /opcion_2 → /opcion_3 → /dia (solo con 2 o más fechas) → /encuesta (nativa de WhatsApp).\n// El evento `msg_opciones` va con la encuesta del plan, como `MARCA['/encuesta']` en la consola.\n// Se pega en el nodo Code «Armar mensajes» de W1 DESPUÉS de snippets/sintonia-e1.js (usa SINTONIA) y se prueba con\n// `node n8n/motor/prueba-opciones.js`. Sin claves, nombres ni números: los datos entran por los argumentos.\nconst OPCIONES = (() => {\n  // Extrae del texto de la plantilla las líneas con datos (el bloque que el Redactor no ve). Igual que motor/ensayo-voz.js.\n  const DATO = /\\d|https?:\\/\\/|\\b(Dónde|Cuándo|Salida|Aprox|Mapa|Cómo llegar|Privacidad)\\b/;\n  const EMOJI_FIN = /\\s*\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\u200d\\ufe0f\\u{1F3FB}-\\u{1F3FF}]*\\s*$/u;\n  function bloque(t, valores) {\n    valores = valores || [];\n    return String(t || '').split('\\n').flatMap((l) => l.split(/(?<=[.!?])\\s+(?=[¡¿\\p{Lu}])/u))\n      .map((x) => x.replace(EMOJI_FIN, '').trim()).filter((x) => x && (DATO.test(x) || valores.some((v) => v && x.includes(v))));\n  }\n\n  // La respuesta del backend puede llegar como objeto o como texto (HTTP Request de n8n con `neverError`).\n  function normalizar(r) {\n    let d = r || {};\n    if (typeof d.data === 'string') { try { d = JSON.parse(d.data); } catch (e) { return { ok: false, error: 'respuesta_no_json', opciones: [] }; } }\n    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return { ok: false, error: 'respuesta_no_json', opciones: [] }; } }\n    const ops = Array.isArray(d.opciones) ? d.opciones : [];\n    return { ok: d.ok === true, error: d.ok === true ? '' : String(d.error || 'error_desconocido'), opciones: ops.slice(0, 3) };\n  }\n\n  // 'AAAA-MM-DD' o 'AAAA/MM/DD', separadas por coma o espacio → 'AAAA/MM/DD, …' (forma de la disponibilidad en la consola)\n  function fechasTxt(f) {\n    const l = (Array.isArray(f) ? f : String(f || '').split(/[,\\s]+/)).map((s) => String(s).trim()).filter((s) => /^\\d{4}[-/]\\d{2}[-/]\\d{2}$/.test(s));\n    return l.map((s) => s.replace(/-/g, '/')).join(', ');\n  }\n\n  /**\n   * @param {object} x  { plan_id, grupo_id?, respuesta (de proponer_ia), fechas? ('AAAA-MM-DD, …'), redactar? (bool) }\n   * @returns {{ ok, motivo, n_opciones, fechas, mensajes: [{ paso, texto, encuesta, evento_msg, redactar }] }}\n   *   `encuesta` va como texto JSON { q, ops, multi } (entrada de SW · Enviar). `redactar` = entrada de SW · Redactar o null.\n   */\n  // d4 = B: precio con un solo valor desde el inventario (suma de las paradas; si una no tiene costo, no hay precio)\n  function precioInventario(paradas) {\n    const ps = Array.isArray(paradas) ? paradas : [];\n    if (!ps.length) return '';\n    let total = 0;\n    for (const q of ps) {\n      const v = SINTONIA.precioUno ? SINTONIA.precioUno(q && q.costo_aprox) : '';\n      const n = Number(String(v || '').replace(/[^\\d]/g, ''));\n      if (!/^\\$/.test(String(v || '')) || !isFinite(n) || n < 1000) return '';\n      total += n;\n    }\n    return '$' + total.toLocaleString('es-CO');\n  }\n  const soloInventario = (ops) => ops.map((o) => Object.assign({}, o, { por_que: '', presupuesto_aprox: precioInventario(o.paradas) }));\n\n  function armar(x) {\n    x = x || {};\n    const r = normalizar(x.respuesta);\n    const inventario = String(x.opcion_n || 'inventario') !== 'consola';\n    const opsTexto = inventario ? soloInventario(r.opciones) : r.opciones;\n    const base = { ok: false, motivo: '', n_opciones: r.opciones.length, fechas: '', mensajes: [] };\n    if (!r.ok) return Object.assign(base, { motivo: 'proponer_ia_fallo:' + r.error });\n    if (!r.opciones.length) return Object.assign(base, { motivo: 'sin_opciones' });\n    const f = fechasTxt(x.fechas);\n    const grupo = { grupo_id: x.grupo_id || 'G', disponibilidad: f ? 'fechas: ' + f : '', miembros: [] };\n    const plan = { plan_id: x.plan_id, grupo_id: grupo.grupo_id, estado: 'votando', opciones: r.opciones };\n    const ctx = { plan, grupo };\n    const ctxOpcion = { plan: Object.assign({}, plan, { opciones: opsTexto }), grupo };\n    const variasF = (x.incluir_dia !== false) && SINTONIA.fechasPlan(grupo).length > 1;\n    const pasos = ['/opciones', '/opcion_1', '/opcion_2', '/opcion_3'].concat(variasF ? ['/dia'] : []).concat(['/encuesta']);\n    const titulos = Object.fromEntries(SINTONIA.comandos.map((c) => [c.cmd, c.titulo]));\n    const valores = r.opciones.flatMap((o) => [o.titulo].concat((o.paradas || []).map((p) => p.nombre)));\n    const mensajes = [];\n    for (const cmd of pasos) {\n      const esOpcion = /^\\/opcion_\\d$/.test(cmd);\n      const t = SINTONIA.texto(cmd, esOpcion ? ctxOpcion : ctx);\n      if (!t) continue;   // /opcion_3 con 2 opciones: la consola tampoco lo manda\n      if (SINTONIA.tieneCorchetes(t)) return Object.assign(base, { motivo: 'corchetes:' + cmd, mensajes: [] });   // n8n.N3\n      const texto = (t.txts || []).join('\\n');\n      const encuesta = t.poll ? JSON.stringify(t.poll) : '';\n      if (!texto && !encuesta) continue;\n      // Solo los textos pasan por el Redactor; las encuestas salen del snippet tal cual (agentes/contrato.md §1)\n      const red = x.redactar && texto && !(inventario && esOpcion) ? { tipo: cmd, a_quien: 'grupo', carril: 'datos', momento: titulos[cmd] || cmd,\n        describe: 'los datos del mensaje, sin los valores', bloque_json: JSON.stringify(bloque(texto, valores)), plantilla: texto,\n        plan_id: x.plan_id, flujo: 'W1', req_id: SINTONIA.reqId(x.plan_id, 'redactar', cmd.slice(1)) } : null;\n      mensajes.push({ paso: cmd, texto, encuesta, evento_msg: cmd === '/encuesta' ? 'msg_opciones' : '', redactar: red });\n    }\n    if (!mensajes.some((m) => m.paso === '/encuesta')) return Object.assign(base, { motivo: 'sin_encuesta', mensajes: [] });\n    return Object.assign(base, { ok: true, fechas: f, opcion_n: inventario ? 'inventario' : 'consola', mensajes });\n  }\n\n  return { armar, normalizar, bloque, fechasTxt, precioInventario, version: '0.2' };\n})();\n\n// opciones.js v0.2 sobre los snippets de la consola 2.16.0. Un solo ítem con la secuencia completa.\n// d4 = B (28/11, noche): con opcion_n = inventario, /opcion_n sale sin el «por qué» y con el precio del inventario, sin Redactor.\nconst e = $('Normalizar entrada').first().json;\nconst cruce = e.conteos ? $('SW · Cruce de agendas').first().json : null;\nconst fechas = cruce ? cruce.fechas : e.fechas;\nconst incluir_dia = cruce ? cruce.dia_w1 !== false : true;\nconst r = OPCIONES.armar({ plan_id: e.plan_id, respuesta: $input.first().json, fechas, incluir_dia,\n  redactar: String($('Config').first().json.redactar) === 'true', opcion_n: String($('Config').first().json.opcion_n || 'inventario') });\nreturn [{ json: Object.assign(r, { req_publicar: SINTONIA.reqId(e.plan_id, 'publicar_plan', 1) }) }];"
+      }
+    },
+    {
+      "id": "84ccc732-7429-56b8-805c-1db304fd418d",
+      "name": "¿Hay mensajes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "01ae297d-9da2-53ed-9303-09bf0fa1fb48",
+              "leftValue": "={{ $json.ok === true && $json.mensajes.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5c0d05e6-029b-5a1b-8b66-c8ed99c21017",
+      "name": "Avisar revisor: sin opciones",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        460
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vH5Q2DxwhLl7rP4p",
+          "cachedResultName": "SW · Avisar revisor"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+            "motivo": "={{ 'W1 no envió nada al grupo (' + $json.motivo + '). Usa «Pasar al mago» en la consola' }}",
+            "codigo": "={{ $json.motivo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "3ba4ba26-68e8-5ab6-a2d6-08222500b794",
+      "name": "publicar_plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.backend_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ action: 'publicar_plan', plan_id: $('Normalizar entrada').first().json.plan_id, req_id: $json.req_publicar }) }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "d03fea65-8e49-5f09-b4cb-f6ac4fe0b39b",
+      "name": "¿Plan publicado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7e08c962-d2cb-5e2c-a894-848867ef3a6b",
+              "leftValue": "={{ (typeof $json.data === 'string' ? JSON.parse($json.data) : $json).ok === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dc590b78-59a9-51c2-9c29-19ab28451b18",
+      "name": "Avisar revisor: publicar falló",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        440
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vH5Q2DxwhLl7rP4p",
+          "cachedResultName": "SW · Avisar revisor"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+            "motivo": "={{ 'publicar_plan falló: no se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
+            "codigo": "={{ String($json.error || 'publicar_fallido') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "c46d309a-89d4-575b-83c8-72b236baced9",
+      "name": "Guardar plan",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        240
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Y4jUSn8qX988jY2A",
+          "cachedResultName": "e15_planes"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "plan_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Normalizar entrada').first().json.plan_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+            "pid_organizador": "={{ $('Normalizar entrada').first().json.pid_organizador }}",
+            "grupo_wa": "={{ $('Normalizar entrada').first().json.grupo_wa }}",
+            "estado": "votando",
+            "t_publicado": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pid_organizador",
+              "displayName": "pid_organizador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "grupo_wa",
+              "displayName": "grupo_wa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "t_publicado",
+              "displayName": "t_publicado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c35287f8-de71-5550-8348-2c650f9a90ca",
+      "name": "Un mensaje por ítem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        240
+      ],
+      "parameters": {
+        "jsCode": "return $('Armar mensajes').first().json.mensajes.map((m, k) => ({ json: Object.assign({ orden: k + 1 }, m) }));"
+      }
+    },
+    {
+      "id": "5cc97ed7-77c5-555d-a6f5-1600b0f7278d",
+      "name": "Uno por uno",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2640,
+        240
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "045bddce-20a0-5460-89f7-743b40049155",
+      "name": "¿Redactar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7f8e3938-7ba5-5106-bdeb-bb72c5ae8719",
+              "leftValue": "={{ !!$json.redactar && String($('Config').first().json.redactar) === 'true' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f46f3432-a6a2-5f23-bb68-8b3bfadcd9fb",
+      "name": "SW · Redactar",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3080,
+        160
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "x0K2uJGrLhbwKSlm",
+          "cachedResultName": "SW · Redactar"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "={{ $json.redactar.tipo }}",
+            "a_quien": "={{ $json.redactar.a_quien }}",
+            "carril": "={{ $json.redactar.carril }}",
+            "momento": "={{ $json.redactar.momento }}",
+            "describe": "={{ $json.redactar.describe }}",
+            "bloque_json": "={{ $json.redactar.bloque_json }}",
+            "plantilla": "={{ $json.redactar.plantilla }}",
+            "plan_id": "={{ $json.redactar.plan_id }}",
+            "flujo": "={{ $json.redactar.flujo }}",
+            "req_id": "={{ $json.redactar.req_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "a_quien",
+              "displayName": "a_quien",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "carril",
+              "displayName": "carril",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "momento",
+              "displayName": "momento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "describe",
+              "displayName": "describe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "bloque_json",
+              "displayName": "bloque_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "plantilla",
+              "displayName": "plantilla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "flujo",
+              "displayName": "flujo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "req_id",
+              "displayName": "req_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "edf3567b-222c-5858-b41f-a08d39d467db",
+      "name": "Mensaje a enviar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Con Redactor: su texto (si escaló, va vacío y SW · Enviar avisa a una persona). Sin Redactor: la plantilla de E1.\nconst x = $input.first().json || {};\nconst redactado = Object.prototype.hasOwnProperty.call(x, 'origen') && !Object.prototype.hasOwnProperty.call(x, 'paso');\nconst m = redactado ? $('¿Redactar?').first(0).json : x;   // rama «sí» del IF = el mensaje de esta vuelta\nreturn [{ json: Object.assign({}, m, { texto: redactado ? String(x.texto || '') : m.texto, origen: redactado ? x.origen : 'plantilla' }) }];"
+      }
+    },
+    {
+      "id": "ff7d24b0-466e-5421-a01d-b8db2fb385d0",
+      "name": "Enviar al grupo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3520,
+        260
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tI8cHPMw88jpu5XY",
+          "cachedResultName": "SW · Enviar mensaje"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paso": "={{ $json.paso }}",
+            "texto": "={{ $json.texto }}",
+            "encuesta": "={{ $json.encuesta }}",
+            "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+            "evento_msg": "={{ $json.evento_msg }}",
+            "grupo_wa": "={{ $('Normalizar entrada').first().json.grupo_wa }}",
+            "evo_url": "={{ $('Normalizar entrada').first().json.evo_url }}",
+            "evo_instancia": "={{ $('Normalizar entrada').first().json.evo_instancia }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paso",
+              "displayName": "paso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "encuesta",
+              "displayName": "encuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "evento_msg",
+              "displayName": "evento_msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "grupo_wa",
+              "displayName": "grupo_wa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "evo_url",
+              "displayName": "evo_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "evo_instancia",
+              "displayName": "evo_instancia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "5bb1b709-cdd2-5d61-83e3-fabdacfc68d8",
+      "name": "¿Enviado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3740,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "59eab8ea-c565-5bd0-ae68-de9411f9e23a",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "78d2f25c-3206-55da-aa0f-2bd4f40a7cf5",
+      "name": "Pausa corta",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3960,
+        240
+      ],
+      "parameters": {
+        "amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}",
+        "unit": "seconds"
+      },
+      "webhookId": "72aeb974-8915-5a48-92e2-34f5c3ef179f"
+    },
+    {
+      "id": "0e9fa2d8-a26e-5a8d-81e8-6c7b7980b905",
+      "name": "Avisar revisor: secuencia cortada",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3960,
+        440
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vH5Q2DxwhLl7rP4p",
+          "cachedResultName": "SW · Avisar revisor"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
+            "motivo": "={{ 'W1 paró en ' + $('Mensaje a enviar').first().json.paso + ' (' + ($('Mensaje a enviar').first().json.orden) + ' de ' + $('Armar mensajes').first().json.mensajes.length + '): lo que sigue no salió. Termina desde la consola' }}",
+            "codigo": "={{ String($json.error || 'envio_fallido') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "d40e081d-4201-5fe3-8ab2-457fd6df246f",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -100
+      ],
+      "parameters": {
+        "width": 900,
+        "height": 240,
+        "content": "## W1 v2 · opciones (generado por `n8n/motor/construir-w1.py`; no editar a mano)\nSecuencia de la consola 2.16.0: /opciones → /opcion_1..3 → /dia (2+ fechas) → /encuesta nativa (con `msg_opciones`).\n`publicar_plan` antes de enviar (n8n.B5). Si un mensaje falla, la secuencia para y avisa (no salen opciones sueltas).\nConfig `redactar`: false = Ruta A (plantillas de E1); true = Ruta B (SW · Redactar). Votos: los lee E15-00; el backend solo recibe la decisión en W3, como en E1.\nConfig `opcion_n`: `inventario` (d4 = B, 28/11) = /opcion_n sale sola sin el «por qué» y con el precio del inventario, nunca por el Redactor; `consola` = como E1."
+      }
     }
-   },
-   "webhookId": "c61ab552-0119-5a7f-af22-8d1c295673ec"
-  },
-  {
-   "id": "117539f5-0d0f-5165-bcce-4941b8dcd565",
-   "name": "Desde el motor (automático)",
-   "type": "n8n-nodes-base.executeWorkflowTrigger",
-   "typeVersion": 1.1,
-   "position": [
-    0,
-    400
-   ],
-   "parameters": {
-    "inputSource": "workflowInputs",
-    "workflowInputs": {
-     "values": [
-      {
-       "name": "plan_id",
-       "type": "string"
-      },
-      {
-       "name": "pid_organizador",
-       "type": "string"
-      },
-      {
-       "name": "grupo_wa",
-       "type": "string"
-      },
-      {
-       "name": "fechas",
-       "type": "string"
-      },
-      {
-       "name": "total",
-       "type": "string"
-      },
-      {
-       "name": "conteos",
-       "type": "string"
-      },
-      {
-       "name": "franjas",
-       "type": "string"
-      },
-      {
-       "name": "ronda",
-       "type": "string"
-      },
-      {
-       "name": "evo_url",
-       "type": "string"
-      },
-      {
-       "name": "evo_instancia",
-       "type": "string"
-      }
-     ]
+  ],
+  "connections": {
+    "Plan creado": {
+      "main": [
+        [
+          {
+            "node": "Normalizar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desde el motor (automático)": {
+      "main": [
+        [
+          {
+            "node": "Normalizar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar entrada": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Buscar plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar plan": {
+      "main": [
+        [
+          {
+            "node": "¿Plan sin publicar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW · Cruce de agendas": {
+      "main": [
+        [
+          {
+            "node": "¿Seguir a opciones?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "proponer_ia": {
+      "main": [
+        [
+          {
+            "node": "Armar mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar mensajes": {
+      "main": [
+        [
+          {
+            "node": "¿Hay mensajes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "publicar_plan": {
+      "main": [
+        [
+          {
+            "node": "¿Plan publicado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar plan": {
+      "main": [
+        [
+          {
+            "node": "Un mensaje por ítem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un mensaje por ítem": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW · Redactar": {
+      "main": [
+        [
+          {
+            "node": "Mensaje a enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje a enviar": {
+      "main": [
+        [
+          {
+            "node": "Enviar al grupo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar al grupo": {
+      "main": [
+        [
+          {
+            "node": "¿Enviado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pausa corta": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Plan sin publicar?": {
+      "main": [
+        [
+          {
+            "node": "¿Cruzar agendas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cruzar agendas?": {
+      "main": [
+        [
+          {
+            "node": "SW · Cruce de agendas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "proponer_ia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Seguir a opciones?": {
+      "main": [
+        [
+          {
+            "node": "proponer_ia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay mensajes?": {
+      "main": [
+        [
+          {
+            "node": "publicar_plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar revisor: sin opciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Plan publicado?": {
+      "main": [
+        [
+          {
+            "node": "Guardar plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar revisor: publicar falló",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uno por uno": {
+      "main": [
+        [],
+        [
+          {
+            "node": "¿Redactar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Redactar?": {
+      "main": [
+        [
+          {
+            "node": "SW · Redactar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensaje a enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Enviado?": {
+      "main": [
+        [
+          {
+            "node": "Pausa corta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar revisor: secuencia cortada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
-   }
   },
-  {
-   "id": "6d5a6c5a-5e16-5144-b83f-33d0480ac4ac",
-   "name": "Normalizar entrada",
-   "type": "n8n-nodes-base.code",
-   "typeVersion": 2,
-   "position": [
-    220,
-    300
-   ],
-   "parameters": {
-    "jsCode": "// Las dos entradas dejan los mismos campos; el resto del flujo no sabe cuál fue.\nconst i = $input.first().json || {};\nconst s = (v) => String(v === undefined || v === null ? '' : v).trim();\nreturn [{ json: { plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa), fechas: s(i.fechas),\n  total: s(i.total), conteos: s(i.conteos), franjas: s(i.franjas), ronda: s(i.ronda),\n  evo_url: s(i.evo_url), evo_instancia: s(i.evo_instancia), entrada: i.formMode !== undefined || i.submittedAt ? 'formulario' : 'motor' } }];"
-   }
+  "settings": {
+    "errorWorkflow": "ZtjMHX8opJzakkm0",
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
   },
-  {
-   "id": "38c545cc-fa3f-54b0-8be2-4f99714c8c9c",
-   "name": "Config",
-   "type": "n8n-nodes-base.set",
-   "typeVersion": 3.4,
-   "position": [
-    440,
-    300
-   ],
-   "parameters": {
-    "mode": "manual",
-    "includeOtherFields": false,
-    "assignments": {
-     "assignments": [
-      {
-       "id": "c1",
-       "name": "backend_url",
-       "value": "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec",
-       "type": "string"
-      },
-      {
-       "id": "c2",
-       "name": "redactar",
-       "value": "false",
-       "type": "string"
-      },
-      {
-       "id": "c3",
-       "name": "pausa_s",
-       "value": "3",
-       "type": "string"
-      },
-      {
-       "id": "c4",
-       "name": "opcion_n",
-       "value": "inventario",
-       "type": "string"
-      }
-     ]
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "d3e89bd7-22ff-55c5-bf57-4635b37b849b",
-   "name": "Buscar plan",
-   "type": "n8n-nodes-base.dataTable",
-   "typeVersion": 1.1,
-   "position": [
-    660,
-    300
-   ],
-   "parameters": {
-    "resource": "row",
-    "operation": "get",
-    "dataTableId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "Y4jUSn8qX988jY2A",
-     "cachedResultName": "e15_planes"
-    },
-    "matchType": "allConditions",
-    "filters": {
-     "conditions": [
-      {
-       "keyName": "plan_id",
-       "condition": "eq",
-       "keyValue": "={{ $('Normalizar entrada').first().json.plan_id }}"
-      }
-     ]
-    },
-    "returnAll": false,
-    "limit": 1
-   },
-   "alwaysOutputData": true
-  },
-  {
-   "id": "1e0c46ad-a5d6-5e90-9ae3-8715dd30e21e",
-   "name": "¿Plan sin publicar?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
-   "position": [
-    880,
-    300
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose",
-      "version": 2
-     },
-     "conditions": [
-      {
-       "id": "ed8ec7e4-174b-54a0-b05f-d92f20cc8209",
-       "leftValue": "={{ !!$('Normalizar entrada').first().json.plan_id && !!$('Normalizar entrada').first().json.grupo_wa && !$json.t_publicado }}",
-       "rightValue": true,
-       "operator": {
-        "type": "boolean",
-        "operation": "true",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "8eb50acf-9668-5c36-a0dd-af2cf39b7e25",
-   "name": "¿Cruzar agendas?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
-   "position": [
-    990,
-    200
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose",
-      "version": 2
-     },
-     "conditions": [
-      {
-       "id": "ee8dc912-7920-503b-9e3f-bf7b44de3f22",
-       "leftValue": "={{ !!$('Normalizar entrada').first().json.conteos }}",
-       "rightValue": true,
-       "operator": {
-        "type": "boolean",
-        "operation": "true",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "08305702-5f0f-541f-b112-263c0b0bdfa9",
-   "name": "SW · Cruce de agendas",
-   "type": "n8n-nodes-base.executeWorkflow",
-   "typeVersion": 1.2,
-   "position": [
-    1100,
-    100
-   ],
-   "parameters": {
-    "source": "database",
-    "workflowId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "QyGlYm3lAo8SOJEK",
-     "cachedResultName": "SW · Cruce de agendas"
-    },
-    "mode": "once",
-    "workflowInputs": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
-      "grupo_wa": "={{ $('Normalizar entrada').first().json.grupo_wa }}",
-      "total": "={{ $('Normalizar entrada').first().json.total }}",
-      "conteos": "={{ $('Normalizar entrada').first().json.conteos }}",
-      "franjas": "={{ $('Normalizar entrada').first().json.franjas }}",
-      "ronda": "={{ $('Normalizar entrada').first().json.ronda || '1' }}",
-      "evo_url": "={{ $('Normalizar entrada').first().json.evo_url }}",
-      "evo_instancia": "={{ $('Normalizar entrada').first().json.evo_instancia }}"
-     },
-     "matchingColumns": [],
-     "schema": [
-      {
-       "id": "plan_id",
-       "displayName": "plan_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "grupo_wa",
-       "displayName": "grupo_wa",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "total",
-       "displayName": "total",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "conteos",
-       "displayName": "conteos",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "franjas",
-       "displayName": "franjas",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "ronda",
-       "displayName": "ronda",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "evo_url",
-       "displayName": "evo_url",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "evo_instancia",
-       "displayName": "evo_instancia",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      }
-     ]
-    },
-    "options": {
-     "waitForSubWorkflow": true
-    }
-   }
-  },
-  {
-   "id": "0e63d5ff-4033-5072-97d0-09dc83cb9cb4",
-   "name": "¿Seguir a opciones?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
-   "position": [
-    1210,
-    100
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose",
-      "version": 2
-     },
-     "conditions": [
-      {
-       "id": "0551441e-2e08-5c95-b084-5df0baea3bd5",
-       "leftValue": "={{ $json.seguir_w1 === true }}",
-       "rightValue": true,
-       "operator": {
-        "type": "boolean",
-        "operation": "true",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "b0fc9380-44ac-5c7d-aba0-5dd5631e5adc",
-   "name": "proponer_ia",
-   "type": "n8n-nodes-base.httpRequest",
-   "typeVersion": 4.2,
-   "position": [
-    1100,
-    280
-   ],
-   "parameters": {
-    "method": "POST",
-    "url": "={{ $('Config').first().json.backend_url }}",
-    "authentication": "genericCredentialType",
-    "genericAuthType": "httpCustomAuth",
-    "sendBody": true,
-    "contentType": "json",
-    "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({ action: 'proponer_ia', plan_id: $('Normalizar entrada').first().json.plan_id, fechas: ($('Normalizar entrada').first().json.conteos ? $('SW · Cruce de agendas').first().json.fechas : $('Normalizar entrada').first().json.fechas) || undefined, req_id: 'e15_' + $('Normalizar entrada').first().json.plan_id.replace(/[^\\w-]+/g, '-') + '_proponer_ia' }) }}",
-    "options": {
-     "redirect": {
-      "redirect": {
-       "followRedirects": true
-      }
-     },
-     "response": {
-      "response": {
-       "neverError": true
-      }
-     }
-    }
-   },
-   "credentials": {
-    "httpCustomAuth": {
-     "id": "Ejk44b6kRLGGSchK",
-     "name": "Sintonia MOTOR_KEY (body)"
-    }
-   },
-   "onError": "continueRegularOutput",
-   "retryOnFail": true,
-   "maxTries": 2,
-   "waitBetweenTries": 3000
-  },
-  {
-   "id": "719b64a5-5fe1-5e54-b224-b5ea08cf435d",
-   "name": "Armar mensajes",
-   "type": "n8n-nodes-base.code",
-   "typeVersion": 2,
-   "position": [
-    1320,
-    280
-   ],
-   "parameters": {
-    "jsCode": "/* ============================================================================================\n * Sintonía · lógica y textos de E1 para n8n (E1.5)\n * GENERADO por n8n/snippets/construir.py desde piloto/v2.16.0 (consola 2.16.0). No editar a mano:\n * cambia la consola, sube su versión y vuelve a generar. Así E1 y E1.5 dicen lo mismo (validez).\n *\n * Pegar completo al inicio de un nodo Code de n8n («Run Once for All Items») y usar SINTONIA.*.\n * Sin claves, sin nombres, sin números. Los datos entran por los argumentos.\n * ============================================================================================ */\nconst SINTONIA = (() => {\n  /* ---- Fecha fija en la hora de Cali (UTC-5, sin horario de verano). n8n corre en UTC. ---- */\n  const OFF = 5 * 3600e3;\n  const LOCAL_SIN_ZONA = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?$/;\n  class DL extends Date {\n    constructor(...a) {\n      if (a.length >= 2) { const [y, m, d = 1, h = 0, mi = 0, s = 0, ms = 0] = a; super(Date.UTC(y, m, d, h, mi, s, ms) + OFF); }\n      else if (a.length === 1 && typeof a[0] === 'string' && LOCAL_SIN_ZONA.test(a[0].trim())) super(a[0].trim() + '-05:00');\n      else super(...a);\n    }\n    _c() { return new Date(this.getTime() - OFF); }\n    getDay() { return this._c().getUTCDay(); }\n    getDate() { return this._c().getUTCDate(); }\n    getMonth() { return this._c().getUTCMonth(); }\n    getFullYear() { return this._c().getUTCFullYear(); }\n    getHours() { return this._c().getUTCHours(); }\n    getMinutes() { return this._c().getUTCMinutes(); }\n    getSeconds() { return this._c().getUTCSeconds(); }\n    getTimezoneOffset() { return 300; }\n    setHours(h, mi, s, ms) { const c = this._c(); c.setUTCHours(h, mi ?? c.getUTCMinutes(), s ?? c.getUTCSeconds(), ms ?? c.getUTCMilliseconds()); return this.setTime(c.getTime() + OFF); }\n    setDate(n) { const c = this._c(); c.setUTCDate(n); return this.setTime(c.getTime() + OFF); }\n    toLocaleTimeString(l, o) { return super.toLocaleTimeString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n    toLocaleDateString(l, o) { return super.toLocaleDateString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n    toLocaleString(l, o) { return super.toLocaleString(l, Object.assign({ timeZone: 'America/Bogota' }, o)); }\n  }\n\n  /* ---- Lo que la consola lee del navegador, aquí entra por argumentos ---- */\n  let BASE = 'https://sintonia.my/piloto/';\n  let D = { planes: [], grupos: [], inventario: [] }, sel = {}, dest = 'grupo', FV = {}, HUMANO = '';\n  function plan(id) { return (D.planes || []).filter(function (p) { return p.plan_id === id; })[0]; }\n  function grupo(id) { return (D.grupos || []).filter(function (g) { return g.grupo_id === id; })[0]; }\n  function invById(id) { return (D.inventario || []).filter(function (i) { return i.id === id; })[0]; }\n  function fv(id) { return FV[id] === undefined || FV[id] === null ? '' : String(FV[id]); }\n  function link(page, params) { var u = new URL(page, BASE); Object.keys(params || {}).forEach(function (k) { if (params[k] !== undefined && params[k] !== '') u.searchParams.set(k, params[k]); }); return u.toString(); }\n\n  /* ---- Copiado de la consola (sin cambios salvo new Date → new DL) ---- */\nvar DIAS = { entre_semana: 'entre semana', viernes: 'viernes', sabado: 'sábado', domingo: 'domingo' }, FRANJAS = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };\nvar DOW = { 'viernes': [5], 'sábado': [6], 'domingo': [0], 'entre semana': [1, 2, 3, 4] };\nvar DSL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MSL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\nvar MARCA_TU = 'tu +1 de confianza', MARCA_SU = 'su +1 de confianza';\nfunction aFecha(v) { if (!v) return null; var d = v instanceof Date ? v : new DL(String(v).replace(' ', 'T')); return isNaN(d) ? null : d; }\nfunction horaTxt(d) { return d ? d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true }) : ''; }\nfunction salidaDe(v, min) { var d = aFecha(v); return d ? horaTxt(new DL(d.getTime() - (min || 60) * 6e4)) : ''; }   // traslado conservador en Cali: 1 h\nfunction corto(s, n) { s = String(s || '').trim(); n = n || 30; if (s.length <= n) return s; var c = s.slice(0, n); var k = c.lastIndexOf(' '); c = (k > 12 ? c.slice(0, k) : c).replace(/[ ,;:·—-]+$/, ''); return c.replace(/\\s+(con|de|del|en|y|a|al|la|el|los|las|para|por|o)$/i, ''); }\nfunction dispoDe(g) {\n  var t = String((g && g.disponibilidad) || ''), m = t.match(/dias:\\s*([^·]*)/), f = t.match(/franjas:\\s*([^·]*)/), fx = t.match(/fechas:\\s*([^·]*)/);   // 2.8.0: + fechas\n  var l = function (x, M) { return x ? x[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return M[s] || s.replace(/_/g, ' '); }) : []; };\n  var hoy0 = new DL(); hoy0.setHours(0, 0, 0, 0);\n  var fechas = (fx ? fx[1].split(',') : []).map(function (s) { var q = s.trim().split(/[\\/-]/); return q.length === 3 ? new DL(+q[0], +q[1] - 1, +q[2], 12) : null; })\n    .filter(function (d) { return d && !isNaN(d) && d >= hoy0; }).sort(function (a, b) { return a - b; });\n  return { dias: l(m, DIAS), franjas: l(f, FRANJAS), fechas: fechas };\n}\nfunction fechasDe(g) {\n  var d = dispoDe(g);\n  if (d.fechas.length > 4) {   // 2.14.0: quien organiza puede marcar todos los días; el plan usa las 4 con más personas disponibles (empate: la más cercana)\n    var cnt = function (x) { var k = isoDia(x); return ((g && g.miembros) || []).filter(function (m) { return m.disponibilidad && dispoDe(m).fechas.some(function (y) { return isoDia(y) === k; }); }).length; };\n    var top = d.fechas.map(function (x) { return { x: x, n: cnt(x) }; }).sort(function (a, b) { return b.n - a.n || a.x - b.x; }).slice(0, 4).map(function (o) { return o.x; }).sort(function (a, b) { return a - b; });\n    return { lista: top, declaradas: true, recortadas: d.fechas.length };\n  }\n  if (d.fechas.length) return { lista: d.fechas, declaradas: true };\n  var hoy = new DL(); hoy.setHours(12, 0, 0, 0); var out = [];\n  if (d.dias.length) for (var k = 1; k <= 14 && out.length < 3; k++) { var x = new DL(hoy.getTime() + k * 864e5); if (d.dias.some(function (n) { return (DOW[n] || []).indexOf(x.getDay()) >= 0; })) out.push(x); }\n  return { lista: out, declaradas: false };\n}\nfunction fechaLarga(x) { return DSL[x.getDay()] + ' ' + x.getDate() + ' de ' + MSL[x.getMonth()]; }\nfunction fechaCortaTxt(x) { return cap(DSL[x.getDay()].slice(0, 3)) + ' ' + x.getDate() + ' ' + MSL[x.getMonth()].slice(0, 3); }\nfunction isoDia(x) { return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate()); }\nfunction plazoDe(p) {\n  var he = aFecha(p && p.hora_encuentro); if (!he) return null;\n  var base = aFecha(p.t_cerrado) || new DL(), d = he.getTime() - base.getTime();\n  if (d <= 4 * 36e5) return null;\n  if (d <= 24 * 36e5) return new DL(he.getTime() - 2 * 36e5);\n  var t = new DL(he); t.setDate(t.getDate() - 1); t.setHours(18, 0, 0, 0);\n  return t.getTime() - base.getTime() < 2 * 36e5 ? new DL(he.getTime() - 2 * 36e5) : t;\n}\nfunction plazoFrase(d) { return d.plazo ? ', hasta ' + d.plazo : ' ahora'; }\nfunction plazoTxt(t) { return t ? 'el ' + DSL[t.getDay()] + ' ' + t.getDate() + ' a las ' + horaTxt(t) : ''; }\nfunction cuandoTxt(g) {\n  var F = fechasDe(g), fr = dispoDe(g).franjas;\n  if (!F.lista.length) return diaTxt(g);\n  return oList(F.lista.map(function (x) { return 'el ' + fechaLarga(x); })) + (fr.length ? ' en la ' + oList(fr) : '');\n}\nfunction oList(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1]; }\nfunction diaTxt(g) { var d = dispoDe(g); if (!d.dias.length && !d.franjas.length) return ''; var dd = d.dias.map(function (x) { return x === 'entre semana' ? x : 'el ' + x; }); return (dd.length ? oList(dd) : '') + (d.franjas.length ? (dd.length ? ' en la ' : 'la ') + oList(d.franjas) : ''); }\nfunction cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }\nfunction coordCali(v, min, max) {\n  var n = Number(String(v === undefined || v === null ? '' : v).trim().replace(/\\s/g, '').replace(',', '.'));\n  if (!isFinite(n) || n === 0) return null;\n  for (var k = 0; k < 8 && (n < min || n > max) && Math.abs(n) > Math.max(Math.abs(min), Math.abs(max)); k++) n = n / 10;\n  return n >= min && n <= max ? Math.round(n * 1e6) / 1e6 : null;\n}\nfunction ubicacionDe(s) {\n  if (!s) return { ok: false };\n  var la = coordCali(s.latitud, 3.2, 3.6), lo = coordCali(s.longitud, -76.7, -76.3), dir = String(s.direccion || '').trim(), nom = String(s.nombre || '').trim();\n  if (nom || dir) return { ok: true, q: [nom, dir, 'Cali, Valle del Cauca'].filter(Boolean).join(', '), coords: la !== null && lo !== null };\n  if (la !== null && lo !== null) return { ok: true, q: la + ',' + lo, coords: true };\n  return { ok: false };\n}\nfunction mapaDe(s) { var u = ubicacionDe(s); return u.ok ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.q.replace(/, Valle del Cauca$/, '')).replace(/%2C%20/g, ',').replace(/%20/g, '+').replace(/%2C/g, ',') : ''; }\nfunction mezcla(a, b) { var o = Object.assign({}, a || {}); Object.keys(b || {}).forEach(function (k) { if (b[k] !== '' && b[k] !== null && b[k] !== undefined) o[k] = b[k]; }); return o; }\nfunction horasFranja(g) { var f = dispoDe(g).franjas[0] || 'tarde'; return f === 'mañana' ? ['9:00 a. m.', '10:00 a. m.', '11:00 a. m.'] : f === 'noche' ? ['7:00 p. m.', '8:00 p. m.', '9:00 p. m.'] : ['3:00 p. m.', '4:00 p. m.', '5:00 p. m.']; }\nfunction pad2(n) { return String(n).padStart(2, '0'); }\nfunction poll(q, ops, multi) { return { q: q, ops: ops, multi: !!multi }; }\nfunction txtPulso(nom, l) { return (nom ? nom + ', ¿c' : '¿C') + 'ómo te fue en el plan? Cuéntanos aquí: ' + l + '\\nTus respuestas son privadas.'; }\nfunction linkRetro(pid, planId) { return S.link('retro.html', { pid: pid, plan_id: planId }); }\nfunction opcionTxt(d, i) {\n  var o = d.ops[i]; if (!o) return null; var ps = o.paradas || [], s0 = ps[0];\n  var donde = dondeTxt(ps), precio = precioUno(o.presupuesto_aprox);\n  var mapa = s0 ? mapaDe(mezcla(invById(s0.id), s0)) : '';\n  return 'Opción ' + (i + 1) + ' · ' + corto(o.titulo) + (o.por_que ? '\\n' + o.por_que : '') + '\\nDónde: ' + donde + (precio ? ' · aprox. ' + precio + ' por persona' : '') + (mapa ? '\\nMapa: ' + mapa : '');\n}\nfunction dondeTxt(ps) {\n  var zonas = (ps || []).map(function (s) { return String(s.zona || '').trim(); }).filter(function (z, k, a) { return z && a.indexOf(z) === k; });\n  return (ps || []).map(function (s) { return corto(s.nombre, 32); }).join(' → ') + (zonas.length ? ' (' + zonas.join(' / ') + ')' : '');\n}\nfunction tplNorm(r) { if (r === null || r === undefined) return null; if (typeof r === 'string') return { txts: [r] }; var o = Object.assign({}, r); o.txts = o.txts || (o.txt ? [o.txt] : []); return o; }\nfunction tplData(forzar) {\n  var dsel = forzar || dest;\n  var p = plan(sel.plan), ops = []; if (p) { try { ops = JSON.parse(p.opciones_json || '[]'); } catch (x) {} }\n  var w = p && p.estado === 'cerrado' ? ops[Number(p.elegida)] || {} : {};\n  var g = p ? grupo(p.grupo_id) : grupo(sel.grupo);\n  var est = (p && p.estado_por_pid) || {};\n  var noLlegan = g ? g.miembros.filter(function (m) { return !(est[m.pid] || {}).llego && (est[m.pid] || {}).apuntado !== false; }).map(function (m) { return m.nombre; }) : [];\n  var s0 = (w.paradas || [])[0], i0 = s0 ? invById(s0.id) || {} : {};\n  var dir = s0 ? (s0.direccion || i0.direccion || '') : '';\n  var persona = dsel !== 'grupo' && g ? g.miembros.filter(function (m) { return m.pid === dsel; })[0] : null;\n  // conteos de la encuesta: vienen del formulario de la decisión (no se registran votos por persona)\n  var cnt = ops.map(function (o, k) { return Number(fv('dv' + k)) || 0; }), cq = Number(fv('dvc')) || 0, tot = cnt.map(function (c) { return c + cq; });\n  var tope = Math.max.apply(null, tot.concat([0]));\n  var empatadas = p && p.estado === 'votando' && tope > 0 && tot.filter(function (c) { return c === tope; }).length > 1 ? ops.filter(function (o, k) { return tot[k] === tope; }).map(function (o) { return corto(o.titulo); }) : [];\n  var hd = aFecha(p && p.hora_encuentro), habil = hd ? hd.getDay() >= 1 && hd.getDay() <= 5 : false;\n  var apuntados = g ? g.miembros.filter(function (m) { return (est[m.pid] || {}).apuntado === true; }).length : 0;\n  return {\n    ops: ops, votaron: fv('dvp') !== '' ? fv('dvp') : '[n]', total: g ? g.miembros.length : '[n]', empatadas: empatadas, habil: habil,\n    horas: hd ? [-1, 0, 1].map(function (k) { return horaTxt(new DL(hd.getTime() + k * 36e5)); }) : horasFranja(g),\n    salida: w.hora_salida || (hd ? salidaDe(hd) : '[hora de salida]'), dir: dir, presupuesto: w.presupuesto_aprox || '',\n    aviso: S.link('aviso.html', {}), humano: S.LS.get('sintonia_mago_nombre') || '[tu nombre]',\n    n: ops.length || 3, plan: w.titulo || '[plan elegido]', lugar: (w.paradas || []).map(function (s) { return s.nombre + (s.zona ? ' (' + s.zona + ')' : ''); }).join(' → ') || '[lugar]',\n    lugarCorto: s0 ? s0.nombre : '[lugar]', mapa: s0 ? mapaDe(mezcla(i0, s0)) : '',\n    hora: hd ? S.fecha(hd) : '[día y hora]', horaSola: hd ? horaTxt(hd) : '[hora]', fecha: hd ? hd.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }) : '[fecha]',\n    retro: persona && p ? linkRetro(persona.pid, p.plan_id) : '', apuntados: apuntados || '[n]', apuntadosN: apuntados, dia: g ? cuandoTxt(g) : '', dias: dispoDe(g).dias,\n    fechas: g ? fechasDe(g).lista : [], plazo: p && p.hora_encuentro ? plazoTxt(plazoDe(p)) : '[plazo]', lugarZ: w.paradas ? dondeTxt(w.paradas) : '[lugar]', precio1: precioUno(w.presupuesto_aprox), planCorto: w.titulo ? corto(w.titulo) : '[plan elegido]', votando: !!(p && p.estado === 'votando'),   // 2.8.0 (ola A, prompts 3 y 4)\n    p: p, g: g, persona: persona, nom: persona ? persona.nombre : '', noLlegan: noLlegan\n  };\n}\nvar TPL = [\n  ['/ingreso', 'Bienvenida (primer mensaje del grupo)', 'grupo', 'dar la bienvenida al grupo del plan y explicar con transparencia que una persona del equipo revisa todo', function (d) { return '¡Hola, parche! Soy Sintonía, ' + MARCA_SU + ' para que el plan sí se dé 👋\\nYo les propongo opciones, ustedes votan y yo cuadro la logística. En este piloto una persona del equipo revisa todo.\\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\\nPrivacidad: ' + d.aviso; }],\n  ['/opciones', 'Opciones · introducción', 'grupo', 'anunciar que van las opciones del plan, una por una, y que al final votan en la encuesta', function (d) { return 'Les traigo ' + d.n + ' planes' + (d.dia ? ' para ' + d.dia : '') + '. Se los mando uno por uno y al final votan ' + (d.fechas.length > 1 ? 'el plan y el día' : 'en la encuesta') + ' 👇'; }],\n  ['/opcion_1', 'Opción 1', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 0); }],\n  ['/opcion_2', 'Opción 2', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 1); }],\n  ['/opcion_3', 'Opción 3', 'grupo', 'presentar una opción del plan con lo que van a hacer', function (d) { return opcionTxt(d, 2); }],\n  ['/encuesta', 'Encuesta para votar', 'grupo', 'pregunta y opciones de la encuesta de votación', function (d) { return d.ops.length ? { poll: poll('¿Cuál les suena más?', d.ops.map(function (o) { return corto(o.titulo); }).concat(['Cualquiera me sirve', 'Ninguna me sirve']), true) } : null; }],\n  ['/recordatorio', 'Recordatorio de votación (al grupo a las 2 h; a una persona solo si a las 24 h falta su voto)', 'ambos', 'recordar que falta votar, sin presión', function (d) { if (!d.votando || (!d.persona && d.votaron !== '[n]' && Number(d.votaron) >= Number(d.total))) return null; return d.persona ? d.nom + ', ¿cuál te suena más del plan? Puedes votar en la encuesta del grupo. Con tu voto cerramos los detalles.' : (d.votaron === '[n]' ? '' : 'Van ' + d.votaron + ' de ' + d.total + ' votos. ') + '¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳'; }],   // 2.8.1: sin votos anotados, sin conteo\n  ['/empate', 'Empate · encuesta solo con las empatadas', 'grupo', 'desempatar con una encuesta rápida', function (d) { return d.empatadas.length ? { txt: 'Quedó empate. Desempatemos rápido 👇', poll: poll('¿Cuál va?', d.empatadas, false) } : null; }],\n  ['/dia', 'Día · encuesta con las fechas posibles', 'grupo', 'preguntar qué día les queda mejor', function (d) { return d.fechas.length > 1 ? { poll: poll('¿Qué día les queda mejor?', d.fechas.map(fechaCortaTxt), true) } : d.dias.length > 1 ? { poll: poll('¿Qué día les queda mejor?', d.dias.map(cap), true) } : null; }],   // 2.8.0: fechas concretas\n  ['/horario', 'Hora del encuentro · encuesta (horas de encuentro, no de salida)', 'grupo', 'preguntar a qué hora les queda mejor', function (d) { return { poll: poll('¿A qué hora nos encontramos?', d.horas, true) }; }],\n  ['/confirmado', 'Plan cerrado · tres mensajes cortos', 'grupo', 'confirmar el plan elegido con lugar, hora y salida', function (d) { return d.p && d.p.estado === 'cerrado' ? { txts: ['¡Hay plan! ' + d.planCorto + ' 🙌\\nDónde: ' + d.lugarZ + (d.dir ? '\\n' + d.dir : ''), 'Cuándo: ' + d.hora + '\\nSalida sugerida: ' + d.salida + (d.precio1 ? '\\nAprox. ' + d.precio1 + ' por persona' : ''), (d.mapa ? 'Cómo llegar: ' + d.mapa + '\\n' : '') + 'En el evento del grupo marquen si van' + plazoFrase(d) + (/\\.$/.test(plazoFrase(d)) ? '' : '.')] } : null; }],\n  ['/evento', 'Evento del grupo (WhatsApp: Adjuntar → Evento)', 'grupo', 'datos del evento del grupo', function (d) { return d.p && d.p.estado === 'cerrado' ? { evento: { titulo: d.planCorto, descripcion: d.lugarZ + ' · salida sugerida ' + d.salida + (d.plazo ? ' · marquen si van hasta ' + d.plazo : ''), fecha: cap(d.fecha), hora: d.horaSola, ubicacion: [d.lugarCorto, d.dir].filter(Boolean).join(', '), mapa: d.mapa } } : null; }],\n  ['/asistencia', 'Asistencia · solo si no creaste el evento', 'grupo', 'pregunta y opciones de la encuesta de asistencia', function () { return { poll: poll('¿Van?', ['Me apunto', 'No puedo'], false) }; }],\n  ['/reprogramar', 'Si alguien no puede · otro día u otra hora', 'grupo', 'proponer con calma buscar otro día u otra hora, sin señalar a nadie', function () { return { txt: 'A parte del parche no le cuadra. Busquemos algo que nos sirva a todos.', poll: poll('¿Qué les sirve más?', ['Otro día', 'Otra hora', 'Así está bien'], false) }; }],\n  ['/hoy', 'Día del plan · en la mañana', 'grupo', 'recordar que hoy es el plan, con el conteo de confirmados', function (d) { return d.p && d.p.estado === 'cerrado' ? '¡Es hoy! ' + (d.apuntadosN ? 'Van ' + d.apuntadosN + ' confirmados. ' : '') + 'Nos vemos a las ' + d.horaSola + ' en ' + d.lugarCorto + '. Salida sugerida: ' + d.salida + ' 🙌' : null; }],\n  ['/salida', 'Hora de salida (2 h antes)', 'ambos', 'avisar la hora de salida sugerida según el tráfico, dos horas antes del encuentro', function (d) { return (d.persona ? d.nom + ', ' : '') + 'Para llegar a ' + d.lugarCorto + ' a las ' + d.horaSola + ', salgan a las ' + d.salida + ' (si llueve o hay trancón, mejor un poco antes) 🚗' + (d.habil ? '\\nSi van en carro, revisen el pico y placa.' : ''); }],\n  ['/checkpoint', 'Llegada · encuesta a la hora del encuentro', 'grupo', 'preguntar al grupo si ya llegaron', function () { return { poll: poll('¿Ya llegaron?', ['Ya llegué', 'Voy en camino', 'No voy a poder'], false) }; }],\n  ['/no_llega', 'Alguien no ha llegado', 'persona', 'preguntar con cuidado a una persona que todavía no llega cómo va y si está bien, sin culpa ni presión', function (d) { return d.nom + ', ¿cómo vas? El parche ya está en ' + d.lugarCorto + '. ¿Todo bien? Si se te complicó llegar, cuéntanos y lo ajustamos 🙌'; }],\n  ['/todos', 'Ya llegaron todos', 'grupo', 'celebrar breve que ya llegó todo el parche', function () { return 'Ya estamos todos. ¡Disfruten! 🙌'; }],\n  ['/en_casa', '¿Ya en casa? (si el plan fue de noche, al día siguiente a las 10:00)', 'ambos', 'preguntar si ya llegaron bien a la casa después del plan', function (d) { return d.persona ? d.nom + ', ¿ya en casa? Con un «ya en casa» basta.' : { poll: poll('¿Ya en casa?', ['Ya en casa', 'Todavía no'], false) }; }],\n  ['/retro', 'Encuesta de cierre · aviso al grupo (los enlaces van por privado)', 'ambos', 'invitar a responder la encuesta de cierre después del plan', function (d) { return d.persona ? (d.retro ? txtPulso(d.nom, d.retro) : null) : '¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.'; }],\n  ['/guardrail', 'Fuera de alcance (política de IA de WhatsApp)', 'ambos', 'decir con amabilidad que solo ayudamos a armar planes y volver al plan', function () { return 'Mi tarea es ayudarles a armar y coordinar planes en Cali, así que en eso no les puedo ayudar. ¿Volvemos al plan?'; }],\n  ['/humano', 'Escalar a una persona', 'ambos', 'presentarse como persona del equipo que toma la conversación', function (d) { return 'Hola' + (d.persona ? ' ' + d.nom : '') + ', soy ' + d.humano + ', del equipo de investigación de Sintonía. Tomo la conversación para ayudarles con lo que necesiten. Si es una emergencia, llamen al 123.'; }]\n];\nfunction precioUno(x) {\n  x = String(x || '').trim(); if (!x) return '';\n  var n = (x.match(/\\d[\\d.,]*/g) || []).map(function (t) { var v = Number(t.replace(/[.,](?=\\d{3}(\\D|$))/g, '').replace(',', '.')); return /mil|k\\b/i.test(x) && v < 1000 ? v * 1000 : v; }).filter(function (v) { return v >= 1000; });\n  if (!n.length) return x.replace(/\\s*por persona/i, '');\n  var v = n.length > 1 ? (Math.min.apply(null, n) + Math.max.apply(null, n)) / 2 : n[0];\n  return '$' + (Math.round(v / 1000) * 1000).toLocaleString('es-CO');\n}\nfunction fecha(v) {\n  if (!v) return ''; var d = new DL(v); if (isNaN(d)) return String(v);\n  return d.toLocaleString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });\n}\n\n  const S = { precioUno: precioUno, fecha: fecha, link: link, LS: { get: function (k) { return k === 'sintonia_mago_nombre' ? HUMANO : ''; } } };\n\n  /* ---- API para los nodos de n8n ---- */\n  /**\n   * Texto de un comando, igual que en la consola.\n   * @param {string} cmd  '/opciones', '/opcion_1', '/encuesta', '/confirmado', '/salida', '/retro', …\n   * @param {object} x    { plan, grupo, persona_pid?, conteos?, humano?, inventario? }\n   *   plan:  { plan_id, grupo_id, estado, opciones_json | opciones, elegida, hora_encuentro, t_cerrado?, estado_por_pid? }\n   *   grupo: { grupo_id, disponibilidad, miembros: [{ pid, nombre?, disponibilidad? }] }\n   *   conteos: { dv0, dv1, dv2, dvc, dvp } como el formulario de la decisión (votos por opción, «cualquiera», cuántos votaron)\n   * @returns {null | { txts: string[], poll?: {q, ops, multi}, evento?: object }}  null = no aplica todavía (igual que la consola)\n   */\n  function texto(cmd, x) {\n    x = x || {};\n    var p = x.plan ? Object.assign({}, x.plan) : null;\n    if (p && !p.opciones_json && Array.isArray(p.opciones)) p.opciones_json = JSON.stringify(p.opciones);\n    D = { planes: p ? [p] : [], grupos: x.grupo ? [x.grupo] : [], inventario: x.inventario || [] };\n    sel = { plan: p ? p.plan_id : '', grupo: x.grupo ? x.grupo.grupo_id : '' };\n    FV = x.conteos || {}; HUMANO = x.humano || '';\n    var i = -1; for (var k = 0; k < TPL.length; k++) if (TPL[k][0] === cmd) i = k;\n    if (i < 0) throw new Error('comando_desconocido: ' + cmd);\n    var d = tplData(x.persona_pid || 'grupo');\n    return tplNorm(TPL[i][4](d));\n  }\n  /** Las fechas del plan (máximo 4, las de más coincidencias) como 'AAAA-MM-DD', para `proponer_ia` y «¿Qué día?». */\n  function fechasPlan(g) { return fechasDe(g).lista.map(isoDia); }\n  /** Plazo para confirmar (G1 de 2.8.1). null = sin plazo («marquen si van ahora»). */\n  function plazo(p) { var t = plazoDe(p); return { iso: t ? t.toISOString() : null, texto: t ? plazoTxt(t) : '' }; }\n  /** `req_id` estable para el backend 2.9.3 (8–80 caracteres [A-Za-z0-9_-]): el mismo intento da el mismo id. */\n  function reqId() { var s = Array.prototype.slice.call(arguments).map(function (v) { return String(v === undefined ? '' : v).replace(/[^\\w-]+/g, '-'); }).join('_'); return ('e15_' + s).slice(0, 80); }\n  /** ¿Quedan [corchetes]? N3: un texto así no sale al grupo. */\n  function tieneCorchetes(r) { var t = r ? [].concat(r.txts || [], r.poll ? [r.poll.q].concat(r.poll.ops) : []).join('\\n') : ''; return /\\[[^\\]]+\\]/.test(t); }\n\n  return {\n    texto: texto, fechasPlan: fechasPlan, plazo: plazo, reqId: reqId, tieneCorchetes: tieneCorchetes,\n    precioUno: precioUno, dondeTxt: dondeTxt, corto: corto, linkRetro: linkRetro,\n    comandos: TPL.map(function (t) { return { cmd: t[0], titulo: t[1], a_quien: t[2] }; }),\n    configurar: function (o) { if (o && o.base) BASE = o.base; },\n    origen: { tag: 'piloto/v2.16.0', consola: '2.16.0' }\n  };\n})();\n\n// Sintonía · E1.5 · W1: de la respuesta de `proponer_ia` a la secuencia de mensajes del grupo (v0.2, 28/11/2026, noche).\n// v0.2 · d4 (dec. equipo 28/11, noche, opción B): `/opcion_n` sale sola, armada solo con campos del inventario: sin el «por qué»\n//   de Gemini y con el precio desde `costo_aprox` de las paradas (un solo valor por persona; si falta uno, no va precio).\n//   El título se queda: es la misma etiqueta de la encuesta para votar. `/opcion_n` nunca pasa por el Redactor.\n//   Diferencia de texto frente a E1: se declara en la comparación (como `/ingreso`). Con `opcion_n: 'consola'` sale como en E1.\n// Misma secuencia y mismos textos que la consola 2.16.0 (piloto/mago.html, paso «Enviar las opciones y la encuesta»):\n//   /opciones → /opcion_1 → /opcion_2 → /opcion_3 → /dia (solo con 2 o más fechas) → /encuesta (nativa de WhatsApp).\n// El evento `msg_opciones` va con la encuesta del plan, como `MARCA['/encuesta']` en la consola.\n// Se pega en el nodo Code «Armar mensajes» de W1 DESPUÉS de snippets/sintonia-e1.js (usa SINTONIA) y se prueba con\n// `node n8n/motor/prueba-opciones.js`. Sin claves, nombres ni números: los datos entran por los argumentos.\nconst OPCIONES = (() => {\n  // Extrae del texto de la plantilla las líneas con datos (el bloque que el Redactor no ve). Igual que motor/ensayo-voz.js.\n  const DATO = /\\d|https?:\\/\\/|\\b(Dónde|Cuándo|Salida|Aprox|Mapa|Cómo llegar|Privacidad)\\b/;\n  const EMOJI_FIN = /\\s*\\p{Extended_Pictographic}[\\p{Extended_Pictographic}\\u200d\\ufe0f\\u{1F3FB}-\\u{1F3FF}]*\\s*$/u;\n  function bloque(t, valores) {\n    valores = valores || [];\n    return String(t || '').split('\\n').flatMap((l) => l.split(/(?<=[.!?])\\s+(?=[¡¿\\p{Lu}])/u))\n      .map((x) => x.replace(EMOJI_FIN, '').trim()).filter((x) => x && (DATO.test(x) || valores.some((v) => v && x.includes(v))));\n  }\n\n  // La respuesta del backend puede llegar como objeto o como texto (HTTP Request de n8n con `neverError`).\n  function normalizar(r) {\n    let d = r || {};\n    if (typeof d.data === 'string') { try { d = JSON.parse(d.data); } catch (e) { return { ok: false, error: 'respuesta_no_json', opciones: [] }; } }\n    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return { ok: false, error: 'respuesta_no_json', opciones: [] }; } }\n    const ops = Array.isArray(d.opciones) ? d.opciones : [];\n    return { ok: d.ok === true, error: d.ok === true ? '' : String(d.error || 'error_desconocido'), opciones: ops.slice(0, 3) };\n  }\n\n  // 'AAAA-MM-DD' o 'AAAA/MM/DD', separadas por coma o espacio → 'AAAA/MM/DD, …' (forma de la disponibilidad en la consola)\n  function fechasTxt(f) {\n    const l = (Array.isArray(f) ? f : String(f || '').split(/[,\\s]+/)).map((s) => String(s).trim()).filter((s) => /^\\d{4}[-/]\\d{2}[-/]\\d{2}$/.test(s));\n    return l.map((s) => s.replace(/-/g, '/')).join(', ');\n  }\n\n  /**\n   * @param {object} x  { plan_id, grupo_id?, respuesta (de proponer_ia), fechas? ('AAAA-MM-DD, …'), redactar? (bool) }\n   * @returns {{ ok, motivo, n_opciones, fechas, mensajes: [{ paso, texto, encuesta, evento_msg, redactar }] }}\n   *   `encuesta` va como texto JSON { q, ops, multi } (entrada de SW · Enviar). `redactar` = entrada de SW · Redactar o null.\n   */\n  // d4 = B: precio con un solo valor desde el inventario (suma de las paradas; si una no tiene costo, no hay precio)\n  function precioInventario(paradas) {\n    const ps = Array.isArray(paradas) ? paradas : [];\n    if (!ps.length) return '';\n    let total = 0;\n    for (const q of ps) {\n      const v = SINTONIA.precioUno ? SINTONIA.precioUno(q && q.costo_aprox) : '';\n      const n = Number(String(v || '').replace(/[^\\d]/g, ''));\n      if (!/^\\$/.test(String(v || '')) || !isFinite(n) || n < 1000) return '';\n      total += n;\n    }\n    return '$' + total.toLocaleString('es-CO');\n  }\n  const soloInventario = (ops) => ops.map((o) => Object.assign({}, o, { por_que: '', presupuesto_aprox: precioInventario(o.paradas) }));\n\n  function armar(x) {\n    x = x || {};\n    const r = normalizar(x.respuesta);\n    const inventario = String(x.opcion_n || 'inventario') !== 'consola';\n    const opsTexto = inventario ? soloInventario(r.opciones) : r.opciones;\n    const base = { ok: false, motivo: '', n_opciones: r.opciones.length, fechas: '', mensajes: [] };\n    if (!r.ok) return Object.assign(base, { motivo: 'proponer_ia_fallo:' + r.error });\n    if (!r.opciones.length) return Object.assign(base, { motivo: 'sin_opciones' });\n    const f = fechasTxt(x.fechas);\n    const grupo = { grupo_id: x.grupo_id || 'G', disponibilidad: f ? 'fechas: ' + f : '', miembros: [] };\n    const plan = { plan_id: x.plan_id, grupo_id: grupo.grupo_id, estado: 'votando', opciones: r.opciones };\n    const ctx = { plan, grupo };\n    const ctxOpcion = { plan: Object.assign({}, plan, { opciones: opsTexto }), grupo };\n    const variasF = (x.incluir_dia !== false) && SINTONIA.fechasPlan(grupo).length > 1;\n    const pasos = ['/opciones', '/opcion_1', '/opcion_2', '/opcion_3'].concat(variasF ? ['/dia'] : []).concat(['/encuesta']);\n    const titulos = Object.fromEntries(SINTONIA.comandos.map((c) => [c.cmd, c.titulo]));\n    const valores = r.opciones.flatMap((o) => [o.titulo].concat((o.paradas || []).map((p) => p.nombre)));\n    const mensajes = [];\n    for (const cmd of pasos) {\n      const esOpcion = /^\\/opcion_\\d$/.test(cmd);\n      const t = SINTONIA.texto(cmd, esOpcion ? ctxOpcion : ctx);\n      if (!t) continue;   // /opcion_3 con 2 opciones: la consola tampoco lo manda\n      if (SINTONIA.tieneCorchetes(t)) return Object.assign(base, { motivo: 'corchetes:' + cmd, mensajes: [] });   // n8n.N3\n      const texto = (t.txts || []).join('\\n');\n      const encuesta = t.poll ? JSON.stringify(t.poll) : '';\n      if (!texto && !encuesta) continue;\n      // Solo los textos pasan por el Redactor; las encuestas salen del snippet tal cual (agentes/contrato.md §1)\n      const red = x.redactar && texto && !(inventario && esOpcion) ? { tipo: cmd, a_quien: 'grupo', carril: 'datos', momento: titulos[cmd] || cmd,\n        describe: 'los datos del mensaje, sin los valores', bloque_json: JSON.stringify(bloque(texto, valores)), plantilla: texto,\n        plan_id: x.plan_id, flujo: 'W1', req_id: SINTONIA.reqId(x.plan_id, 'redactar', cmd.slice(1)) } : null;\n      mensajes.push({ paso: cmd, texto, encuesta, evento_msg: cmd === '/encuesta' ? 'msg_opciones' : '', redactar: red });\n    }\n    if (!mensajes.some((m) => m.paso === '/encuesta')) return Object.assign(base, { motivo: 'sin_encuesta', mensajes: [] });\n    return Object.assign(base, { ok: true, fechas: f, opcion_n: inventario ? 'inventario' : 'consola', mensajes });\n  }\n\n  return { armar, normalizar, bloque, fechasTxt, precioInventario, version: '0.2' };\n})();\n\n// opciones.js v0.2 sobre los snippets de la consola 2.16.0. Un solo ítem con la secuencia completa.\n// d4 = B (28/11, noche): con opcion_n = inventario, /opcion_n sale sin el «por qué» y con el precio del inventario, sin Redactor.\nconst e = $('Normalizar entrada').first().json;\nconst cruce = e.conteos ? $('SW · Cruce de agendas').first().json : null;\nconst fechas = cruce ? cruce.fechas : e.fechas;\nconst incluir_dia = cruce ? cruce.dia_w1 !== false : true;\nconst r = OPCIONES.armar({ plan_id: e.plan_id, respuesta: $input.first().json, fechas, incluir_dia,\n  redactar: String($('Config').first().json.redactar) === 'true', opcion_n: String($('Config').first().json.opcion_n || 'inventario') });\nreturn [{ json: Object.assign(r, { req_publicar: SINTONIA.reqId(e.plan_id, 'publicar_plan', 1) }) }];"
-   }
-  },
-  {
-   "id": "84ccc732-7429-56b8-805c-1db304fd418d",
-   "name": "¿Hay mensajes?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
-   "position": [
-    1540,
-    280
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose",
-      "version": 2
-     },
-     "conditions": [
-      {
-       "id": "01ae297d-9da2-53ed-9303-09bf0fa1fb48",
-       "leftValue": "={{ $json.ok === true && $json.mensajes.length > 0 }}",
-       "rightValue": true,
-       "operator": {
-        "type": "boolean",
-        "operation": "true",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "5c0d05e6-029b-5a1b-8b66-c8ed99c21017",
-   "name": "Avisar revisor: sin opciones",
-   "type": "n8n-nodes-base.executeWorkflow",
-   "typeVersion": 1.2,
-   "position": [
-    1760,
-    460
-   ],
-   "parameters": {
-    "source": "database",
-    "workflowId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "vH5Q2DxwhLl7rP4p",
-     "cachedResultName": "SW · Avisar revisor"
-    },
-    "mode": "once",
-    "workflowInputs": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
-      "motivo": "={{ 'W1 no envió nada al grupo (' + $json.motivo + '). Usa «Pasar al mago» en la consola' }}",
-      "codigo": "={{ $json.motivo }}"
-     },
-     "matchingColumns": [],
-     "schema": [
-      {
-       "id": "plan_id",
-       "displayName": "plan_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "motivo",
-       "displayName": "motivo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "codigo",
-       "displayName": "codigo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      }
-     ]
-    },
-    "options": {
-     "waitForSubWorkflow": true
-    }
-   }
-  },
-  {
-   "id": "3ba4ba26-68e8-5ab6-a2d6-08222500b794",
-   "name": "publicar_plan",
-   "type": "n8n-nodes-base.httpRequest",
-   "typeVersion": 4.2,
-   "position": [
-    1760,
-    260
-   ],
-   "parameters": {
-    "method": "POST",
-    "url": "={{ $('Config').first().json.backend_url }}",
-    "authentication": "genericCredentialType",
-    "genericAuthType": "httpCustomAuth",
-    "sendBody": true,
-    "contentType": "json",
-    "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({ action: 'publicar_plan', plan_id: $('Normalizar entrada').first().json.plan_id, req_id: $json.req_publicar }) }}",
-    "options": {
-     "redirect": {
-      "redirect": {
-       "followRedirects": true
-      }
-     },
-     "response": {
-      "response": {
-       "neverError": true
-      }
-     }
-    }
-   },
-   "credentials": {
-    "httpCustomAuth": {
-     "id": "Ejk44b6kRLGGSchK",
-     "name": "Sintonia MOTOR_KEY (body)"
-    }
-   },
-   "onError": "continueRegularOutput",
-   "retryOnFail": true,
-   "maxTries": 2,
-   "waitBetweenTries": 3000
-  },
-  {
-   "id": "d03fea65-8e49-5f09-b4cb-f6ac4fe0b39b",
-   "name": "¿Plan publicado?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
-   "position": [
-    1980,
-    260
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose",
-      "version": 2
-     },
-     "conditions": [
-      {
-       "id": "7e08c962-d2cb-5e2c-a894-848867ef3a6b",
-       "leftValue": "={{ (typeof $json.data === 'string' ? JSON.parse($json.data) : $json).ok === true }}",
-       "rightValue": true,
-       "operator": {
-        "type": "boolean",
-        "operation": "true",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "dc590b78-59a9-51c2-9c29-19ab28451b18",
-   "name": "Avisar revisor: publicar falló",
-   "type": "n8n-nodes-base.executeWorkflow",
-   "typeVersion": 1.2,
-   "position": [
-    2200,
-    440
-   ],
-   "parameters": {
-    "source": "database",
-    "workflowId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "vH5Q2DxwhLl7rP4p",
-     "cachedResultName": "SW · Avisar revisor"
-    },
-    "mode": "once",
-    "workflowInputs": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
-      "motivo": "={{ 'publicar_plan falló: no se envió nada al grupo. Usa «Pasar al mago» en la consola' }}",
-      "codigo": "={{ String($json.error || 'publicar_fallido') }}"
-     },
-     "matchingColumns": [],
-     "schema": [
-      {
-       "id": "plan_id",
-       "displayName": "plan_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "motivo",
-       "displayName": "motivo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "codigo",
-       "displayName": "codigo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      }
-     ]
-    },
-    "options": {
-     "waitForSubWorkflow": true
-    }
-   }
-  },
-  {
-   "id": "c46d309a-89d4-575b-83c8-72b236baced9",
-   "name": "Guardar plan",
-   "type": "n8n-nodes-base.dataTable",
-   "typeVersion": 1.1,
-   "position": [
-    2200,
-    240
-   ],
-   "parameters": {
-    "resource": "row",
-    "operation": "upsert",
-    "dataTableId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "Y4jUSn8qX988jY2A",
-     "cachedResultName": "e15_planes"
-    },
-    "matchType": "allConditions",
-    "filters": {
-     "conditions": [
-      {
-       "keyName": "plan_id",
-       "condition": "eq",
-       "keyValue": "={{ $('Normalizar entrada').first().json.plan_id }}"
-      }
-     ]
-    },
-    "columns": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
-      "pid_organizador": "={{ $('Normalizar entrada').first().json.pid_organizador }}",
-      "grupo_wa": "={{ $('Normalizar entrada').first().json.grupo_wa }}",
-      "estado": "votando",
-      "t_publicado": "={{ $now.toISO() }}"
-     },
-     "matchingColumns": [],
-     "schema": [
-      {
-       "id": "plan_id",
-       "displayName": "plan_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "type": "string",
-       "canBeUsedToMatch": true
-      },
-      {
-       "id": "pid_organizador",
-       "displayName": "pid_organizador",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "type": "string",
-       "canBeUsedToMatch": true
-      },
-      {
-       "id": "grupo_wa",
-       "displayName": "grupo_wa",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "type": "string",
-       "canBeUsedToMatch": true
-      },
-      {
-       "id": "estado",
-       "displayName": "estado",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "type": "string",
-       "canBeUsedToMatch": true
-      },
-      {
-       "id": "t_publicado",
-       "displayName": "t_publicado",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "type": "dateTime",
-       "canBeUsedToMatch": true
-      }
-     ]
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "c35287f8-de71-5550-8348-2c650f9a90ca",
-   "name": "Un mensaje por ítem",
-   "type": "n8n-nodes-base.code",
-   "typeVersion": 2,
-   "position": [
-    2420,
-    240
-   ],
-   "parameters": {
-    "jsCode": "return $('Armar mensajes').first().json.mensajes.map((m, k) => ({ json: Object.assign({ orden: k + 1 }, m) }));"
-   }
-  },
-  {
-   "id": "5cc97ed7-77c5-555d-a6f5-1600b0f7278d",
-   "name": "Uno por uno",
-   "type": "n8n-nodes-base.splitInBatches",
-   "typeVersion": 3,
-   "position": [
-    2640,
-    240
-   ],
-   "parameters": {
-    "batchSize": 1,
-    "options": {}
-   }
-  },
-  {
-   "id": "045bddce-20a0-5460-89f7-743b40049155",
-   "name": "¿Redactar?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
-   "position": [
-    2860,
-    260
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose",
-      "version": 2
-     },
-     "conditions": [
-      {
-       "id": "7f8e3938-7ba5-5106-bdeb-bb72c5ae8719",
-       "leftValue": "={{ !!$json.redactar && String($('Config').first().json.redactar) === 'true' }}",
-       "rightValue": true,
-       "operator": {
-        "type": "boolean",
-        "operation": "true",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "f46f3432-a6a2-5f23-bb68-8b3bfadcd9fb",
-   "name": "SW · Redactar",
-   "type": "n8n-nodes-base.executeWorkflow",
-   "typeVersion": 1.2,
-   "position": [
-    3080,
-    160
-   ],
-   "parameters": {
-    "source": "database",
-    "workflowId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "x0K2uJGrLhbwKSlm",
-     "cachedResultName": "SW · Redactar"
-    },
-    "mode": "once",
-    "workflowInputs": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "tipo": "={{ $json.redactar.tipo }}",
-      "a_quien": "={{ $json.redactar.a_quien }}",
-      "carril": "={{ $json.redactar.carril }}",
-      "momento": "={{ $json.redactar.momento }}",
-      "describe": "={{ $json.redactar.describe }}",
-      "bloque_json": "={{ $json.redactar.bloque_json }}",
-      "plantilla": "={{ $json.redactar.plantilla }}",
-      "plan_id": "={{ $json.redactar.plan_id }}",
-      "flujo": "={{ $json.redactar.flujo }}",
-      "req_id": "={{ $json.redactar.req_id }}"
-     },
-     "matchingColumns": [],
-     "schema": [
-      {
-       "id": "tipo",
-       "displayName": "tipo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "a_quien",
-       "displayName": "a_quien",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "carril",
-       "displayName": "carril",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "momento",
-       "displayName": "momento",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "describe",
-       "displayName": "describe",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "bloque_json",
-       "displayName": "bloque_json",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "plantilla",
-       "displayName": "plantilla",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "plan_id",
-       "displayName": "plan_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "flujo",
-       "displayName": "flujo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "req_id",
-       "displayName": "req_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      }
-     ]
-    },
-    "options": {
-     "waitForSubWorkflow": true
-    }
-   }
-  },
-  {
-   "id": "edf3567b-222c-5858-b41f-a08d39d467db",
-   "name": "Mensaje a enviar",
-   "type": "n8n-nodes-base.code",
-   "typeVersion": 2,
-   "position": [
-    3300,
-    260
-   ],
-   "parameters": {
-    "jsCode": "// Con Redactor: su texto (si escaló, va vacío y SW · Enviar avisa a una persona). Sin Redactor: la plantilla de E1.\nconst x = $input.first().json || {};\nconst redactado = Object.prototype.hasOwnProperty.call(x, 'origen') && !Object.prototype.hasOwnProperty.call(x, 'paso');\nconst m = redactado ? $('¿Redactar?').first(0).json : x;   // rama «sí» del IF = el mensaje de esta vuelta\nreturn [{ json: Object.assign({}, m, { texto: redactado ? String(x.texto || '') : m.texto, origen: redactado ? x.origen : 'plantilla' }) }];"
-   }
-  },
-  {
-   "id": "ff7d24b0-466e-5421-a01d-b8db2fb385d0",
-   "name": "Enviar al grupo",
-   "type": "n8n-nodes-base.executeWorkflow",
-   "typeVersion": 1.2,
-   "position": [
-    3520,
-    260
-   ],
-   "parameters": {
-    "source": "database",
-    "workflowId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "tI8cHPMw88jpu5XY",
-     "cachedResultName": "SW · Enviar mensaje"
-    },
-    "mode": "once",
-    "workflowInputs": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "paso": "={{ $json.paso }}",
-      "texto": "={{ $json.texto }}",
-      "encuesta": "={{ $json.encuesta }}",
-      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
-      "evento_msg": "={{ $json.evento_msg }}",
-      "grupo_wa": "={{ $('Normalizar entrada').first().json.grupo_wa }}",
-      "evo_url": "={{ $('Normalizar entrada').first().json.evo_url }}",
-      "evo_instancia": "={{ $('Normalizar entrada').first().json.evo_instancia }}"
-     },
-     "matchingColumns": [],
-     "schema": [
-      {
-       "id": "paso",
-       "displayName": "paso",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "texto",
-       "displayName": "texto",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "encuesta",
-       "displayName": "encuesta",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "plan_id",
-       "displayName": "plan_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "evento_msg",
-       "displayName": "evento_msg",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "grupo_wa",
-       "displayName": "grupo_wa",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "evo_url",
-       "displayName": "evo_url",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "evo_instancia",
-       "displayName": "evo_instancia",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      }
-     ]
-    },
-    "options": {
-     "waitForSubWorkflow": true
-    }
-   }
-  },
-  {
-   "id": "5bb1b709-cdd2-5d61-83e3-fabdacfc68d8",
-   "name": "¿Enviado?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
-   "position": [
-    3740,
-    260
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose",
-      "version": 2
-     },
-     "conditions": [
-      {
-       "id": "59eab8ea-c565-5bd0-ae68-de9411f9e23a",
-       "leftValue": "={{ $json.ok === true }}",
-       "rightValue": true,
-       "operator": {
-        "type": "boolean",
-        "operation": "true",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "78d2f25c-3206-55da-aa0f-2bd4f40a7cf5",
-   "name": "Pausa corta",
-   "type": "n8n-nodes-base.wait",
-   "typeVersion": 1.1,
-   "position": [
-    3960,
-    240
-   ],
-   "parameters": {
-    "amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}",
-    "unit": "seconds"
-   },
-   "webhookId": "72aeb974-8915-5a48-92e2-34f5c3ef179f"
-  },
-  {
-   "id": "0e9fa2d8-a26e-5a8d-81e8-6c7b7980b905",
-   "name": "Avisar revisor: secuencia cortada",
-   "type": "n8n-nodes-base.executeWorkflow",
-   "typeVersion": 1.2,
-   "position": [
-    3960,
-    440
-   ],
-   "parameters": {
-    "source": "database",
-    "workflowId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "vH5Q2DxwhLl7rP4p",
-     "cachedResultName": "SW · Avisar revisor"
-    },
-    "mode": "once",
-    "workflowInputs": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}",
-      "motivo": "={{ 'W1 paró en ' + $('Mensaje a enviar').first().json.paso + ' (' + ($('Mensaje a enviar').first().json.orden) + ' de ' + $('Armar mensajes').first().json.mensajes.length + '): lo que sigue no salió. Termina desde la consola' }}",
-      "codigo": "={{ String($json.error || 'envio_fallido') }}"
-     },
-     "matchingColumns": [],
-     "schema": [
-      {
-       "id": "plan_id",
-       "displayName": "plan_id",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "motivo",
-       "displayName": "motivo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      },
-      {
-       "id": "codigo",
-       "displayName": "codigo",
-       "required": false,
-       "defaultMatch": false,
-       "display": true,
-       "canBeUsedToMatch": true,
-       "type": "string"
-      }
-     ]
-    },
-    "options": {
-     "waitForSubWorkflow": true
-    }
-   }
-  },
-  {
-   "id": "d40e081d-4201-5fe3-8ab2-457fd6df246f",
-   "name": "Nota",
-   "type": "n8n-nodes-base.stickyNote",
-   "typeVersion": 1,
-   "position": [
-    0,
-    -100
-   ],
-   "parameters": {
-    "width": 900,
-    "height": 240,
-    "content": "## W1 v2 · opciones (generado por `n8n/motor/construir-w1.py`; no editar a mano)\nSecuencia de la consola 2.16.0: /opciones → /opcion_1..3 → /dia (2+ fechas) → /encuesta nativa (con `msg_opciones`).\n`publicar_plan` antes de enviar (n8n.B5). Si un mensaje falla, la secuencia para y avisa (no salen opciones sueltas).\nConfig `redactar`: false = Ruta A (plantillas de E1); true = Ruta B (SW · Redactar). Votos: los lee E15-00; el backend solo recibe la decisión en W3, como en E1.\nConfig `opcion_n`: `inventario` (d4 = B, 28/11) = /opcion_n sale sola sin el «por qué» y con el precio del inventario, nunca por el Redactor; `consola` = como E1."
-   }
-  }
- ],
- "connections": {
-  "Plan creado": {
-   "main": [
-    [
-     {
-      "node": "Normalizar entrada",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Desde el motor (automático)": {
-   "main": [
-    [
-     {
-      "node": "Normalizar entrada",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Normalizar entrada": {
-   "main": [
-    [
-     {
-      "node": "Config",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Config": {
-   "main": [
-    [
-     {
-      "node": "Buscar plan",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Buscar plan": {
-   "main": [
-    [
-     {
-      "node": "¿Plan sin publicar?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "SW · Cruce de agendas": {
-   "main": [
-    [
-     {
-      "node": "¿Seguir a opciones?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "proponer_ia": {
-   "main": [
-    [
-     {
-      "node": "Armar mensajes",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Armar mensajes": {
-   "main": [
-    [
-     {
-      "node": "¿Hay mensajes?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "publicar_plan": {
-   "main": [
-    [
-     {
-      "node": "¿Plan publicado?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Guardar plan": {
-   "main": [
-    [
-     {
-      "node": "Un mensaje por ítem",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Un mensaje por ítem": {
-   "main": [
-    [
-     {
-      "node": "Uno por uno",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "SW · Redactar": {
-   "main": [
-    [
-     {
-      "node": "Mensaje a enviar",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Mensaje a enviar": {
-   "main": [
-    [
-     {
-      "node": "Enviar al grupo",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Enviar al grupo": {
-   "main": [
-    [
-     {
-      "node": "¿Enviado?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Pausa corta": {
-   "main": [
-    [
-     {
-      "node": "Uno por uno",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "¿Plan sin publicar?": {
-   "main": [
-    [
-     {
-      "node": "¿Cruzar agendas?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "¿Cruzar agendas?": {
-   "main": [
-    [
-     {
-      "node": "SW · Cruce de agendas",
-      "type": "main",
-      "index": 0
-     }
-    ],
-    [
-     {
-      "node": "proponer_ia",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "¿Seguir a opciones?": {
-   "main": [
-    [
-     {
-      "node": "proponer_ia",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "¿Hay mensajes?": {
-   "main": [
-    [
-     {
-      "node": "publicar_plan",
-      "type": "main",
-      "index": 0
-     }
-    ],
-    [
-     {
-      "node": "Avisar revisor: sin opciones",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "¿Plan publicado?": {
-   "main": [
-    [
-     {
-      "node": "Guardar plan",
-      "type": "main",
-      "index": 0
-     }
-    ],
-    [
-     {
-      "node": "Avisar revisor: publicar falló",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Uno por uno": {
-   "main": [
-    [],
-    [
-     {
-      "node": "¿Redactar?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "¿Redactar?": {
-   "main": [
-    [
-     {
-      "node": "SW · Redactar",
-      "type": "main",
-      "index": 0
-     }
-    ],
-    [
-     {
-      "node": "Mensaje a enviar",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "¿Enviado?": {
-   "main": [
-    [
-     {
-      "node": "Pausa corta",
-      "type": "main",
-      "index": 0
-     }
-    ],
-    [
-     {
-      "node": "Avisar revisor: secuencia cortada",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  }
- },
- "settings": {
-  "errorWorkflow": "ZtjMHX8opJzakkm0",
-  "executionOrder": "v1",
-  "timezone": "America/Bogota",
-  "saveDataSuccessExecution": "none",
-  "saveDataErrorExecution": "none",
-  "saveManualExecutions": false
- },
- "id": "I79tvrKvhyZr8rbo"
+  "id": "I79tvrKvhyZr8rbo"
 }

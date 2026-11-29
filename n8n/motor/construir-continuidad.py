@@ -26,14 +26,16 @@ T_PLANES = "Y4jUSn8qX988jY2A"
 SW_ENVIAR, SW_AVISAR = "tI8cHPMw88jpu5XY", "vH5Q2DxwhLl7rP4p"
 SW_REDACTAR = os.environ.get("SW_REDACTAR_ID", "x0K2uJGrLhbwKSlm")
 ERRORES = "ZtjMHX8opJzakkm0"   # SW · Errores del motor
-D = "$('Uno por plan').first().json"
+D = "$('Decidir').item.json"
 
 def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
     def nid(n): return str(uuid.uuid5(uuid.NAMESPACE_URL, f'sintonia/{F}/{n}'))
     def nodo(n, tipo, ver, pos, params, **extra):
         d = {"id": nid(n), "name": n, "type": tipo, "typeVersion": ver, "position": pos, "parameters": params}; d.update(extra); return d
-    def code(n, pos, cuerpo, lib=False):
-        return nodo(n, "n8n-nodes-base.code", 2, pos, {"jsCode": (LIB + '\n' if lib else '') + cuerpo})
+    def code(n, pos, cuerpo, lib=False, each=False):
+        prm = {"jsCode": (LIB + '\n' if lib else '') + cuerpo}
+        if each: prm["mode"] = "runOnceForEachItem"
+        return nodo(n, "n8n-nodes-base.code", 2, pos, prm)
     def si(n, pos, expr):
         return nodo(n, "n8n-nodes-base.if", 2.2, pos, {"conditions": {
             "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2},
@@ -46,7 +48,7 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
                            "combinator": "and"}, "renameOutput": True, "outputKey": v} for v in valores]}, "options": {}})
     def sub(n, pos, w, cache, entradas):
         return nodo(n, "n8n-nodes-base.executeWorkflow", 1.2, pos, {
-            "source": "database", "workflowId": {"__rl": True, "mode": "id", "value": w, "cachedResultName": cache}, "mode": "once",
+            "source": "database", "workflowId": {"__rl": True, "mode": "id", "value": w, "cachedResultName": cache}, "mode": "each",
             "workflowInputs": {"mappingMode": "defineBelow", "value": entradas, "matchingColumns": [],
                 "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in entradas]},
             "options": {"waitForSubWorkflow": True}}, alwaysOutputData=True)   # sin ítem de vuelta, el ciclo «Uno por plan» se detendría
@@ -83,12 +85,11 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
              "const ahora_iso = new Date().toISOString();\n"
              "return $input.all().map((i, k) => ({ json: CONTINUIDAD." + funcion + "({ fila: (planes[k] || {}).json || {}, respuesta: i.json,\n"
              "  encuestas, entradas, ahora_iso, cfg }) })).filter((x) => x.json.accion !== 'nada');", lib=True),
-        nodo("Uno por plan", "n8n-nodes-base.splitInBatches", 3, [1540, 200], {"batchSize": 1, "options": {}}),
         switch("Según acción", [1760, 220], "={{ $json.accion }}", ["enviar", "marcar", "avisar", "error"]),
         code("Marcas a guardar", [1980, 100],
              "// La marca va ANTES del envío: si no se puede guardar, no sale nada (nunca un mensaje repetido al grupo).\n"
              "const d = " + D + ";\n"
-             "return [{ json: Object.assign({ plan_id: d.plan_id }, d.marcas || {}) }];"),
+             "return { json: Object.assign({ plan_id: d.plan_id }, d.marcas || {}) };", each=True),
         nodo("Guardar marcas", "n8n-nodes-base.dataTable", 1.1, [2200, 100], {"resource": "row", "operation": "update",
             "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
             "matchType": "allConditions", "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + D + ".plan_id }}"}]},
@@ -100,12 +101,12 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
             ["tipo", "a_quien", "carril", "momento", "describe", "bloque_json", "plantilla", "plan_id", "flujo", "req_id"]}),
         code("Mensaje a enviar", [3080, -20],
              "const d = " + D + ";\n"
-             "const x = $input.first().json || {};\n"
+             "const x = $input.item.json || {};\n"
              "const redactado = Object.prototype.hasOwnProperty.call(x, 'origen') && !Object.prototype.hasOwnProperty.call(x, 'paso');\n"
-             "if (redactado && (x.escalar || !String(x.texto || '').trim())) return [{ json: { sale: false, codigo: 'redactar_' + (x.motivo_escalar || 'sin_texto'),\n"
-             "  motivo: d.paso + ': el Redactor pidió una persona. No se envió nada al grupo. Usa «Pasar al mago» en la consola' } }];\n"
-             "return [{ json: { sale: true, paso: d.paso, texto: redactado ? String(x.texto) : d.texto, encuesta: d.encuesta, evento_msg: d.evento_msg,\n"
-             "  plan_id: d.plan_id, grupo_wa: d.grupo_wa, origen: redactado ? x.origen : 'plantilla' } }];"),
+             "if (redactado && (x.escalar || !String(x.texto || '').trim())) return { json: { sale: false, codigo: 'redactar_' + (x.motivo_escalar || 'sin_texto'),\n"
+             "  motivo: d.paso + ': el Redactor pidió una persona. No se envió nada al grupo. Usa «Pasar al mago» en la consola' } };\n"
+             "return { json: { sale: true, paso: d.paso, texto: redactado ? String(x.texto) : d.texto, encuesta: d.encuesta, evento_msg: d.evento_msg,\n"
+             "  plan_id: d.plan_id, grupo_wa: d.grupo_wa, origen: redactado ? x.origen : 'plantilla' } };", each=True),
         si("¿Sale?", [3300, -20], "={{ $json.sale === true }}"),
         sub("Enviar al grupo", [3520, -40], SW_ENVIAR, "SW · Enviar mensaje", {
             "paso": "={{ $json.paso }}", "texto": "={{ $json.texto }}", "encuesta": "={{ $json.encuesta }}",
@@ -129,20 +130,16 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
         m[salida].append({"node": b, "type": "main", "index": 0})
     for a, b in [("Desde SW · Reloj", "Config"), ("Config", "Leer encuestas"), ("Leer encuestas", "Leer entrada"),
                  ("Leer entrada", "Planes por revisar"), ("Planes por revisar", "Ver plan"), ("Ver plan", "Decidir"),
-                 ("Decidir", "Uno por plan"), ("Marcas a guardar", "Guardar marcas"), ("SW · Redactar", "Mensaje a enviar"),
+                 ("Decidir", "Según acción"), ("Marcas a guardar", "Guardar marcas"), ("SW · Redactar", "Mensaje a enviar"),
                  ("Mensaje a enviar", "¿Sale?"), ("Enviar al grupo", "¿Enviado?")]:
         con(a, b)
-    con("Uno por plan", "Según acción", 1)   # 0 = terminó; 1 = el plan de esta vuelta
     for k, v in enumerate(["Marcas a guardar", "Marcas a guardar", "Marcas a guardar", "Avisar revisor: error"]):
         con("Según acción", v, k)
     con("Guardar marcas", "¿Qué sigue?", 0); con("Guardar marcas", "Avisar revisor: marca falló", 1)
     con("¿Qué sigue?", "¿Redactar?", 0); con("¿Qué sigue?", "Avisar revisor", 1)
-    con("¿Qué sigue?", "Uno por plan", 2)   # salida extra (marcar): siguiente plan
     con("¿Redactar?", "SW · Redactar", 0); con("¿Redactar?", "Mensaje a enviar", 1)
     con("¿Sale?", "Enviar al grupo", 0); con("¿Sale?", "Avisar revisor: Redactor", 1)
-    con("¿Enviado?", "Uno por plan", 0); con("¿Enviado?", "Avisar revisor: no salió", 1)
-    for n in ["Avisar revisor: no salió", "Avisar revisor: Redactor", "Avisar revisor", "Avisar revisor: marca falló", "Avisar revisor: error"]:
-        con(n, "Uno por plan")
+    con("¿Enviado?", "Avisar revisor: no salió", 1)
     # «¿Qué sigue?» sin regla que calce (marcar) sale por la salida extra
     for n in nodos:
         if n["name"] == "¿Qué sigue?": n["parameters"]["options"] = {"fallbackOutput": "extra"}

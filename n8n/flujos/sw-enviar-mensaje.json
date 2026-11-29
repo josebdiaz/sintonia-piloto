@@ -246,13 +246,7 @@
         }
       },
       "executeOnce": true,
-      "onError": "continueErrorOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "M9rTWcIvJaTWnrt2",
-          "name": "Evolution API · Hostinger"
-        }
-      }
+      "onError": "continueErrorOutput"
     },
     {
       "id": "2a4d3b87-67cd-4db2-b246-d26e3df50ba8",
@@ -518,13 +512,7 @@
         }
       },
       "executeOnce": true,
-      "onError": "continueErrorOutput",
-      "credentials": {
-        "httpCustomAuth": {
-          "id": "Ejk44b6kRLGGSchK",
-          "name": "Sintonia MOTOR_KEY (body)"
-        }
-      }
+      "onError": "continueErrorOutput"
     },
     {
       "id": "6bf68dbb-c1c8-4126-8860-6450b15cac18",
@@ -989,12 +977,6 @@
         60
       ],
       "onError": "continueErrorOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "M9rTWcIvJaTWnrt2",
-          "name": "Evolution API · Hostinger"
-        }
-      },
       "parameters": {
         "method": "POST",
         "url": "={{ $('Config').first().json.evolution_url }}/message/sendPoll/{{ $('Config').first().json.instancia }}",
@@ -1029,7 +1011,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "8EZeV263Pli9SXkK",
           "cachedResultName": "e15_encuestas"
         },
         "columns": {
@@ -1067,7 +1049,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "MOFzZjdD3zSGjoDr",
           "cachedResultName": "e15_grupos"
         },
         "matchType": "allConditions",
@@ -1148,7 +1130,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "MOFzZjdD3zSGjoDr",
           "cachedResultName": "e15_grupos"
         },
         "matchType": "allConditions",
@@ -1293,7 +1275,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "yMiWFUtiP0ArWHPp",
           "cachedResultName": "e15_enviados"
         },
         "columns": {
@@ -1327,7 +1309,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "Cyf0Bp3Wva2IHo6H",
           "cachedResultName": "e15_acciones"
         },
         "columns": {
@@ -1449,7 +1431,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "Cyf0Bp3Wva2IHo6H",
           "cachedResultName": "e15_acciones"
         },
         "columns": {
@@ -1571,7 +1553,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "Cyf0Bp3Wva2IHo6H",
           "cachedResultName": "e15_acciones"
         },
         "columns": {
@@ -1693,7 +1675,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "Cyf0Bp3Wva2IHo6H",
           "cachedResultName": "e15_acciones"
         },
         "columns": {
@@ -1815,7 +1797,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "Cyf0Bp3Wva2IHo6H",
           "cachedResultName": "e15_acciones"
         },
         "columns": {
@@ -1937,7 +1919,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "Cyf0Bp3Wva2IHo6H",
           "cachedResultName": "e15_acciones"
         },
         "columns": {
@@ -2059,7 +2041,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "Cyf0Bp3Wva2IHo6H",
           "cachedResultName": "e15_acciones"
         },
         "columns": {
