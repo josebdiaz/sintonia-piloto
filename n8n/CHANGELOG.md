@@ -2,6 +2,13 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche, 23:11) · s1-c aplicado en el conector (Claude por el navegador, con José; verificación técnica, n = 1)
+
+- Evolution pasa a `sintonia/evolution-api:2.3.8-s1` (CVE-2026-48063, [`conector/README.md`](conector/README.md)). En el Docker Manager de hPanel, proyecto `evolution-api-iyhs`: solo la línea `image:` del servicio `api` y `pull_policy: never` (la imagen solo existe en el VPS). Vuelta atrás: `evoapicloud/evolution-api:latest` (puede bajar una versión más nueva que la 2.3.8). El Deploy reinició también Postgres y Redis; volúmenes intactos.
+- Instancia `sintonia-prueba` reconectada sola, sin QR. «Sync Full History» apagado. Webhook sin cambios (`sintonia-filtro`, v0.1); el filtro sigue en la red `evolution-api-iyhs_default` y descartando lo que no es del grupo.
+- Pruebas del README §3 en el grupo del equipo: (1) mensaje del grupo llega por el filtro ✓; (2) voto descifrado ✓, pero con el flujo de prueba de encuesta, no con el motor (falta ver la fila en `e15_encuestas` cuando Gemini suelte n8n); (3) `requestPlaceholder` y `onDemandHistSync` llegan como texto, sin «placeholder resync» ni «on-demand sync» ✓; (4) 0 errores de 23:11 a 23:28 ✓.
+- Falta: fijar la retención de mensajes (§3.6 de `PROTOCOLO-migracion-numero.md`) y s1-a cuando salga.
+
 ## 28 nov 2026 (noche) · Reloj único, registro, parada al 40 % y /opcion_n con d4 = B (Claude, repo, n = 0)
 
 - Decidido (equipo, 28/11, noche): un reloj cada 30 min, la parada pausa y avisa, `/opcion_n` sale sola sin el «por qué» (d4 = B, cambia la propuesta del equipo) y formulario al cerrar cada escalamiento. Detalle e importación: [`PARADA-y-RELOJ.md`](PARADA-y-RELOJ.md).

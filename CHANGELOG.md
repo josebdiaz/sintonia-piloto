@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 (noche, 23:11) · Conector con s1-c aplicado (CVE-2026-48063)
+- Evolution corre con `sintonia/evolution-api:2.3.8-s1` (Docker Manager de hPanel, `pull_policy: never`); filtro de entrada intacto. Detalle y vuelta atrás: `n8n/CHANGELOG.md`.
+- Pruebas de `n8n/conector/README.md` §3 en el grupo del equipo (n = 1): 4 de 4; el voto, con el flujo de prueba y no con el motor. Pendiente 53.
+
 ### 2026-11-28 (noche) · Decisiones del equipo, /en_casa solo plantilla y traspaso de Gemini (Redactor v0.4 y tablas)
 - d2 cerrada: E1 se cierra con los hallazgos de Cali a Claude antes del miércoles 2/12 y una manifestación explícita de fin de pruebas. Pendiente 31.
 - `redactar.js` v0.5: `/en_casa` solo plantilla (`piso_seguridad`); banco en 12 tipos, 240 entradas; 50 de 50 ✓, sin importar. Pendiente 45.
