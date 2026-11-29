@@ -519,7 +519,8 @@ const CIERRE = (() => {
     if (x.modo_entrada !== 'formulario' && !x.fecha_hora_encuentro && x.motor) {
       const HR = typeof HORARIO !== 'undefined' ? HORARIO : require('./horario.js');
       const h = HR.decidir({ motor: x.motor, plan_id: x.plan_id, hora_plan: aHora24(op && (op.hora_encuentro || op.hora)) || '', encuestas: x.encuestas,
-        entradas: x.entradas, total: decision.total, ahora_iso: x.ahora_iso, plazo_min: x.plazo_horario_min, t_recordatorio: x.t_recordatorio_horario });
+        entradas: x.entradas, total: decision.total, ahora_iso: x.ahora_iso, plazo_min: x.plazo_horario_min, t_recordatorio: x.t_recordatorio_horario,
+        senales: x.senales, senales_desde: x.t_publicado });
       base.horario = { estado: h.estado, motivo: h.motivo || '' };
       if (h.estado === 'enviar' || h.estado === 'recordar')
         return Object.assign(base, { accion: 'horario', codigo: 'horario_' + h.estado, mensajes: [Object.assign({ evento_msg: '', redactar: null }, h.mensaje)] });

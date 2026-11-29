@@ -65,5 +65,5 @@
 | `/guardrail` | por una persona; el Intérprete (`ag.F3`) construido y apagado | `interprete = false` |
 | Respuesta a SALIR | por una persona (d4.1) | E15-00 avisa |
 | `/humano` y HUMANO | por una persona; HUMANO pausa el grupo | `SW · Pausa del grupo` (visto en el grupo del equipo, PZ3) |
-| Errores y lo no clasificado | por una persona, con escalamiento y formulario | Con el Intérprete encendido, lo que entiende ya no escala |
+| Errores y lo no clasificado | por una persona, con escalamiento y formulario | Con el Intérprete encendido, lo que entiende ya no escala. Con `senales = true` (29/11), lo que deja una señal del plan tampoco escala y el aviso lleva el resumen en conteos |
 | Recordatorio de aceptación (`acep.M1–M4`, fuera de la tabla d4) | construido para salir solo (ola.D8, 29/11), apagado | A quien organiza por `SW · Enviar a una persona`; si no sale, avisa a una persona. Diferencia de texto declarada con E1 (consola 2.16.0) |

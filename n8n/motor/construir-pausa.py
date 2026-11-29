@@ -123,6 +123,10 @@ return PAUSA.recordatorios($input.all().map(i => i.json).filter(f => f && f.grup
    "parameters": {"resource": "row", "operation": "deleteRows", "dataTableId": dt("e15_enviados"), "matchType": "allConditions",
      "filters": {"conditions": [{"keyName": "t", "condition": "lt", "keyValue": "={{ $now.toUTC().minus({ days: 7 }).toISO() }}"}]}, "options": {}},
    "onError": "continueRegularOutput", "notes": "[Por verificar en el editor] nombre exacto de la operación y del filtro «menor que» en Data Tables."},
+  {"id": nid(F, 'purga_sen'), "name": "Borrar señales vencidas", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [440, 960],
+   "parameters": {"resource": "row", "operation": "deleteRows", "dataTableId": dt("e15_senales"), "matchType": "allConditions",
+     "filters": {"conditions": [{"keyName": "vence", "condition": "lt", "keyValue": "={{ $now.toUTC().toISO() }}"}]}, "options": {}},
+   "onError": "continueRegularOutput", "notes": "Contexto temporal (señales, 29/11): vencen a las 24 h; W3 borra las de la votación al cerrar el plan."},
   {"id": nid(F, 'nota'), "name": "Nota", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -320],
    "parameters": {"width": 900, "height": 280, "content":
      "## SW · Pausa del grupo (v0.2 · 28/11, noche) · `n8n/PAUSA-grupo.md`\n"
@@ -145,7 +149,7 @@ conexiones = con(
 conexiones["Config"] = {"main": [[{"node": "¿Es el reloj?", "type": "main", "index": 0}]]}
 # Reloj único (dec. equipo 28/11, noche): SW · Reloj llama por la misma entrada con accion = reloj, cada 30 min
 nodos.append(si(F, "¿Es el reloj?", [440, 360], "$('Pedido (E15-00)').isExecuted && $('Pedido (E15-00)').first().json.accion === 'reloj'"))
-conexiones["¿Es el reloj?"] = {"main": [[{"node": "Grupos", "type": "main", "index": 0}, {"node": "Borrar e15_enviados de más de 7 días", "type": "main", "index": 0}],
+conexiones["¿Es el reloj?"] = {"main": [[{"node": "Grupos", "type": "main", "index": 0}, {"node": "Borrar e15_enviados de más de 7 días", "type": "main", "index": 0}, {"node": "Borrar señales vencidas", "type": "main", "index": 0}],
                                          [{"node": "¿Pedido válido?", "type": "main", "index": 0}]]}
 sw = {"name": "SW · Pausa del grupo", "nodes": nodos, "connections": conexiones, "settings": AJUSTES, "active": False, "pinData": {}}
 instancia.escribir(n8n / 'flujos' / 'sw-pausa-grupo.json', sw)

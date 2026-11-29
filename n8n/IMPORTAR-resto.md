@@ -86,11 +86,11 @@ Después del bloque B. Todo entra **inactivo o apagado**; el orden importa.
 
 | # | Qué | Archivo | Antes de publicar | Interruptor |
 |---|---|---|---|---|
-| 22 | Columnas nuevas | — | `e15_encuestas`: `req_id` (texto). `e15_grupos`: `origen`, `t_creado`, `n_agregados`, `n_por_enlace`, `n_sin_determinar` (texto). `e15_planes`: `t_recordatorio_horario` (texto) | — |
+| 22 | Columnas nuevas | — | `e15_encuestas`: `req_id` (texto). `e15_grupos`: `origen`, `t_creado`, `n_agregados`, `n_por_enlace`, `n_sin_determinar` (texto). `e15_planes`: `t_recordatorio_horario` (texto). **Tabla nueva `e15_senales`** (todas texto): `v`, `grupo_wa`, `grupo_id`, `votante`, `tipo`, `tema`, `valor`, `origen`, `t`, `vence`; pegar su id en `instancia.py` | — |
 | 23 | Credencial | — | «Sintonia relay entregado (header)», cabecera `x-sintonia-relay` = `ENTREGADO_TOKEN` del relay (José) | — |
 | 24 | `SW · Entregado` (nuevo) | `flujos/sw-entregado.json` | Pegar su id en `motor/instancia.py` | Webhook: se publica antes de encender `salida_relay` |
 | 25 | `SW · Enviar mensaje` | `flujos/sw-enviar-mensaje.json` | Conservar `evolution_url`, `instancia`, `pausa_por_grupo` de n8n | `salida_relay = false` |
-| 26 | E15-00 | `E15-00-entrada.json` | Conservar `grupos_permitidos`, `sal_votante`, `eco` y los interruptores de n8n | `grupos_motor = false` |
+| 26 | E15-00 | `E15-00-entrada.json` | Conservar `grupos_permitidos`, `sal_votante`, `eco` y los interruptores de n8n | `grupos_motor = false`, `senales = false` |
 | 27 | `SW · Crear grupo` (nuevo) | `flujos/sw-crear-grupo.json` | Credenciales MOTOR_KEY (qs y body), relay (bearer), formulario (basic); pegar su id en `instancia.py` | `activo = false`, `solo_grupos` vacío |
 | 28 | `SW · Reloj` | `flujos/sw-reloj.json` | — | `crear_grupo = false` |
 | 29 | `SW · Aceptación` v0.2 y `SW · Enviar a una persona` (persona.js v0.2) | `flujos/sw-aceptacion.json`, `flujos/sw-enviar-persona.json` | — | `enviar_solo = false`, `activo = false` |

@@ -14,6 +14,7 @@ TABLAS = {   # Data Tables (n8n Cloud del equipo, 29/11)
     "e15_grupos": "MOFzZjdD3zSGjoDr", "e15_parada": "hAXuHDpoO6GOosRd", "e15_mensajes": "nbCsTVyh3CYnJzm7",
     # Nuevas (29/11, repo): se crean en n8n al importar y su id se pega aquí
     "e15_pulso": "Ojih8hy6NdRig9qc", "e15_aceptacion": "8x66tsS4B8VAYeT7",
+    "e15_senales": "",   # contexto temporal (29/11): se crea al importar
     # e15_encuestas necesita la columna nueva `req_id` (texto) para relay.D4 (29/11): se agrega en el editor
 }
 FLUJOS = {   # nombre exacto en n8n → id. Los que aún no existen en n8n quedan sin id (se crean al importar)

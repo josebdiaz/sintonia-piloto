@@ -632,6 +632,39 @@
       "notes": "[Por verificar en el editor] nombre exacto de la operación y del filtro «menor que» en Data Tables."
     },
     {
+      "id": "11071206-61f0-5477-b53a-7f595671bba4",
+      "name": "Borrar señales vencidas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        960
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "e15_senales"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "vence",
+              "condition": "lt",
+              "keyValue": "={{ $now.toUTC().toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Contexto temporal (señales, 29/11): vencen a las 24 h; W3 borra las de la votación al cerrar el plan."
+    },
+    {
       "id": "069dbf1a-e589-58b5-a76c-e40733681ee7",
       "name": "Nota",
       "type": "n8n-nodes-base.stickyNote",
@@ -871,6 +904,11 @@
           },
           {
             "node": "Borrar e15_enviados de más de 7 días",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Borrar señales vencidas",
             "type": "main",
             "index": 0
           }

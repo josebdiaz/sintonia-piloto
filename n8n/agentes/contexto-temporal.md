@@ -1,4 +1,6 @@
-# Contexto temporal del grupo · señales sin texto (v0.2, 29/11/2026, n = 0)
+# Contexto temporal del grupo · señales sin texto (v0.3, 29/11/2026, n = 0)
+
+> **Decidido (equipo, 29/11, tarde): opción A con las 5 recomendaciones del §8.** Construido en el repo, apagado (`senales = false` en E15-00), sin importar: `motor/senales.js` (banco de 57 frases, 68 ✓), rama en E15-00, lectura en W3 y en `horario.js` v0.2, borrado en el reloj (`SW · Pausa del grupo`) y al cerrar la votación (W3). Falta: la frase del aviso v3 con Néstor (§6) y la ampliación del Intérprete después de `prueba.P3`.
 
 > Pedido del equipo (29/11, con ola.D4): el parche habla entre sí antes de decidir y el motor hoy lee **un mensaje a la vez, sin memoria**. Opciones comparadas en §9 (A señales, B ventana de texto, C resumen rodante). Este documento desarrolla **A**, la recomendada. Es diseño: nada construido, nada probado, sin datos. Lo que se decida va al aviso v3 antes del grupo real.
 
@@ -100,7 +102,7 @@ Lo que **no** hace: ningún mensaje al grupo cita una señal («Ana dijo que…�
 - **Comparación con E1:** el mago también recuerda el chat, pero la consola 2.16.0 no lo registra. En Cali, pedirle al mago que anote cuándo usó algo dicho en el chat para decidir; sin eso, la diferencia se declara.
 - **Pruebas:** `senales.js` puro con un banco de unas 60 frases ficticias en español de Cali con sus señales esperadas (negación, «yo tampoco», ironía que debe escalar, sensibles que no dejan señal); luego `prueba.P3` ampliada para el Intérprete; luego el grupo del equipo con relojes cortos.
 
-## 8. Lo que el equipo tiene que decidir
+## 8. Lo que el equipo tiene que decidir (decidido el 29/11: las cinco como se recomiendan)
 
 1. **Temas de v1:** solo `dia`, `franja`, `hora`, `opcion` y `plan` (recomendado), o también `zona` y `precio`.
 2. **Vencimiento:** al cerrar la etapa o 24 h, lo que pase primero (recomendado), o solo al cerrar la etapa.

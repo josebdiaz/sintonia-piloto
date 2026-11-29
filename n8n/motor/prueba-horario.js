@@ -39,5 +39,14 @@ caso('después del recordatorio, antes de 2 h: esperar', r.estado === 'esperar',
 caso('menos de 2 personas con franjas: no aplica', H.decidir(Object.assign({}, base, { motor: motor([P('tarde'), { pid: 'x', disponibilidad: '' }]), hora_plan: '16:00' })).estado === 'no_aplica');
 caso('franjas con tilde', H.franjasDe('dias: x · franjas: Mañana, noche · fechas: 2026-12-05').join() === 'manana,noche');
 caso('sin texto inventado: ni corchetes ni nombres', !/[\[\]]/.test(H.TEXTO) && H.TEXTO.split(/[.!?]\s/).length <= 2);
+// v0.2 · señales del chat
+const S = require('./senales.js');
+const sen = (tipo, valor, v) => S.fila({ tipo, tema: 'franja', valor }, { grupo_wa: 'G', votante: v, t: '2026-12-01T14:10:00Z' });
+r = H.decidir(Object.assign({}, base, { motor: motor([P('tarde'), P('tarde', 'noche'), P('tarde')]), hora_plan: '16:00', ahora_iso: '2026-12-01T14:30:00Z', senales: [sen('no_puede', 'tarde', 'v_a')], senales_desde: '2026-12-01T14:00:00Z' }));
+caso('señales: «en la tarde no puedo» rompe el acuerdo del formulario', r.estado === 'enviar' && JSON.parse(r.mensaje.encuesta).ops.join('|') === '4:00 p. m.|5:00 p. m.', r);
+r = H.decidir(Object.assign({}, base, { motor: motor([P('manana'), P('manana'), P('manana')]), hora_plan: '09:00', ahora_iso: '2026-12-01T14:30:00Z', senales: [sen('no_puede', 'manana', 'v_a'), sen('puede', 'noche', 'v_a')] }));
+caso('señales: «temprano no, de noche sí» abre la encuesta con la noche', r.estado === 'enviar' && JSON.parse(r.mensaje.encuesta).ops.join('|') === '9:00 a. m.|8:00 p. m.|9:00 p. m.', r);
+r = H.decidir(Object.assign({}, base, { motor: motor([P('tarde'), P('tarde'), P('tarde')]), hora_plan: '16:00', ahora_iso: '2026-12-02T20:00:00Z', senales: [sen('no_puede', 'tarde', 'v_a')] }));
+caso('señales vencidas no cuentan', r.estado === 'no_aplica', r);
 console.log(mal ? `✗ ${ok} de ${ok + mal}` : `✓ ${ok} casos de horario.js (ficticios, n = 0)`);
 process.exit(mal ? 1 : 0);

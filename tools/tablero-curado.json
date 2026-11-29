@@ -699,6 +699,11 @@
           "t": "Backend 2.11.0 desplegado y en main (view=motor, crear_plan, miembros_relay)",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Contexto temporal con señales sin texto construido en el repo",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
@@ -1003,7 +1008,7 @@
     },
     "65": {
       "frente": "motor",
-      "nota": "Nuevo (29/11): elegir cómo se guarda el contexto del grupo (n8n/agentes/contexto-temporal.md)",
+      "nota": "Construido el 29/11, apagado: señales sin texto (senales.js). Falta la frase del aviso v3 con Néstor e importarlo",
       "nivel": "transformacional",
       "epica": "m5"
     },

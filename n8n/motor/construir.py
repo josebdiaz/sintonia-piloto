@@ -9,6 +9,7 @@ import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').pa
 
 raiz = pathlib.Path(__file__).resolve().parent
 js = (raiz / 'entrada.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = ENTRADA;\n", '')
+js_sen = (raiz / 'senales.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = SENALES;\n", '')   # contexto temporal
 js_int = (raiz / 'interprete.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = INTERPRETE;\n", '')   # A8 · ag.F3
 js_ev = (raiz / 'evento-backend.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = EVENTO_BACKEND;\n", '')
 # Backend y credencial del motor: los mismos de W1 (construir-w1.py). La clave vive solo en n8n.
@@ -56,7 +57,8 @@ nodos = [
      {"id": "c7", "name": "backend_url", "value": BACKEND, "type": "string"},
      {"id": "c8", "name": "pausa_grupo", "value": "false", "type": "string"},
      {"id": "c9", "name": "interprete", "value": "false", "type": "string"},
-     {"id": "c10", "name": "grupos_motor", "value": "false", "type": "string"}]}, "options": {}},
+     {"id": "c10", "name": "grupos_motor", "value": "false", "type": "string"},
+     {"id": "c11", "name": "senales", "value": "false", "type": "string"}]}, "options": {}},
    "notes": "pausa_grupo = true (v0.7, PAUSA-grupo.md): HUMANO y un texto escrito a mano desde el teléfono de Sintonía pausan el grupo. Encender solo con SW · Pausa del grupo importado y las columnas de §4."},
   {"id": nid('gm'), "name": "Grupos del motor", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [330, 380],
    "parameters": {"resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_grupos"}, "returnAll": True},
@@ -224,7 +226,11 @@ con = {
   "¿Intérprete?": {"main": [[{"node": "Texto para el Intérprete", "type": "main", "index": 0}], [{"node": "Entrada final", "type": "main", "index": 0}]]},
   "Texto para el Intérprete": {"main": [[{"node": "SW · Intérprete", "type": "main", "index": 0}]]},
   "SW · Intérprete": {"main": [[{"node": "Entrada final", "type": "main", "index": 0}]]},
-  "Entrada final": {"main": [[{"node": "¿Se atiende?", "type": "main", "index": 0}, {"node": "¿Mensaje propio?", "type": "main", "index": 0}]]},
+  "Entrada final": {"main": [[{"node": "¿Señales?", "type": "main", "index": 0}, {"node": "¿Mensaje propio?", "type": "main", "index": 0}]]},
+  "¿Señales?": {"main": [[{"node": "Señales del grupo", "type": "main", "index": 0}], [{"node": "¿Se atiende?", "type": "main", "index": 0}]]},
+  "Señales del grupo": {"main": [[{"node": "Extraer señales (senales.js)", "type": "main", "index": 0}]]},
+  "Extraer señales (senales.js)": {"main": [[{"node": "¿Se atiende?", "type": "main", "index": 0}, {"node": "Filas de señales", "type": "main", "index": 0}]]},
+  "Filas de señales": {"main": [[{"node": "Guardar señales", "type": "main", "index": 0}]]},
   "¿Pausa por HUMANO?": {"main": [[{"node": "Pausar (HUMANO)", "type": "main", "index": 0}], []]},
   "¿Mensaje propio?": {"main": [[{"node": "Esperar 10 s", "type": "main", "index": 0}], []]},
   "Esperar 10 s": {"main": [[{"node": "¿Lo escribió una persona?", "type": "main", "index": 0}]]},
@@ -273,6 +279,41 @@ nodos += [
      "const r = INTERPRETE.fusionar(c, s);\n"
      "r.eco_texto = c.eco_texto ? ENTRADA.eco(r) : ''; r.aviso = ENTRADA.aviso(r);\n"
      "return [{ json: r }];"}},
+  # Contexto temporal (29/11, agentes/contexto-temporal.md v0.2): lo que entrada.js y el Intérprete no entendieron puede dejar señales
+  # (hechos del plan, sin texto). Si deja al menos una, se registra y NO escala; si no, escala como hoy con el resumen del grupo.
+  {"id": nid('sen_if'), "name": "¿Señales?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [1100, 360],
+   "parameters": {"conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2},
+     "conditions": [{"id": "s1", "leftValue": "={{ String($('Config').first().json.senales) === 'true' && $json.accion === 'escalar' && $json.motivo === 'no_entendido' }}",
+       "rightValue": True, "operator": {"type": "boolean", "operation": "true", "singleValue": True}}], "combinator": "and"}, "options": {}}},
+  {"id": nid('sen_leer'), "name": "Señales del grupo", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [1320, 300],
+   "parameters": {"resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_senales"},
+     "matchType": "allConditions", "filters": {"conditions": [{"keyName": "grupo_wa", "condition": "eq", "keyValue": "={{ $json.grupo }}"}]}, "returnAll": True},
+   "executeOnce": True, "alwaysOutputData": True, "onError": "continueRegularOutput"},
+  {"id": nid('sen_ext'), "name": "Extraer señales (senales.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1540, 300],
+   "parameters": {"jsCode": js + "\n" + js_sen + "\n// ── Uso en n8n: el texto vive solo aquí; sale la entrada sin texto y, aparte, las filas de e15_senales ──\n"
+     "const c = $('Config').first().json, r = Object.assign({}, $('Entrada final').first().json);\n"
+     "const i = $('Evolution (entrada)').first().json || {};\nconst b = i.body && !i.event ? i.body : i;\nconst m = (b.data && b.data.message) || {};\n"
+     "const texto = m.conversation || (m.extendedTextMessage && m.extendedTextMessage.text) || '';\n"
+     "const sal = String(c.sal_votante || '').startsWith('PEGAR_') ? '' : String(c.sal_votante || '');\n"
+     "const votante = ENTRADA.seudonimo(r.autor, sal);\n"
+     "const previas = $('Señales del grupo').all().map((x) => x.json).filter((f) => f && f.tipo);\n"
+     "const ahora = new Date().toISOString();\n"
+     "const sen = SENALES.extraer(texto, { previas, votante, ahora });\n"
+     "const filas = sen.map((x) => SENALES.fila(x, { grupo_wa: r.grupo, votante, t: ahora }));\n"
+     "if (filas.length) {\n"
+     "  Object.assign(r, { accion: 'registrar', tipo: 'senal', motivo: 'senal', aviso: '', eco_texto: r.eco_texto ? '🧪 Prueba · anoté ' + sen.map((x) => x.tipo + ' · ' + x.tema + ' · ' + x.valor).join('; ') : '' });\n"
+     "} else {\n"
+     "  const res = SENALES.texto(SENALES.resumen(previas, { ahora }));   // ola.D4: el aviso a quien atiende lleva el resumen (conteos)\n"
+     "  if (res && r.aviso) r.aviso = r.aviso + ' ' + res;\n"
+     "}\n"
+     "return [{ json: Object.assign(r, { senales_filas: filas }) }];"}},
+  {"id": nid('sen_split'), "name": "Filas de señales", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1760, 200],
+   "parameters": {"jsCode": "return ($input.first().json.senales_filas || []).map((f) => ({ json: f }));"}},
+  {"id": nid('sen_ins'), "name": "Guardar señales", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [1980, 200],
+   "parameters": {"resource": "row", "operation": "insert", "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_senales"},
+     "columns": {"mappingMode": "defineBelow", "value": {k: "={{ $json." + k + " }}" for k in ("v", "grupo_wa", "grupo_id", "votante", "tipo", "tema", "valor", "origen", "t", "vence")},
+       "matchingColumns": [], "schema": []}, "options": {}},
+   "onError": "continueRegularOutput", "notes": "Sin texto, sin nombre, sin número. Vence a las 24 h (SW · Pausa del grupo borra lo vencido) o al cerrar la votación (W3)."},
 ]
 wf = {"name": "E15-00 · Entrada (modo prueba)", "nodes": nodos, "connections": con, "pinData": {},
       "settings": {"executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none",

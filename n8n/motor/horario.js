@@ -5,6 +5,8 @@
 // Si todo el parche coincide en una franja distinta de la del plan, las horas de esa franja (con una sola hora, se fija sin encuesta).
 // Encuesta igual a la consola 2.16.0 («¿A qué hora nos encontramos?», varias respuestas). Gana la más votada; empate → la más cercana
 // a la hora del plan. A las 2 h sin votos sale un recordatorio con conteo; 2 h después, sin votos, entra una persona.
+// v0.2 (29/11, señales): lo que el parche dijo en el chat durante la votación (senales.js) pesa sobre el formulario: un «en la tarde no
+// puedo» cuenta como desacuerdo aunque esa persona hubiera marcado la tarde, y un «de noche sí» suma esa franja a las marcadas.
 // Puro. Lo usa cierre.js (W3). Prueba: node n8n/motor/prueba-horario.js
 const HORARIO = (() => {
   const ORDEN = ['manana', 'tarde', 'noche'];
@@ -58,9 +60,14 @@ const HORARIO = (() => {
     const personas = (grupo.miembros || []).map((p) => franjasDe(p.disponibilidad)).filter((f) => f.length);
     if (personas.length < 2) return { estado: 'no_aplica', motivo: 'sin_franjas' };
     const planFr = franjaDeHora(x.hora_plan);
-    const comunes = ORDEN.filter((f) => personas.every((p) => p.includes(f)));
+    // v0.2 · señales de la etapa (conteos, sin seudónimos)
+    const SE = typeof SENALES !== 'undefined' ? SENALES : (typeof require === 'function' ? require('./senales.js') : null);
+    const res = SE && Array.isArray(x.senales) && x.senales.length ? SE.resumen(x.senales, { ahora: x.ahora_iso, desde: x.senales_desde }) : null;
+    const frS = (res && res.franja) || {};
+    const noPuede = (f) => Number((frS[f] || {}).no_puede) > 0, dicePuede = (f) => (Number((frS[f] || {}).puede) || 0) + (Number((frS[f] || {}).prefiere) || 0) > 0;
+    const comunes = ORDEN.filter((f) => personas.every((p) => p.includes(f)) && !noPuede(f));
     if (comunes.length && (!planFr || comunes.includes(planFr))) return { estado: 'no_aplica', motivo: 'hay_acuerdo' };
-    const marcadas = ORDEN.filter((f) => personas.some((p) => p.includes(f)));
+    const marcadas = ORDEN.filter((f) => personas.some((p) => p.includes(f)) || dicePuede(f));
     // Si el parche coincide en una franja que no es la del plan, se ofrecen las horas de esa franja (con una sola, se fija sin encuesta)
     const ops = comunes.length ? ORDEN.filter((f) => comunes.includes(f)).flatMap((f) => HORAS[f]) : opciones(planFr, marcadas);
     if (ops.length < 2) return ops.length ? { estado: 'fijo', hora24: H24[ops[0]], motivo: 'una_sola_hora' } : { estado: 'no_aplica', motivo: 'sin_horas' };
@@ -90,6 +97,6 @@ const HORARIO = (() => {
     if (ahora - tRec < plazo) return { estado: 'esperar', votaron: 0 };
     return { estado: 'escalar', motivo: 'Nadie eligió la hora en /horario (4 h, con recordatorio). Elegir la hora con el parche y cerrar desde el formulario de W3.' };
   }
-  return { decidir, franjasDe, franjaDeHora, opciones, HORAS, H24, TEXTO, PREGUNTA, version: '0.1' };
+  return { decidir, franjasDe, franjaDeHora, opciones, HORAS, H24, TEXTO, PREGUNTA, version: '0.2' };
 })();
 if (typeof module !== 'undefined') module.exports = HORARIO;
