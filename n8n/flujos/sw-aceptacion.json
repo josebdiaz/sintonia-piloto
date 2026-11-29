@@ -52,7 +52,7 @@
       {
        "id": "a5645d23-f370-5d0e-b0f8-bf68c4346154",
        "name": "textos",
-       "value": "consola",
+       "value": "acep",
        "type": "string"
       },
       {
@@ -72,12 +72,18 @@
        "name": "grupos_prueba",
        "value": "",
        "type": "string"
+      },
+      {
+       "id": "63cf4c17-8592-5617-8c21-4903aecdd392",
+       "name": "enviar_solo",
+       "value": "false",
+       "type": "string"
       }
      ]
     },
     "options": {}
    },
-   "notes": "textos = consola (d-acep.4: en Cali el mago usa la consola 2.16.0, así que E1.5 copia ese texto) o acep (acep.M1–M4). max 3 (d-acep.1), sin horario (d-acep.2). grupos_prueba: códigos g_… en modo prueba que sí entran (pruebas del equipo; intervalo_min corto)."
+   "notes": "textos = acep (acep.M1–M4, D8, dec. equipo 29/11; diferencia declarada con E1, que usa el texto de la consola 2.16.0) o consola. max 3 (d-acep.1), sin horario (d-acep.2). grupos_prueba: códigos g_… en modo prueba que sí entran. enviar_solo = true solo con el relay de salida ≥ v0.3, el backend ≥ 2.12.0 y SW · Enviar a una persona activo."
   },
   {
    "id": "c7ef06b2-c62b-5f94-9c98-e4013ee12e69",
@@ -255,7 +261,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({ action: 'evento', tipo: 'recordatorio_org', grupo_id: $('Decidir (aceptacion.js)').item.json.grupo_id, nota: 'aviso_a_persona_' + $('Decidir (aceptacion.js)').item.json.n, req_id: $('Decidir (aceptacion.js)').item.json.req_id }) }}",
+    "jsonBody": "={{ JSON.stringify({ action: 'evento', tipo: 'recordatorio_org', grupo_id: $('Decidir (aceptacion.js)').item.json.grupo_id, nota: (String($('Config').first().json.enviar_solo) === 'true' ? 'sale_solo_' : 'aviso_a_persona_') + $('Decidir (aceptacion.js)').item.json.n, req_id: $('Decidir (aceptacion.js)').item.json.req_id }) }}",
     "options": {
      "redirect": {
       "redirect": {
@@ -283,13 +289,229 @@
    "notes": "Deja rastro en el backend (en E1 el recordatorio solo queda en el navegador del mago, aceptacion.md §2). nota = aviso_a_persona_N mientras no salga solo."
   },
   {
+   "id": "97bcf2e8-a453-5d88-b5ac-3edcb0ae46e5",
+   "name": "¿Sale solo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1760,
+    120
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "2ec4abe8-627a-54c9-9e48-cf4fb226b3d6",
+       "leftValue": "={{ String($('Config').first().json.enviar_solo) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "0e789be3-1943-5e0f-9de5-2790529444cd",
+   "name": "Mensajes a quien organiza",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1980,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Un ítem por mensaje (acep.M1/M2 y luego el texto para reenviar, M3/M4), en orden: el relay los saca por el carril de esa persona\nreturn $input.all().flatMap((it, k) => { const d = $('Decidir (aceptacion.js)').itemMatching(k).json;\n  return d.mensajes.map((m, i) => ({ json: { pid: d.pid, grupo_wa: d.grupo_id, texto: m.texto, req_id: d.req_id + '_' + i, paso: '/aceptacion', plan_id: '', id: m.id, grupo_id: d.grupo_id } })); });"
+   }
+  },
+  {
+   "id": "4c7b7b00-ec75-558f-bfaa-d54c436a3f2a",
+   "name": "SW · Enviar a una persona",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2200,
+    0
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "olEmz0RQ8VyO1u5F",
+     "cachedResultName": "SW · Enviar a una persona"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "pid": "={{ $json.pid }}",
+      "grupo_wa": "={{ $json.grupo_wa }}",
+      "texto": "={{ $json.texto }}",
+      "req_id": "={{ $json.req_id }}",
+      "paso": "={{ $json.paso }}",
+      "plan_id": "={{ $json.plan_id }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "pid",
+       "displayName": "pid",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "texto",
+       "displayName": "texto",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "req_id",
+       "displayName": "req_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "paso",
+       "displayName": "paso",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "426a2a57-f7dc-5b7a-9aba-3c86fe7f5b2d",
+   "name": "¿Salieron todos?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2420,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Si uno no salió (relay apagado, pausa o rechazo), una persona lo manda a mano como hoy\nconst malos = $input.all().filter(i => !(i.json && i.json.ok));\nconst d = $('Decidir (aceptacion.js)').first().json;\nreturn malos.length ? [{ json: { fallo: true, motivo: malos.map(i => i.json.error || 'sin_respuesta').join(','), grupo_id: d.grupo_id } }] : [];"
+   }
+  },
+  {
+   "id": "e87c4b6a-15e0-5fdb-8ac6-cd537e18a73f",
+   "name": "Avisar revisor: aceptación no salió",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2640,
+    0
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "motivo": "={{ 'El recordatorio de aceptación no salió solo (' + $json.motivo + '). ' + $('Decidir (aceptacion.js)').first().json.aviso + '. Texto listo: «' + $('Decidir (aceptacion.js)').first().json.mensajes.map(m => m.texto.split('@@NOMBRE@@').join('(nombre)')).join('» · «') + '»' }}",
+      "codigo": "aceptacion_no_salio"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
    "id": "9122c409-6618-550c-af72-e570088463b9",
    "name": "Avisar revisor: aceptación",
    "type": "n8n-nodes-base.executeWorkflow",
    "typeVersion": 1.2,
    "position": [
-    1760,
-    120
+    1980,
+    200
    ],
    "parameters": {
     "source": "database",
@@ -357,7 +579,7 @@
    "parameters": {
     "width": 1200,
     "height": 220,
-    "content": "## SW · Aceptación (B3; acep.M1–M4, d-acep.1–5) · generado por `n8n/motor/construir-aceptacion.py`; lógica en `motor/aceptacion.js`\nLa llama `SW · Reloj` con `aceptacion = true` (hoy false). Lee view=motor (backend 2.11.0): grupos E1.5 en `reclutando` con faltantes y 2 h sin novedad; máximo 3 por grupo. Deja `recordatorio_org` en el backend y **avisa a una persona con el texto listo** (carril 3, sus minutos van a «Mago in»). No sale solo: `view=miembros_relay` solo responde para grupos activos y en reclutamiento no hay grupo de WhatsApp (por decidir: backend y relay). Tabla nueva `e15_aceptacion`. n = 0."
+    "content": "## SW · Aceptación (B3; acep.M1–M4, d-acep.1–5) · generado por `n8n/motor/construir-aceptacion.py`; lógica en `motor/aceptacion.js`\nLa llama `SW · Reloj` con `aceptacion = true` (hoy false). Lee view=motor (backend 2.11.0): grupos E1.5 en `reclutando` con faltantes y 2 h sin novedad; máximo 3 por grupo. Deja `recordatorio_org` en el backend. Con `enviar_solo = true` (v0.2, D8) manda acep.M1/M2 y el texto para reenviar (M3/M4) a quien organiza por `SW · Enviar a una persona`; si no sale o con `enviar_solo = false`, **avisa a una persona con el texto listo** (carril 3, sus minutos van a «Mago in»). Necesita backend ≥ 2.12.0 y relay de salida ≥ v0.3. Tabla `e15_aceptacion`. n = 0."
    }
   }
  ],
@@ -430,6 +652,57 @@
   },
   "recordatorio_org (backend)": {
    "main": [
+    [
+     {
+      "node": "¿Sale solo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mensajes a quien organiza": {
+   "main": [
+    [
+     {
+      "node": "SW · Enviar a una persona",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "SW · Enviar a una persona": {
+   "main": [
+    [
+     {
+      "node": "¿Salieron todos?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Salieron todos?": {
+   "main": [
+    [
+     {
+      "node": "Avisar revisor: aceptación no salió",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Sale solo?": {
+   "main": [
+    [
+     {
+      "node": "Mensajes a quien organiza",
+      "type": "main",
+      "index": 0
+     }
+    ],
     [
      {
       "node": "Avisar revisor: aceptación",

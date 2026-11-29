@@ -513,7 +513,20 @@ const CIERRE = (() => {
   }
 
   function armarConfirmacion(base, p, ops, elegida, x, c, decision, ronda) {
-    const op = ops[elegida];
+    let op = ops[elegida];
+    // ola.D5 (29/11): /horario cuando el parche no se pone de acuerdo en la hora (horario.js). Solo por reloj y sin hora manual;
+    // sin view=motor (x.motor) todo sigue como antes.
+    if (x.modo_entrada !== 'formulario' && !x.fecha_hora_encuentro && x.motor) {
+      const HR = typeof HORARIO !== 'undefined' ? HORARIO : require('./horario.js');
+      const h = HR.decidir({ motor: x.motor, plan_id: x.plan_id, hora_plan: aHora24(op && (op.hora_encuentro || op.hora)) || '', encuestas: x.encuestas,
+        entradas: x.entradas, total: decision.total, ahora_iso: x.ahora_iso, plazo_min: x.plazo_horario_min, t_recordatorio: x.t_recordatorio_horario });
+      base.horario = { estado: h.estado, motivo: h.motivo || '' };
+      if (h.estado === 'enviar' || h.estado === 'recordar')
+        return Object.assign(base, { accion: 'horario', codigo: 'horario_' + h.estado, mensajes: [Object.assign({ evento_msg: '', redactar: null }, h.mensaje)] });
+      if (h.estado === 'esperar') return Object.assign(base, { accion: 'esperar', codigo: 'faltan_votos_horario' });
+      if (h.estado === 'escalar') return Object.assign(base, { accion: 'error', codigo: 'horario_sin_votos', motivo: h.motivo });
+      if ((h.estado === 'cerrar' || h.estado === 'fijo') && h.hora24) op = Object.assign({}, op, { hora_encuentro: h.hora24, hora: h.hora24, hora_salida: '' });
+    }
     const horario = resolverHorario(op, x.fecha_hora_encuentro, c.fecha_ganadora, x.fechas);
     if (x.hora_salida_manual) horario.hora_salida = String(x.hora_salida_manual).trim();
     if (!horario.hora_encuentro) {
@@ -525,7 +538,7 @@ const CIERRE = (() => {
     }
 
     const opConSalida = Object.assign({}, op, { hora_salida: horario.hora_salida || op.hora_salida || '' });
-    const opsCerradas = ops.map((o, k) => (k === elegida ? opConSalida : o));
+    const opsCerradas = ops.map((o, k) => (k === elegida ? opConSalida : o));   // con /horario, la opción lleva la hora elegida
     const grupo = { grupo_id: x.grupo_id || p.grupo_id || 'G', disponibilidad: '', miembros: [] };
     const planCerrado = {
       plan_id: x.plan_id,

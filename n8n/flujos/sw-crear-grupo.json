@@ -1,0 +1,1596 @@
+{
+ "name": "SW · Crear grupo",
+ "nodes": [
+  {
+   "id": "3062f416-cf5f-5d58-83e7-f52cec9f17cd",
+   "name": "Desde SW · Reloj",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    100
+   ],
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "origen",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "68e85e22-c3bf-517d-acc4-65a28a6e79a2",
+   "name": "Formulario (pruebas)",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    300
+   ],
+   "webhookId": "cb67808b-92f3-56e0-8168-a3bb994f7a85",
+   "parameters": {
+    "formTitle": "Crear grupo (E1.5, pruebas)",
+    "formDescription": "Sintonía E1.5 · El motor crea el grupo de WhatsApp de un grupo_id de prueba del equipo (solo_grupos).",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "grupo_id",
+       "placeholder": "g_0000000000",
+       "requiredField": true
+      }
+     ]
+    },
+    "authentication": "basicAuth",
+    "options": {
+     "path": "sintonia-e15-crear-grupo",
+     "respondWithOptions": {
+      "values": {
+       "formSubmittedText": "Listo. Si el grupo_id está en solo_grupos y su parche está completo, el motor crea el grupo; el resultado llega como aviso."
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpBasicAuth": {
+     "name": "Sintonia formulario pausa (basic)"
+    }
+   }
+  },
+  {
+   "id": "d3bcd502-faf3-587f-8198-e736aab4c27b",
+   "name": "Normalizar entrada",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    200
+   ],
+   "parameters": {
+    "jsCode": "\n// Una sola forma para las dos entradas (regla de PRUEBA-E2E.md §5)\nconst reloj = $('Desde SW · Reloj').isExecuted, f = $('Formulario (pruebas)').isExecuted ? $('Formulario (pruebas)').first().json : {};\nreturn [{ json: { origen: reloj ? 'reloj' : 'formulario', pedido: String(f.grupo_id || '').trim().toLowerCase() } }];"
+   }
+  },
+  {
+   "id": "33ba03ff-0a18-59f3-ae58-1ffb4c951148",
+   "name": "Config",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    440,
+    200
+   ],
+   "executeOnce": true,
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": true,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "4e96566a-27e8-5cf6-8fd6-b04badc0f1fe",
+       "name": "activo",
+       "value": "false",
+       "type": "string"
+      },
+      {
+       "id": "fd066dcb-a7ea-5786-b484-327e391f2c68",
+       "name": "backend_url",
+       "value": "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec",
+       "type": "string"
+      },
+      {
+       "id": "814ece48-1198-50e7-939e-bf69cc842646",
+       "name": "relay_base",
+       "value": "PEGAR_URL_BASE_DEL_RELAY_DE_SALIDA",
+       "type": "string"
+      },
+      {
+       "id": "9957205e-deaf-535c-906d-dc5136891bd9",
+       "name": "firma_clave",
+       "value": "PEGAR_EN_N8N",
+       "type": "string"
+      },
+      {
+       "id": "83ccdc7c-b977-5ed8-8d05-a7b435abb1fb",
+       "name": "solo_grupos",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "ef3f5ff5-0cb3-5de4-964d-74b2ad4395bb",
+       "name": "todos",
+       "value": "false",
+       "type": "string"
+      },
+      {
+       "id": "1e82a66c-182f-53c7-a41a-768059b36bf0",
+       "name": "avisar_siempre",
+       "value": "true",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "activo = false hasta el ensayo de PRUEBA-grupos.md. solo_grupos = códigos g_… de prueba del equipo (obligatorio mientras todos = false: decidido el 29/11, primero el equipo). relay_base = https://…/ del relay de salida (≥ v0.3, con GRUPOS_ARCHIVO). firma_clave = FIRMA_CLAVE del relay (relay.D2)."
+  },
+  {
+   "id": "9ac356b1-afe7-5330-bf94-194f6575102a",
+   "name": "¿Activo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    660,
+    200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "4ffafb69-9073-5ac0-9087-a7cb881f6cbd",
+       "leftValue": "={{ String($('Config').first().json.activo) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "3d572923-2e44-5a3b-a6ab-4288f16b6339",
+   "name": "Grupos (view=motor)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    100
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "view",
+       "value": "motor"
+      }
+     ]
+    },
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "wENvHiRm2KwdjAQ2",
+     "name": "Sintonia MOTOR_KEY (qs)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "22179a9f-79fa-505d-bc12-6c0aa96f5b94",
+   "name": "Leer e15_grupos",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1100,
+    100
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "MOFzZjdD3zSGjoDr",
+     "cachedResultName": "e15_grupos"
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "62ad5c06-1978-5972-9990-9c76b1c404f8",
+   "name": "Candidatos (crear-grupo.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    100
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · crear el grupo de WhatsApp (grp.G1 = B, grp.G2 = a; PLAN-grupos §8.3, v0.1, 29/11/2026). n = 0.\n// Lo usa `SW · Crear grupo` (n8n/motor/construir-crear-grupo.py). Puro: no lee tablas, no firma, no envía. Prueba: node n8n/motor/prueba-crear-grupo.js\n// Decidido (equipo, 29/11): flujo completo primero con el grupo del equipo; cuando funcione, se migra el número y va a una persona real.\n// Por eso `solo_grupos` (códigos g_… del equipo) es obligatorio mientras `todos` no esté en true.\nconst CREAR_GRUPO = (() => {\n  const GID = /^g_[0-9a-f]{10}$/;\n  const codigos = (s) => String(s || '').split(/[\\s,]+/).map((x) => x.trim().toLowerCase()).filter((x) => GID.test(x));\n  const parse = (v) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return {}; } };\n\n  /**\n   * x = { motor (view=motor), filas (e15_grupos), cfg: { solo_grupos, todos }, pedido (grupo_id del formulario, opcional) }\n   * → [{ grupo_id, cerrar (bool), req_id, motivo }]  ·  y los que no entran, con motivo, para el registro de pruebas\n   */\n  function candidatos(x) {\n    x = x || {};\n    const cfg = x.cfg || {}, todos = String(cfg.todos) === 'true', solo = codigos(cfg.solo_grupos);\n    const m = parse(x.motor) || {}, mm = m && typeof m.data === 'string' ? parse(m.data) : m;\n    const yaTienen = new Set((x.filas || []).filter((f) => f && f.grupo_id).map((f) => String(f.grupo_id)));\n    const pedido = String(x.pedido || '').trim().toLowerCase();\n    const out = [], fuera = [];\n    if (!todos && !solo.length) return { out, fuera: [{ grupo_id: '', motivo: 'sin_solo_grupos' }] };   // falla cerrado\n    ((mm && mm.grupos) || []).forEach((g) => {\n      const gid = String(g.grupo_id || '');\n      if (!GID.test(gid)) return;\n      if (pedido && gid !== pedido) return;\n      const no = (motivo) => fuera.push({ grupo_id: gid, motivo });\n      if (!todos && !solo.includes(gid)) return no('fuera_de_solo_grupos');\n      if (yaTienen.has(gid)) return no('ya_tiene_grupo');\n      const inv = Number(g.n_invitados) || 0, n = Number(g.n_consentidos) || 0;\n      if (g.estado === 'reclutando') {\n        if (inv < 2) return no('menos_de_2_invitados');\n        if (n < inv) return no('faltan_' + (inv - n));   // grp.G2: solo con todo el parche; el backend también lo exige y nunca excluye\n        out.push({ grupo_id: gid, cerrar: true, req_id: 'e15_grp_' + gid, motivo: 'completo' });\n      } else if (g.estado === 'activo') {\n        out.push({ grupo_id: gid, cerrar: false, req_id: 'e15_grp_' + gid, motivo: 'activo_sin_grupo' });\n      } else no('estado_' + String(g.estado || ''));\n    });\n    if (pedido && !out.length && !fuera.length) fuera.push({ grupo_id: pedido, motivo: 'no_esta_en_view_motor' });\n    return { out, fuera };\n  }\n\n  /** Respuesta del relay a POST /grupo → fila de e15_grupos o error. */\n  function leer(status, cuerpo) {\n    const b = parse(cuerpo) || {};\n    if (Number(status) !== 200 || !b.ok) return { ok: false, motivo: 'relay_' + (b.motivo || status) };\n    if (!/^\\d{10,30}@g\\.us$/.test(String(b.jid || ''))) return { ok: false, motivo: 'relay_sin_jid' };\n    const n = (k) => String(Number(b[k]) || 0);\n    return { ok: true, ya_existia: b.ya_existia === true, jid: String(b.jid),\n      fila: { grupo_wa: String(b.jid), grupo_id: String(b.grupo_id), origen: 'motor', t_creado: new Date().toISOString(), t_bienvenida: new Date().toISOString(),\n        n_agregados: n('n_agregados'), n_por_enlace: n('n_por_enlace'), n_sin_determinar: n('n_sin_determinar') },\n      revisar: Number(b.n_sin_determinar) > 0 || b.ajustes_ok === false,\n      aviso: 'Grupo ' + b.grupo_id + ' creado por el motor: ' + (Number(b.n_agregados) || 0) + ' de ' + (Number(b.n_miembros) || 0) + ' agregados, '\n        + (Number(b.n_por_enlace) || 0) + ' por enlace' + (Number(b.n_sin_determinar) > 0 ? ', ' + b.n_sin_determinar + ' sin determinar (LID): revisar en el teléfono quién quedó' : '')\n        + (b.ajustes_ok === false ? '. Los ajustes del grupo no quedaron: ponerlos a mano (solo administradores, temporales apagados)' : '') };\n  }\n  return { candidatos, leer, version: '0.1' };\n})();\n\n\n// ── Uso en n8n: sin nombres ni números (view=motor no los trae) ──\nconst c = $('Config').first().json;\nconst filas = $('Leer e15_grupos').all().map(i => i.json).filter(f => f && f.grupo_id);\nconst r = CREAR_GRUPO.candidatos({ motor: $('Grupos (view=motor)').first().json, filas, cfg: c, pedido: $('Normalizar entrada').first().json.pedido });\nif (!r.out.length) return [{ json: { saltar: true, fuera: r.fuera, origen: $('Normalizar entrada').first().json.origen } }];\nreturn r.out.map(x => ({ json: x }));"
+   }
+  },
+  {
+   "id": "ee4e63e4-fc0c-5a40-9156-67370f74ee3c",
+   "name": "¿Hay a quién?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1540,
+    100
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "5c9b8ab0-dc9c-5c6d-b677-98a916b97c91",
+       "leftValue": "={{ $json.saltar !== true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "8de46cad-8133-5339-9acc-93205b2d3d03",
+   "name": "¿Formulario sin candidato?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1760,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "2e54f110-b6dd-505e-ae42-c22f002f3517",
+       "leftValue": "={{ $json.origen === 'formulario' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d966d3cb-40f2-5131-8611-b87ce08ce796",
+   "name": "Avisar: formulario sin candidato",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    1980,
+    300
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "codigo": "crear_grupo_sin_candidato",
+      "motivo": "={{ 'Crear grupo (formulario): nada que crear. ' + ($json.fuera || []).map(f => f.grupo_id + ' → ' + f.motivo).join(' · ') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "17988023-9647-5222-a92a-6dbab04f345a",
+   "name": "¿Cerrar reclutamiento?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1760,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "6a4a8c29-62f0-5acc-a47a-2d8ca409b91d",
+       "leftValue": "={{ $json.cerrar === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "99bafc99-82f5-5205-84b2-e611b83ae48e",
+   "name": "cerrar_reclutamiento (backend)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1980,
+    -100
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ action: 'cerrar_reclutamiento', grupo_id: $('Candidatos (crear-grupo.js)').item.json.grupo_id, req_id: $('Candidatos (crear-grupo.js)').item.json.req_id + '_cerrar' }) }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "Ejk44b6kRLGGSchK",
+     "name": "Sintonia MOTOR_KEY (body)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000,
+   "notes": "grp.G2 = a: el motor cierra solo con todo el parche; si faltan, el backend responde faltan_personas y nunca excluye (por_motor)."
+  },
+  {
+   "id": "e5117bbb-503e-5db1-a87d-88a23996afc5",
+   "name": "¿Cerrado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2200,
+    -100
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "56c1f9d8-5ea3-53f2-b810-26a91e64b19a",
+       "leftValue": "={{ $json.ok === true && $json.estado === 'activo' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "8074932a-b193-53b6-b015-0c292113d6e8",
+   "name": "Avisar: no se pudo cerrar",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2420,
+    0
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "codigo": "crear_grupo_no_cerro",
+      "motivo": "={{ 'No se pudo cerrar el reclutamiento de ' + $('Candidatos (crear-grupo.js)').item.json.grupo_id + ': ' + ($json.error || 'sin respuesta') + '. No se creó el grupo.' }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "f5882fdb-fdbb-5b94-9dba-330cc1300500",
+   "name": "Firmar crear (firma.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2420,
+    -200
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · firma de salida (relay.D2, v0.2, 29/11/2026: firma el pid de un mensaje a una persona; v0.1, 28/11/2026)\n// Decisión del equipo (José, 28/11): token firmado, HMAC-SHA256 sobre el texto exacto y el req_id, con una clave\n// compartida entre n8n y el relay que nunca va al repo. Falla cerrado: sin clave, sin firma, firma vieja o texto\n// cambiado después de firmar → no sale.\n// El mismo archivo sirve en los dos lados:\n//   · n8n: se pega en el nodo Code «Firmar» justo antes de «Enviar al grupo» (mismo flujo, sin ejecución aparte) y se llama FIRMA.firmar.\n//   · relay: `import FIRMA from './firma.js'` y FIRMA.verificar en POST /out, antes de la cola.\n// Lo firmado: versión, hora, req_id, grupo, tipo y el contenido exacto (texto, o pregunta + opciones de la encuesta).\n// El grupo y el tipo también entran: un texto aprobado para un grupo no puede salir en otro.\n// Prueba: node n8n/relay/prueba-firma.mjs → ✓\nconst FIRMA = (() => {\n  const crypto = require('crypto');\n  const V = 'v1';\n  const VENCE_S = 900;     // 15 min: más que el Revisor (30 s, ag.F1) y la cola; menos que la ventana de un reintento viejo\n  const FUTURO_S = 60;     // tolerancia de reloj entre n8n Cloud y el servidor\n\n  // Sin normalizar nada: un espacio o una tilde de más cambian la firma (es el punto).\n  function contenido(m) {\n    if (m.tipo === 'encuesta') {\n      const e = m.encuesta || {};\n      return [String(e.pregunta ?? e.q ?? ''), ...((e.opciones || e.ops || []).map(String)), e.multiple ? 'multiple' : 'una'].join('\\n');\n    }\n    return String(m.texto ?? '');\n  }\n  // v0.2 (29/11): un mensaje a una persona (relay salida v0.2) firma también su pid: lo aprobado para una persona no sale a otra.\n  // Sin pid, la base es la misma de v0.1 (los mensajes al grupo no cambian).\n  function base(m, t) { return [V, String(t), String(m.req_id || ''), String(m.grupo || ''), String(m.tipo || 'texto'), contenido(m)]\n    .concat(m.pid ? ['pid:' + String(m.pid)] : []).join('\\n'); }\n  function hmac(clave, s) { return crypto.createHmac('sha256', String(clave)).update(s, 'utf8').digest('hex'); }\n\n  // m: { req_id, grupo, tipo: 'texto' | 'encuesta', texto?, encuesta? } · clave: la de Config/credencial · ahoraMs opcional\n  function firmar(m, clave, ahoraMs) {\n    if (!clave || String(clave).length < 32) throw new Error('firma: falta la clave o es corta (mínimo 32 caracteres)');\n    if (!m || !m.req_id) throw new Error('firma: falta req_id');\n    const t = Math.floor((ahoraMs ?? Date.now()) / 1000);\n    return V + '.' + t + '.' + hmac(clave, base(m, t));\n  }\n\n  // Devuelve { ok: true } o { ok: false, motivo } con motivo en: sin_clave · sin_req_id · sin_firma · formato · vencida · del_futuro · firma_alterada\n  function verificar(m, clave, ahoraMs) {\n    if (!clave || String(clave).length < 32) return { ok: false, motivo: 'sin_clave' };    // relay mal configurado: no sale nada\n    if (!m || !m.req_id) return { ok: false, motivo: 'sin_req_id' };\n    const f = String(m.firma || '');\n    if (!f) return { ok: false, motivo: 'sin_firma' };\n    const p = f.split('.');\n    if (p.length !== 3 || p[0] !== V || !/^\\d{9,11}$/.test(p[1]) || !/^[0-9a-f]{64}$/.test(p[2])) return { ok: false, motivo: 'formato' };\n    const t = Number(p[1]), ahora = Math.floor((ahoraMs ?? Date.now()) / 1000);\n    if (ahora - t > VENCE_S) return { ok: false, motivo: 'vencida' };\n    if (t - ahora > FUTURO_S) return { ok: false, motivo: 'del_futuro' };\n    const esperado = Buffer.from(hmac(clave, base(m, t)), 'hex'), llego = Buffer.from(p[2], 'hex');\n    if (esperado.length !== llego.length || !crypto.timingSafeEqual(esperado, llego)) return { ok: false, motivo: 'firma_alterada' };\n    return { ok: true };\n  }\n  return { firmar, verificar, contenido, VENCE_S };\n})();\n\n\n// ── relay.D2: se firma el código del grupo y el req_id (determinista: si n8n repite, el relay responde ya_existia) ──\nconst c = $('Config').first().json, x = $('Candidatos (crear-grupo.js)').item.json;\nconst m = { req_id: x.req_id, grupo: '', tipo: 'grupo', texto: x.grupo_id };\nreturn [{ json: { req_id: x.req_id, grupo_id: x.grupo_id, firma: FIRMA.firmar(m, String(c.firma_clave || '')) } }];"
+   }
+  },
+  {
+   "id": "3ddfdaa1-7ab5-5004-a606-150f864c7469",
+   "name": "Relay: crear grupo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2640,
+    -200
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.relay_base }}/grupo",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true
+      }
+     },
+     "timeout": 90000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Sintonia relay salida (bearer)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "1cea719d-4eef-573c-81f5-c852d39426f3",
+   "name": "Leer respuesta (crear-grupo.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2860,
+    -200
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · crear el grupo de WhatsApp (grp.G1 = B, grp.G2 = a; PLAN-grupos §8.3, v0.1, 29/11/2026). n = 0.\n// Lo usa `SW · Crear grupo` (n8n/motor/construir-crear-grupo.py). Puro: no lee tablas, no firma, no envía. Prueba: node n8n/motor/prueba-crear-grupo.js\n// Decidido (equipo, 29/11): flujo completo primero con el grupo del equipo; cuando funcione, se migra el número y va a una persona real.\n// Por eso `solo_grupos` (códigos g_… del equipo) es obligatorio mientras `todos` no esté en true.\nconst CREAR_GRUPO = (() => {\n  const GID = /^g_[0-9a-f]{10}$/;\n  const codigos = (s) => String(s || '').split(/[\\s,]+/).map((x) => x.trim().toLowerCase()).filter((x) => GID.test(x));\n  const parse = (v) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return {}; } };\n\n  /**\n   * x = { motor (view=motor), filas (e15_grupos), cfg: { solo_grupos, todos }, pedido (grupo_id del formulario, opcional) }\n   * → [{ grupo_id, cerrar (bool), req_id, motivo }]  ·  y los que no entran, con motivo, para el registro de pruebas\n   */\n  function candidatos(x) {\n    x = x || {};\n    const cfg = x.cfg || {}, todos = String(cfg.todos) === 'true', solo = codigos(cfg.solo_grupos);\n    const m = parse(x.motor) || {}, mm = m && typeof m.data === 'string' ? parse(m.data) : m;\n    const yaTienen = new Set((x.filas || []).filter((f) => f && f.grupo_id).map((f) => String(f.grupo_id)));\n    const pedido = String(x.pedido || '').trim().toLowerCase();\n    const out = [], fuera = [];\n    if (!todos && !solo.length) return { out, fuera: [{ grupo_id: '', motivo: 'sin_solo_grupos' }] };   // falla cerrado\n    ((mm && mm.grupos) || []).forEach((g) => {\n      const gid = String(g.grupo_id || '');\n      if (!GID.test(gid)) return;\n      if (pedido && gid !== pedido) return;\n      const no = (motivo) => fuera.push({ grupo_id: gid, motivo });\n      if (!todos && !solo.includes(gid)) return no('fuera_de_solo_grupos');\n      if (yaTienen.has(gid)) return no('ya_tiene_grupo');\n      const inv = Number(g.n_invitados) || 0, n = Number(g.n_consentidos) || 0;\n      if (g.estado === 'reclutando') {\n        if (inv < 2) return no('menos_de_2_invitados');\n        if (n < inv) return no('faltan_' + (inv - n));   // grp.G2: solo con todo el parche; el backend también lo exige y nunca excluye\n        out.push({ grupo_id: gid, cerrar: true, req_id: 'e15_grp_' + gid, motivo: 'completo' });\n      } else if (g.estado === 'activo') {\n        out.push({ grupo_id: gid, cerrar: false, req_id: 'e15_grp_' + gid, motivo: 'activo_sin_grupo' });\n      } else no('estado_' + String(g.estado || ''));\n    });\n    if (pedido && !out.length && !fuera.length) fuera.push({ grupo_id: pedido, motivo: 'no_esta_en_view_motor' });\n    return { out, fuera };\n  }\n\n  /** Respuesta del relay a POST /grupo → fila de e15_grupos o error. */\n  function leer(status, cuerpo) {\n    const b = parse(cuerpo) || {};\n    if (Number(status) !== 200 || !b.ok) return { ok: false, motivo: 'relay_' + (b.motivo || status) };\n    if (!/^\\d{10,30}@g\\.us$/.test(String(b.jid || ''))) return { ok: false, motivo: 'relay_sin_jid' };\n    const n = (k) => String(Number(b[k]) || 0);\n    return { ok: true, ya_existia: b.ya_existia === true, jid: String(b.jid),\n      fila: { grupo_wa: String(b.jid), grupo_id: String(b.grupo_id), origen: 'motor', t_creado: new Date().toISOString(), t_bienvenida: new Date().toISOString(),\n        n_agregados: n('n_agregados'), n_por_enlace: n('n_por_enlace'), n_sin_determinar: n('n_sin_determinar') },\n      revisar: Number(b.n_sin_determinar) > 0 || b.ajustes_ok === false,\n      aviso: 'Grupo ' + b.grupo_id + ' creado por el motor: ' + (Number(b.n_agregados) || 0) + ' de ' + (Number(b.n_miembros) || 0) + ' agregados, '\n        + (Number(b.n_por_enlace) || 0) + ' por enlace' + (Number(b.n_sin_determinar) > 0 ? ', ' + b.n_sin_determinar + ' sin determinar (LID): revisar en el teléfono quién quedó' : '')\n        + (b.ajustes_ok === false ? '. Los ajustes del grupo no quedaron: ponerlos a mano (solo administradores, temporales apagados)' : '') };\n  }\n  return { candidatos, leer, version: '0.1' };\n})();\n\n\nconst r = $input.item.json;\nreturn { json: Object.assign({ grupo_id: $('Candidatos (crear-grupo.js)').item.json.grupo_id }, CREAR_GRUPO.leer(r.statusCode, r.body)) };"
+   }
+  },
+  {
+   "id": "5405fd8d-b0e7-5c89-910e-0ba3dcfd9821",
+   "name": "¿Creado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3080,
+    -200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "8d943b51-2906-5546-96eb-396f575a5ab7",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d33fec74-61f8-5599-a2e6-f2a399c6fc2d",
+   "name": "Avisar: no se creó",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    3300,
+    -60
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "codigo": "crear_grupo_fallo",
+      "motivo": "={{ 'El motor no pudo crear el grupo de ' + $json.grupo_id + ': ' + $json.motivo + '. El reclutamiento quedó cerrado: crearlo a mano (sus minutos van a «Mago in»).' }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "515d10c6-1188-5348-8ebd-0c8305ee56fd",
+   "name": "Guardar en e15_grupos",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    3300,
+    -300
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "MOFzZjdD3zSGjoDr",
+     "cachedResultName": "e15_grupos"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "grupo_wa",
+       "condition": "eq",
+       "keyValue": "={{ $json.fila.grupo_wa }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "grupo_wa": "={{ $json.fila.grupo_wa }}",
+      "grupo_id": "={{ $json.fila.grupo_id }}",
+      "origen": "={{ $json.fila.origen }}",
+      "t_creado": "={{ $json.fila.t_creado }}",
+      "t_bienvenida": "={{ $json.fila.t_bienvenida }}",
+      "n_agregados": "={{ $json.fila.n_agregados }}",
+      "n_por_enlace": "={{ $json.fila.n_por_enlace }}",
+      "n_sin_determinar": "={{ $json.fila.n_sin_determinar }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "onError": "continueErrorOutput",
+   "notes": "Va ANTES de confirmar en el relay: así, cuando el filtro deje pasar el grupo, E15-00 ya lo encuentra y no saluda dos veces. Columnas nuevas: origen, t_creado, n_agregados, n_por_enlace, n_sin_determinar."
+  },
+  {
+   "id": "94184712-5f22-5067-8b96-4e4d5c82b4d5",
+   "name": "Firmar confirmar (firma.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3520,
+    -300
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · firma de salida (relay.D2, v0.2, 29/11/2026: firma el pid de un mensaje a una persona; v0.1, 28/11/2026)\n// Decisión del equipo (José, 28/11): token firmado, HMAC-SHA256 sobre el texto exacto y el req_id, con una clave\n// compartida entre n8n y el relay que nunca va al repo. Falla cerrado: sin clave, sin firma, firma vieja o texto\n// cambiado después de firmar → no sale.\n// El mismo archivo sirve en los dos lados:\n//   · n8n: se pega en el nodo Code «Firmar» justo antes de «Enviar al grupo» (mismo flujo, sin ejecución aparte) y se llama FIRMA.firmar.\n//   · relay: `import FIRMA from './firma.js'` y FIRMA.verificar en POST /out, antes de la cola.\n// Lo firmado: versión, hora, req_id, grupo, tipo y el contenido exacto (texto, o pregunta + opciones de la encuesta).\n// El grupo y el tipo también entran: un texto aprobado para un grupo no puede salir en otro.\n// Prueba: node n8n/relay/prueba-firma.mjs → ✓\nconst FIRMA = (() => {\n  const crypto = require('crypto');\n  const V = 'v1';\n  const VENCE_S = 900;     // 15 min: más que el Revisor (30 s, ag.F1) y la cola; menos que la ventana de un reintento viejo\n  const FUTURO_S = 60;     // tolerancia de reloj entre n8n Cloud y el servidor\n\n  // Sin normalizar nada: un espacio o una tilde de más cambian la firma (es el punto).\n  function contenido(m) {\n    if (m.tipo === 'encuesta') {\n      const e = m.encuesta || {};\n      return [String(e.pregunta ?? e.q ?? ''), ...((e.opciones || e.ops || []).map(String)), e.multiple ? 'multiple' : 'una'].join('\\n');\n    }\n    return String(m.texto ?? '');\n  }\n  // v0.2 (29/11): un mensaje a una persona (relay salida v0.2) firma también su pid: lo aprobado para una persona no sale a otra.\n  // Sin pid, la base es la misma de v0.1 (los mensajes al grupo no cambian).\n  function base(m, t) { return [V, String(t), String(m.req_id || ''), String(m.grupo || ''), String(m.tipo || 'texto'), contenido(m)]\n    .concat(m.pid ? ['pid:' + String(m.pid)] : []).join('\\n'); }\n  function hmac(clave, s) { return crypto.createHmac('sha256', String(clave)).update(s, 'utf8').digest('hex'); }\n\n  // m: { req_id, grupo, tipo: 'texto' | 'encuesta', texto?, encuesta? } · clave: la de Config/credencial · ahoraMs opcional\n  function firmar(m, clave, ahoraMs) {\n    if (!clave || String(clave).length < 32) throw new Error('firma: falta la clave o es corta (mínimo 32 caracteres)');\n    if (!m || !m.req_id) throw new Error('firma: falta req_id');\n    const t = Math.floor((ahoraMs ?? Date.now()) / 1000);\n    return V + '.' + t + '.' + hmac(clave, base(m, t));\n  }\n\n  // Devuelve { ok: true } o { ok: false, motivo } con motivo en: sin_clave · sin_req_id · sin_firma · formato · vencida · del_futuro · firma_alterada\n  function verificar(m, clave, ahoraMs) {\n    if (!clave || String(clave).length < 32) return { ok: false, motivo: 'sin_clave' };    // relay mal configurado: no sale nada\n    if (!m || !m.req_id) return { ok: false, motivo: 'sin_req_id' };\n    const f = String(m.firma || '');\n    if (!f) return { ok: false, motivo: 'sin_firma' };\n    const p = f.split('.');\n    if (p.length !== 3 || p[0] !== V || !/^\\d{9,11}$/.test(p[1]) || !/^[0-9a-f]{64}$/.test(p[2])) return { ok: false, motivo: 'formato' };\n    const t = Number(p[1]), ahora = Math.floor((ahoraMs ?? Date.now()) / 1000);\n    if (ahora - t > VENCE_S) return { ok: false, motivo: 'vencida' };\n    if (t - ahora > FUTURO_S) return { ok: false, motivo: 'del_futuro' };\n    const esperado = Buffer.from(hmac(clave, base(m, t)), 'hex'), llego = Buffer.from(p[2], 'hex');\n    if (esperado.length !== llego.length || !crypto.timingSafeEqual(esperado, llego)) return { ok: false, motivo: 'firma_alterada' };\n    return { ok: true };\n  }\n  return { firmar, verificar, contenido, VENCE_S };\n})();\n\n\nconst c = $('Config').first().json, r = $('Leer respuesta (crear-grupo.js)').item.json;\nconst m = { req_id: 'e15_grpok_' + r.grupo_id, grupo: r.jid, tipo: 'grupo_ok', texto: r.grupo_id };\nreturn [{ json: { req_id: m.req_id, grupo_id: r.grupo_id, jid: r.jid, firma: FIRMA.firmar(m, String(c.firma_clave || '')) } }];"
+   }
+  },
+  {
+   "id": "2dc9b87d-646e-56af-8896-ccd005aff4be",
+   "name": "Relay: confirmar grupo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3740,
+    -300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.relay_base }}/grupo/confirmar",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true
+      }
+     },
+     "timeout": 90000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Sintonia relay salida (bearer)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "1751fd0f-72e9-5c94-a4f5-ff4a6d2075c1",
+   "name": "¿Confirmado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3960,
+    -300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "1b76e7c7-3125-5e66-8e85-e0b18714c1f3",
+       "leftValue": "={{ Number($json.statusCode) === 200 }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "69ba03f4-382e-551c-bfc0-117b9da7ff79",
+   "name": "Avisar: grupo sin confirmar",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    4180,
+    -160
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "codigo": "crear_grupo_sin_confirmar",
+      "motivo": "={{ 'URGENTE: el grupo de ' + $('Leer respuesta (crear-grupo.js)').item.json.grupo_id + ' se creó pero el relay no lo dejó en la lista de permitidos: el motor no ve lo que escriben. Revisar el relay.' }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "62f09e1d-a7f0-5614-89b7-cad010c0c1de",
+   "name": "grupo_creado (backend)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4180,
+    -400
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ action: 'evento', tipo: 'grupo_creado', grupo_id: $('Leer respuesta (crear-grupo.js)').item.json.grupo_id, nota: 'agregados_' + $('Leer respuesta (crear-grupo.js)').item.json.fila.n_agregados + '_enlace_' + $('Leer respuesta (crear-grupo.js)').item.json.fila.n_por_enlace + '_sin_determinar_' + $('Leer respuesta (crear-grupo.js)').item.json.fila.n_sin_determinar, req_id: 'e15_grp_ev_' + $('Leer respuesta (crear-grupo.js)').item.json.grupo_id }) }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "Ejk44b6kRLGGSchK",
+     "name": "Sintonia MOTOR_KEY (body)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000,
+   "notes": "Sin números. Con t_creado y la hora de cierre del reclutamiento se mide el tiempo hasta la bienvenida (PLAN-grupos §5)."
+  },
+  {
+   "id": "a1da24ad-1a0e-5fa0-be30-b3bc2d518ffa",
+   "name": "¿Hubo enlaces?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    4400,
+    -400
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "35053478-d9b6-5ca0-861f-54e6de509577",
+       "leftValue": "={{ Number($('Leer respuesta (crear-grupo.js)').item.json.fila.n_por_enlace) > 0 }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "3acdc745-2966-5ff6-bf6c-e634f83c002a",
+   "name": "invitacion_enviada (backend)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4620,
+    -500
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ action: 'evento', tipo: 'invitacion_enviada', grupo_id: $('Leer respuesta (crear-grupo.js)').item.json.grupo_id, nota: 'por_enlace_' + $('Leer respuesta (crear-grupo.js)').item.json.fila.n_por_enlace, req_id: 'e15_grp_inv_' + $('Leer respuesta (crear-grupo.js)').item.json.grupo_id }) }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "Ejk44b6kRLGGSchK",
+     "name": "Sintonia MOTOR_KEY (body)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "86d04330-d179-5839-b950-36cbb0acfb3f",
+   "name": "Pausa corta",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    4840,
+    -400
+   ],
+   "webhookId": "373418d2-147f-53d9-a48b-11e443cbdf24",
+   "parameters": {
+    "resume": "timeInterval",
+    "amount": 5,
+    "unit": "seconds"
+   },
+   "notes": "PLAN-grupos §4.1: la bienvenida sale apenas se crea el grupo, con una pausa corta, para que el «número desconocido» tenga contexto."
+  },
+  {
+   "id": "de865999-ecd4-5cc5-a63a-068aadc0dffa",
+   "name": "Bienvenida (W0)",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    5060,
+    -400
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Mzl5uLOb1wDqcijQ",
+     "cachedResultName": "W0 · Ingreso"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "grupo_id": "={{ $('Leer respuesta (crear-grupo.js)').item.json.grupo_id }}",
+      "grupo_wa": "={{ $('Leer respuesta (crear-grupo.js)').item.json.jid }}",
+      "evo_url": "",
+      "evo_instancia": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "grupo_id",
+       "displayName": "grupo_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evo_url",
+       "displayName": "evo_url",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evo_instancia",
+       "displayName": "evo_instancia",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "f8929dfb-43d9-5e67-982a-ca49bf4dfc07",
+   "name": "¿Avisar?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    5280,
+    -400
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "59bcbc65-8358-58e7-983e-45c510ef3422",
+       "leftValue": "={{ String($('Config').first().json.avisar_siempre) === 'true' || $('Leer respuesta (crear-grupo.js)').item.json.revisar === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "58e3c298-7912-5c4d-aa75-5e9df7eac209",
+   "name": "Avisar: grupo creado",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    5500,
+    -400
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "codigo": "={{ $('Leer respuesta (crear-grupo.js)').item.json.revisar ? 'crear_grupo_revisar' : 'crear_grupo_ok' }}",
+      "motivo": "={{ $('Leer respuesta (crear-grupo.js)').item.json.aviso }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "ed73b017-877b-5636-a2e9-35bf323be8d5",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -420
+   ],
+   "parameters": {
+    "width": 1400,
+    "height": 260,
+    "content": "## SW · Crear grupo (grp.G1 = B, v0.1) · generado por `n8n/motor/construir-crear-grupo.py`; lógica en `motor/crear-grupo.js`\nLa llama `SW · Reloj` con `crear_grupo = true` (hoy false) o el formulario de pruebas. **Solo los `solo_grupos` del equipo** mientras `todos = false` (dec. equipo 29/11: primero el equipo, después se migra y va a una persona real).\n\nCierra el reclutamiento (solo con todo el parche; el backend nunca excluye por el motor) → el relay crea el grupo y agrega a todos; a quien no pudo agregar le manda por privado el texto de E1 con su nombre y el enlace → fila en `e15_grupos` (origen motor, t_bienvenida) → el relay confirma y el filtro empieza a dejar pasar el grupo → eventos → bienvenida (W0) → aviso con los conteos. n8n nunca ve números ni nombres. Guion: `n8n/PRUEBA-grupos.md` (V1–V4 + G1–G8). n = 0."
+   }
+  }
+ ],
+ "connections": {
+  "Desde SW · Reloj": {
+   "main": [
+    [
+     {
+      "node": "Normalizar entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Formulario (pruebas)": {
+   "main": [
+    [
+     {
+      "node": "Normalizar entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalizar entrada": {
+   "main": [
+    [
+     {
+      "node": "Config",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Config": {
+   "main": [
+    [
+     {
+      "node": "¿Activo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Activo?": {
+   "main": [
+    [
+     {
+      "node": "Grupos (view=motor)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Grupos (view=motor)": {
+   "main": [
+    [
+     {
+      "node": "Leer e15_grupos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer e15_grupos": {
+   "main": [
+    [
+     {
+      "node": "Candidatos (crear-grupo.js)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Candidatos (crear-grupo.js)": {
+   "main": [
+    [
+     {
+      "node": "¿Hay a quién?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Hay a quién?": {
+   "main": [
+    [
+     {
+      "node": "¿Cerrar reclutamiento?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿Formulario sin candidato?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Formulario sin candidato?": {
+   "main": [
+    [
+     {
+      "node": "Avisar: formulario sin candidato",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Cerrar reclutamiento?": {
+   "main": [
+    [
+     {
+      "node": "cerrar_reclutamiento (backend)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Firmar crear (firma.js)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "cerrar_reclutamiento (backend)": {
+   "main": [
+    [
+     {
+      "node": "¿Cerrado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Cerrado?": {
+   "main": [
+    [
+     {
+      "node": "Firmar crear (firma.js)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: no se pudo cerrar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Firmar crear (firma.js)": {
+   "main": [
+    [
+     {
+      "node": "Relay: crear grupo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Relay: crear grupo": {
+   "main": [
+    [
+     {
+      "node": "Leer respuesta (crear-grupo.js)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer respuesta (crear-grupo.js)": {
+   "main": [
+    [
+     {
+      "node": "¿Creado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Creado?": {
+   "main": [
+    [
+     {
+      "node": "Guardar en e15_grupos",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: no se creó",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar en e15_grupos": {
+   "main": [
+    [
+     {
+      "node": "Firmar confirmar (firma.js)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: grupo sin confirmar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Firmar confirmar (firma.js)": {
+   "main": [
+    [
+     {
+      "node": "Relay: confirmar grupo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Relay: confirmar grupo": {
+   "main": [
+    [
+     {
+      "node": "¿Confirmado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Confirmado?": {
+   "main": [
+    [
+     {
+      "node": "grupo_creado (backend)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: grupo sin confirmar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "grupo_creado (backend)": {
+   "main": [
+    [
+     {
+      "node": "¿Hubo enlaces?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Hubo enlaces?": {
+   "main": [
+    [
+     {
+      "node": "invitacion_enviada (backend)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Pausa corta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "invitacion_enviada (backend)": {
+   "main": [
+    [
+     {
+      "node": "Pausa corta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pausa corta": {
+   "main": [
+    [
+     {
+      "node": "Bienvenida (W0)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bienvenida (W0)": {
+   "main": [
+    [
+     {
+      "node": "¿Avisar?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Avisar?": {
+   "main": [
+    [
+     {
+      "node": "Avisar: grupo creado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ },
+ "active": false,
+ "pinData": {}
+}

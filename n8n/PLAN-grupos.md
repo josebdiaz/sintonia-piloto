@@ -1,6 +1,7 @@
 # Motor E1.5 · crear los grupos de WhatsApp sin una persona (PLAN-grupos v0.2, 28/11/2026)
 
-> **Estado:** diseño con decisiones del equipo (José, 28/11): `grp.G1` = B, `grp.G2` = a, `grp.G3` = a, `grp.G4` = a (§6). n = 0, sin construir: se construye después de V1–V4 (§7) y con el backend nuevo (§5). No toca n8n, la consola ni el backend (congelados). Lo de Evolution que no se ha probado con el número de prueba está marcado **[Por verificar]**.
+> **29/11, tarde:** construido en el repo, apagado (relay `salida/grupo.mjs`, filtro v0.4, `SW · Crear grupo`, E15-00 con `grupos_motor`). V1–V4 y las pruebas pasaron a [`PRUEBA-grupos.md`](PRUEBA-grupos.md).
+> **Estado (28/11):** diseño con decisiones del equipo (José, 28/11): `grp.G1` = B, `grp.G2` = a, `grp.G3` = a, `grp.G4` = a (§6). n = 0, sin construir: se construye después de V1–V4 (§7) y con el backend nuevo (§5). No toca n8n, la consola ni el backend (congelados). Lo de Evolution que no se ha probado con el número de prueba está marcado **[Por verificar]**.
 > Contexto: pendiente 48 y `PRUEBA-E2E.md` §5. Hoy, además de HUMANO, la única tarea de una persona en E1.5 es crear el grupo de WhatsApp: crearlo, agregar el número de Sintonía y pegar el código `g_…` en la descripción.
 
 ## 0. En corto

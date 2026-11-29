@@ -9,7 +9,9 @@ ORDEN = ["construir-interprete.py", "construir.py",                       # SW �
          "construir-w1.py", "construir-w3.py", "construir-agenda.py", "construir-redactar.py",
          "construir-continuidad.py", "construir-pulso.py", "construir-retro.py",   # W2, W4, W5 → rama del pulso → /retro personal
          "construir-pausa.py", "construir-registro.py", "construir-salida-relay.py",  # SW · Enviar: pausa → registro → relay
+         "construir-entregado.py",                                       # relay.D4: SW · Entregado (aviso de entrega del relay)
          "construir-reloj.py", "construir-aceptacion.py",                 # SW · Reloj → paso de la aceptación
+         "construir-crear-grupo.py",                                     # grp.G1 = B: SW · Crear grupo y su paso en SW · Reloj
          "construir-persona.py"]
 def huella():
     return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((raiz.parent / 'flujos').glob('*.json'))} | \

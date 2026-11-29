@@ -20,7 +20,9 @@ pie = """
 // ── Uso en n8n ──
 const c = $('Config').first().json;
 const cfg = {
-  grupos: String(c.grupos_permitidos || '').split(',').map(s => s.trim()).filter(Boolean),
+  // grp (29/11, PLAN-grupos §8.4): con grupos_motor = true, también los grupos que creó el motor (e15_grupos, origen = motor)
+  grupos: String(c.grupos_permitidos || '').split(',').map(s => s.trim()).filter(Boolean).concat(String(c.grupos_motor) === 'true'
+    ? $('Grupos del motor').all().map(i => i.json || {}).filter(f => f.origen === 'motor' && /^\d{10,30}@g\.us$/.test(String(f.grupo_wa || ''))).map(f => String(f.grupo_wa)) : []),
   sonda: String(c.sonda) === 'true',
   sticker_entrante: c.sticker_entrante,
   sal: String(c.sal_votante || '').startsWith('PEGAR_') ? '' : String(c.sal_votante || ''),   // v0.5: seudónimo de quien vota
@@ -53,8 +55,13 @@ nodos = [
      {"id": "c7", "name": "relay_pid", "value": "false", "type": "string"},
      {"id": "c7", "name": "backend_url", "value": BACKEND, "type": "string"},
      {"id": "c8", "name": "pausa_grupo", "value": "false", "type": "string"},
-     {"id": "c9", "name": "interprete", "value": "false", "type": "string"}]}, "options": {}},
+     {"id": "c9", "name": "interprete", "value": "false", "type": "string"},
+     {"id": "c10", "name": "grupos_motor", "value": "false", "type": "string"}]}, "options": {}},
    "notes": "pausa_grupo = true (v0.7, PAUSA-grupo.md): HUMANO y un texto escrito a mano desde el teléfono de Sintonía pausan el grupo. Encender solo con SW · Pausa del grupo importado y las columnas de §4."},
+  {"id": nid('gm'), "name": "Grupos del motor", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [330, 380],
+   "parameters": {"resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_grupos"}, "returnAll": True},
+   "executeOnce": True, "alwaysOutputData": True, "onError": "continueRegularOutput",
+   "notes": "grp (29/11): los grupos que creó el motor entran solos (grupos_motor = true). El filtro del relay ya los deja pasar solo después de confirmar la fila."},
   {"id": nid('code'), "name": "Clasificar (entrada.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [440, 200],
    "parameters": {"jsCode": js + pie}},
   {"id": nid('if'), "name": "¿Se atiende?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [660, 200],
@@ -192,8 +199,16 @@ nodos += [
    "parameters": {"resource": "row", "operation": "rowNotExists",
      "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_enviados"},
      "matchType": "allConditions", "filters": {"conditions": [{"keyName": "id_mensaje", "condition": "eq", "keyValue": "={{ $json.id_mensaje || '__sin_id__' }}"}]}}},
+  # relay.D4 (29/11): con la salida por el relay, el id llega por SW · Entregado después de que Evolution responde. Segunda mirada antes de pausar.
+  {"id": nid('pz_w2'), "name": "Esperar 10 s más", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [1320, 1380], "webhookId": nid('pz_w2_hook'),
+   "parameters": {"resume": "timeInterval", "amount": 10, "unit": "seconds"},
+   "notes": "relay.D4: el aviso de entrega del relay puede llegar después del eco. Segunda mirada a e15_enviados antes de pausar."},
+  {"id": nid('pz_q2'), "name": "¿Sigue sin anotar?", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [1540, 1380],
+   "parameters": {"resource": "row", "operation": "rowNotExists",
+     "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_enviados"},
+     "matchType": "allConditions", "filters": {"conditions": [{"keyName": "id_mensaje", "condition": "eq", "keyValue": "={{ $('Esperar 10 s').item.json.id_mensaje || '__sin_id__' }}"}]}}},
 ]
-for _n, (_k, _pos) in {"Pausar (HUMANO)": ("humano", [1100, 1180]), "Pausar (mensaje propio)": ("propio", [1320, 1380])}.items():
+for _n, (_k, _pos) in {"Pausar (HUMANO)": ("humano", [1100, 1180]), "Pausar (mensaje propio)": ("propio", [1760, 1380])}.items():
   nodos.append({"id": nid('pz_' + _k), "name": _n, "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": _pos,
    "parameters": {"source": "database", "workflowId": {"__rl": True, "mode": "id", "value": "PEGAR_ID_SW_PAUSA", "cachedResultName": "SW · Pausa del grupo"},
      "workflowInputs": {"mappingMode": "defineBelow", "value": {"accion": "pausar", "motivo": _k, "por": "", "grupo_wa": "={{ $('Clasificar (entrada.js)').item.json.grupo }}", "grupo_id": ""},
@@ -202,7 +217,8 @@ for _n, (_k, _pos) in {"Pausar (HUMANO)": ("humano", [1100, 1180]), "Pausar (men
    "onError": "continueRegularOutput"})
 con = {
   "Evolution (entrada)": {"main": [[{"node": "Config", "type": "main", "index": 0}]]},
-  "Config": {"main": [[{"node": "Clasificar (entrada.js)", "type": "main", "index": 0}]]},
+  "Config": {"main": [[{"node": "Grupos del motor", "type": "main", "index": 0}]]},
+  "Grupos del motor": {"main": [[{"node": "Clasificar (entrada.js)", "type": "main", "index": 0}]]},
   # A8 · ag.F3: con interprete = true, lo que la entrada no entendió pasa por SW · Intérprete; con false, «Entrada final» deja pasar igual
   "Clasificar (entrada.js)": {"main": [[{"node": "¿Intérprete?", "type": "main", "index": 0}]]},
   "¿Intérprete?": {"main": [[{"node": "Texto para el Intérprete", "type": "main", "index": 0}], [{"node": "Entrada final", "type": "main", "index": 0}]]},
@@ -212,7 +228,9 @@ con = {
   "¿Pausa por HUMANO?": {"main": [[{"node": "Pausar (HUMANO)", "type": "main", "index": 0}], []]},
   "¿Mensaje propio?": {"main": [[{"node": "Esperar 10 s", "type": "main", "index": 0}], []]},
   "Esperar 10 s": {"main": [[{"node": "¿Lo escribió una persona?", "type": "main", "index": 0}]]},
-  "¿Lo escribió una persona?": {"main": [[{"node": "Pausar (mensaje propio)", "type": "main", "index": 0}]]},
+  "¿Lo escribió una persona?": {"main": [[{"node": "Esperar 10 s más", "type": "main", "index": 0}]]},
+  "Esperar 10 s más": {"main": [[{"node": "¿Sigue sin anotar?", "type": "main", "index": 0}]]},
+  "¿Sigue sin anotar?": {"main": [[{"node": "Pausar (mensaje propio)", "type": "main", "index": 0}]]},
   "¿Se atiende?": {"main": [[{"node": "Registrar en e15_entrada", "type": "main", "index": 0}, {"node": "¿Responder (prueba)?", "type": "main", "index": 0}, {"node": "¿Avisar a una persona?", "type": "main", "index": 0}, {"node": "¿Cambio de grupo?", "type": "main", "index": 0}, {"node": "¿Evento al backend?", "type": "main", "index": 0}, {"node": "¿Pausa por HUMANO?", "type": "main", "index": 0}], []]},
   "¿Evento al backend?": {"main": [[{"node": "Planes del grupo", "type": "main", "index": 0}], []]},
   "Planes del grupo": {"main": [[{"node": "Armar evento (evento-backend.js)", "type": "main", "index": 0}]]},

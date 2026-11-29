@@ -16,8 +16,10 @@ caso('pid inválido', P.preparar(Object.assign({}, x, { pid: '3001234567' }), CF
 caso('corchetes', P.preparar(Object.assign({}, x, { texto: 'Hola [nombre]' }), CFG).error === 'corchetes');
 caso('un número en el texto no sale', P.preparar(Object.assign({}, x, { texto: 'Escribe al ' + ['3', '00 123 ', '4567'].join('') }), CFG).error === 'dato_personal');
 caso('sin req_id', P.preparar(Object.assign({}, x, { req_id: '' }), CFG).error === 'sin_req_id');
+caso('v0.2 · a quien organiza sin grupo de WhatsApp (g_…)', (() => { const q = P.preparar(Object.assign({}, x, { grupo_wa: 'g_00000000aa' }), CFG); return q.ok && q.mensaje.grupo === 'g_00000000aa' && F.verificar(q.mensaje, CFG.firma_clave).ok; })());
+caso('v0.2 · ni JID ni código: sin_grupo', P.preparar(Object.assign({}, x, { grupo_wa: 'grupo' }), CFG).error === 'sin_grupo');
 caso('202 y 409 = enviado', P.leer(202).resultado === 'enviado' && P.leer(409).ok);
 caso('503 = frenado, 422 = bloqueado con su motivo', P.leer(503).resultado === 'frenado' && P.leer(422, { motivo: 'firma_vencida' }).motivo === 'relay_firma_vencida');
 caso('sin respuesta = fallo', P.leer(0).resultado === 'fallo_envio');
-console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (persona.js v0.1, ficticios, n = 0)`);
+console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (persona.js v0.2, ficticios, n = 0)`);
 process.exit(mal ? 1 : 0);

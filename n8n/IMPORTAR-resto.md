@@ -54,7 +54,7 @@ Lo que hay que publicar desde el editor, en orden (nombre de versión «gemini �
 
 | Qué | Por qué | Espera |
 |---|---|---|
-| `SW · Crear grupo` | `grp.G1` = B necesita probar `grp.V1–V4` con el número de prueba | `n8n/PLAN-grupos.md` §7–8 |
+| ~~`SW · Crear grupo`~~ | Construido el 29/11, tarde (ola.D2): se importa con la ola de §5 | `n8n/PRUEBA-grupos.md` |
 | Eventos de WhatsApp con Baileys | Falta el envío real | `prueba.E1`, pendiente 52 |
 | `/horario` y `/asistencia` | Decisión del equipo (tabla de abajo) | Equipo |
 | Encender el relay, migrar el número, desplegar | Fuera de esta tarea | Pendientes 38 y 51 |
@@ -70,6 +70,8 @@ Recomendación técnica (la decide el equipo con los hallazgos de Cali): mirar e
 
 ## 4. Lo que el equipo tiene que decidir
 
+> **29/11, tarde (equipo):** 1 → `/horario` solo sin acuerdo (textos por aprobar) y `/asistencia` por una persona con aviso · 3 → aceptación sola con acep.M1–M4 y backend 2.12.0 · 5 → el relay avisa cada entrega (relay.D4, construido). Siguen abiertas 2, 4, 6 y 7.
+
 1. **`/horario` y `/asistencia`**: construir o declarar fuera (tabla de arriba).
 2. **SUS en el pulso de E1.5**: la hoja `pulso_mago` del backend exige el SUS y d6.4 dice «sin SUS». Hoy E1.5 guarda el NASA-TLX en `e15_pulso` (n8n). ¿Se cambia el backend al descongelar para aceptar el pulso sin SUS en E2, o se queda en `e15_pulso`?
 3. **Aceptación que sale sola**: `view=miembros_relay` solo responde para grupos activos y en reclutamiento no hay grupo de WhatsApp. Para que el motor le escriba solo a quien organiza hace falta (a) que el backend responda el organizador de un grupo en `reclutando` y (b) que el relay mande a una persona sin JID de grupo. Hasta entonces, avisa a una persona. Además: `textos = consola` (d-acep.4 + nota §6) o `acep` (acep.M1–M4).
@@ -77,3 +79,24 @@ Recomendación técnica (la decide el equipo con los hallazgos de Cali): mirar e
 5. **Relay y el id de cada mensaje** (21): el relay encola y no devuelve el id que Evolution le da al mensaje. Sin ese id, E15-00 tomaría los textos del motor como escritos a mano (pausa.P2) y las encuestas no podrían quedar en `e15_encuestas`. Opciones: un aviso del relay a n8n con el id al entregar, o un modo del relay que espere a Evolution.
 6. **Intérprete**: cuándo se enciende (`interprete = true`), después de correr prueba.P3 con el modelo real. Va con el aviso v3 publicado (nombra a Google para esto).
 7. **Mínimo de acciones (d3.3)**: el equipo lo propone después de sus pruebas; hoy `minimo_acciones` vacío.
+
+## 5. Ola del 29/11, tarde (Claude, repo, n = 0) · pendiente 62
+
+Después del bloque B. Todo entra **inactivo o apagado**; el orden importa.
+
+| # | Qué | Archivo | Antes de publicar | Interruptor |
+|---|---|---|---|---|
+| 22 | Columnas nuevas | — | `e15_encuestas`: `req_id` (texto). `e15_grupos`: `origen`, `t_creado`, `n_agregados`, `n_por_enlace`, `n_sin_determinar` (texto). `e15_planes`: `t_recordatorio_horario` (texto) | — |
+| 23 | Credencial | — | «Sintonia relay entregado (header)», cabecera `x-sintonia-relay` = `ENTREGADO_TOKEN` del relay (José) | — |
+| 24 | `SW · Entregado` (nuevo) | `flujos/sw-entregado.json` | Pegar su id en `motor/instancia.py` | Webhook: se publica antes de encender `salida_relay` |
+| 25 | `SW · Enviar mensaje` | `flujos/sw-enviar-mensaje.json` | Conservar `evolution_url`, `instancia`, `pausa_por_grupo` de n8n | `salida_relay = false` |
+| 26 | E15-00 | `E15-00-entrada.json` | Conservar `grupos_permitidos`, `sal_votante`, `eco` y los interruptores de n8n | `grupos_motor = false` |
+| 27 | `SW · Crear grupo` (nuevo) | `flujos/sw-crear-grupo.json` | Credenciales MOTOR_KEY (qs y body), relay (bearer), formulario (basic); pegar su id en `instancia.py` | `activo = false`, `solo_grupos` vacío |
+| 28 | `SW · Reloj` | `flujos/sw-reloj.json` | — | `crear_grupo = false` |
+| 29 | `SW · Aceptación` v0.2 y `SW · Enviar a una persona` (persona.js v0.2) | `flujos/sw-aceptacion.json`, `flujos/sw-enviar-persona.json` | — | `enviar_solo = false`, `activo = false` |
+| 30 | W3 (aviso de `/evento` y `/asistencia`; `/horario` con `Disponibilidad (view=motor)`, credencial MOTOR_KEY qs) | `flujos/w3-cierre-y-salida.json` | Enlazar `e15_encuestas` y `e15_entrada` en las lecturas | Inactivo |
+| 31 | Servidor | `relay/salida/` v0.3, `relay/filtro/` v0.4 | `GRUPOS_ARCHIVO` en un volumen que vean los dos contenedores; `ENTREGADO_URL`, `ENTREGADO_TOKEN`; la salida sigue con `PAUSA=1` | — |
+| 32 | Backend 2.12.0 | `backend/Codigo_Piloto.gs` | Pegar y «Nueva versión» (sin hojas nuevas). QA: `node backend/qa/qa_backend.js` (148 ✓) | — |
+
+Prueba de la ola: `n8n/PRUEBA-grupos.md` (pendiente 63).
+

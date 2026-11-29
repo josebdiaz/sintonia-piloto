@@ -38,10 +38,11 @@ ok('encuesta con corchetes', V(firmado({ req_id: 'e15_p1_enc_0003', grupo: G1, t
 
 // --- servidor con Evolution falso ---
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'salida-')), archivo = path.join(dir, 'cola.json');
-const llegados = [], avisos = [], registro = [];
-let evolucionCaida = false, codigoFijo = 0;
-const cfg = { token: TOKEN, admin: ADMIN, clave: CLAVE, grupos: GRUPOS, archivo, pausaMs: 60, porMinuto: 20,
-  enviar: async (m) => { if (codigoFijo) return { status: codigoFijo }; if (evolucionCaida) throw new Error('caído'); llegados.push({ req_id: m.req_id, grupo: m.grupo, t: Date.now(), cuerpo: m.cuerpo }); return { status: 201 }; },
+const llegados = [], avisos = [], registro = [], entregas = [];
+let evolucionCaida = false, codigoFijo = 0, n8nCaido = false, nId = 0;
+const cfg = { token: TOKEN, admin: ADMIN, clave: CLAVE, grupos: GRUPOS, archivo, pausaMs: 60, porMinuto: 20, esperaAviso: () => espera(5),
+  enviar: async (m) => { if (codigoFijo) return { status: codigoFijo }; if (evolucionCaida) throw new Error('caído'); llegados.push({ req_id: m.req_id, grupo: m.grupo, t: Date.now(), cuerpo: m.cuerpo }); return { status: 201, id: '3EB0' + String(++nId).padStart(6, '0') }; },
+  entregado: async (o) => { if (n8nCaido) return { status: 502 }; entregas.push(o); return { status: 200 }; },
   avisar: async (o) => { avisos.push(o); }, log: (k) => registro.push(k) };
 let s = crearSalida(cfg);
 await new Promise((r) => s.server.listen(0, r));
@@ -135,5 +136,33 @@ ok('v0.2 · pid que no está: no sale y avisa sin número', !llegados2.some((x) 
 const disco = fs.existsSync(archivo2) ? fs.readFileSync(archivo2, 'utf8') : '';
 ok('v0.2 · el número nunca queda en la cola ni en los registros', !disco.includes(NUM_A) && !registro2.join('\n').includes(NUM_A) && !JSON.stringify(s2.st.cola).includes(NUM_A));
 fs.rmSync(dir2, { recursive: true, force: true });
+
+// --- v0.3 · relay.D4: aviso de entrega con el id del mensaje (dec. equipo, 29/11: «que avise») ---
+ok('v0.3 · sin aviso de entrega no arranca', (() => { try { crearSalida(Object.assign({}, cfg, { entregado: undefined })); return false; } catch (e) { return /ENTREGADO/.test(e.message); } })());
+const dir3 = fs.mkdtempSync(path.join(os.tmpdir(), 'salida3-'));
+const s3 = crearSalida(Object.assign({}, cfg, { archivo: path.join(dir3, 'cola.json') }));
+const antesE = entregas.length;
+s3.recibir(Object.assign(msj('e15_p8_conf_0001', G1, 'Texto que presenta la encuesta'), {}));
+s3.recibir(firmado({ req_id: 'e15_p8_enc_0001', grupo: G1, tipo: 'encuesta', paso: '/encuesta', encuesta: { pregunta: '¿Cuál plan?', opciones: ['Museo', 'Parque'] } }));
+await espera(400);
+const e3 = entregas.slice(antesE);
+ok('v0.3 · cada entrega avisa con el id que dio Evolution', e3.length === 2 && e3.every((x) => /^3EB0\d{6}$/.test(x.id_mensaje)), e3);
+ok('v0.3 · el aviso trae req_id, tipo, grupo y paso', e3[1] && e3[1].req_id === 'e15_p8_enc_0001' && e3[1].tipo === 'encuesta' && e3[1].grupo === G1 && e3[1].paso === '/encuesta' && e3[1].grupo_id === 'g_0000000001', e3);
+ok('v0.3 · texto y encuesta salen en orden por el mismo carril', e3.map((x) => x.req_id).join(',') === 'e15_p8_conf_0001,e15_p8_enc_0001', e3);
+{ const ENT = (await import('node:module')).createRequire(import.meta.url)('../../motor/entregado.js');
+  ok('v0.3 · SW · Entregado (entregado.js) acepta el aviso tal como lo arma el relay', e3.length === 2 && e3.every((x) => ENT.leer(x).ok && !ENT.leer(x).sin_id) && ENT.leer(e3[1]).encuesta.encuesta_id === e3[1].id_mensaje, e3.map((x) => ENT.leer(x))); }
+ok('v0.3 · el aviso nunca lleva el texto ni la pregunta', !JSON.stringify(e3).includes('Texto que presenta') && !JSON.stringify(e3).includes('¿Cuál plan?'));
+n8nCaido = true; const avAntes = avisos.length;
+s3.recibir(msj('e15_p8_hoy_0001', G1, 'Hoy'));
+await espera(400);
+ok('v0.3 · n8n caído: el mensaje sale igual y avisa por R8 sin texto', llegados.some((x) => x.req_id === 'e15_p8_hoy_0001') && avisos.slice(avAntes).some((a) => a.codigo === 'relay_entrega_sin_aviso' && a.req_id === 'e15_p8_hoy_0001' && !('texto' in a)), avisos.slice(avAntes));
+ok('v0.3 · n8n caído no frena la cola', s3.st.cola.length === 0);
+n8nCaido = false;
+ok('v0.3 · paso con texto raro no viaja', V(Object.assign(msj('e15_p8_x_000001', G1, 'Hola'), {})).msj.paso === '' && V(firmado({ req_id: 'e15_p8_x_000002', grupo: G1, tipo: 'texto', texto: 'Hola', paso: 'hola mundo <b>' })).msj.paso === '');
+fs.rmSync(dir3, { recursive: true, force: true });
+// --- v0.3 · D8: a quien organiza un parche en reclutamiento (sin grupo de WhatsApp) ---
+ok('D8 · persona con código g_… pasa y lleva su grupo_id', (() => { const v = V(firmado({ req_id: 'e15_g_00000000aa_acep_1_0', grupo: 'g_00000000aa', pid: PA, tipo: 'texto', texto: 'Hola' })); return v.ok && v.msj.grupo_id === 'g_00000000aa'; })());
+ok('D8 · un código g_… sin pid no sale', V(firmado({ req_id: 'e15_g_00000000aa_x_000', grupo: 'g_00000000aa', tipo: 'texto', texto: 'Hola' })).motivo === 'grupo_no_permitido');
+ok('D8 · la firma cubre el código: cambiarlo después de firmar no sale', (() => { const m = firmado({ req_id: 'e15_g_00000000aa_acep_1_1', grupo: 'g_00000000aa', pid: PA, tipo: 'texto', texto: 'Hola' }); m.grupo = 'g_00000000bb'; return !V(m).ok; })());
 console.log(fallas ? `✗ ${total - fallas} de ${total}` : `✓ ${total} casos del relay de salida (ficticios, n = 0)`);
 process.exit(fallas ? 1 : 0);

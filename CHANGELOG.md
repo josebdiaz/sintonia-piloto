@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 (tarde) · Motor E1.5: aviso de entrega del relay, crear grupo y backend 2.12.0 en el repo
+- Decisiones del equipo ola.D1–ola.D8 (`ESTADO.md` §0). Todo en el repo, inactivo, sin importar ni instalar (n = 0). Detalle: `n8n/CHANGELOG.md`.
+- **Backend 2.12.0** (sin desplegar): `view=miembros_relay` también responde en `reclutando`, solo con quien organiza (aceptación sola, ola.D8). QA 148 ✓.
+- Relay de salida v0.3 (aviso de entrega, crear grupo, a quien organiza sin grupo) y filtro v0.4 (`GRUPOS_ARCHIVO`). Guion `n8n/PRUEBA-grupos.md`. `/horario` sin acuerdo en W3 (`n8n/motor/horario.js`). Pendientes 62, 63, 65 y 66 nuevos.
+
 ### 2026-11-29 · Motor E1.5: resto importado a n8n (Gemini), bloque B apagado
 - Gemini importó por MCP `n8n/IMPORTAR-resto.md`: bloque A publicado, bloque B en borrador y apagado, tablas `e15_pulso` y `e15_aceptacion`; ids en `n8n/motor/instancia.py` y JSONs regenerados (traspaso `2026-11-29-motor-e15-importar-resto`, verificación técnica, n = 0).
 - Pendiente 61 cerrado; 38, 49, 55 y 56 actualizados. Detalle por flujo: `n8n/CHANGELOG.md`.
