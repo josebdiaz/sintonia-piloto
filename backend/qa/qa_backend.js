@@ -20,7 +20,7 @@ function mkSheet(name) {
   return sh;
 }
 const ss = { getSheetByName: n => SHEETS[n] || null, insertSheet: n => (SHEETS[n] = mkSheet(n)), getName: () => 'QA', getSheets: () => [mkSheet('x')], deleteSheet: () => {}, getUrl: () => 'https://qa/respaldo' };
-const PROPS = { SHEET_ID: 'qa', ADMIN_KEY: 'admin-key-qa-1234567890', MOTOR_KEY: 'motor-key-qa-1234567890', GEMINI_API_KEY: 'x', GEMINI_MODEL: 'gemini', PRICE_IN_PER_M: '0.3', PRICE_OUT_PER_M: '2.5', AVISO_VERSION: 'v1-2026-10' };
+const PROPS = { SHEET_ID: 'qa', ADMIN_KEY: 'admin-key-qa-1234567890', MOTOR_KEY: 'motor-key-qa-1234567890', GEMINI_API_KEY: 'x', GEMINI_MODEL: 'gemini', PRICE_IN_PER_M: '0.3', PRICE_OUT_PER_M: '2.5', AVISO_VERSION: 'v1-2026-10', RELAY_KEY: 'relay-key-qa-1234567890' };
 const CACHE = {};
 let uid = 0;
 const ctx = {
@@ -306,6 +306,43 @@ const ub = vm.runInContext('revisarUbicaciones_', ctx)([{ id: 'A', direccion: 'C
 chk('2.5.0 probarMontaje: ubicaciones (regional, fuera de Cali, sin dirección, sin coordenadas)', /3 de 4 con dirección/.test(ub) && /1 con coordenadas leídas/.test(ub) && /1 con coordenadas fuera de Cali \(p\. ej\. C\)/.test(ub) && /1 sin coordenadas/.test(ub), ub);
 const liv = get({ view: 'mago', key: A, inv: '0' });
 chk('2.5.0 ?view=mago&inv=0 no envía el inventario y sí cuántos hay', liv.ok && liv.inventario === null && liv.n_inventario >= 1 && Array.isArray(liv.grupos), [liv.inventario, liv.n_inventario]);
+
+// v2.11.0 · backend del motor (pendiente 37): view=motor, crear_plan y cerrar_reclutamiento con MOTOR_KEY, miembros_relay con RELAY_KEY
+{
+  const R = PROPS.RELAY_KEY;
+  const o3 = post(Object.assign({ action: 'registrar', experimento: 'E2', modo: 'piloto', tipo_grupo: 'familia', n_invitados: 3, disponibilidad: 'fechas: 2026/12/05, 2026/12/06', nombre_grupo: 'Parche QA', nombre_pila: 'OrgMotor', whatsapp: '+573009990001' }, cons));
+  post(Object.assign({ action: 'registrar', codigo_invitacion: o3.codigo_invitacion, nombre_pila: 'MiembroUno', whatsapp: '+573009990002' }, cons));
+  const g3 = o3.grupo_id;
+  const vm1 = get({ view: 'motor', key: M, grupo_id: g3 }), gm = (vm1.grupos || [])[0] || {};
+  chk('2.11.0 view=motor con MOTOR_KEY: grupo reclutando con conteos, código y tipo_grupo', vm1.ok && gm.estado === 'reclutando' && gm.n_consentidos === 2 && gm.n_invitados === 3 && gm.codigo_invitacion === o3.codigo_invitacion && gm.tipo_grupo === 'familia' && gm.miembros.length === 2 && !!gm.t_ultima_aceptacion, gm);
+  const txt = JSON.stringify(get({ view: 'motor', key: M }));
+  chk('2.11.0 view=motor sin nombres ni números', !/OrgMotor|MiembroUno|Parche QA|99900|3001000|nombre_pila|whatsapp/.test(txt), txt.slice(0, 200));
+  chk('2.11.0 view=motor solo trae grupos E1.5', get({ view: 'motor', key: M }).grupos.every(g => SHEETS.grupos.rows.find(r => r[1] === g.grupo_id)[2] === 'E2'), null);
+  chk('2.11.0 view=motor sin llave no responde', get({ view: 'motor' }).error === 'no_autorizado' && get({ view: 'motor', key: R }).error === 'no_autorizado', null);
+  const cr1 = post({ action: 'cerrar_reclutamiento', key: M, grupo_id: g3 });
+  chk('2.11.0 el motor no cierra un grupo incompleto y no lo excluye', cr1.error === 'faltan_personas' && get({ view: 'motor', key: M, grupo_id: g3 }).grupos[0].estado === 'reclutando', cr1);
+  post(Object.assign({ action: 'registrar', codigo_invitacion: o3.codigo_invitacion, nombre_pila: 'MiembroDos', whatsapp: '+573009990003' }, cons));
+  const cr2 = post({ action: 'cerrar_reclutamiento', key: M, grupo_id: g3 }), cr3 = post({ action: 'cerrar_reclutamiento', key: M, grupo_id: g3 });
+  chk('2.11.0 el motor cierra el grupo completo (y repetir no cambia nada)', cr2.ok && cr2.estado === 'activo' && cr3.ok && cr3.ya_estaba, [cr2, cr3]);
+  const gE1 = SHEETS.grupos.rows.find(r => r[2] === 'E1')[1];
+  chk('2.11.0 el motor no cierra reclutamiento ni crea planes en E1', post({ action: 'cerrar_reclutamiento', key: M, grupo_id: gE1 }).error === 'solo_e15' && post({ action: 'crear_plan', key: M, grupo_id: gE1 }).error === 'solo_e15', null);
+  const cp = post({ action: 'crear_plan', key: M, grupo_id: g3, req_id: 'qa-crear-plan-0001' }), cpR = post({ action: 'crear_plan', key: M, grupo_id: g3, req_id: 'qa-crear-plan-0001' });
+  chk('2.11.0 el motor crea el plan en E1.5 (reintento con el mismo req_id no duplica)', cp.ok && cp.plan_id && cpR.repetido && cpR.plan_id === cp.plan_id, [cp, cpR]);
+  const pm = get({ view: 'motor', key: M, grupo_id: g3 }).planes.find(p => p.plan_id === cp.plan_id) || {};
+  chk('2.11.0 view=motor trae el plan con estado, n_llegaron y n_en_casa', pm.estado === 'borrador' && pm.n_llegaron === 0 && pm.n_en_casa === 0 && Array.isArray(pm.retro_pids) && pm.pulso_mago === false, pm);
+  const ev = post({ action: 'evento', key: M, grupo_id: g3, tipo: 'grupo_creado', req_id: 'qa-grupo-creado-01' }), evh = SHEETS.eventos.rows[0];
+  chk('2.11.0 evento grupo_creado del motor queda con canal E2 y sin pid', ev.ok && SHEETS.eventos.rows.slice(-1)[0][evh.indexOf('tipo')] === 'grupo_creado' && SHEETS.eventos.rows.slice(-1)[0][evh.indexOf('canal')] === 'E2', SHEETS.eventos.rows.slice(-1)[0]);
+  chk('2.11.0 el motor no registra eventos en grupos de E1', post({ action: 'evento', key: M, grupo_id: gE1, tipo: 'recordatorio_org' }).error === 'solo_e15', null);
+  const mr = get({ view: 'miembros_relay', key: R, grupo_id: g3 });
+  chk('2.11.0 miembros_relay con RELAY_KEY: números y nombre de pila del grupo activo', mr.ok && mr.miembros.length === 3 && mr.miembros.every(x => /^\+?57300999000\d$/.test(x.whatsapp.replace(/\s/g, '')) && x.nombre_pila && x.pid) && mr.nombre === 'Parche QA', mr);
+  chk('2.11.0 miembros_relay no responde con MOTOR_KEY ni ADMIN_KEY', get({ view: 'miembros_relay', key: M, grupo_id: g3 }).error === 'no_autorizado' && get({ view: 'miembros_relay', key: A, grupo_id: g3 }).error === 'vista_desconocida', null);
+  chk('2.11.0 miembros_relay no sirve para E1 ni para grupos reclutando', get({ view: 'miembros_relay', key: R, grupo_id: gE1 }).error === 'solo_e15', null);
+  const o4 = post(Object.assign({ action: 'registrar', experimento: 'E2', modo: 'piloto', tipo_grupo: 'amigos', n_invitados: 3, nombre_pila: 'OrgCuatro', whatsapp: '+573009990011' }, cons));
+  chk('2.11.0 miembros_relay no da números de un grupo que aún recluta', get({ view: 'miembros_relay', key: R, grupo_id: o4.grupo_id }).error === 'grupo_no_elegible:reclutando', null);
+  PROPS.RELAY_KEY = M;
+  chk('2.11.0 RELAY_KEY igual a MOTOR_KEY no vale', get({ view: 'miembros_relay', key: M, grupo_id: g3 }).error === 'no_autorizado', null);
+  PROPS.RELAY_KEY = R;
+}
 
 const opPre = SHEETS.operacion.rows.length, sesPre = SHEETS.sesiones.rows.length;
 const lim = post({ action: 'limpiar_registros', key: A, confirmar: 'EMPEZAR PILOTO' });

@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.10.0 — backend en Google Apps Script
+ * Sintonía · Piloto v2.11.0 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -8,6 +8,7 @@
  * Seguridad
  *   - Las escrituras de participantes (POST) son abiertas; las acciones del equipo exigen ADMIN_KEY (MOTOR_KEY para el motor E1.5).
  *   - Las lecturas con datos (mago, panel) exigen ADMIN_KEY. La vista pública del plan solo muestra opciones y conteos.
+ *   - El motor lee view=motor (solo E1.5, sin nombres ni números). Solo el relay lee números: view=miembros_relay con RELAY_KEY.
  *   - Nombre de pila y WhatsApp van solo en 'contactos'; el resto usa ids seudónimos.
  *   - Las preferencias con datos sensibles se guardan sin esa frase (TERMINOS_SENSIBLES_).
  *
@@ -16,7 +17,7 @@
  *   sin flujo individual · un grupo con un retiro o sin consentimiento completo queda desestimado.
  *
  * Propiedades del script
- *   SHEET_ID, ADMIN_KEY, MOTOR_KEY, GEMINI_API_KEY, GEMINI_MODEL, PRICE_IN_PER_M, PRICE_OUT_PER_M (USD por millón de tokens)
+ *   SHEET_ID, ADMIN_KEY, MOTOR_KEY, RELAY_KEY (relay de E1.5; distinta de las otras dos), GEMINI_API_KEY, GEMINI_MODEL, PRICE_IN_PER_M, PRICE_OUT_PER_M (USD por millón de tokens)
  *   AVISO_VERSION (hoy v2-2026-11) · TOLERANCIA_MIN (llegada a tiempo; 15 por defecto) · COSTO_HORA_HUMANA_COP (opcional)
  *   NOTIFICAR_A (correos del equipo, separados por coma) · AVISO_POR_ACEPTACION («no» lo apaga) · CUPO_ABIERTO («si»/«no»; «no» por defecto)
  */
@@ -62,7 +63,8 @@ var SHEETS = {
 var TIPOS_GRUPO  = ['amigos','familia','pareja','trabajo','otro'];
 var TIPOS_EVENTO = ['activacion','recordatorio','me_apunto','no_puedo','salida_sugerida','checkpoint_llegada','llego_casa','cuenta','mensaje_mago','plan_caido','salir','cambio_canal',
   'msg_ingreso','msg_opciones','msg_confirmado','msg_retro',
-  'msg_evento','msg_hoy','msg_checkpoint','msg_todos','msg_en_casa'];   // más mensajes del recorrido del mago   // mensajes del mago marcados como enviados (para el recorrido de la consola)
+  'msg_evento','msg_hoy','msg_checkpoint','msg_todos','msg_en_casa',
+  'grupo_creado','invitacion_enviada','recordatorio_org'];   // v2.11.0: creación del grupo y recordatorio de aceptación en E1.5 (sin números)   // más mensajes del recorrido del mago   // mensajes del mago marcados como enviados (para el recorrido de la consola)
 var EVENTOS_PARTICIPANTE = ['me_apunto', 'no_puedo', 'checkpoint_llegada', 'llego_casa', 'salir'];   // lo único que un participante registra por sí mismo
 var ACTORES      = ['mago','soporte','tecnico','motor'];   // motor = n8n
 var CAUSAS       = ['sesion','coordinacion','redactar_mensaje','resolver_duda','cambio_plan','recordatorio','falla_tecnica','seguridad','otro'];
@@ -138,7 +140,9 @@ function avisarEquipo_(asunto, cuerpo) {
 }
 function isAdmin_(k) { var a = prop_('ADMIN_KEY', ''); return a !== '' && String(k || '') === a; }
 function isMotor_(k) { var m = prop_('MOTOR_KEY', ''); return m !== '' && String(k || '') === m; }
-var MOTOR_ACCIONES = ['evento', 'operacion', 'proponer_ia', 'publicar_plan', 'cerrar_plan', 'redactar_ia', 'reabrir_opciones'];   // + reabrir_opciones (ronda 2 en E1.5)   // lo único que el motor puede hacer con MOTOR_KEY
+/** v2.11.0 · llave del relay (grp.G3). No vale si coincide con ADMIN_KEY o MOTOR_KEY: n8n nunca debe poder leer números. */
+function isRelay_(k) { var r = prop_('RELAY_KEY', ''); return r !== '' && r !== prop_('ADMIN_KEY', '') && r !== prop_('MOTOR_KEY', '') && String(k || '') === r; }
+var MOTOR_ACCIONES = ['evento', 'operacion', 'proponer_ia', 'publicar_plan', 'cerrar_plan', 'redactar_ia', 'reabrir_opciones', 'crear_plan', 'cerrar_reclutamiento'];   // v2.11.0: + crear_plan y cerrar_reclutamiento (solo E1.5, con guarda)   // + reabrir_opciones (ronda 2 en E1.5)   // lo único que el motor puede hacer con MOTOR_KEY
 function findOne_(name, key, val) { var r = rows_(name); for (var i = 0; i < r.length; i++) if (String(r[i][key]) === String(val)) return r[i]; return null; }
 function activos_(gid) { return rows_('participantes').filter(function (p) { return p.grupo_id === gid && p.estado === 'activo'; }); }
 /** ¿ese celular ya está activo en el grupo? Compara los últimos 10 dígitos (se guarda como +57…). */
@@ -281,6 +285,12 @@ function cerrarReclutamiento_(d) {
   if (!isAdmin_(d.key)) return { ok: false, error: 'no_autorizado' };
   var g = findOne_('grupos', 'grupo_id', d.grupo_id); if (!g) return { ok: false, error: 'grupo_no_existe' };
   var n = activos_(g.grupo_id).length, inv = Number(g.n_invitados);
+  if (d.por_motor) {   // v2.11.0 (grp.G2): el motor solo cierra un grupo de E1.5 completo; nunca excluye
+    if (g.experimento !== 'E2') return { ok: false, error: 'solo_e15' };
+    if (g.estado === 'activo') return { ok: true, estado: 'activo', ya_estaba: true, consentidos: n, invitados: inv };
+    if (g.estado !== 'reclutando') return { ok: false, error: 'grupo_no_elegible:' + g.estado };
+    if (n < inv) return { ok: false, error: 'faltan_personas', consentidos: n, invitados: inv };
+  }
   if (n < inv) { updateRow_('grupos', g._row, { estado: 'excluido', motivo: 'consentimiento_incompleto ' + n + '/' + inv }); return { ok: true, estado: 'excluido', consentidos: n, invitados: inv }; }
   updateRow_('grupos', g._row, { estado: 'activo', motivo: '' });
   return { ok: true, estado: 'activo', consentidos: n, invitados: inv };
@@ -289,6 +299,7 @@ function cerrarReclutamiento_(d) {
 function crearPlan_(d) {
   if (!isAdmin_(d.key)) return { ok: false, error: 'no_autorizado' };
   var g = findOne_('grupos', 'grupo_id', d.grupo_id); if (!g) return { ok: false, error: 'grupo_no_existe' };
+  if (d.por_motor && g.experimento !== 'E2') return { ok: false, error: 'solo_e15' };   // v2.11.0: el motor no crea planes de E1
   if (g.estado !== 'activo') return { ok: false, error: 'grupo_no_elegible:' + g.estado };
   var delGrupo = rows_('planes').filter(function (p) { return p.grupo_id === g.grupo_id; });
   var enCurso = delGrupo.filter(function (p) { return ['borrador', 'en_revision', 'votando'].indexOf(p.estado) >= 0; })[0];
@@ -488,7 +499,8 @@ function evento_(d) {
   var gid = p ? p.grupo_id : str_(d.grupo_id, 20);
   if (!isAdmin_(d.key) && !miembroValido_(d.pid, gid)) return { ok: false, error: 'no_miembro' };
   if (!isAdmin_(d.key) && EVENTOS_PARTICIPANTE.indexOf(tipo) < 0) return { ok: false, error: 'no_autorizado' };
-  append_('eventos', { plan_id: p ? p.plan_id : '', grupo_id: gid, pid: str_(d.pid, 20), tipo: tipo, canal: p ? p.experimento : str_(d.canal, 4), nota: str_(d.nota, 300) });
+  if (d.por_motor && gid) { var gm = findOne_('grupos', 'grupo_id', gid); if (gm && gm.experimento !== 'E2') return { ok: false, error: 'solo_e15' }; }   // v2.11.0
+  append_('eventos', { plan_id: p ? p.plan_id : '', grupo_id: gid, pid: str_(d.pid, 20), tipo: tipo, canal: p ? p.experimento : (d.por_motor ? 'E2' : str_(d.canal, 4)), nota: str_(d.nota, 300) });
   if (p && (tipo === 'me_apunto' || tipo === 'no_puedo' || tipo === 'checkpoint_llegada')) recontar_(p);
   return { ok: true };
 }
@@ -732,6 +744,8 @@ function doGet(e) {
     if (q.view === 'invitacion') return json_(vistaInvitacion_(q));
     if (q.view === 'cupo') return json_({ ok: true, abierto: cupoAbierto_() });   // pública, sin datos
     if (q.view === 'resolver' && (isMotor_(q.key) || isAdmin_(q.key))) return json_(vistaResolver_(q));
+    if (q.view === 'motor' && (isMotor_(q.key) || isAdmin_(q.key))) return json_(vistaMotor_(q));   // v2.11.0 · n8n.N27
+    if (q.view === 'miembros_relay' && isRelay_(q.key)) return json_(vistaMiembrosRelay_(q));   // v2.11.0 · grp.G3
     if (!isAdmin_(q.key)) return json_({ ok: false, error: 'no_autorizado' });
     if (q.view === 'mago') return json_(vistaMago_(q));
     if (q.view === 'panel') return json_(vistaPanel_());
@@ -745,6 +759,62 @@ function vistaResolver_(q) {
   var act = {}; activos_(String(q.grupo_id)).forEach(function (p) { act[p.pid] = p.rol; });
   var c = rows_('contactos').filter(function (x) { return act[x.pid] && String(x.whatsapp).replace(/\D/g, '').slice(-10) === t; })[0];
   return c ? { ok: true, pid: c.pid, rol: act[c.pid] } : { ok: false, error: 'no_miembro' };
+}
+
+/** v2.11.0 · lo que lee el motor de E1.5 (n8n.N27). Solo grupos E2. Sin nombres, números, preferencias ni textos libres.
+ *  ?grupo_id= limita a un grupo. Los miembros van por pid, con su rol y su disponibilidad (para el cruce de agendas). */
+function vistaMotor_(q) {
+  var gidQ = q && q.grupo_id ? String(q.grupo_id) : '';
+  var gs = rows_('grupos').filter(function (g) { return g.experimento === 'E2' && (!gidQ || g.grupo_id === gidQ); });
+  var ids = {}; gs.forEach(function (g) { ids[g.grupo_id] = 1; });
+  var part = rows_('participantes').filter(function (p) { return ids[p.grupo_id] && p.estado === 'activo'; });
+  var dispoP = {}; rows_('linea_base').forEach(function (b) { if (ids[b.grupo_id] && b.disponibilidad) dispoP[b.pid] = String(b.disponibilidad); });
+  var lbs = {}; rows_('linea_base_grupo').forEach(function (b) { if (ids[b.grupo_id]) lbs[b.grupo_id] = b; });
+  var t_ = function (v) { var d = v ? new Date(v) : null; return d && !isNaN(d.getTime()) ? d.toISOString() : ''; };
+  var grupos = gs.map(function (g) {
+    var mi = part.filter(function (p) { return p.grupo_id === g.grupo_id; });
+    var ult = mi.reduce(function (m, p) { var t = new Date(p.ts).getTime(); return isNaN(t) ? m : Math.max(m, t); }, 0);
+    return { grupo_id: g.grupo_id, modo: g.modo || 'piloto', estado: g.estado, tipo_grupo: g.tipo_grupo, version: g.version || 'v1',
+      n_invitados: Number(g.n_invitados) || 0, n_consentidos: mi.length, t_ultima_aceptacion: ult ? new Date(ult).toISOString() : '',
+      codigo_invitacion: g.estado === 'reclutando' ? g.codigo_invitacion : '',   // para el recordatorio de aceptación (acep.M1–M4)
+      disponibilidad: String((lbs[g.grupo_id] || {}).disponibilidad || ''),
+      miembros: mi.map(function (p) { return { pid: p.pid, rol: p.rol, disponibilidad: dispoP[p.pid] || '' }; }) };
+  });
+  var votos = rows_('votos'), evs = rows_('eventos'), rts = rows_('retro'), usb = rows_('usabilidad'), pmg = rows_('pulso_mago');
+  var planes = rows_('planes').filter(function (p) { return ids[p.grupo_id]; }).map(function (p) {
+    var o = { plan_id: p.plan_id, grupo_id: p.grupo_id, ronda: p.ronda, version: p.version, estado: p.estado, elegida: p.elegida === '' ? null : p.elegida,
+      opciones: (function () { try { return JSON.parse(p.opciones_json || '[]'); } catch (x) { return []; } })(),
+      hora_encuentro: t_(p.hora_encuentro), t_publicado: t_(p.t_publicado), t_cerrado: t_(p.t_cerrado), causa_caida: p.causa_caida || '', failover: p.failover || '',
+      n_invitados: Number(p.n_invitados) || 0, n_consentidos: Number(p.n_consentidos) || 0, n_apuntados: Number(p.n_apuntados) || 0, n_llegaron: Number(p.n_asistentes) || 0 };
+    o.conteo = {}; o.vetos = 0; o.votos_por_pid = {};
+    votos.filter(function (v) { return v.plan_id === p.plan_id; }).forEach(function (v) {
+      if (bool_(v.veto)) { o.vetos++; o.votos_por_pid[v.pid] = 'veto'; } else { o.conteo[v.opcion] = (o.conteo[v.opcion] || 0) + 1; o.votos_por_pid[v.pid] = v.opcion; } });
+    o.estado_por_pid = {};
+    evs.filter(function (e) { return e.plan_id === p.plan_id && e.pid !== ''; }).sort(function (a, b) { return new Date(a.ts) - new Date(b.ts); })
+      .forEach(function (e) { var s = o.estado_por_pid[e.pid] || {}; if (e.tipo === 'me_apunto') s.apuntado = true; if (e.tipo === 'no_puedo') s.apuntado = false;
+        if (e.tipo === 'checkpoint_llegada') { s.llego = true; s.apuntado = true; } if (e.tipo === 'llego_casa') s.casa = true; o.estado_por_pid[e.pid] = s; });
+    o.n_en_casa = Object.keys(o.estado_por_pid).filter(function (k) { return o.estado_por_pid[k].casa; }).length;
+    o.mensajes = {};
+    evs.filter(function (e) { return e.plan_id === p.plan_id && e.pid === ''; }).forEach(function (e) { (o.mensajes[e.tipo] = o.mensajes[e.tipo] || []).push(t_(e.ts)); });
+    o.retro_pids = rts.filter(function (r) { return r.plan_id === p.plan_id; }).map(function (r) { return r.pid; });
+    o.usabilidad_pids = usb.filter(function (r) { return r.plan_id === p.plan_id; }).map(function (r) { return r.pid; });
+    o.pulso_mago = pmg.some(function (x) { return x.plan_id === p.plan_id; });
+    return o;
+  });
+  return { ok: true, v: 1, grupos: grupos, planes: planes };
+}
+
+/** v2.11.0 · solo para el relay (RELAY_KEY, grp.G3): crear el grupo de WhatsApp y el respaldo por enlace (grp.G1 = B, grp.G4 = a).
+ *  Un grupo de E1.5 activo. Nunca devuelve preferencias, encuestas ni nada de la investigación. */
+function vistaMiembrosRelay_(q) {
+  var g = findOne_('grupos', 'grupo_id', String((q && q.grupo_id) || ''));
+  if (!g) return { ok: false, error: 'grupo_no_existe' };
+  if (g.experimento !== 'E2') return { ok: false, error: 'solo_e15' };
+  if (g.estado !== 'activo') return { ok: false, error: 'grupo_no_elegible:' + g.estado };
+  var nombres = {}; rows_('contactos').forEach(function (c) { nombres[c.pid] = c; });
+  var miembros = activos_(g.grupo_id).map(function (p) { var c = nombres[p.pid] || {};
+    return { pid: p.pid, rol: p.rol, whatsapp: String(c.whatsapp || ''), nombre_pila: String(c.nombre_pila || '') }; });
+  return { ok: true, grupo_id: g.grupo_id, nombre: g.nombre || '', miembros: miembros };
 }
 
 /** ¿el piloto recibe grupos nuevos desde la landing? Lo decide el equipo (propiedad CUPO_ABIERTO), no un conteo. */
@@ -1029,9 +1099,11 @@ function probarMontaje() {
     r.push((prop_(k, '') ? '✅ ' : '❌ falta ') + k);
   });
   r.push(prop_('MOTOR_KEY', '') ? (prop_('MOTOR_KEY', '') === prop_('ADMIN_KEY', '') ? '❌ MOTOR_KEY no puede ser igual a ADMIN_KEY' : '✅ MOTOR_KEY (motor n8n)') : '⚠️ sin MOTOR_KEY: el motor de E1.5 no puede escribir');
+  var rk = prop_('RELAY_KEY', '');
+  r.push(rk ? ((rk === prop_('ADMIN_KEY', '') || rk === prop_('MOTOR_KEY', '')) ? '❌ RELAY_KEY no puede ser igual a ADMIN_KEY ni a MOTOR_KEY' : '✅ RELAY_KEY (relay de E1.5)') : 'ℹ️ sin RELAY_KEY: el relay no puede crear grupos de E1.5 (opcional)');
   try { var ss = ss_(); r.push('✅ Hoja: ' + ss.getName()); } catch (x) { r.push('❌ No abre la hoja (revisa SHEET_ID): ' + x); Logger.log(r.join('\n')); return; }
   Object.keys(SHEETS).forEach(function (n) { sheet_(n); }); r.push('✅ ' + Object.keys(SHEETS).length + ' hojas listas');
-  var enc = revisarEncabezados_(); r.push(enc.length ? enc.join('\n') : '✅ Encabezados al día (v2.9.3)');
+  var enc = revisarEncabezados_(); r.push(enc.length ? enc.join('\n') : '✅ Encabezados al día (v2.11.0)');
   if (notificarA_()) { try { MailApp.sendEmail(notificarA_(), 'Sintonía · prueba de avisos', 'Si te llegó este correo, los avisos de inscripción de la consola del mago funcionan.'); r.push('✅ Avisos por correo a ' + notificarA_() + ' (correo de prueba enviado; cupo diario: ' + MailApp.getRemainingDailyQuota() + ')'); } catch (x) { r.push('❌ Avisos por correo: ' + x); } }
   else r.push('ℹ️ sin NOTIFICAR_A: no se envían avisos de inscripción por correo (opcional)');
   var inv = inventarioActivo_(); r.push((inv.length ? '✅ ' : '⚠️ ') + 'Inventario activo: ' + inv.length + ' lugares (meta 12–15)');
