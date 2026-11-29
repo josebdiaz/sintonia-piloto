@@ -236,7 +236,7 @@
     "51": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Migración al cerrar E1 (n8n/PROTOCOLO-migracion-numero.md); m1–m3 decididos; pausa por grupo en n8n/PAUSA-grupo.md (pausa.P1–P3); m4 espera d5",
+      "nota": "Migración al cerrar E1 (n8n/PROTOCOLO-migracion-numero.md); m1–m3 decididos; pausa por grupo encendida el 29/11 (PZ1–PZ4, PZ6–PZ8 ✓; PZ5 en el 58); m4 espera d5",
       "nivel": "cimientos"
     },
     "52": {
@@ -263,13 +263,18 @@
     },
     "56": {
       "frente": "motor",
-      "nota": "Pasos 0 y 1 ✓ (29/11): hojas publicadas y ES2 (n = 0); falta CV1, RL3, el contador con el reloj publicado y options.path en el repo (PARADA-y-RELOJ §5.1)",
+      "nota": "Pasos 0–2 ✓ (29/11); falta CV1, RL3, el contador con el reloj publicado, options.path en el repo, publicar de nuevo la parada y limpiar las filas del paso 2 (PARADA-y-RELOJ §5.1)",
       "nivel": "adyacente"
     },
     "57": {
       "frente": "investigacion",
       "nota": "Deck HTML para la sentada con Néstor: hallazgos hasta el momento y presentaciones (backlog, dec. 28/11)",
       "nivel": "adyacente"
+    },
+    "58": {
+      "frente": "motor",
+      "nota": "Cambios de voto que no llegan a n8n (PZ5, 29/11, n = 1): repetir sin pausa y leer los registros de Evolution y del filtro",
+      "nivel": "cimientos"
     }
   },
   "hitos": [

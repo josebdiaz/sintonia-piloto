@@ -103,6 +103,8 @@ Simulación de los nodos Code con datos ficticios: `node n8n/qa/simular-pausa.js
 | PZ7 | Reanudar | Lista de pasos frenados; nada se reenvía solo |
 | PZ8 | Revisar `e15_entrada` y `e15_enviados` | Ningún texto ni número |
 
+**Resultado (29/11, grupo del equipo, WhatsApp real, verificación técnica, n = 1):** PZ1 ✓, PZ2 ✓ (simulado con `pausa.js`, sin red), PZ3 ✓ (pausa en 5 s), PZ4 ✓ (el texto y la encuesta del motor no pausan; un texto a mano sí, con `propio`), PZ5 ✗ (los cambios de voto con pausa no llegaron; los textos sí; pendiente 58 de `ESTADO.md`), PZ6 ✓ (urgente), PZ7 ✓ (19 min, nada se reenvía) y PZ8 ✓. Los avisos al revisor por WhatsApp no se leyeron en estas pruebas.
+
 Es el caso 5.9 de `PROTOCOLO-migracion-numero.md`. Sin red ya se ve la lógica de PZ1–PZ3, PZ6–PZ8 (`prueba-pausa.js`); con WhatsApp real falta todo, y en especial PZ4 (los 10 s de espera) y PZ5.
 
 ## Implicaciones

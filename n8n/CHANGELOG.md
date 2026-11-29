@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · Paso 2 de la activación: pausa del grupo encendida y PZ1–PZ8 (Claude por el navegador, con José; verificación técnica, n = 1)
+
+- E15-00 (`jDyM8QcWPX5pc4Uv`): borrador v0.7 de Gemini revisado (sha de los 3 nodos Code igual al repo, 27 nodos y 25 conexiones iguales, «Pausar» → `SW · Pausa del grupo`) y publicado como «claude · paso2» con `pausa_grupo = true`; luego «claude · paso2c». `SW · Enviar` (`tI8cHPMw88jpu5XY`) con `pausa_por_grupo = true` («claude · paso2», «paso2b», «paso2c»). Su «¿Grupo pausado? (pausa.js)» tiene otro sha porque Gemini quitó los comentarios; el código es el mismo.
+- En n8n faltaban `onError`/`alwaysOutputData` del repo en 13 nodos (10 de `SW · Enviar`, los dos «Pausar» de E15-00 y «Leer pausa del grupo»). Sin el de «Leer pausa del grupo», un grupo sin fila en `e15_grupos` no recibía nada ni avisaba. Llevados al repo y publicados.
+- Pruebas en el grupo del equipo: PZ4 (el motor no pausa con su texto ni con su encuesta; un texto a mano desde el teléfono de Sintonía pausa con `propio`), PZ1 y PZ6 (frenados, `/en_casa` urgente), PZ7 (reanudar a mano, 19 min, nada se reenvía), PZ3 (HUMANO pausa en 5 s), PZ2 (simulado con `pausa.js`, sin red) y PZ8 ✓. **PZ5 ✗**: 2 de 2 cambios de voto con pausa no llegaron (pendiente 58). Flujo de apoyo «Prueba · PZ (Claude, archivar)» archivado; la corrida manual 2706 dejó un aviso `sin_grupo`.
+
 ## 29 nov 2026 · Paso 1 de la activación: hojas publicadas y ES2 (Claude por el navegador, n = 0)
 
 - `parada.js` v0.2 importado en «Calcular» de `SW · Parada E1.5` (sha `7560b3c9…` igual al repo). Publicados como «claude · paso1»: `SW · Cruce de agendas`, `SW · Pausa del grupo`, `SW · Escalamientos` y `SW · Parada E1.5`; sha de los nodos Code igual al repo en los cuatro. Credencial Basic Auth «Sintonia formulario pausa (basic)» (José) enlazada en los dos formularios.

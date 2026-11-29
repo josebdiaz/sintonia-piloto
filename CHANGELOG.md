@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Motor E1.5: paso 2, pausa del grupo encendida y PZ1–PZ8
+- E15-00 v0.7 y `SW · Enviar` publicados en n8n con la pausa encendida; PZ1–PZ4 y PZ6–PZ8 ✓ (n = 1), PZ5 ✗. Pendientes 51 y 58 (nuevo).
+- 13 nodos de n8n llevados al `onError`/`alwaysOutputData` del repo. Detalle: `n8n/CHANGELOG.md`.
+
 ### 2026-11-29 · Motor E1.5: paso 1 de la activación en n8n (hojas publicadas y ES2)
 - `parada.js` v0.2 en n8n; cruce, pausa, escalamientos y parada publicados como «claude · paso1», sha igual al repo; ES2 ✓ (n = 0). Pendiente 56.
 - Ruta de los formularios v2.2 en `options.path`: corregida en n8n, falta en el repo. Detalle: `n8n/CHANGELOG.md`. Pendientes 51 y 56.
