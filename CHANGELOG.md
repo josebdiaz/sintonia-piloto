@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Home: el saludo del glifo pasa por Interstate
+- La pose cruzada del saludo es ahora el reflejo exacto de la S, tomado de `Brand assets/Interstate.svg` (su forma visible, con el trazo que la adelgaza). Cuerpo y brazos se transforman punto a punto entre la S y ese reflejo: a mitad de camino los dos brazos forman una sola línea.
+- Los roces se ubican donde las formas se tocan de verdad: palmas al 27 % del camino de ida y dorsos al 73 % del de vuelta. Mismo uso en la portada: una vez, sin loop. Revisión en `/marca/logo-animado/`.
+
 ### 2026-11-29 · Home: el glifo saluda una vez
 - Nuevo movimiento del isotipo: los contraformas de la S son brazos que se rozan palma con palma al cruzarse y dorso con dorso al volver, en un solo movimiento continuo; en reposo la S es idéntica a `piloto/assets/glifo.svg`.
 - El movimiento vive en `piloto/assets/marca/saludo.js`. La portada lo reproduce una sola vez, sin loop, unos 3,3 s después de cargar (cuando la entrada del glifo terminó) y solo si el glifo está a la vista; con movimiento reducido no se mueve.

@@ -82,7 +82,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
 <div class="wrap">
   <header>
     <h1>Logo animado · Sintonía</h1>
-    <span class="tag">Saludo v1 · 29 nov 2026</span>
+    <span class="tag">Saludo v2 · con Interstate · 29 nov 2026</span>
   </header>
 
   <div class="stage" id="stage" data-bg="noche"></div>
@@ -112,6 +112,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
       <span><b style="background:var(--m1)"></b>Toman distancia</span>
       <span><b style="background:var(--m2)"></b>Se acercan al roce</span>
       <span><b style="background:var(--m3)"></b>Siguen de largo tras el roce</span>
+      <span><b style="background:var(--fg)"></b>Pose cruzada: Interstate</span>
     </div>
   </section>
 
@@ -121,7 +122,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
     <div class="note"><h3><b style="background:var(--m1)"></b>Toman distancia</h3>
       <p>Los dos contraformas de la S son los brazos y cada uno se mueve desde su hombro. Antes del saludo, el de arriba sube y el de abajo baja.</p></div>
     <div class="note"><h3><b style="background:var(--m2)"></b>Palma con palma</h3>
-      <p>Se lanzan uno hacia el otro y las palmas se rozan a toda velocidad. La mano reacciona con una sacudida corta y una onda suave, pero sigue derecho hasta quedar cruzada.</p></div>
+      <p>Se lanzan uno hacia el otro y las palmas se rozan a toda velocidad. La mano reacciona con una sacudida corta y una onda suave, pero sigue derecho. A mitad de camino los dos brazos forman una sola línea, y la S termina en su reflejo exacto, Interstate.</p></div>
     <div class="note"><h3><b style="background:var(--m3)"></b>Dorso con dorso</h3>
       <p>Desde la posición cruzada vuelven a casa. Al pasar se rozan los dorsos, con la misma sacudida y una onda en sentido contrario, y la S queda otra vez igual al glifo.</p></div>
   </section>
@@ -148,7 +149,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
         '<circle cx="100" cy="100" r="95.55" fill="none" stroke="'+INK+'" stroke-width="8.9"/>'+
         '<circle cx="100" cy="100" r="87.65" fill="none" stroke="'+RED+'" stroke-width="7.05"/>'+
         '<g transform="translate(-0.221 -0.221) scale(0.20145)">'+
-          '<path d="'+S.HULL+'" fill="'+INK+'"/>'+
+          '<path class="s-h" d="'+S.HULL+'" fill="'+INK+'"/>'+
           '<path class="s-au" fill="'+GOLD+'" d="'+S.ARM_U+'"/><path class="s-al" fill="'+GOLD+'" d="'+S.ARM_L+'"/>'+
           '<g class="s-sp" stroke="'+GOLD+'" stroke-width="15" stroke-linecap="round">'+'<line opacity="0"/>'.repeat(S.SPARKS)+'</g>'+
         '</g>'+
@@ -171,6 +172,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:va
   const bands=document.getElementById('bands');
   [[0,T.a0,'transparent'],[T.a0,T.a1,'var(--m1)'],[T.a1,T.h1,'var(--m2)'],[T.h1,T.x1,'var(--m3)'],[T.x1,T.h2,'var(--m2)'],[T.h2,T.r1,'var(--m3)'],[T.r1,LOOP,'transparent']]
     .forEach(([a,b,c])=>{const i=document.createElement('i');i.style.width=((b-a)/LOOP*100)+'%';i.style.background=c;bands.appendChild(i)});
+  { const mk=document.createElement('i'); mk.title='Interstate'; mk.style.cssText='position:absolute;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--fg);left:calc('+(T.x1/LOOP*100)+'% - 1.5px)'; bands.parentNode.appendChild(mk); }
   const playBtn=document.getElementById('play');
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t=0,playing=!reduce,speed=1,last=null,scrubbing=false;
