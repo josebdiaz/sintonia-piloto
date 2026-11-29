@@ -1,6 +1,6 @@
 # Relay de salida · R4–R8 · v0.1 (28 nov 2026)
 
-n8n → **relay** → Evolution. Es la mitad de salida de [`../SPEC.md`](../SPEC.md); la de entrada es [`../filtro/`](../filtro/). **Sin desplegar** (n = 0): se enciende después de Cali (pendiente 38), junto con el cambio de `SW · Enviar` para que mande aquí en vez de a Evolution.
+n8n → **relay** → Evolution. Es la mitad de salida de [`../SPEC.md`](../SPEC.md); la de entrada es [`../filtro/`](../filtro/). **Instalada en pausa el 29/11** (n = 0): no manda nada; se enciende después de cerrar E1 (pendiente 38, fase B), junto con el cambio de `SW · Enviar` para que mande aquí en vez de a Evolution.
 
 ## Qué hace
 
@@ -27,6 +27,16 @@ Respuestas de `POST /out`: `202 en_cola` · `409 repetido` · `422 <motivo>` · 
 ```bash
 node n8n/relay/salida/prueba-salida.mjs   # 33 casos con un Evolution falso: T5–T11 de SPEC §8, firma, cola en disco, reinicio y R8
 ```
+
+## En el servidor (29/11) · v0.1 instalada y en pausa
+
+**En pausa:** `PAUSA=1` y nadie la llama: `SW · Enviar` sigue mandando directo a Evolution y `FIRMA_CLAVE` todavía no está en n8n. Instalada el 29/11 a las 13:34 UTC (Claude por la terminal de hPanel, con José).
+
+- `/root/sintonia-relay/salida/` con `salida.mjs` (sha `52d0167a…37367`, igual al repo), `.env` (600), `arrancar.sh` y `hacer-env.sh` (escribe el `.env` sin mostrar valores y no pisa uno existente). Variables, todas puestas salvo `ERRORES_URL` (vacía): `EVOLUTION_URL` (la dirección interna de Evolution en la red de Docker, puerto 8080), `EVOLUTION_KEY`, `INSTANCIA`, `RELAY_TOKEN`, `RELAY_ADMIN` y `FIRMA_CLAVE` (tres claves nuevas y distintas, `openssl rand -hex 32`, solo en el servidor), `GRUPOS` (los del filtro), `PUERTO=8791`, `COLA=/cola/cola-salida.json`, `POR_MINUTO=6` y `PAUSA_MS=1500` (provisionales hasta relay.D3), `PAUSA=1`, `LOG=1`.
+- Contenedor `sintonia-salida` (`node:20-alpine`, `--restart unless-stopped`, 128 MB, red `evolution-api-iyhs_default`, sin puerto publicado), `/root/sintonia-relay` de solo lectura en `/app` y la cola en el volumen propio `sintonia-salida-cola` (`/cola`; el archivo se escribe con permisos 600). Arranque: «salida v0.1 en 8791 · grupos: 2 · pausado: true».
+- Pruebas del 29/11 desde un contenedor temporal en la misma red (verificación técnica, n = 0, nada a WhatsApp): `GET /salud` → 200 (`pausado: true`, `en_cola: 0`) · `POST /out` sin token → 401 · `POST /out` con token y sin firma → **503 `pausado`** (con la pausa puesta, `/out` responde 503 antes de mirar la firma; el 422 `sin_aprobacion` está cubierto por `prueba-salida.mjs` y se repite en B3 al reanudar) · `GET /metricas` sin clave → 401, con `RELAY_ADMIN` → 200 · el volumen de la cola quedó vacío.
+
+**Vuelta atrás (probada en seco el 29/11):** `docker rm -f sintonia-salida` (nada depende de ella). `arrancar.sh <nombre> none <volumen>` levanta una copia de prueba sin red.
 
 ## Lo que falta para encenderlo
 

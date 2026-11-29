@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Relay del conector: filtro v0.3 y salida v0.1 en el servidor, apagados
+- Filtro v0.3 sin `SECRETO` ni `pid` y salida v0.1 en pausa en `/root/sintonia-relay/`, sha igual al repo; nada cambia en el grupo (n = 1, verificación técnica). Pendiente 38.
+- Vuelta atrás probada en seco (v0.1 en `/root/sintonia-filtro.v0.1/`). Detalle: `n8n/relay/filtro/README.md`, `n8n/relay/salida/README.md` y `n8n/CHANGELOG.md`.
+
 ### 2026-11-29 · Motor E1.5: paso 2, pausa del grupo encendida y PZ1–PZ8
 - E15-00 v0.7 y `SW · Enviar` publicados en n8n con la pausa encendida; PZ1–PZ4 y PZ6–PZ8 ✓ (n = 1), PZ5 ✗. Pendientes 51 y 58 (nuevo).
 - 13 nodos de n8n llevados al `onError`/`alwaysOutputData` del repo. Detalle: `n8n/CHANGELOG.md`.

@@ -24,13 +24,18 @@ node n8n/relay/filtro/prueba.mjs         # 15 casos ficticios
 node n8n/relay/filtro/prueba-cruce.mjs   # con los casos de prueba-entrada.js: nada que E15-00 procese se descarta
 ```
 
-## En el servidor (28/11)
+## En el servidor (29/11) · v0.3 instalado y apagado
 
-- Carpeta `/root/sintonia-filtro/` con `filtro.mjs` (mismo sha que el repo) y `.env` (permisos 600: `DESTINO`, `GRUPOS`, `LOG`). **Los valores no van al repo.**
-- Contenedor `sintonia-filtro` (`node:20-alpine`, `--restart unless-stopped`, 128 MB, red `evolution-api-iyhs_default`, sin puerto publicado).
-- Webhook de la instancia de prueba en Evolution: `http://sintonia-filtro:8790/` con los mismos 5 eventos. La configuración anterior quedó en `/root/sintonia-filtro/webhook-antes.json`.
+**Apagado:** sin `SECRETO`, sin `pid` (sin `BACKEND_URL`, `MOTOR_KEY` ni `SAL_RELAY`); se comporta como v0.1. El webhook de Evolution no cambió (`http://sintonia-filtro:8790/`, los mismos 5 eventos). Instalado el 29/11 a las 13:32 UTC (Claude por la terminal de hPanel, con José).
 
-**Vuelta atrás (un comando):** poner otra vez en el webhook de la instancia la `url` que está en `webhook-antes.json` (`POST /webhook/set/<instancia>` con los mismos 5 eventos). El contenedor puede quedarse.
+- Carpeta `/root/sintonia-relay/` con la estructura de `n8n/relay`: `pid.mjs` y `firma.js` en la raíz, `filtro/filtro.mjs`, `filtro/.env` (600: `DESTINO`, `GRUPOS`, `LOG`, iguales a los de v0.1) y `filtro/arrancar.sh`. Bajados del commit `1db5c49` con el mismo sha que el repo:
+  - `pid.mjs` `921471ca…7998d` · `firma.js` `1d43533f…3c72e` · `filtro/filtro.mjs` `5226d013…dcc02` · `salida/salida.mjs` `52d0167a…37367`
+- Contenedor `sintonia-filtro` (`node:20-alpine`, `--restart unless-stopped`, 128 MB, red `evolution-api-iyhs_default`, sin puerto publicado), `/root/sintonia-relay` montado de solo lectura en `/app` y `node filtro/filtro.mjs`. Arranque: «filtro v0.3 en 8790 · R1: no · grupos: 2 · pid: no».
+- Comprobado: un evento de prueba desde el contenedor de Evolution llega y se descarta (`evento_no_mensaje`, nada a n8n).
+
+**Vuelta atrás (probada en seco el 29/11):** `/root/sintonia-filtro.v0.1/volver.sh` vuelve a levantar `sintonia-filtro` con la v0.1 (copia completa de `/root/sintonia-filtro/` del 28/11, `filtro.mjs` sha `ace1cfb2…dc338`, y su `docker inspect` en `docker-inspect.json`, 600). Con argumentos (`volver.sh <nombre> none`) arranca una copia de prueba sin red. El webhook no hay que tocarlo. La vuelta atrás anterior (webhook directo a n8n con `webhook-antes.json`) sigue en las dos carpetas.
+
+**Encender (fase B, no antes):** B1 = `SECRETO` en `filtro/.env`, `arrancar.sh` y la `url` del webhook a `/in/<SECRETO>`; B2 = relay.D1 (`BACKEND_URL`, `MOTOR_KEY`, `SAL_RELAY`, `GRUPOS` como `jid=g_código`) y después `relay_pid = true` en E15-00.
 
 **Al migrar al número de Sintonía** (`../../PROTOCOLO-migracion-numero.md`): la instancia nueva también apunta al filtro, y su grupo entra en `GRUPOS` además de `grupos_permitidos` de E15-00.
 
@@ -44,5 +49,5 @@ Con `SECRETO` (24 caracteres o más) en el `.env`, solo acepta `POST /in/<SECRET
 
 ## Pendiente
 
-- Ver pasar el primer mensaje real del grupo del equipo (`pasa` → `reenviado`) y una fila nueva en `e15_entrada` [Pendiente].
-- Encender R1 (v0.3) y la salida (`../salida/`, R4–R8) después de Cali (pendiente 38).
+- Ver pasar el primer mensaje real del grupo del equipo (`pasa` → `reenviado`) y una fila nueva en `e15_entrada` con v0.3 [Pendiente, paso 4 del 29/11].
+- Encender R1 (v0.3), relay.D1 y la salida (`../salida/`, R4–R8) después de cerrar E1 (fase B, pendiente 38).

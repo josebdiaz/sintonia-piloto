@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · Relay fase A: filtro v0.3 y salida v0.1 instalados y apagados (Claude por la terminal de hPanel, con José; verificación técnica, n = 1)
+
+- `/root/sintonia-relay/` con la estructura de `relay/` (commit `1db5c49`, los 4 sha iguales al repo). `sintonia-filtro` recreado a las 8:32 con v0.3 sin `SECRETO` ni `pid` («R1: no · pid: no»; webhook sin cambios). `sintonia-salida` nuevo con `PAUSA=1`, cola en un volumen propio y tres claves nuevas solo en el servidor; nadie la llama todavía.
+- Pruebas: un mensaje real del grupo del equipo pasó (`reenviado` 8:50:47) y dejó la fila 79 de `e15_entrada` (`escalar`, por la pausa del grupo). Salida: `/salud` 200, sin token 401, con token y sin firma **503 `pausado`** (la pausa va antes que la firma; el 422 se repite en B3), `/metricas` 401 y 200, cola vacía. Desde el cambio, 3 reenvíos del grupo en 56 min; Insights no da el desglose por hora en este plan, así que la hora anterior no se pudo contar.
+- Vuelta atrás: `/root/sintonia-filtro.v0.1/volver.sh` (filtro v0.1) y `docker rm -f sintonia-salida`, probadas en seco. Evolution sigue publicado en un puerto del VPS (fase B4).
+
 ## 29 nov 2026 · Paso 2 de la activación: pausa del grupo encendida y PZ1–PZ8 (Claude por el navegador, con José; verificación técnica, n = 1)
 
 - E15-00 (`jDyM8QcWPX5pc4Uv`): borrador v0.7 de Gemini revisado (sha de los 3 nodos Code igual al repo, 27 nodos y 25 conexiones iguales, «Pausar» → `SW · Pausa del grupo`) y publicado como «claude · paso2» con `pausa_grupo = true`; luego «claude · paso2c». `SW · Enviar` (`tI8cHPMw88jpu5XY`) con `pausa_por_grupo = true` («claude · paso2», «paso2b», «paso2c»). Su «¿Grupo pausado? (pausa.js)» tiene otro sha porque Gemini quitó los comentarios; el código es el mismo.
