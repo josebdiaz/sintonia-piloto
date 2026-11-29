@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: backend 2.11.0 en rama, relay de salida y paquete para Néstor
+- Backend 2.11.0 en `claude/backend-motor-2.11`, sin desplegar: `view=motor`, `crear_plan` y `cerrar_reclutamiento` del motor, `view=miembros_relay` (147 ✓). Pendiente 37.
+- Relay: salida v0.1 (`n8n/relay/salida/`, relay.R4–R8, 33 ✓) y filtro v0.3 con relay.R1, sin desplegar. Pendiente 38.
+- Proyecto: `claude/nestor-d3-d6.md` y aviso v3 reescrito con el punto de ética de la bienvenida. Pendientes 26, 40 y 46.
+
 ### 2026-11-29 · Motor E1.5: reloj único, registro de escalamientos, parada al 40 % y /opcion_n (d4 = B)
 - Decidido (equipo, 28/11, noche): reloj único cada 30 min, la parada pausa y avisa, `/opcion_n` sin el «por qué» y formulario al cerrar cada escalamiento. Pendientes 26 y 55.
 - `SW · Reloj`, `SW · Escalamientos` y `SW · Parada E1.5` nuevos; W1–W5, `SW · Enviar`, `SW · Avisar revisor` y `SW · Pausa del grupo` regenerados. Sin importar, n = 0. Detalle en `n8n/PARADA-y-RELOJ.md`.

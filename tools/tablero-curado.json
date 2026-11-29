@@ -127,7 +127,7 @@
     },
     "26": {
       "frente": "investigacion",
-      "nota": "Propuestas con agentes en PLAN-agentico §3 (d4) y §5.2 (d3): van a Néstor",
+      "nota": "Paquete para Néstor listo (claude/nestor-d3-d6.md): va la semana del 30/11",
       "nivel": "adyacente"
     },
     "27": {
@@ -174,13 +174,13 @@
     "37": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de cerrar E1",
+      "nota": "Después de cerrar E1. Backend 2.11.0 construido en rama el 28/11 (sin desplegar)",
       "nivel": "adyacente"
     },
     "38": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de Cali; freno de salida sin aprobación humana. D1 y D2 construidos en el repo el 28/11 (sin desplegar)",
+      "nota": "Después de Cali; freno de salida sin aprobación humana. D1, D2, R1 y salida R4–R8 construidos el 28/11 (sin desplegar)",
       "nivel": "adyacente"
     },
     "39": {
@@ -192,7 +192,7 @@
     "40": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de cerrar E1",
+      "nota": "Después de cerrar E1. Borrador actualizado el 28/11; Néstor lo aprueba (d5)",
       "nivel": "adyacente"
     },
     "44": {
@@ -207,7 +207,7 @@
     },
     "46": {
       "frente": "motor",
-      "nota": "Para pruebas, decidida (José, 27/11); falta confirmarla con el aviso v3",
+      "nota": "Para pruebas, decidida (José, 27/11); para personas reales, opción de ética con el aviso v3",
       "nivel": "adyacente"
     },
     "47": {
