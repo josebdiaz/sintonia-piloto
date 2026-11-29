@@ -78,6 +78,47 @@ header{display:flex;flex-direction:column;gap:14px}
 .fr .hito{font-size:13px;background:var(--sunk);border-radius:8px;padding:8px 10px;margin-top:auto}
 .crit{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 
+/* avance */
+.prog{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--sunk)}
+.prog span{display:block;height:100%}
+.prog .s-hecho{background:var(--ok)} .prog .s-construido{background:var(--salvia)} .prog .s-espera{background:var(--wait)}
+.prog .s-abierto{background:var(--line)} .prog .s-vencido,.prog .s-bloqueado{background:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* roadmap */
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.road li{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--st,var(--line));border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.road .rn{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.road h3{font-size:15px}
+.road .w{font-size:12px;color:var(--muted)}
+.road .c{font-size:13px;font-variant-numeric:tabular-nums}
+
+/* frentes con épicas */
+.fx{display:flex;flex-direction:column;gap:14px}
+.fh{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--st);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.fh .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.fh .big{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.fh .big small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:6px}
+.eps{display:flex;flex-direction:column;gap:8px}
+details.ep{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+details.ep>summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,180px) auto;gap:12px;align-items:center}
+details.ep>summary::-webkit-details-marker{display:none}
+details.ep>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.ep .nm{font-weight:700;font-size:14px}
+.ep .et{display:block;font-size:12px;color:var(--soft);font-weight:500}
+.ep .ct{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.ep .meta-ep{margin:0;padding:0 12px 8px;font-size:13px;color:var(--muted)}
+.tk{list-style:none;margin:0;padding:0 12px 12px;display:flex;flex-direction:column;gap:2px}
+.tk li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
+.tk .ck{width:16px;height:16px;border-radius:4px;border:2px solid var(--line);margin-top:2px;display:grid;place-items:center;font-size:11px;font-weight:800;line-height:1}
+.tk li.hecho .ck{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.tk li.construido .ck{border-color:var(--ok);background:linear-gradient(135deg,var(--salvia) 50%,transparent 50%)}
+.tk li.hecho .tt{color:var(--muted)}
+.tk .tt b{font-variant-numeric:tabular-nums;margin-right:6px}
+.tk .tt .sub{display:block;font-size:12px;color:var(--soft)}
+.tk .rt{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--soft);white-space:nowrap}
+
 /* filtros */
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:600 13px var(--f-txt);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
@@ -151,7 +192,7 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
 <div class="wrap">
   <header>
     <div class="brand"><div class="wm" aria-label="Sintonía">sinton<span class="i">ı</span>a</div><span>Tablero de frentes</span></div>
-    <h1 id="titular">Qué está abierto, qué bloquea y quién decide</h1>
+    <h1 id="titular">Cuánto llevamos, qué falta y quién decide</h1>
     <div class="meta" id="meta"></div>
     <p class="note">Es una vista de <code>ESTADO.md</code> §0, §1 y §4 más la capa curada <code>tools/tablero-curado.json</code>. Si algo no coincide, manda ESTADO. No hay resultados del piloto en esta página: solo gestión del trabajo.</p>
   </header>
@@ -161,9 +202,16 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
     <div class="kpis" id="kpis"></div>
   </section>
 
+  <section aria-labelledby="h-road">
+    <div class="sec-head"><h2 id="h-road">Roadmap</h2><p id="road-count"></p></div>
+    <ol class="road" id="roadmap"></ol>
+    <div class="legend" id="legend"></div>
+    <p class="note">Cada épica responde a una etapa del roadmap. El avance cuenta lo ya hecho (se conserva cuando un pendiente sale de §4) frente a lo que sigue abierto. «Construido» = en el repo o en n8n, sin probar con personas: no cuenta como hecho. Ninguna tarea es un resultado del piloto.</p>
+  </section>
+
   <section aria-labelledby="h-frentes">
-    <div class="sec-head"><h2 id="h-frentes">Frentes</h2><p>Salud: en riesgo, atención o al día</p></div>
-    <div class="fronts" id="frentes"></div>
+    <div class="sec-head"><h2 id="h-frentes">Frentes y épicas</h2><p>Abre una épica para ver sus tareas</p></div>
+    <div class="fx" id="frentes"></div>
   </section>
 
   <section aria-labelledby="h-niv">
@@ -178,7 +226,7 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
     <div class="filters" id="f-estado" role="group" aria-label="Filtrar por estado"></div>
     <div class="filters" id="f-nivel" role="group" aria-label="Filtrar por nivel de innovación"></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>#</th><th>Pendiente</th><th>Estado</th><th>Fecha</th><th>Quién</th><th>Frente</th><th>Nivel</th></tr></thead>
+      <thead><tr><th>#</th><th>Pendiente</th><th>Estado</th><th>Fecha</th><th>Quién</th><th>Épica</th><th>Nivel</th></tr></thead>
       <tbody id="pend"></tbody>
     </table></div>
   </section>
@@ -231,6 +279,7 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
     '<span>Consola <b class="num">'+esc(R.frontend)+'</b> · backend <b class="num">'+esc(R.backend)+'</b></span>';
 
   var k = [
+    ['Tareas hechas de '+R.tareas, R.tareas_hechas, ''],
     ['Pendientes abiertos', R.abiertos, ''],
     ['Vencidos', R.vencidos, R.vencidos? 'bad':''],
     ['Bloqueados', R.bloqueados, R.bloqueados? 'warn':''],
@@ -242,20 +291,47 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
   document.getElementById('kpis').innerHTML = k.map(function(x){
     return '<div class="kpi '+x[2]+'"><b class="num">'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>'; }).join('');
 
+  var ORD = ['hecho','construido','espera','abierto','vencido','bloqueado'];
+  var LAB = {hecho:'Hecho', construido:'Construido', espera:'En espera', abierto:'Abierto', vencido:'Vencido', bloqueado:'Bloqueado'};
+  function prog(cnt, total, label){
+    if(!total) return '<div class="prog" role="img" aria-label="Sin tareas"></div>';
+    return '<div class="prog" role="img" aria-label="'+esc(label)+'">'+ORD.filter(function(s){return cnt[s];}).map(function(s){
+      return '<span class="s-'+s+'" style="width:'+(100*cnt[s]/total).toFixed(2)+'%" title="'+LAB[s]+': '+cnt[s]+'"></span>'; }).join('')+'</div>';
+  }
+  function suma(eps){ var c={}; eps.forEach(function(e){ Object.keys(e.conteo).forEach(function(k){ c[k]=(c[k]||0)+e.conteo[k]; }); }); return c; }
+  document.getElementById('legend').innerHTML = ORD.map(function(s){ return '<span><i style="background:var(--'+({hecho:'ok',construido:'salvia',espera:'wait',abierto:'line',vencido:'bad',bloqueado:'bad'})[s]+')"></i>'+LAB[s]+'</span>'; }).join('');
+  var EPS = D.epicas||[];
+  document.getElementById('road-count').textContent = R.tareas_hechas+' de '+R.tareas+' tareas hechas · '+R.epicas_hechas+' de '+R.epicas+' épicas cerradas';
+  document.getElementById('roadmap').innerHTML = (D.roadmap||[]).map(function(r,i){
+    var eps = EPS.filter(function(e){return e.etapa===r.id;});
+    var st = r.total && r.hechas===r.total ? 'var(--ok)' : (r.hechas||r.construidas ? 'var(--warn)' : 'var(--line)');
+    return '<li style="--st:'+st+'"><span class="rn">'+(r.id==='rt'?'Transversal':'Etapa '+(i+1))+' · '+esc(r.cuando)+'</span><h3>'+esc(r.nombre)+'</h3><span class="w">'+esc(r.que)+'</span>'+
+      prog(suma(eps), r.total, r.hechas+' de '+r.total+' hechas')+'<span class="c"><b>'+r.hechas+'</b> de '+r.total+' hechas'+(r.construidas?' · '+r.construidas+' construidas':'')+'</span></li>'; }).join('');
+
   document.getElementById('frentes').innerHTML = D.frentes.map(function(f){
     var s = SALUD[f.salud]||SALUD.ok;
+    var eps = EPS.filter(function(e){return e.frente===f.id;});
     var c = ['<span><b>'+f.abiertos+'</b> abiertos</span>'];
     if(f.vencidos) c.push('<span><b>'+f.vencidos+'</b> vencidos</span>');
     if(f.bloqueados) c.push('<span><b>'+f.bloqueados+'</b> bloqueados</span>');
     if(f.en_espera) c.push('<span><b>'+f.en_espera+'</b> en espera</span>');
     if(f.decisiones) c.push('<span><b>'+f.decisiones+'</b> por decidir</span>');
-    if(f.por_retirar) c.push('<span><b>'+f.por_retirar+'</b> por retirar</span>');
-    return '<article class="fr" style="--st:'+s[2]+'"><div class="top"><div><h3>'+esc(f.frente)+'</h3>'+
-      (f.critico==='sí'?'<span class="crit">Camino crítico</span>':'')+'</div>'+pill(s[0],s[1])+'</div>'+
-      '<p class="muted">'+esc(f.foco)+'</p><div class="counts">'+c.join('')+'</div>'+
-      '<p class="soft" style="font-size:13px">Dueño: '+esc(f.dueno)+'</p>'+
-      (f.proximo_hito?'<div class="hito"><b>Próximo hito:</b> '+esc(f.proximo_hito.replace(/^(\d{4})-(\d{2})-(\d{2})/,function(_,y,m,d){return (+d)+'/'+(+m);}))+'</div>':'')+
-      '</article>'; }).join('');
+    var epHtml = eps.map(function(e){
+      var abierta = e.estado!=='hecha' && e.tareas.some(function(t){return t.estado==='vencido';});
+      return '<details class="ep"'+(abierta?' open':'')+'><summary><span><span class="nm">'+esc(e.nombre)+'</span><span class="et">'+esc(e.etapa_nombre)+(e.estado==='hecha'?' · cerrada':'')+'</span></span>'+
+        prog(e.conteo, e.total, e.hechas+' de '+e.total+' hechas')+'<span class="ct"><b>'+e.hechas+'</b>/'+e.total+'</span></summary>'+
+        (e.meta?'<p class="meta-ep">Hecho cuando: '+esc(e.meta)+'</p>':'')+
+        '<ul class="tk">'+e.tareas.map(function(t){
+          var est = EST[t.estado]||['p-neutral',LAB[t.estado]||t.estado];
+          var right = t.n==null ? (t.fecha?'<span class="num">'+fecha(t.fecha)+'</span>':'')+(t.estado==='construido'?pill('p-wait','Construido'):'')
+                                : pill(est[0], t.estado==='hecho'?'Hecho · retirar':est[1])+(t.fecha?'<span class="num">'+fecha(t.fecha)+'</span>':'');
+          return '<li class="'+esc(t.estado)+'"><span class="ck" aria-hidden="true">'+(t.estado==='hecho'?'&#10003;':'')+'</span><span class="tt">'+(t.n!=null?'<b>#'+esc(t.n)+'</b>':'')+esc(t.t)+(t.quien?'<span class="sub">'+esc(t.quien)+'</span>':'')+'</span><span class="rt">'+right+'</span></li>'; }).join('')+'</ul></details>'; }).join('');
+    return '<article class="fh" style="--st:'+s[2]+'"><div class="top"><div><h3>'+esc(f.frente)+'</h3>'+(f.critico==='sí'?'<span class="crit">Camino crítico</span>':'')+
+      '<p class="muted" style="margin:4px 0 0;font-size:14px">'+esc(f.foco)+' · Dueño: '+esc(f.dueno)+'</p></div>'+
+      '<div style="text-align:right"><div class="big">'+f.hechas+'<small>de '+f.tareas+' hechas</small></div>'+pill(s[0],s[1])+'</div></div>'+
+      prog(suma(eps), f.tareas, f.hechas+' de '+f.tareas+' hechas')+
+      '<div class="counts">'+c.join('')+(f.proximo_hito?'<span>Próximo hito: <b>'+esc(f.proximo_hito.replace(/^(\d{4})-(\d{2})-(\d{2})/,function(_,y,m,d){return (+d)+'/'+(+m);}))+'</b></span>':'')+'</div>'+
+      '<div class="eps">'+epHtml+'</div></article>'; }).join('');
 
   var NIV = D.niveles||[];
   var nivNombre = {}; NIV.forEach(function(n){ nivNombre[n.id]=n.nivel; });
@@ -271,6 +347,7 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
     return '<article class="nv"><h3>'+esc(n.nivel)+'</h3><p class="muted">'+esc(n.que)+'</p>'+
       '<div class="big num">'+esc(n.abiertos)+'<small>abiertos'+(n.decisiones?' · '+n.decisiones+' por decidir':'')+'</small></div>'+bar+'</article>'; }).join('');
 
+  var epNom = {}; EPS.forEach(function(e){ epNom[e.id]=e.nombre; });
   var filtro = {frente:'todos', estado:'todos', nivel:'todos'};
   try{ var g = JSON.parse(localStorage.getItem('tablero-filtro')||'null'); if(g){ filtro=g; if(!filtro.nivel) filtro.nivel='todos'; } }catch(e){}
   function chips(id, key, opts){
@@ -290,7 +367,7 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
     document.getElementById('pend-count').textContent = rows.length+' de '+D.pendientes.length+' en la tabla, en el orden de §4';
     document.getElementById('pend').innerHTML = rows.length? rows.map(function(p){
       var e = EST[p.estado]||['p-neutral',p.estado];
-      return '<tr><td class="n">'+esc(p.n)+'</td><td>'+esc(p.pendiente)+(p.nota?'<span class="sub">'+esc(p.nota)+'</span>':'')+(p.bloquea?'<span class="sub">Bloquea: '+esc(p.bloquea)+'</span>':'')+'</td><td>'+pill(e[0],e[1])+'</td><td class="num">'+fecha(p.fecha)+'</td><td>'+esc(p.quien)+'</td><td>'+esc(p.frente_nombre||nombres[p.frente]||p.frente)+'</td><td>'+esc((p.nivel_nombre||nivNombre[p.nivel]||p.nivel||'').split(' · ')[0])+'</td></tr>';
+      return '<tr><td class="n">'+esc(p.n)+'</td><td>'+esc(p.pendiente)+(p.nota?'<span class="sub">'+esc(p.nota)+'</span>':'')+(p.bloquea?'<span class="sub">Bloquea: '+esc(p.bloquea)+'</span>':'')+'</td><td>'+pill(e[0],e[1])+'</td><td class="num">'+fecha(p.fecha)+'</td><td>'+esc(p.quien)+'</td><td>'+esc(epNom[p.epica]||p.frente_nombre||p.frente)+'</td><td>'+esc((p.nivel_nombre||nivNombre[p.nivel]||p.nivel||'').split(' · ')[0])+'</td></tr>';
     }).join('') : '<tr><td colspan="7" class="empty">Nada con ese filtro.</td></tr>';
   }
   document.addEventListener('click', function(ev){

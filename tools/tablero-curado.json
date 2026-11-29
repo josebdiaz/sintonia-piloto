@@ -1,5 +1,5 @@
 {
-  "_nota": "Capa curada del tablero de frentes. NO es fuente de pendientes: esos salen de ESTADO.md §4. Aquí va solo lo que ESTADO no dice (frente y nivel de innovación de cada pendiente, fecha límite, estado de gestión), los hitos, las decisiones abiertas y el plan de acción. Lo actualiza la skill sintonia-tablero al cerrar cada frente. Cuando §4 tenga columna «Frente», esa columna manda sobre este mapa.",
+  "_nota": "Capa curada del tablero de frentes. NO es fuente de pendientes: esos salen de ESTADO.md §4. Aquí va lo que ESTADO no dice: el roadmap (etapas), las épicas de cada frente con sus tareas ya hechas, a qué épica responde cada pendiente, fechas límite, hitos, decisiones abiertas y el plan. Cuando un pendiente sale de §4, pasa a «hechas» de su épica con su fecha: así el avance no se pierde. Lo actualiza la skill sintonia-tablero al cerrar cada frente.",
   "actualizado": "2026-11-29",
   "frentes": [
     {
@@ -52,6 +52,56 @@
       "foco": "Repo, Proyecto, Mac y respaldo al día"
     }
   ],
+  "roadmap": [
+    {
+      "id": "r1",
+      "nombre": "Preparar E1",
+      "cuando": "hasta 29/11",
+      "que": "Consola congelada, reglas fijadas antes de los datos y ensayo con WhatsApp real"
+    },
+    {
+      "id": "r2",
+      "nombre": "Correr E1 en Cali",
+      "cuando": "a más tardar 30/11",
+      "que": "El encuentro con el parche de Cali, operado desde la consola"
+    },
+    {
+      "id": "r3",
+      "nombre": "Cerrar E1",
+      "cuando": "antes del 2/12",
+      "que": "Hallazgos de Cali a Claude, reglas aplicadas y manifestación de fin de pruebas (d2)"
+    },
+    {
+      "id": "r4",
+      "nombre": "Construir el motor E1.5",
+      "cuando": "en paralelo, desde el 27/11",
+      "que": "Fases 0 a 5 del Roadmap del motor: de la base sin red a la continuidad, verificado técnicamente (n = 0)"
+    },
+    {
+      "id": "r5",
+      "nombre": "E1.5 con un grupo real",
+      "cuando": "después de cerrar E1 [fecha pendiente]",
+      "que": "Fase 6: decisiones firmadas, aviso v3, número dedicado y freno de salida; luego el grupo real"
+    },
+    {
+      "id": "r6",
+      "nombre": "Pitch",
+      "cuando": "12/12",
+      "que": "Canvas, matriz y deck de 13 pasos sin cifras que no existan"
+    },
+    {
+      "id": "r7",
+      "nombre": "Después del análisis",
+      "cuando": "sin fecha",
+      "que": "Lo que espera a que se descongele la consola y se cierre el análisis"
+    },
+    {
+      "id": "rt",
+      "nombre": "Transversal",
+      "cuando": "siempre",
+      "que": "Casa, material POP y lo que sostiene todo lo demás"
+    }
+  ],
   "niveles": [
     {
       "id": "base",
@@ -78,212 +128,846 @@
       "apuesta": 10
     }
   ],
+  "epicas": [
+    {
+      "id": "op-ensayo",
+      "frente": "operacion",
+      "etapa": "r1",
+      "nombre": "Ensayo y preparación de Cali",
+      "meta": "El mago llega a Cali con la consola probada en teléfonos reales",
+      "hechas": [
+        {
+          "t": "Consola 2.16.0 congelada para el piloto",
+          "fecha": "2026-11-26",
+          "estado": "hecho"
+        },
+        {
+          "t": "Grupo de Cali confirmado",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Stickers cargados en el número de Sintonía",
+          "fecha": "",
+          "estado": "hecho"
+        },
+        {
+          "t": "Protocolo del cruce de agendas y d7 para el mago",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Textos del recordatorio de aceptación aprobados (acep.M1–M4)",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        1
+      ]
+    },
+    {
+      "id": "op-cali",
+      "frente": "operacion",
+      "etapa": "r2",
+      "nombre": "Encuentro de Cali (E1)",
+      "meta": "Un parche real hace su plan con el mago y queda registrado",
+      "hechas": [
+        {
+          "t": "Guion de la prueba de Cali",
+          "fecha": "2026-11-22",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        3
+      ]
+    },
+    {
+      "id": "in-reglas",
+      "frente": "investigacion",
+      "etapa": "r1",
+      "nombre": "Reglas antes de los datos",
+      "meta": "Todo lo que decide la lectura queda escrito antes de ver a Cali",
+      "hechas": [
+        {
+          "t": "Metas y lectura de las metas",
+          "fecha": "2026-11-27",
+          "estado": "hecho"
+        },
+        {
+          "t": "Reglas de descarte",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Métricas por fase (docs/metricas-por-fase.md)",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "d2: qué cuenta como cerrar E1",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        25
+      ]
+    },
+    {
+      "id": "in-cierre",
+      "frente": "investigacion",
+      "etapa": "r3",
+      "nombre": "Cerrar E1 y aplicar las reglas",
+      "meta": "Hallazgos de Cali leídos con las reglas fijas",
+      "hechas": [
+        {
+          "t": "Hoja de hallazgos para llenar (claude/hallazgos-e1-cali.md)",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        28,
+        31
+      ]
+    },
+    {
+      "id": "in-nestor",
+      "frente": "investigacion",
+      "etapa": "r5",
+      "nombre": "Decisiones de Néstor (d3–d6)",
+      "meta": "Las reglas de E1.5 firmadas antes del grupo real",
+      "hechas": [
+        {
+          "t": "Luz verde para automatizar lo más real posible",
+          "fecha": "2026-11-27",
+          "estado": "hecho"
+        },
+        {
+          "t": "Encuesta nativa aprobada",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Paquete claude/nestor-d3-d6.md",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "d3 aprobada: qué es error y sobre qué base",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "d4 aprobada: tabla por tipo de mensaje",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "d5 aprobada: aviso v3",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "d6 aprobada: cómo se mide a quien opera",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        57
+      ]
+    },
+    {
+      "id": "in-modelo",
+      "frente": "investigacion",
+      "etapa": "r6",
+      "nombre": "Modelo de negocio y matriz",
+      "meta": "Canvas con estatus y n, y matriz con «no hacer nada»",
+      "hechas": [
+        {
+          "t": "JTBD fijado",
+          "fecha": "2026-11-27",
+          "estado": "hecho"
+        },
+        {
+          "t": "Canvas de 9 bloques en borrador (4 variantes de pagadores)",
+          "fecha": "2026-11-27",
+          "estado": "construido"
+        }
+      ],
+      "pendientes": [
+        27,
+        32
+      ]
+    },
+    {
+      "id": "in-maestria",
+      "frente": "investigacion",
+      "etapa": "r7",
+      "nombre": "Compromisos de la maestría",
+      "meta": "Periodos 8 y 9 cerrados en el archivo interno",
+      "hechas": [],
+      "pendientes": [
+        12
+      ]
+    },
+    {
+      "id": "pi-lecturas",
+      "frente": "pitch",
+      "etapa": "r6",
+      "nombre": "Lecturas del pitch",
+      "meta": "Diapositiva 5, cuadro estratégico y ERIC aprobados",
+      "hechas": [
+        {
+          "t": "Seis lecturas escogidas",
+          "fecha": "2026-11-26",
+          "estado": "hecho"
+        },
+        {
+          "t": "Borradores de las diapositivas (claude/pitch-lecturas-29-30-32.md)",
+          "fecha": "2026-11-27",
+          "estado": "construido"
+        }
+      ],
+      "pendientes": [
+        29,
+        30
+      ]
+    },
+    {
+      "id": "pop-oleada1",
+      "frente": "pop",
+      "etapa": "rt",
+      "nombre": "Oleada 1 del material POP",
+      "meta": "Pines, stickers, tarjetas y volante impresos",
+      "hechas": [
+        {
+          "t": "Brief del material POP",
+          "fecha": "2026-11-23",
+          "estado": "hecho"
+        },
+        {
+          "t": "Plantilla del tótem y logo vectorial de Icesi en el equipo",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        4
+      ]
+    },
+    {
+      "id": "pl-congelada",
+      "frente": "plataforma",
+      "etapa": "r1",
+      "nombre": "Consola y backend para el piloto",
+      "meta": "Versión congelada, probada y con su aviso",
+      "hechas": [
+        {
+          "t": "QA completo de punta a punta",
+          "fecha": "2026-11-23",
+          "estado": "hecho"
+        },
+        {
+          "t": "Aviso de privacidad v2-2026-11 publicado",
+          "fecha": "2026-11-23",
+          "estado": "hecho"
+        },
+        {
+          "t": "Consola 2.16.0 en sintonia.my",
+          "fecha": "2026-11-24",
+          "estado": "hecho"
+        },
+        {
+          "t": "Backend 2.10.0 desplegado",
+          "fecha": "2026-11-24",
+          "estado": "hecho"
+        },
+        {
+          "t": "Tags de congelamiento piloto/v2.16.0 y backend/v2.10.0",
+          "fecha": "2026-11-26",
+          "estado": "hecho"
+        },
+        {
+          "t": "probarMontaje() corrido",
+          "fecha": "2026-11-27",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": []
+    },
+    {
+      "id": "pl-despues",
+      "frente": "plataforma",
+      "etapa": "r7",
+      "nombre": "Mejoras después del análisis",
+      "meta": "Ola 2 de UI/UX y estándares del repo",
+      "hechas": [],
+      "pendientes": [
+        10,
+        18
+      ]
+    },
+    {
+      "id": "ca-orden",
+      "frente": "casa",
+      "etapa": "rt",
+      "nombre": "Repo, Proyecto y Mac en orden",
+      "meta": "Un solo lugar para cada cosa y nada sensible en el repo público",
+      "hechas": [
+        {
+          "t": "Repo público con main protegida y licencia opción C",
+          "fecha": "2026-11-24",
+          "estado": "hecho"
+        },
+        {
+          "t": "Convenciones de códigos",
+          "fecha": "2026-11-26",
+          "estado": "hecho"
+        },
+        {
+          "t": "Home y tablero generados",
+          "fecha": "2026-11-27",
+          "estado": "hecho"
+        },
+        {
+          "t": "Feedback y pruebas de usuario en el Drive",
+          "fecha": "2026-11-27",
+          "estado": "hecho"
+        },
+        {
+          "t": "Carpetas con datos fuera de git",
+          "fecha": "",
+          "estado": "hecho"
+        },
+        {
+          "t": "Protocolo de Gemini",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Instrucciones del Proyecto v3.7 pegadas",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        16
+      ]
+    },
+    {
+      "id": "m0",
+      "frente": "motor",
+      "etapa": "r4",
+      "nombre": "Fase 0 · Base sin red",
+      "meta": "Revisor, entrada y contrato de agentes con sus casos",
+      "hechas": [
+        {
+          "t": "Revisor automático de flujos (n8n/qa/revisar-flujos.py)",
+          "fecha": "",
+          "estado": "hecho"
+        },
+        {
+          "t": "Entrada del motor con sus puertas y casos (entrada.js)",
+          "fecha": "",
+          "estado": "hecho"
+        },
+        {
+          "t": "Contrato de Redactor y Revisor (ag.F0)",
+          "fecha": "",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": []
+    },
+    {
+      "id": "m1",
+      "frente": "motor",
+      "etapa": "r4",
+      "nombre": "Fase 1 · Conectar",
+      "meta": "n8n, conector y filtro hablando entre sí",
+      "hechas": [
+        {
+          "t": "Evolution 2.3.8 con webhook de 5 eventos",
+          "fecha": "2026-11-26",
+          "estado": "hecho"
+        },
+        {
+          "t": "Claude y Gemini en n8n por MCP",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "E15-00 activo en el grupo del equipo",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Filtro de grupos (relay.R2) desplegado",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Mensaje real del grupo pasa por el filtro v0.3",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        60
+      ]
+    },
+    {
+      "id": "m2",
+      "frente": "motor",
+      "etapa": "r4",
+      "nombre": "Fase 2 · Tramo T1 · entrada",
+      "meta": "Lo que escribe el grupo llega bien clasificado (n = 1)",
+      "hechas": [
+        {
+          "t": "prueba.P1, pasos 1–12, 19 y 20",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Encuesta nativa: envío y lectura de votos",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Paso 14 de prueba.P1 explicado",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Sin pausa llegan todos los cambios de voto (CV1)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        44,
+        58
+      ]
+    },
+    {
+      "id": "m3",
+      "frente": "motor",
+      "etapa": "r4",
+      "nombre": "Fase 3 · Salida con Redactor",
+      "meta": "El motor escribe con la voz de E1 y un Revisor aprueba antes de salir",
+      "hechas": [
+        {
+          "t": "W0 publicado (bienvenida de E1.5)",
+          "fecha": "2026-11-27",
+          "estado": "hecho"
+        },
+        {
+          "t": "SW · Enviar con encuesta nativa y freno de corchetes",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "/confirmado en una llamada",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "/en_casa solo con plantilla (redactar.js v0.5)",
+          "fecha": "2026-11-28",
+          "estado": "construido"
+        },
+        {
+          "t": "Redactor y Revisor en gemini-3.8-flash",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "SW · Redactar v0.4 en n8n",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "Banco 2235 leído: 0 errores de datos (n = 0)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "W1 v2 publicado",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        36,
+        45
+      ]
+    },
+    {
+      "id": "m4",
+      "frente": "motor",
+      "etapa": "r4",
+      "nombre": "Fase 4 · Tramo T2 · activación",
+      "meta": "Del ingreso a /confirmado en el grupo de prueba",
+      "hechas": [
+        {
+          "t": "Cierre de W3 con los conteos completos",
+          "fecha": "2026-11-28",
+          "estado": "construido"
+        },
+        {
+          "t": "Cruce de agendas v0.2 conectado a W1",
+          "fecha": "2026-11-29",
+          "estado": "construido"
+        },
+        {
+          "t": "Pasos 0 a 3 de la activación en n8n",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "Guion de W1 y eventos corrido (n = 1, parcial)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        48,
+        54,
+        56
+      ]
+    },
+    {
+      "id": "m5",
+      "frente": "motor",
+      "etapa": "r4",
+      "nombre": "Fase 5 · Continuidad",
+      "meta": "Llegadas, «en casa» y cierre sin el mago",
+      "hechas": [
+        {
+          "t": "Backend 2.11.0 del motor en rama (QA 147 ✓)",
+          "fecha": "2026-11-28",
+          "estado": "construido"
+        },
+        {
+          "t": "Creación de grupos decidida (grp.G1–G4)",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Servicio de eventos con Baileys v0.1",
+          "fecha": "2026-11-28",
+          "estado": "construido"
+        },
+        {
+          "t": "W2, W4 y W5 v2 en n8n",
+          "fecha": "2026-11-29",
+          "estado": "construido"
+        },
+        {
+          "t": "Reloj, escalamientos y parada en n8n",
+          "fecha": "2026-11-29",
+          "estado": "construido"
+        }
+      ],
+      "pendientes": [
+        37,
+        49,
+        50,
+        52,
+        55
+      ]
+    },
+    {
+      "id": "m6",
+      "frente": "motor",
+      "etapa": "r5",
+      "nombre": "Fase 6 · Antes de una persona real",
+      "meta": "Seguridad, número dedicado, aviso v3 y freno de salida",
+      "hechas": [
+        {
+          "t": "Migración del número decidida (migracion.m1–m3)",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Conector parchado s1-c (CVE-2026-48063)",
+          "fecha": "2026-11-28",
+          "estado": "hecho"
+        },
+        {
+          "t": "Pausa del grupo encendida (PZ1–PZ4, PZ6–PZ8)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "Filtro v0.3 y salida v0.1 del relay instalados, apagados",
+          "fecha": "2026-11-29",
+          "estado": "construido"
+        },
+        {
+          "t": "Aviso v3 aprobado por Néstor",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        }
+      ],
+      "pendientes": [
+        38,
+        39,
+        40,
+        46,
+        47,
+        51,
+        53,
+        59
+      ]
+    }
+  ],
   "pendientes": {
     "1": {
       "frente": "operacion",
       "fecha": "2026-11-29",
       "nota": "Corrido al sprint del 28 y 29/11 (27/11); va antes del encuentro con Cali",
-      "nivel": "nucleo"
+      "nivel": "nucleo",
+      "epica": "op-ensayo"
     },
     "3": {
       "frente": "operacion",
       "fecha": "2026-11-30",
       "nota": "Cali confirmó (28/11); falta la fecha del encuentro (29/11)",
-      "nivel": "nucleo"
+      "nivel": "nucleo",
+      "epica": "op-cali"
     },
     "4": {
       "frente": "pop",
       "nota": "Assets listos en el equipo (28/11); se cargan al abrir el frente",
-      "nivel": "base"
+      "nivel": "base",
+      "epica": "pop-oleada1"
     },
     "10": {
       "frente": "plataforma",
       "estado": "espera",
       "nota": "Después de Cali",
-      "nivel": "nucleo"
+      "nivel": "nucleo",
+      "epica": "pl-despues"
     },
     "12": {
       "frente": "investigacion",
       "estado": "espera",
       "nota": "Se consolida al cierre",
-      "nivel": "base"
+      "nivel": "base",
+      "epica": "in-maestria"
     },
     "16": {
       "frente": "casa",
       "nota": "Feedback en el Drive (27/11): falta INVENTARIO y conectar la carpeta",
-      "nivel": "base"
+      "nivel": "base",
+      "epica": "ca-orden"
     },
     "18": {
       "frente": "plataforma",
       "estado": "espera",
       "nota": "Después del análisis; incluye el resto de la auditoría de estándares (antes 23)",
-      "nivel": "base"
+      "nivel": "base",
+      "epica": "pl-despues"
     },
     "25": {
       "frente": "investigacion",
       "fecha": "2026-11-27",
       "nota": "Definiciones decididas (27/11): falta la regla de salida",
-      "nivel": "nucleo"
-    },
-    "26": {
-      "frente": "investigacion",
-      "nota": "Paquete listo (claude/nestor-d3-d6.md). Formato: deck HTML con hallazgos y presentaciones, antes de la reunión (57)",
-      "nivel": "adyacente"
+      "nivel": "nucleo",
+      "epica": "in-reglas"
     },
     "27": {
       "frente": "investigacion",
       "fecha": "2026-11-29",
       "nota": "Borrador listo (27/11): falta revisión del equipo",
-      "nivel": "transformacional"
+      "nivel": "transformacional",
+      "epica": "in-modelo"
     },
     "28": {
       "frente": "investigacion",
       "fecha": "2026-11-30",
-      "nivel": "nucleo"
+      "nivel": "nucleo",
+      "epica": "in-cierre"
     },
     "29": {
       "frente": "pitch",
       "fecha": "2026-12-01",
       "nota": "Borrador listo: falta aprobación de José",
-      "nivel": "transformacional"
+      "nivel": "transformacional",
+      "epica": "pi-lecturas"
     },
     "30": {
       "frente": "pitch",
       "fecha": "2026-12-01",
       "nota": "Borrador listo: falta aprobación del equipo",
-      "nivel": "transformacional"
+      "nivel": "transformacional",
+      "epica": "pi-lecturas"
     },
     "31": {
       "frente": "investigacion",
       "fecha": "2026-12-02",
       "nota": "d2 decidido (28/11, noche): E1 se cierra con los hallazgos de Cali a Claude antes del miércoles 2/12 y una manifestación explícita de fin de pruebas",
-      "nivel": "nucleo"
+      "nivel": "nucleo",
+      "epica": "in-cierre"
     },
     "32": {
       "frente": "investigacion",
       "fecha": "2026-12-04",
       "nota": "Borrador listo: falta aprobación del equipo",
-      "nivel": "transformacional"
+      "nivel": "transformacional",
+      "epica": "in-modelo"
     },
     "36": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Después de Cali; sin B1, I4, N6, N25 ni M3 (cancelados con el pivote a agentes)",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "tipo": "epica",
+      "epica": "m3"
     },
     "37": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Después de cerrar E1. Backend 2.11.0 construido en rama el 28/11 (sin desplegar)",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m5"
     },
     "38": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Después de Cali; freno de salida sin aprobación humana. D1, D2, R1 y salida R4–R8 construidos el 28/11 (sin desplegar)",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m6"
     },
     "39": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Sin historial definido (28/11): lo guardado para los votos se borra al terminar el ciclo; falta fijar ciclo y borrado (aviso v3 §4.1)",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m6"
     },
     "40": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de cerrar E1. Borrador actualizado el 28/11; Néstor lo aprueba (d5)",
-      "nivel": "adyacente"
+      "nota": "Néstor aprobó el aviso v3 (29/11); se publica después de cerrar E1 y antes del grupo real",
+      "nivel": "adyacente",
+      "epica": "m6"
     },
     "44": {
       "frente": "motor",
       "nota": "prueba.P1: pasos 1–20 hechos; paso 14 explicado (encuesta sin votos al final). Queda la bienvenida al entrar el número",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m2"
     },
     "45": {
       "frente": "motor",
       "nota": "v0.4 en n8n (29/11) y banco 2235 leído: 76,7 % Redactor, 0 errores de datos (n = 0). /en_casa solo plantilla (v0.5, sin importar). Falta el Resumen del Revisor (José)",
-      "nivel": "transformacional"
+      "nivel": "transformacional",
+      "epica": "m3"
     },
     "46": {
       "frente": "motor",
-      "nota": "Para pruebas, decidida (José, 27/11); para personas reales, opción de ética con el aviso v3",
-      "nivel": "adyacente"
+      "nota": "Falta confirmar qué opción de ética aprobó Néstor (29/11)",
+      "nivel": "adyacente",
+      "epica": "m6"
     },
     "47": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Tras prueba.P1 confirmada",
-      "nivel": "transformacional"
+      "nivel": "transformacional",
+      "epica": "m6"
     },
     "48": {
       "frente": "motor",
       "nota": "Ruta A: faltan, sin backend, guion de W1 y eventos, importar W3 (cierre.js en el repo), relojes y verificador",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "tipo": "epica",
+      "epica": "m4"
     },
     "49": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Quitar el formulario temporal de W1 al abrir el backend",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m5"
     },
     "50": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Recordatorio de aceptación: decidir d-acep.1–5; en E1.5 después del congelamiento",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m5"
     },
     "51": {
       "frente": "motor",
       "estado": "espera",
       "nota": "Migración al cerrar E1 (n8n/PROTOCOLO-migracion-numero.md); m1–m3 decididos; pausa por grupo encendida el 29/11 (PZ1–PZ4, PZ6–PZ8 ✓; PZ5 en el 58); m4 espera d5",
-      "nivel": "cimientos"
+      "nivel": "base",
+      "epica": "m6"
     },
     "52": {
       "frente": "motor",
-      "estado": "pendiente",
       "nota": "Enviar un evento real con n8n/eventos/ desde un número de repuesto; luego decidir si entra a E1.5",
-      "nivel": "núcleo"
+      "nivel": "nucleo",
+      "epica": "m5"
     },
     "53": {
       "frente": "motor",
-      "estado": "pendiente",
-      "nota": "Sin versión estable con el arreglo (28/11): decidir s1-a–c (recomendado: parche sobre 2.3.8) antes del grupo real de E1.5",
-      "nivel": "cimientos"
+      "nota": "s1-c aplicado el 28/11 (n = 1); falta ver una fila del motor en e15_encuestas, fijar la retención y pasar a s1-a",
+      "nivel": "base",
+      "epica": "m6"
     },
     "54": {
       "frente": "motor",
       "nota": "v0.2 importada y conectada a W1 en n8n, inactiva (Gemini, 29/11); falta incluir_dia en W1 y probar",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m4"
     },
     "55": {
       "frente": "motor",
       "nota": "Importados a n8n por Gemini (29/11), inactivos; falta publicarlos y tramo.T3 con el reloj solo mientras dure (reloj.R2)",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "epica": "m5"
     },
     "56": {
       "frente": "motor",
       "nota": "Pasos 0–2 ✓ (29/11); falta CV1, RL3, el contador con el reloj publicado, options.path en el repo, publicar de nuevo la parada y limpiar las filas del paso 2 (PARADA-y-RELOJ §5.1)",
-      "nivel": "adyacente"
+      "nivel": "adyacente",
+      "tipo": "epica",
+      "epica": "m4"
     },
     "57": {
       "frente": "investigacion",
-      "nota": "Deck HTML para la sentada con Néstor: hallazgos hasta el momento y presentaciones (backlog, dec. 28/11)",
-      "nivel": "adyacente"
+      "nota": "Néstor aprobó d3–d6 el 29/11: decidir si el deck sigue",
+      "nivel": "adyacente",
+      "epica": "in-nestor"
     },
     "58": {
       "frente": "motor",
       "nota": "Cambios de voto que no llegan a n8n (PZ5, 29/11, n = 1): repetir sin pausa y leer los registros de Evolution y del filtro",
-      "nivel": "cimientos"
+      "nivel": "base",
+      "epica": "m2"
+    },
+    "59": {
+      "frente": "motor",
+      "nota": "Nuevo (29/11): lo que aprobó Néstor, cargado en la Config y en redactar.js",
+      "nivel": "adyacente",
+      "epica": "m6"
+    },
+    "60": {
+      "frente": "motor",
+      "nota": "Nuevo (29/11): estaba solo en §0",
+      "nivel": "base",
+      "epica": "m1"
     }
   },
   "hitos": [
-    {
-      "fecha": "2026-11-29",
-      "hito": "Ensayo con WhatsApp real",
-      "frente": "operacion",
-      "estado": "pendiente"
-    },
     {
       "fecha": "2026-11-26",
       "hito": "Congelamiento de la consola",
@@ -291,22 +975,28 @@
       "estado": "hecho"
     },
     {
-      "fecha": "2026-11-30",
-      "hito": "Prueba con Cali (E1)",
-      "frente": "operacion",
-      "estado": "próximo"
-    },
-    {
       "fecha": "2026-11-28",
-      "hito": "Reglas de descarte, antes de los datos (elegidas el 28/11)",
+      "hito": "Reglas de descarte y métricas por fase, antes de los datos",
       "frente": "investigacion",
       "estado": "hecho"
     },
     {
       "fecha": "2026-11-29",
+      "hito": "Néstor aprueba d3–d6",
+      "frente": "investigacion",
+      "estado": "hecho"
+    },
+    {
+      "fecha": "2026-11-29",
+      "hito": "Ensayo con WhatsApp real",
+      "frente": "operacion",
+      "estado": "hoy"
+    },
+    {
+      "fecha": "2026-11-29",
       "hito": "Canvas de 9 bloques con estatus y n",
       "frente": "investigacion",
-      "estado": "próximo"
+      "estado": "hoy"
     },
     {
       "fecha": "2026-11-30",
@@ -341,167 +1031,140 @@
   ],
   "decisiones": [
     {
-      "id": "d3",
-      "decision": "Qué cuenta como error en E1.5 y sobre qué base se calcula el 40 %. Construida en el repo con la propuesta B (por etapa, acumulado, sin mínimo; error = falla del motor o corrección, por el formulario de escalamientos) y, al superarlo, pausa y aviso (equipo, 28/11, noche). Falta que Néstor la valide",
-      "decide": "Equipo; Néstor valida la métrica",
+      "id": "bk",
+      "decision": "Cuándo se abre el backend 2.11.0 del motor (pendiente 37). El congelamiento no tiene fecha de salida, y sin view=motor no hay continuidad (fase 5) ni grupo real",
+      "decide": "Equipo",
       "fecha": "",
       "frente": "motor",
-      "por_que": "Tiene que quedar escrito antes del grupo de E1.5",
+      "por_que": "Decide si E1.5 alcanza a tener un grupo real antes del pitch del 12/12",
       "nivel": "adyacente"
     },
     {
-      "id": "d4",
-      "decision": "Tabla de automatización por tipo de mensaje. Propuesta del equipo: /en_casa sale sola, /no_llega y SALIR por una persona, un dueño por carril. Cambio del 28/11, noche: /opcion_n sale sola sin el «por qué» y con el precio del inventario (opción B; el título se queda como etiqueta de la encuesta). Néstor valida",
-      "decide": "Equipo; Néstor por seguridad",
+      "id": "d5-ética",
+      "decision": "Qué opción de ética del aviso v3 (§3: A, B o C) quedó aprobada con d5",
+      "decide": "José confirma lo que aprobó Néstor",
       "fecha": "",
       "frente": "motor",
-      "por_que": "Define qué sale solo y qué pasa por una persona",
+      "por_que": "Cierra la bienvenida de E1.5 (pendiente 46) y el texto del aviso v3",
       "nivel": "adyacente"
     },
     {
-      "id": "d5",
-      "decision": "Aviso v3 aprobado antes del grupo real (la luz verde de Néstor quedó confirmada el 27/11)",
-      "decide": "Néstor",
+      "id": "d3.3",
+      "decision": "Mínimo de acciones antes de aplicar la parada del 40 %",
+      "decide": "Equipo, después de sus pruebas y antes del grupo real",
       "fecha": "",
       "frente": "motor",
-      "por_que": "Privacidad: el aviso v3 nombra a n8n y al proveedor del modelo y se publica antes del grupo real",
+      "por_que": "Sin mínimo, 3 errores en las primeras 6 acciones paran E1.5 el primer día",
       "nivel": "adyacente"
     },
     {
-      "id": "d6",
-      "decision": "Cómo se mide a quien opera en E1.5: tiempo y número de escalamientos, y si va el SUS (n8n.N10, N11 y N19). Ya se registran causa, minutos declarados y minutos de reloj por escalamiento (formulario, 28/11, noche)",
-      "decide": "Néstor",
+      "id": "57",
+      "decision": "Si el deck para la sentada con Néstor sigue, ahora que aprobó d3–d6",
+      "decide": "Equipo",
       "fecha": "",
-      "frente": "motor",
-      "por_que": "Con agentes nadie revisa cada mensaje: la carga se mide en los escalamientos para comparar con el mago de E1",
-      "nivel": "adyacente"
+      "frente": "investigacion",
+      "por_que": "Si ya no hace falta, el pendiente 57 sale de §4",
+      "nivel": "base"
     }
   ],
   "plan": [
     {
       "orden": 1,
-      "accion": "Ignorar en git _archivo-2026-11-24/ y Claude outputs/ para que nada con datos de personas llegue al repo público",
-      "frente": "casa",
-      "dueno": "José, con Claude",
+      "accion": "Fijar la fecha del encuentro de Cali y quién activa el modo piloto (pendiente 3)",
+      "frente": "operacion",
+      "dueno": "Katherine",
       "cuando": "Hoy",
-      "esfuerzo": "5 min",
-      "estado": "hecho"
+      "esfuerzo": "10 min",
+      "estado": "pendiente"
     },
     {
       "orden": 2,
-      "accion": "Verificar que main tenga los últimos commits del cierre (ya estaban: la referencia local estaba vieja)",
-      "frente": "casa",
-      "dueno": "José",
+      "accion": "Correr el ensayo en iPhone y Android y registrar el resultado (pendiente 1)",
+      "frente": "operacion",
+      "dueno": "Juan José",
       "cuando": "Hoy",
-      "esfuerzo": "10 min",
-      "estado": "hecho"
+      "esfuerzo": "30 min",
+      "estado": "pendiente"
     },
     {
       "orden": 3,
-      "accion": "Confirmar el grupo de Cali (confirmado el 28/11; el plan B ya no hace falta)",
-      "frente": "operacion",
-      "dueno": "Katherine",
-      "cuando": "28/11",
-      "esfuerzo": "1 h",
-      "estado": "hecho"
+      "accion": "Cerrar la regla de salida, vencida desde el 27/11 (pendiente 25), antes del encuentro",
+      "frente": "investigacion",
+      "dueno": "Equipo",
+      "cuando": "Antes de Cali",
+      "esfuerzo": "30 min",
+      "estado": "pendiente"
     },
     {
       "orden": 4,
-      "accion": "Escribir las reglas de descarte y la tabla de métricas antes de ver datos (borrador listo el 27/11; falta que el equipo elija)",
-      "frente": "investigacion",
-      "dueno": "Katherine, con José",
+      "accion": "Confirmar qué opción de ética aprobó Néstor (pendiente 46) y si el deck del 57 sigue",
+      "frente": "motor",
+      "dueno": "José",
       "cuando": "Hoy",
-      "esfuerzo": "2 h",
+      "esfuerzo": "5 min",
       "estado": "pendiente"
     },
     {
       "orden": 5,
-      "accion": "Correr el ensayo con WhatsApp real del 28-29/11 y registrar el resultado (pendiente 1)",
-      "frente": "operacion",
-      "dueno": "Juan José",
-      "cuando": "29/11",
-      "esfuerzo": "15 min",
+      "accion": "Cargar en el motor lo que aprobó Néstor: Config de la parada y guarda de d4.4 (pendiente 59)",
+      "frente": "motor",
+      "dueno": "Claude",
+      "cuando": "Próximo frente del motor",
+      "esfuerzo": "1 h",
       "estado": "pendiente"
     },
     {
       "orden": 6,
-      "accion": "Cargar los stickers en el número Sintonía antes del encuentro (pendiente 5)",
-      "frente": "operacion",
+      "accion": "Leer el «Resumen del Revisor» de la ejecución 2235 en la interfaz de n8n (pendiente 45)",
+      "frente": "motor",
       "dueno": "José",
-      "cuando": "29/11",
-      "esfuerzo": "20 min",
-      "estado": "hecho"
+      "cuando": "Esta semana",
+      "esfuerzo": "10 min",
+      "estado": "pendiente"
     },
     {
       "orden": 7,
-      "accion": "Limpiar ESTADO §4: retirar 7, 13, 14 y 20 al CHANGELOG; corregir licencia en §1, el 4/12 de §4.2 y el pago de n8n en §3.1",
-      "frente": "casa",
-      "dueno": "Claude, en el próximo cierre",
-      "cuando": "Próximo cierre",
-      "esfuerzo": "15 min",
-      "estado": "hecho"
+      "accion": "Pasar a Claude los hallazgos de Cali con la manifestación de fin de pruebas (pendiente 31)",
+      "frente": "investigacion",
+      "dueno": "Katherine y José",
+      "cuando": "Antes del 2/12",
+      "esfuerzo": "1 h",
+      "estado": "pendiente"
     },
     {
       "orden": 8,
-      "accion": "Partir las épicas 11 y 21 en tareas de una fecha y un dueño cada una",
+      "accion": "Decidir cuándo se abre el backend 2.11.0 del motor (decisión «bk»)",
+      "frente": "motor",
+      "dueno": "Equipo",
+      "cuando": "Semana del 30/11",
+      "esfuerzo": "15 min",
+      "estado": "pendiente"
+    },
+    {
+      "orden": 9,
+      "accion": "Abrir en §4 un pendiente para el deck de 13 pasos del pitch: hoy ninguna fila lo lleva",
+      "frente": "pitch",
+      "dueno": "José decide; Claude lo escribe",
+      "cuando": "Esta semana",
+      "esfuerzo": "5 min",
+      "estado": "pendiente"
+    },
+    {
+      "orden": 10,
+      "accion": "Partir los pendientes 36, 48 y 56 en tareas de un dueño y una fecha cada una",
       "frente": "casa",
       "dueno": "Claude propone, el equipo aprueba",
       "cuando": "Próximo cierre",
       "esfuerzo": "30 min",
-      "estado": "hecho"
-    },
-    {
-      "orden": 9,
-      "accion": "Agregar la columna «Frente» a ESTADO §4 para que el tablero no dependa de la capa curada",
-      "frente": "casa",
-      "dueno": "Claude",
-      "cuando": "Próximo cierre",
-      "esfuerzo": "10 min",
-      "estado": "hecho"
-    },
-    {
-      "orden": 10,
-      "accion": "Actualizar wow-sintonia.md: prompt v3.6, tablero derivado y briefs de Motor E1.5 y Orden de la casa",
-      "frente": "casa",
-      "dueno": "Claude",
-      "cuando": "Próximo cierre",
-      "esfuerzo": "20 min",
-      "estado": "hecho"
+      "estado": "pendiente"
     },
     {
       "orden": 11,
-      "accion": "Subir al Drive Feedback y pruebas de usuario (pendiente 16)",
-      "frente": "casa",
-      "dueno": "José",
-      "cuando": "Esta semana",
-      "esfuerzo": "30 min",
-      "estado": "hecho"
-    },
-    {
-      "orden": 12,
-      "accion": "Repartir carga: José tiene la mayoría de los pendientes abiertos; pasar 8 y 9 a otra persona (el 19 quedó dentro del ensayo)",
+      "accion": "Repartir carga: José aparece en 15 pendientes abiertos y Katherine en 6; pasar a otra persona lo que no sea del editor de n8n ni del VPS",
       "frente": "casa",
       "dueno": "José y Katherine",
       "cuando": "Próxima sync",
       "esfuerzo": "10 min",
-      "estado": "hecho"
-    },
-    {
-      "orden": 13,
-      "accion": "Llevar a Néstor d3 y d4 con las propuestas de PLAN-agentico §3 y §5.2 (pendiente 26)",
-      "frente": "motor",
-      "dueno": "Katherine y José",
-      "cuando": "Semana del 30/11",
-      "esfuerzo": "30 min",
-      "estado": "pendiente"
-    },
-    {
-      "orden": 14,
-      "accion": "Crear en n8n la credencial de Gemini (la misma API del equipo) para Redactor y Revisor, y abrir ag.F1 (pendiente 45)",
-      "frente": "motor",
-      "dueno": "José",
-      "cuando": "28/11",
-      "esfuerzo": "15 min",
       "estado": "pendiente"
     }
   ],

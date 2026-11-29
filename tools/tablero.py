@@ -77,6 +77,7 @@ def pendientes_estado(es, cur, hoy):
             'estado': estado, 'tipo': meta.get('tipo', 'tarea'), 'fecha': fecha,
             'nivel': meta.get('nivel', 'sin-nivel'),
             'quien': limpiar(c[3]), 'bloquea': limpiar(c[2]), 'nota': meta.get('nota', ''),
+            'epica': meta.get('epica', ''),
             'orden': len(filas) + 1,
         })
     return filas
@@ -98,6 +99,44 @@ def main():
     nombres = {f['id']: f['nombre'] for f in cur['frentes']}
     for p in pend:
         p['frente_nombre'] = nombres.get(p['frente'], p['frente'])
+
+    # Épicas y roadmap: cada épica junta lo ya hecho (capa curada, se conserva
+    # cuando el pendiente sale de §4) con los pendientes abiertos que le responden.
+    en_estado = {p['n']: p for p in pend}
+    etapas = {r['id']: r for r in cur.get('roadmap', [])}
+    epicas, huerfanos_ep, retirados = [], [], []
+    for e in cur.get('epicas', []):
+        tareas = [{'t': h['t'], 'estado': h.get('estado', 'hecho'), 'fecha': h.get('fecha', ''), 'n': None}
+                  for h in e.get('hechas', [])]
+        for n in e.get('pendientes', []):
+            p = en_estado.get(n)
+            if p is None:
+                retirados.append('%s (épica %s)' % (n, e['id']))
+                continue
+            tareas.append({'t': p['pendiente'], 'estado': p['estado'], 'fecha': p['fecha'], 'n': n, 'quien': p['quien']})
+        cnt = {}
+        for t in tareas:
+            cnt[t['estado']] = cnt.get(t['estado'], 0) + 1
+        total = len(tareas)
+        hechas = cnt.get('hecho', 0)
+        epicas.append({
+            'id': e['id'], 'nombre': e['nombre'], 'frente': e['frente'], 'frente_nombre': nombres.get(e['frente'], e['frente']),
+            'etapa': e['etapa'], 'etapa_nombre': etapas.get(e['etapa'], {}).get('nombre', e['etapa']),
+            'meta': e.get('meta', ''), 'tareas': tareas, 'total': total, 'hechas': hechas,
+            'construidas': cnt.get('construido', 0), 'conteo': cnt,
+            'avance': round(100 * hechas / total) if total else 0,
+            'estado': 'hecha' if total and hechas == total else ('en curso' if hechas or cnt.get('construido') else 'por empezar'),
+        })
+    con_epica = {n for e in cur.get('epicas', []) for n in e.get('pendientes', [])}
+    huerfanos_ep = [p['n'] for p in pend if p['n'] not in con_epica]
+    roadmap = []
+    for r in cur.get('roadmap', []):
+        es_ = [e for e in epicas if e['etapa'] == r['id']]
+        tot = sum(e['total'] for e in es_); hh = sum(e['hechas'] for e in es_)
+        roadmap.append({'id': r['id'], 'nombre': r['nombre'], 'cuando': r['cuando'], 'que': r['que'],
+                        'epicas': len(es_), 'total': tot, 'hechas': hh,
+                        'construidas': sum(e['construidas'] for e in es_),
+                        'avance': round(100 * hh / tot) if tot else 0})
 
     # Git y casa
     remoto = (git('remote').splitlines() or ['origin'])[0]
@@ -126,6 +165,10 @@ def main():
          'detalle': ', '.join(str(p['n']) for p in pend if p['estado'] == 'vencido') or 'Ninguno', 'accion': 'Registrar resultado o reprogramar'},
         {'chequeo': 'Pendientes sin frente', 'estado': 'warn' if [p for p in pend if p['frente'] == 'sin-frente'] else 'ok',
          'detalle': ', '.join(str(p['n']) for p in pend if p['frente'] == 'sin-frente') or 'Todos tienen frente', 'accion': 'Asignar frente'},
+        {'chequeo': 'Pendientes sin épica del roadmap', 'estado': 'warn' if huerfanos_ep else 'ok',
+         'detalle': ', '.join(str(n) for n in huerfanos_ep) or 'Todos responden a una épica', 'accion': 'Asignar épica en tools/tablero-curado.json'},
+        {'chequeo': 'Pendientes retirados de §4 sin pasar a «hechas»', 'estado': 'warn' if retirados else 'ok',
+         'detalle': ', '.join(retirados) or 'Ninguno', 'accion': 'Moverlos a «hechas» de su épica con la fecha'},
         {'chequeo': 'Pendientes sin nivel de innovación', 'estado': 'warn' if [p for p in pend if p['nivel'] == 'sin-nivel'] else 'ok',
          'detalle': ', '.join(str(p['n']) for p in pend if p['nivel'] == 'sin-nivel') or 'Todos tienen nivel', 'accion': 'Asignar nivel en tools/tablero-curado.json'},
     ] + cur.get('casa_manual', [])
@@ -147,6 +190,9 @@ def main():
             'vencidos': cuenta('vencido'), 'bloqueados': cuenta('bloqueado'),
             'en_espera': cuenta('espera'), 'por_retirar': cuenta('hecho'), 'decisiones': dec,
             'proximo_hito': ('%s · %s' % (hit[0]['fecha'], hit[0]['hito'])) if hit else '',
+            'tareas': sum(e['total'] for e in epicas if e['frente'] == f['id']),
+            'hechas': sum(e['hechas'] for e in epicas if e['frente'] == f['id']),
+            'construidas': sum(e['construidas'] for e in epicas if e['frente'] == f['id']),
             'salud': salud,
         })
 
@@ -188,7 +234,14 @@ def main():
         'plan_hecho': sum(1 for x in cur['plan'] if x['estado'] == 'hecho'),
         'casa_alertas': sum(1 for c in casa if c['estado'] != 'ok'),
         'dias_pitch': (pitch - dt.date.fromisoformat(hoy)).days,
+        'tareas': sum(e['total'] for e in epicas),
+        'tareas_hechas': sum(e['hechas'] for e in epicas),
+        'tareas_construidas': sum(e['construidas'] for e in epicas),
+        'epicas': len(epicas),
+        'epicas_hechas': sum(1 for e in epicas if e['estado'] == 'hecha'),
     }]
+    for fr in frentes:
+        fr['avance'] = round(100 * fr['hechas'] / fr['tareas']) if fr['tareas'] else 0
     for h in cur['hitos']:
         h['frente_nombre'] = nombres.get(h['frente'], h['frente'])
     for d in cur['decisiones']:
@@ -200,7 +253,7 @@ def main():
     with open(__file__, encoding='utf-8') as f:
         codigo = f.read()
     out = {
-        'resumen': resumen, 'frentes': frentes, 'niveles': niveles, 'pendientes': pend, 'hitos': cur['hitos'],
+        'resumen': resumen, 'frentes': frentes, 'roadmap': roadmap, 'epicas': epicas, 'niveles': niveles, 'pendientes': pend, 'hitos': cur['hitos'],
         'decisiones': cur['decisiones'], 'plan': cur['plan'], 'casa': casa, 'carga': carga,
         'meta': [
             {'label': 'tablero.py', 'value': codigo, 'type': 'code', 'lang': 'python'},
@@ -211,7 +264,8 @@ def main():
     with open(a.salida, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     r = resumen[0]
-    print('✓ tablero: %d abiertos · %d vencidos · %d bloqueados · %d por retirar · %d alertas de casa → %s' % (
+    print('✓ tablero: %d de %d tareas hechas en %d épicas · ' % (r['tareas_hechas'], r['tareas'], r['epicas']), end='')
+    print('%d abiertos · %d vencidos · %d bloqueados · %d por retirar · %d alertas de casa → %s' % (
         r['abiertos'], r['vencidos'], r['bloqueados'], r['por_retirar'], r['casa_alertas'], a.salida))
 
 

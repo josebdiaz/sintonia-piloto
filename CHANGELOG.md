@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Néstor aprobó d3–d6 y tablero por épicas del roadmap
+- Néstor aprobó las propuestas del equipo de `claude/nestor-d3-d6.md` (lo informa José, 29/11): d3 = B, d4 (d4.1 = A, d4.2 = B, d4.3, d4.5 = A), d5 (aviso v3) y d6 = A. Queda por confirmar la opción de ética del aviso v3 (pendiente 46) y por proponer el mínimo de acciones (d3.3). Pendiente 26 cerrado; nuevos 59 (cargar lo aprobado en el motor) y 60 (ordenar los flujos de n8n, que estaba solo en §0).
+- Tablero: roadmap en 8 etapas y 19 épicas por frente con sus tareas hechas (61 de 107 al 29/11), épica por pendiente y dos chequeos nuevos de la casa (pendientes sin épica, retirados sin pasar a «hechas»). Capa curada auditada: niveles mal escritos en 51–53 y 58, decisiones y plan rehechos.
+
 ### 2026-11-29 · Motor E1.5: paso 3, W1 publicado y guion de W1 y eventos
 - W1 y `SW · Redactar` publicados en n8n; `link()` sin `URL` (el sandbox de n8n no lo trae) en W1–W5 del repo. §6 de `n8n/PRUEBA-E2E.md` corrido (n = 1). Pendientes 48, 54 y 56.
 - CV1 parcial (una votante): la hora es la del voto; `entrada.js` v0.8 la toma en ms, sin importar. Sin pausa llegaron todos los cambios de voto (pendiente 58). Detalle: `n8n/CHANGELOG.md`.
