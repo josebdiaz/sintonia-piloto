@@ -14,7 +14,7 @@ TABLAS = {   # Data Tables (n8n Cloud del equipo, 29/11)
     "e15_grupos": "MOFzZjdD3zSGjoDr", "e15_parada": "hAXuHDpoO6GOosRd", "e15_mensajes": "nbCsTVyh3CYnJzm7",
     # Nuevas (29/11, repo): se crean en n8n al importar y su id se pega aquí
     "e15_pulso": "Ojih8hy6NdRig9qc", "e15_aceptacion": "8x66tsS4B8VAYeT7",
-    "e15_senales": "bsJzZk1dcGBZSjX9",   # contexto temporal (29/11): se crea al importar
+    "e15_senales": "bsJzZk1dcGBZSjX9",   # contexto temporal, creada por Gemini el 29/11
     # e15_encuestas necesita la columna nueva `req_id` (texto) para relay.D4 (29/11): se agrega en el editor
 }
 FLUJOS = {   # nombre exacto en n8n → id. Los que aún no existen en n8n quedan sin id (se crean al importar)
@@ -27,8 +27,8 @@ FLUJOS = {   # nombre exacto en n8n → id. Los que aún no existen en n8n queda
     "E1.5-01 · Voto mínimo (modo prueba)": "m1ucCHfJHm2vHjGd",
     # Nuevos (29/11, repo): sin id hasta que se importen. El generador deja PEGAR_ID_… y IMPORTAR-resto.md dice dónde pegarlo
     "SW · Intérprete": "NGFbCajTipiaL6XK", "SW · Enviar a una persona": "olEmz0RQ8VyO1u5F", "SW · Aceptación": "52jTxhSNeqeMt8RY", "SW · Pulso de quien atiende": "NVLmVp3JleHVSHKS",
-    "SW · Entregado": "gkIpmBh0IBEvOpFG",   # relay.D4, 29/11 (se crea al importar)
-    "SW · Crear grupo": "3O8r95BYEGlnLrlG",  # grp.G1 = B, 29/11 (se crea al importar)
+    "SW · Entregado": "gkIpmBh0IBEvOpFG",   # relay.D4, creado por Gemini el 29/11
+    "SW · Crear grupo": "3O8r95BYEGlnLrlG",  # grp.G1 = B, creado por Gemini el 29/11
 }
 CRED = {
     "motor_body": {"httpCustomAuth": {"id": "Ejk44b6kRLGGSchK", "name": "Sintonia MOTOR_KEY (body)"}},

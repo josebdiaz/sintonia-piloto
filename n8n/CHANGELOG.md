@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026, noche · Ola del 29/11, tarde, importada a n8n en borrador (Gemini por MCP; integrado por Claude, n = 0)
+
+- Traspaso `2026-11-29-motor-ola-tarde` (rama `gemini/2026-11-29-motor-ola-tarde`, `73db9b9`). Tabla `e15_senales` (`bsJzZk1dcGBZSjX9`) y columnas nuevas en `e15_encuestas`, `e15_grupos` y `e15_planes`. Flujos nuevos `SW · Entregado` (`gkIpmBh0IBEvOpFG`) y `SW · Crear grupo` (`3O8r95BYEGlnLrlG`); actualizados en borrador `SW · Enviar mensaje`, E15-00, `SW · Reloj`, `SW · Pausa del grupo`, W2–W5. Sha-256 de cada nodo Code igual al repo; sin ejecuciones; Config de n8n conservada e interruptores en false.
+- Revisión en el editor con el asistente de n8n: tablas y credenciales por nombre; «Ver plan» y «Ver plan antes de salida» de W3 sin credencial (vista pública); `backend_url` con id `c7b` en E15-00 (repo `ed5c5dd`); «Sintonia relay entregado (header)» creada por José y enlazada en `SW · Entregado`. Las columnas `t` y `vence` son texto y se comparan en ISO UTC con `Z`: todos los flujos que las escriben usan ese formato; si alguno escribiera otra zona, el borrado por fecha se corre.
+- Sin importar: `SW · Aceptación` y `SW · Enviar a una persona` («Available in MCP» apagado). Nada publicado: lo que corre sigue en las versiones anteriores.
+
 ## 29 nov 2026, tarde · Entrega del relay, crear grupo, aceptación sola y aviso de /asistencia (Claude, repo, n = 0)
 
 Decisiones del equipo del 29/11, tarde (ola.D1–ola.D8, `ESTADO.md` §0). **Sin escribir en n8n ni en el servidor**: se importa con `IMPORTAR-resto.md` §5 (pendiente 62) y se prueba con `PRUEBA-grupos.md` (pendiente 63).
