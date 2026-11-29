@@ -18,6 +18,7 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 fieldset.paso { border: 0; min-width: 0; }
 fieldset.paso[hidden] { display: none !important; }
+.tramo-off { display: none !important; }   /* 29/11: el paso «Tu +1 de confianza» va en tramos (las 10 frases de a 3, 3 y 4) */
 .enc-nav { margin: 0 0 14px; }
 .enc-paso { margin: 0 0 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
 .enc-barra { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
@@ -50,7 +51,7 @@ body.tarjetas .scale button:active, body.tarjetas .chip:active span { transform:
 body.tarjetas .scale button[aria-checked=true], body.tarjetas .chip input:checked + span { animation: tPop .26s cubic-bezier(.16,1,.3,1); }
 @keyframes tPop { from { transform: scale(.9); } }
 @media (prefers-reduced-motion: reduce) { body.tarjetas .scale button[aria-checked=true], body.tarjetas .chip input:checked + span { animation: none; } body.tarjetas .scale button:active, body.tarjetas .chip:active span { transform: none; } }
-body.tarjetas #bloqueSus > .check { margin: 22px 0 0; }
+body.publico #bloqueSus > label.check { display: flex; gap: 10px; align-items: center; margin: 0 0 22px; }   /* 29/11: saltarse las frases se decide antes de empezar, en la primera página de frases */
 body.tarjetas #bloquePrecios .field > label { margin: 0 0 6px; font: 600 1rem/1.35 var(--font-family-sans, inherit); letter-spacing: 0; }
 body.tarjetas #bloquePrecios > .label { display: block; margin: 0 0 4px; font-family: var(--font-family-display, inherit); font-size: clamp(1.3rem, 5.6vw, 1.6rem); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
 body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--t-fondo); }
@@ -108,10 +109,10 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
         <div class="field f-retro"><span class="label" id="l7">¿Le pedirías a Sintonía que arme el próximo plan de tu parche?</span><div id="repetiria" aria-labelledby="l7"></div></div>
         <div class="f-usab" id="bloqueSus">
           <p class="small muted enc-bajada">Diez frases. ¿Qué tan de acuerdo estás con cada una?</p>
+          <label class="check" id="susOmitirFila"><input type="checkbox" id="susOmitir"><span>Prefiero saltarme estas frases.</span></label>
           <p class="enc-leyenda" aria-hidden="true"><span>1 · Totalmente en desacuerdo</span><span>5 · Totalmente de acuerdo</span></p>
           <p class="enc-cuenta" id="susCuenta" aria-live="polite">Llevas 0 de 10</p>
           <div id="susItems"></div>
-          <label class="check"><input type="checkbox" id="susOmitir"><span>Prefiero saltarme estas frases.</span></label>
         </div>
       </fieldset>
 
@@ -229,7 +230,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   /* 2.11.0 · pasos. Un paso cuenta si tiene alguna pregunta visible en el modo actual (pulso completo, complemento o sin usabilidad). */
   var pasos = [], idx = 0;
 
-  /* 2.17.0 (propuesta, apagada) · encuesta en tarjetas: 10 tarjetas en el celular (8 sin las frases de usabilidad), de una o dos preguntas, agrupadas por momento: antes, durante, Sintonía, las diez frases en dos tarjetas de cinco, precio y cierre.
+  /* 2.17.0 (propuesta, apagada) · encuesta en tarjetas: 11 tarjetas en el celular (8 sin las frases de usabilidad; desde el 29/11 las frases van de a 3, 3 y 4), de una o dos preguntas, agrupadas por momento: antes, durante, Sintonía, las diez frases en tres tarjetas (3, 3 y 4), precio y cierre.
      Se enciende con CONFIG.TARJETAS_MOVIL (solo en pantallas de hasta 720 px) o con ?tarjetas=1. Las preguntas, sus textos, su orden
      y lo que se guarda no cambian: cambia cuántas se ven a la vez. Sin puntos, premios ni conteos de «ganancia». */
   var modoT = S.tarjetasActivas();
@@ -240,7 +241,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     ['antes', ['#fatiga', '#carga']], ['antes', ['#seqActivacion', '#seqContinuidad']],
     ['durante', ['#satisfaccion', '#sentimiento']], ['durante', ['#seqInteraccion']],
     ['sintonia', ['#confort', '#repetiria']],
-    ['sintonia', 'sus', 0, 5], ['sintonia', 'sus', 5, 10],
+    ['sintonia', 'sus', 0, 3], ['sintonia', 'sus', 3, 6], ['sintonia', 'sus', 6, 10],
     ['precio', ['#suscripcion', '#bloquePrecios']],
     ['precio', ['#quienPaga', '#parches']],
     ['cierre', ['#agregaria', '#comentario']]
@@ -277,7 +278,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
       if (c.tagName === 'LEGEND' || c.tagName === 'H2') return;
       c.classList.toggle('t-off', c.classList.contains('enc-bajada') ? !primera : t.els.indexOf(c) < 0);
     });
-    if (t.subs) { S.$$('#susItems > .field').forEach(function (f) { f.classList.toggle('t-off', t.subs.indexOf(f) < 0); }); S.$('#bloqueSus > .enc-bajada').classList.toggle('t-off', t.desde !== 0); }
+    if (t.subs) { S.$$('#susItems > .field').forEach(function (f) { f.classList.toggle('t-off', t.subs.indexOf(f) < 0); }); S.$('#bloqueSus > .enc-bajada').classList.toggle('t-off', t.desde !== 0); S.$('#susOmitirFila').classList.toggle('t-off', t.desde !== 0); }
     S.$('#heroP').hidden = i > 0; S.$('#hero').classList.toggle('sr', i > 0);
     S.$('#atras').hidden = i === 0;
     var ultimo = i === v.length - 1; S.show('#seguir', !ultimo); S.show('#enviar', ultimo);
@@ -294,7 +295,8 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   function faltaT(t) {
     if (!t) return '';
     if (t.subs) { var f = t.subs.filter(function (x, k) { return !sus[t.desde + k].value(); }).length;
-      return f && !S.$('#susOmitir').checked ? (f === 1 ? 'Te falta 1 frase. Si prefieres, puedes saltártelas.' : 'Te faltan ' + f + ' frases. Si prefieres, puedes saltártelas.') : ''; }
+      var pista = t.desde === 0 ? ' Si prefieres, puedes saltártelas con la casilla de arriba.' : '';
+      return f && !S.$('#susOmitir').checked ? (f === 1 ? 'Te falta 1 frase.' : 'Te faltan ' + f + ' frases.') + pista : ''; }
     var r = reqs(), faltan = 0;
     r.forEach(function (q) { var el = S.$(q[0]); if (t.els.some(function (e) { return e.contains(el); }) && visible(el) && !q[1].value()) faltan++; });
     var c = S.$('#seqContinuidad'); if (t.els.some(function (e) { return e.contains(c); }) && visible(c) && !seqC.value() && !S.$('#seqContNa').checked) faltan++;
@@ -336,7 +338,33 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     if (modoT) arrancarT(); else ir(0);
   }
   function visible(el) { var a = el; while (a && a.tagName !== 'FORM') { if (a.classList.contains('hidden')) return false; a = a.parentElement; } return true; }
-  function ir(n) {
+  /* 29/11 (propuesta, en rama) · el paso «Tu +1 de confianza» va en tramos para que no se sienta largo: primero las dos preguntas sobre
+     Sintonía y luego las diez frases de a 3, 3 y 4. Mismas frases, mismo orden y mismo envío; cambia cuántas se ven a la vez. */
+  var TRAMOS_SUS = [[0, 3], [3, 6], [6, 10]], tramo = 0;
+  function tramos() {
+    var p = S.$('#bloqueUsab'), t = [], retro = S.$$('.f-retro', p).filter(visible);
+    if (retro.length) t.push({ retro: true });
+    if (conUsab && visible(S.$('#bloqueSus'))) TRAMOS_SUS.forEach(function (r) { t.push({ desde: r[0], hasta: r[1] }); });
+    return t.length ? t : [{ retro: true }];
+  }
+  function enTramos() { return !modoT && pasos[idx] && pasos[idx].id === 'bloqueUsab' && tramos().length > 1; }
+  function pintarTramo() {
+    var p = S.$('#bloqueUsab'), ts = tramos(), t = ts[tramo], susItems = S.$$('#susItems > .field');
+    S.$$('.f-retro', p).forEach(function (f) { f.classList.toggle('tramo-off', !t.retro); });
+    S.$('#bloqueUsab > .enc-bajada').classList.toggle('tramo-off', tramo > 0);
+    S.$('#bloqueSus').classList.toggle('tramo-off', !!t.retro);
+    susItems.forEach(function (f, k) { f.classList.toggle('tramo-off', !t.retro && (k < t.desde || k >= t.hasta)); });
+    S.$('#bloqueSus > .enc-bajada').classList.toggle('tramo-off', !t.retro && t.desde > 0);
+    S.$('#susOmitirFila').classList.toggle('tramo-off', !t.retro && t.desde > 0);
+    if (!t.retro) S.$('#encPaso').innerHTML = 'Paso <b>' + (idx + 1) + '</b> de ' + pasos.length + ' · Frases ' + (t.desde + 1) + ' a ' + t.hasta + ' de 10';
+    S.$('#encBarra').style.width = Math.round((idx + (tramo + 1) / ts.length) / pasos.length * 100) + '%';
+    var ultimo = idx === pasos.length - 1 && (tramo === ts.length - 1 || (!t.retro && S.$('#susOmitir').checked));
+    S.show('#seguir', !ultimo); S.show('#enviar', ultimo);
+    S.$('#atras').hidden = idx === 0 && tramo === 0;
+  }
+  function sinTramos() { S.$$('#bloqueUsab .tramo-off').forEach(function (x) { x.classList.remove('tramo-off'); }); }
+  function reEntrar(el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }   // el tramo nuevo entra como un paso
+  function ir(n, desdeAtras) {
     idx = Math.max(0, Math.min(n, pasos.length - 1));
     S.$$('fieldset.paso').forEach(function (p) { p.hidden = p !== pasos[idx]; });
     S.$('#encPaso').innerHTML = 'Paso <b>' + (idx + 1) + '</b> de ' + pasos.length;
@@ -345,6 +373,14 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     S.$('#atras').hidden = idx === 0;
     var ultimo = idx === pasos.length - 1;
     S.show('#seguir', !ultimo); S.show('#enviar', ultimo);
+    if (enTramos()) { var ts = tramos(); tramo = desdeAtras ? (S.$('#susOmitir').checked ? 0 : ts.length - 1) : 0; pintarTramo(); } else if (!modoT) sinTramos();
+  }
+  /* si al enviar falta una frase de otro tramo, se abre ese tramo */
+  function irAFalta() {
+    if (!enTramos()) return; var f = S.$('#bloqueUsab .field.falta'); if (!f) return;
+    var ts = tramos(), k = S.$$('#susItems > .field').indexOf(f);
+    tramo = k < 0 ? 0 : ts.map(function (t) { return !t.retro && k >= t.desde && k < t.hasta; }).indexOf(true); pintarTramo();
+    f.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   /** Lo que falta en el paso actual. Marca cada pregunta pendiente y devuelve el mensaje, o '' si está completo. */
   function reqs() { return [['#fatiga', fat], ['#carga', car], ['#seqActivacion', seqA], ['#satisfaccion', sat], ['#seqInteraccion', seqI], ['#confort', con], ['#repetiria', rep],
@@ -356,24 +392,32 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     if (w.every(function (x) { return x !== ''; }) && !(w[0] <= w[1] && w[1] <= w[2] && w[2] <= w[3])) return 'Revisa los precios: van del más bajo al más alto.';
     return '';
   }
-  function faltaEnPaso(p) {
+  function faltaEnPaso(p, soloTramo) {
     var REQ = reqs();
     var faltan = [], frases = 0;
     REQ.forEach(function (r) { var el = S.$(r[0]); if (p.contains(el) && visible(el) && !r[1].value()) faltan.push(el.closest('.field')); });
     var c = S.$('#seqContinuidad'); if (p.contains(c) && visible(c) && !seqC.value() && !S.$('#seqContNa').checked) faltan.push(c.closest('.field'));
-    if (p.id === 'bloqueUsab' && conUsab && !S.$('#susOmitir').checked) sus.forEach(function (x, i) { if (!x.value()) { faltan.push(S.$('#lsus' + i).closest('.field')); frases++; } });
+    var tr = soloTramo && enTramos() ? tramos()[tramo] : null;
+    if (tr) faltan = tr.retro ? faltan : [];   // en un tramo de frases, solo cuentan esas frases
+    if (p.id === 'bloqueUsab' && conUsab && !S.$('#susOmitir').checked && !(tr && tr.retro)) sus.forEach(function (x, i) { if (tr && (i < tr.desde || i >= tr.hasta)) return; if (!x.value()) { faltan.push(S.$('#lsus' + i).closest('.field')); frases++; } });
     S.$$('.falta', p).forEach(function (f) { f.classList.remove('falta'); });
     faltan.forEach(function (f) { f.classList.add('falta'); });
     if (faltan.length) { faltan[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (frases === faltan.length) return frases === 1 ? 'Te falta 1 frase. Si prefieres, puedes saltártelas al final.' : 'Te faltan ' + frases + ' frases. Si prefieres, puedes saltártelas al final.';
+      var pista = tr ? (tr.desde > 0 ? '' : ' Si prefieres, puedes saltártelas con la casilla de arriba.') : ' Si prefieres, puedes saltártelas con la casilla antes de la primera frase.';
+      if (frases === faltan.length) return (frases === 1 ? 'Te falta 1 frase.' : 'Te faltan ' + frases + ' frases.') + pista;
       return faltan.length === 1 ? 'Te falta 1 respuesta en este paso.' : 'Te faltan ' + faltan.length + ' respuestas en este paso.'; }
     if (p.id === 'bloqueWtp') return faltaPrecios();
     return '';
   }
   S.$('#form').addEventListener('click', function (ev) { var f = ev.target.closest && ev.target.closest('.field.falta'); if (f) setTimeout(function () { if (!faltaCampo(f)) f.classList.remove('falta'); }, 0); });
   function faltaCampo(f) { var g = S.$('[role=radiogroup]', f); return g && !S.$('[aria-checked=true], input:checked', g); }
-  S.$('#seguir').addEventListener('click', function () { if (modoT) { var mt = faltaT(cur); if (mt) return S.toast(mt, true); S.show('#toast', false); return moverT(1); } var m = faltaEnPaso(pasos[idx]); if (m) return S.toast(m, true); S.show('#toast', false); ir(idx + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  S.$('#atras').addEventListener('click', function () { if (modoT) return moverT(-1); ir(idx - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  S.$('#seguir').addEventListener('click', function () { if (modoT) { var mt = faltaT(cur); if (mt) return S.toast(mt, true); S.show('#toast', false); return moverT(1); } var m = faltaEnPaso(pasos[idx], true); if (m) return S.toast(m, true); S.show('#toast', false);
+    if (enTramos()) { var ts = tramos(), t = ts[tramo]; if (tramo < ts.length - 1 && !(!t.retro && S.$('#susOmitir').checked)) { tramo++; pintarTramo(); reEntrar(pasos[idx]); return window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    ir(idx + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  S.$('#atras').addEventListener('click', function () { if (modoT) return moverT(-1);
+    if (enTramos() && tramo > 0) { tramo--; pintarTramo(); reEntrar(pasos[idx]); return window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    ir(idx - 1, true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  S.$('#susOmitir').addEventListener('change', function () { if (enTramos()) pintarTramo(); });   // saltarse las frases: el próximo «Seguir» va al paso siguiente
 
   // 2.10.0 (sync P8d): vista de revisión. retro.html?revisar=organiza (o =miembro; &ronda=2 para el plan 2) muestra la encuesta completa
   // sin grupo ni backend: nada se guarda y al enviar se ve lo que se habría guardado. Sirve para revisar la disposición a pagar a mano.
@@ -419,13 +463,13 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   function n(id) { var v = S.$(id).value; return v === '' ? '' : Math.max(0, parseInt(v, 10)); }
   function listeners_() { S.$('#form').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    if (modoT ? visiblesT().indexOf(cur) < visiblesT().length - 1 : idx < pasos.length - 1) return S.$('#seguir').click();   // Enter en un campo: sigue al próximo paso
-    var fp = modoT ? faltaT(cur) : faltaEnPaso(pasos[idx]); if (fp) return S.toast(fp, true);
+    if (modoT ? visiblesT().indexOf(cur) < visiblesT().length - 1 : !S.$('#seguir').classList.contains('hidden')) return S.$('#seguir').click();   // Enter en un campo: sigue al próximo paso
+    var fp = modoT ? faltaT(cur) : faltaEnPaso(pasos[idx], true); if (fp) return S.toast(fp, true);
     if (soloUsab) {
       var f0 = usabOk(); if (f0) return S.toast(f0, true);
       return S.busy(S.$('#enviar'), function () { return post(usabPayload(false)); }).then(fin_);
     }
-    for (var k = 0; k < pasos.length; k++) { var fk = faltaEnPaso(pasos[k]); if (fk) { if (modoT) irT(visiblesT().filter(function (t) { return t.paso === pasos[k] && faltaT(t); })[0]); else ir(k); return S.toast(fk, true); } }   // red de seguridad
+    for (var k = 0; k < pasos.length; k++) { var fk = faltaEnPaso(pasos[k]); if (fk) { if (modoT) irT(visiblesT().filter(function (t) { return t.paso === pasos[k] && faltaT(t); })[0]); else { ir(k); faltaEnPaso(pasos[k]); irAFalta(); } return S.toast(fk, true); } }   // red de seguridad
     if (!sat.value() || !fat.value() || !con.value() || !rep.value()) return S.toast('Te falta alguna respuesta. Revisa los pasos anteriores.', true);
     if (rol === 'organizador' && !car.value()) return S.toast('Te falta contarnos cuánto del trabajo recayó en ti.', true);
     if (!sub.value() || !pag.value() || !par.value()) return S.toast('Te falta alguna respuesta en el paso del precio.', true);

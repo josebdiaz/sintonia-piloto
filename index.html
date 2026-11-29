@@ -244,18 +244,18 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
 .btn[disabled]{cursor:progress;opacity:.92}
 .spinner{display:inline-block;width:.95em;height:.95em;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:gira 700ms linear infinite}
 @keyframes gira{to{transform:rotate(1turn)}}
-.aparece{animation:aparece 280ms var(--ease-enter) both}
+.aparece{animation:aparece 400ms var(--ease-enter) both}
 @keyframes aparece{from{opacity:0;transform:translateY(6px)}}
 .listo.onda{position:relative;padding-left:30px;margin-top:24px}
 .listo.onda::before,.listo.onda::after{content:"";position:absolute;left:0;top:.42em;width:14px;height:14px;border-radius:50%}
-.listo.onda::before{background:var(--mostaza);animation:piedra 500ms cubic-bezier(.45,0,.3,1) both}
-.listo.onda::after{border:2px solid var(--mostaza);opacity:0;animation:olaListo 1300ms cubic-bezier(.25,.1,.25,1) 320ms both}
+.listo.onda::before{background:var(--mostaza);animation:piedra 700ms cubic-bezier(.45,0,.3,1) both}
+.listo.onda::after{border:2px solid var(--mostaza);opacity:0;animation:olaListo 1800ms cubic-bezier(.25,.1,.25,1) 450ms both}
 @keyframes piedra{0%{opacity:0;transform:scale(2.2)}60%{opacity:1;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
 @keyframes olaListo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(5)}}
 .sello-grande{position:relative}
 .sello-grande::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--mostaza);opacity:0;pointer-events:none}
-.sello-grande.sella{animation:sella 620ms cubic-bezier(.45,0,.3,1) both}
-.sello-grande.sella::after{animation:olaSello 1300ms cubic-bezier(.25,.1,.25,1) 380ms both}
+.sello-grande.sella{animation:sella 850ms cubic-bezier(.45,0,.3,1) both}
+.sello-grande.sella::after{animation:olaSello 1800ms cubic-bezier(.25,.1,.25,1) 520ms both}
 @keyframes sella{0%{transform:rotate(-20deg) scale(1.25);opacity:.4}65%{transform:rotate(-6deg) scale(.96);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
 @keyframes olaSello{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){
@@ -649,7 +649,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
       if (!r || !r.ok) { $('eError').textContent = ERR[r && r.error] || ERR.red; aparece($('eError')); return; }
       // movimiento 29 nov · el formulario se va rápido; la confirmación entra con su piedra y el sello grande vuelve a caer con su onda
       const form = $('formEspera'), listo = $('eListo'), sello = document.querySelector('.sello-grande');
-      const salida = suave && form.animate ? form.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, easing: 'ease-in' }).finished : Promise.resolve();
+      const salida = suave && form.animate ? form.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 260, easing: 'ease-in' }).finished : Promise.resolve();
       salida.catch(() => {}).then(() => {
         form.classList.add('hidden');
         listo.textContent = r.ya_estaba ? 'Ya estabas en la lista. Te escribimos por WhatsApp cuando haya cupo.' : 'Listo, quedaste en la lista. Te escribimos por WhatsApp cuando haya cupo.';

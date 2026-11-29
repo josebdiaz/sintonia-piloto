@@ -47,33 +47,33 @@ body.publico .scale button { border-radius: 14px; }
 body.publico input:focus-visible, body.publico select:focus-visible, body.publico textarea:focus-visible, body.publico .scale button:focus-visible { outline: 3px solid var(--marca-noche); outline-offset: 2px; }
 
 /* pasos de la inscripción: segmentos como en las tarjetas */
-body.publico .steps span { height: 6px; background: linear-gradient(var(--marca-noche), var(--marca-noche)) left / 0% 100% no-repeat, rgba(14,17,22,.12); transition: background-size .45s cubic-bezier(.16,1,.3,1); }
+body.publico .steps span { height: 6px; background: linear-gradient(var(--marca-noche), var(--marca-noche)) left / 0% 100% no-repeat, rgba(14,17,22,.12); transition: background-size .65s cubic-bezier(.16,1,.3,1); }
 body.publico .steps span.on { background-size: 100% 100%; }
 body.publico .step-label { color: #47494d; text-transform: none; letter-spacing: 0; font-size: .9rem; }
 
 /* movimiento 29 nov (propuesta para frontend 2.17.0) · la onda del glifo como única gramática; todo es visible en su estado final sin animar.
    Vive aquí, en la capa de participantes, para no tocar sintonia.js ni la consola congelada. */
 /* cambio de paso o de vista: lo nuevo entra (al pasar de oculto a visible, la animación vuelve a correr sola) */
-body.publico:not(.tarjetas) [data-step], body.publico:not(.tarjetas) fieldset.paso { animation: mEntra .32s cubic-bezier(.16,1,.3,1) both; }
-body.publico #vistaOk, body.publico #vistaYa, body.publico #sinExp, body.publico #sinInv, body.publico #estadoInv, body.publico:not(.tarjetas) #vistaForm { animation: mAparece .28s ease-out both; }
-@keyframes mEntra { from { opacity: 0; transform: translateY(8px); } }
+body.publico:not(.tarjetas) [data-step], body.publico:not(.tarjetas) fieldset.paso { animation: mEntra .46s cubic-bezier(.16,1,.3,1) both; }
+body.publico #vistaOk, body.publico #vistaYa, body.publico #sinExp, body.publico #sinInv, body.publico #estadoInv, body.publico:not(.tarjetas) #vistaForm { animation: mAparece .4s ease-out both; }
+@keyframes mEntra { from { opacity: 0; transform: translateY(10px); } }
 @keyframes mAparece { from { opacity: 0; } }
 /* avance de la encuesta: la barra se llena con la misma curva que los segmentos */
-body.publico:not(.tarjetas) .enc-barra span { background: var(--marca-noche); transition: width .45s cubic-bezier(.16,1,.3,1); }
+body.publico:not(.tarjetas) .enc-barra span { background: var(--marca-noche); transition: width .65s cubic-bezier(.16,1,.3,1); }
 /* elegir: el control confirma con un toque corto */
-body.publico .scale button, body.publico .chip span, body.publico .ag-dia span { transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out; }
-body.publico:not(.tarjetas) .scale button[aria-checked=true], body.publico:not(.tarjetas) .chip input:checked + span, body.publico .ag-dia input:checked + span { animation: mPop .26s cubic-bezier(.16,1,.3,1); }
+body.publico .scale button, body.publico .chip span, body.publico .ag-dia span { transition: background-color .2s ease-out, border-color .2s ease-out, color .2s ease-out; }
+body.publico:not(.tarjetas) .scale button[aria-checked=true], body.publico:not(.tarjetas) .chip input:checked + span, body.publico .ag-dia input:checked + span { animation: mPop .36s cubic-bezier(.16,1,.3,1); }
 @keyframes mPop { from { transform: scale(.9); } }
 /* avisos: el toast sube desde abajo en vez de aparecer de golpe */
-body.publico .toast:not(.hidden) { animation: mToast .24s cubic-bezier(.16,1,.3,1) both; }
+body.publico .toast:not(.hidden) { animation: mToast .34s cubic-bezier(.16,1,.3,1) both; }
 @keyframes mToast { from { opacity: 0; transform: translate(-50%, 12px); } }
 /* el final: en unirse y en la encuesta cae el sello del glifo con su onda; en la inscripción falta un paso, así que la onda señala la invitación */
-body.publico #vistaOk > .card:first-child:not(.c-falta-paso)::before { content: ""; display: block; width: 52px; height: 52px; margin: 0 0 14px; border-radius: 50%; background: url(marca/isotipo.svg) center / contain no-repeat; transform: rotate(-8deg); animation: mSello .62s cubic-bezier(.45,0,.3,1) .12s both, mOlaSello 1.3s cubic-bezier(.25,.1,.25,1) .5s both; }
+body.publico #vistaOk > .card:first-child:not(.c-falta-paso)::before { content: ""; display: block; width: 52px; height: 52px; margin: 0 0 14px; border-radius: 50%; background: url(marca/isotipo.svg) center / contain no-repeat; transform: rotate(-8deg); animation: mSello .85s cubic-bezier(.45,0,.3,1) .18s both, mOlaSello 1.8s cubic-bezier(.25,.1,.25,1) .7s both; }
 body.publico #vistaOk > .card.empty:first-child::before { margin: 0 auto 14px; }
 @keyframes mSello { 0% { opacity: 0; transform: rotate(-24deg) scale(1.6); } 65% { opacity: 1; transform: rotate(-6deg) scale(.94); } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
 @keyframes mOlaSello { 0% { box-shadow: 0 0 0 0 rgba(194,58,0,.55); } 100% { box-shadow: 0 0 0 22px rgba(194,58,0,0); } }
 body.publico #vistaOk .c-falta-paso #okWa { position: relative; }
-body.publico #vistaOk .c-falta-paso #okWa::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--marca-naranja-700); opacity: 0; pointer-events: none; animation: mLlama 1.5s cubic-bezier(.25,.1,.25,1) .55s 2; }
+body.publico #vistaOk .c-falta-paso #okWa::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--marca-naranja-700); opacity: 0; pointer-events: none; animation: mLlama 2s cubic-bezier(.25,.1,.25,1) .8s 2; }
 @keyframes mLlama { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06, 1.45); } }
 
 @media (prefers-reduced-motion: reduce) {
