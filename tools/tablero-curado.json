@@ -258,7 +258,12 @@
     },
     "55": {
       "frente": "motor",
-      "nota": "W2, W4 y W5 v2 en el repo (29/11): importar, columnas nuevas en e15_planes y decidir el ritmo del reloj frente al cupo de n8n",
+      "nota": "W2–W5 v2 y SW · Reloj (cada 30 min, dec. equipo 28/11, noche) en el repo: importar, columnas nuevas en e15_planes y tramo.T3 con relojes cortos",
+      "nivel": "adyacente"
+    },
+    "56": {
+      "frente": "motor",
+      "nota": "Registro y parada (d3) y /opcion_n con d4 = B en el repo (28/11, noche): tablas nuevas, importar SW · Escalamientos, SW · Parada E1.5 y SW · Reloj, y pruebas RL, ES, PA y OP (n8n/PARADA-y-RELOJ.md)",
       "nivel": "adyacente"
     }
   },
@@ -336,7 +341,7 @@
     },
     {
       "id": "d3",
-      "decision": "Qué cuenta como error en E1.5 y sobre qué base se calcula el 40 %. Propuesta del equipo (28/11): opción B, calculada al cierre de cada etapa con el acumulado; con modelo único en los agentes",
+      "decision": "Qué cuenta como error en E1.5 y sobre qué base se calcula el 40 %. Construida en el repo con la propuesta B (por etapa, acumulado, sin mínimo; error = falla del motor o corrección, por el formulario de escalamientos) y, al superarlo, pausa y aviso (equipo, 28/11, noche). Falta que Néstor la valide",
       "decide": "Equipo; Néstor valida la métrica",
       "fecha": "",
       "frente": "motor",
@@ -345,7 +350,7 @@
     },
     {
       "id": "d4",
-      "decision": "Tabla de automatización por tipo de mensaje. Propuesta del equipo (28/11): /opcion_n por una persona, /en_casa sale sola, /no_llega y SALIR por una persona, un dueño por carril",
+      "decision": "Tabla de automatización por tipo de mensaje. Propuesta del equipo: /en_casa sale sola, /no_llega y SALIR por una persona, un dueño por carril. Cambio del 28/11, noche: /opcion_n sale sola sin el «por qué» y con el precio del inventario (opción B; el título se queda como etiqueta de la encuesta). Néstor valida",
       "decide": "Equipo; Néstor por seguridad",
       "fecha": "",
       "frente": "motor",
@@ -363,7 +368,7 @@
     },
     {
       "id": "d6",
-      "decision": "Cómo se mide a quien opera en E1.5: tiempo y número de escalamientos, y si va el SUS (n8n.N10, N11 y N19)",
+      "decision": "Cómo se mide a quien opera en E1.5: tiempo y número de escalamientos, y si va el SUS (n8n.N10, N11 y N19). Ya se registran causa, minutos declarados y minutos de reloj por escalamiento (formulario, 28/11, noche)",
       "decide": "Néstor",
       "fecha": "",
       "frente": "motor",
