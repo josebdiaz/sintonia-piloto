@@ -38,8 +38,17 @@ body.tarjetas .enc-paso { margin: 0 0 8px; font-weight: 400; color: #47494d; }
 body.tarjetas .enc-paso b { color: #0e1116; }
 body.tarjetas .enc-barra { height: auto; background: none; border-radius: 0; overflow: visible; }
 body.tarjetas fieldset.paso > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* el momento va en la barra de avance */
-body.tarjetas #susCuenta, body.tarjetas .enc-leyenda { display: none; }
-body.tarjetas #susItems .scale-ends { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+body.tarjetas #susCuenta { display: none; }
+body.tarjetas #susItems .field { margin: 0 0 14px; }
+body.tarjetas #susItems .field > .label { margin: 0 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+body.tarjetas #susItems .scale button { min-height: 44px; font-size: 1rem; }
+body.tarjetas fieldset.paso:not(.t-uno) .field { margin-bottom: 22px; }
+body.tarjetas fieldset.paso .field > .label { transition: color .25s ease; }
+body.tarjetas fieldset.paso:not(.t-uno) .field.t-ok > .label { color: #47494d; }
+body.tarjetas .scale button:active, body.tarjetas .chip:active span { transform: scale(.96); }
+body.tarjetas .scale button[aria-checked=true], body.tarjetas .chip input:checked + span { animation: tPop .26s cubic-bezier(.16,1,.3,1); }
+@keyframes tPop { from { transform: scale(.9); } }
+@media (prefers-reduced-motion: reduce) { body.tarjetas .scale button[aria-checked=true], body.tarjetas .chip input:checked + span { animation: none; } body.tarjetas .scale button:active, body.tarjetas .chip:active span { transform: none; } }
 body.tarjetas #bloqueSus > .check { margin: 22px 0 0; }
 body.tarjetas #bloquePrecios .field > label { margin: 0 0 6px; font: 600 1rem/1.35 var(--font-family-sans, inherit); letter-spacing: 0; }
 body.tarjetas #bloquePrecios > .label { display: block; margin: 0 0 4px; font-family: var(--font-family-display, inherit); font-size: clamp(1.3rem, 5.6vw, 1.6rem); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
@@ -219,75 +228,101 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   /* 2.11.0 · pasos. Un paso cuenta si tiene alguna pregunta visible en el modo actual (pulso completo, complemento o sin usabilidad). */
   var pasos = [], idx = 0;
 
-  /* 2.17.0 (propuesta, apagada) · encuesta en tarjetas: una pregunta por pantalla en el celular, con avance al tocar la respuesta.
-     Se enciende con CONFIG.TARJETAS_MOVIL (solo en pantallas de hasta 720 px) o con ?tarjetas=1 para revisarla. Las preguntas,
-     sus textos, su orden y lo que se guarda no cambian: cambia cuántas se ven a la vez. Sin puntos, premios ni conteos de «ganancia». */
+  /* 2.17.0 (propuesta, apagada) · encuesta en tarjetas: 8 tarjetas en el celular (6 sin las frases de usabilidad), agrupadas por momento: antes, durante, Sintonía, las diez frases en dos tarjetas de cinco, precio y cierre.
+     Se enciende con CONFIG.TARJETAS_MOVIL (solo en pantallas de hasta 720 px) o con ?tarjetas=1. Las preguntas, sus textos, su orden
+     y lo que se guarda no cambian: cambia cuántas se ven a la vez. Sin puntos, premios ni conteos de «ganancia». */
   var modoT = S.tarjetasActivas();
   var tarjetas = [], cur = null, avT = null;
   if (modoT) document.body.classList.add('tarjetas');
+  var TONO = { antes: 'mostaza', durante: 'naranja', sintonia: '', precio: 'vitral', cierre: '' };   // el color nombra el momento
+  var GRUPOS = [
+    ['antes', ['#fatiga', '#carga', '#seqActivacion', '#seqContinuidad']],
+    ['durante', ['#satisfaccion', '#seqInteraccion', '#sentimiento']],
+    ['sintonia', ['#confort', '#repetiria']],
+    ['sintonia', 'sus', 0, 5], ['sintonia', 'sus', 5, 10],
+    ['precio', ['#suscripcion', '#bloquePrecios']],
+    ['precio', ['#quienPaga', '#parches']],
+    ['cierre', ['#agregaria', '#comentario']]
+  ];
   function construirT() {
-    tarjetas = [];
-    S.$$('fieldset.paso').forEach(function (p) {
-      [].slice.call(p.children).forEach(function (c) {
-        if (c.id === 'bloqueSus') { S.$$('#susItems > .field').forEach(function (f, i) { tarjetas.push({ paso: p, el: c, sub: f, sus: i }); }); return; }
-        if (c.matches('.field, #bloquePrecios')) tarjetas.push({ paso: p, el: c });
-      });
+    tarjetas = GRUPOS.map(function (g) {
+      var paso = S.$('fieldset.paso[data-paso="' + g[0] + '"]');
+      if (g[1] === 'sus') return { paso: paso, els: [S.$('#bloqueSus')], subs: S.$$('#susItems > .field').slice(g[2], g[3]), desde: g[2] };
+      return { paso: paso, els: g[1].map(function (q) { var el = S.$(q); return el.id === 'bloquePrecios' ? el : el.closest('.field'); }) };
     });
   }
+  function camposDe(t) { return (t.subs || t.els).filter(function (e) { return e.classList.contains('field') && visible(e); }); }
+  function respondido(f) { var g = S.$('[role=radiogroup]', f); if (g) return !!S.$('[aria-checked=true], input:checked', g); var x = S.$('textarea, input', f); return !!(x && x.value.trim()); }
   function visiblesT() {
     var omitir = S.$('#susOmitir').checked;
-    return tarjetas.filter(function (t) { return pasos.indexOf(t.paso) >= 0 && visible(t.el) && !(t.sub && omitir); });
+    return tarjetas.filter(function (t) { return pasos.indexOf(t.paso) >= 0 && (t.subs ? conUsab && !omitir && visible(t.els[0]) : t.els.some(visible)); });
   }
-  var TONO = { antes: 'mostaza', durante: 'naranja', sintonia: '', precio: 'vitral', cierre: '' };   // el color nombra el momento: antes, durante, después
+  function idxDe(t) { return pasos.indexOf(t.paso); }
+  function progresoT() {   // un segmento por momento, que avanza con cada respuesta
+    var v = visiblesT(), t = cur, i = v.indexOf(t);
+    var deP = v.filter(function (y) { return y.paso === t.paso; }), j = deP.indexOf(t), cs = camposDe(t);
+    var parcial = cs.length ? cs.filter(respondido).length / cs.length : 1;
+    S.$$('#tSegs i').forEach(function (x, k) { x.style.width = k < idxDe(t) ? '100%' : k > idxDe(t) ? '0' : Math.round((j + parcial) / deP.length * 100) + '%'; });
+    cs.forEach(function (f) { f.classList.toggle('t-ok', respondido(f)); });
+    S.$('#encPaso').innerHTML = '<b>' + S.esc(S.$('h2', t.paso).textContent) + '</b> · ' + (i + 1) + ' de ' + v.length;
+  }
   function irT(t, dir) {
     var v = visiblesT(); if (!t || v.indexOf(t) < 0) t = v[0]; var cambio = t !== cur; cur = t; var i = v.indexOf(t);
-    S.$$('fieldset.paso').forEach(function (p) { p.hidden = p !== t.paso; p.classList.add('t-card', 't-uno'); if (TONO[p.dataset.paso]) p.setAttribute('data-tono', TONO[p.dataset.paso]); p.classList.remove('t-in', 't-back'); });
+    S.$$('fieldset.paso').forEach(function (p) { p.hidden = p !== t.paso; p.classList.add('t-card'); p.classList.remove('t-in', 't-back', 't-uno'); if (TONO[p.dataset.paso]) p.setAttribute('data-tono', TONO[p.dataset.paso]); });
+    if (!t.subs && camposDe(t).length === 1) t.paso.classList.add('t-uno');
     if (cambio && dir) { void t.paso.offsetWidth; t.paso.classList.add(dir < 0 ? 't-back' : 't-in'); }
     var primera = v.filter(function (x) { return x.paso === t.paso; })[0] === t;
     [].slice.call(t.paso.children).forEach(function (c) {
       if (c.tagName === 'LEGEND' || c.tagName === 'H2') return;
-      c.classList.toggle('t-off', c.classList.contains('enc-bajada') ? !primera : c !== t.el);
+      c.classList.toggle('t-off', c.classList.contains('enc-bajada') ? !primera : t.els.indexOf(c) < 0);
     });
-    if (t.sub) { S.$$('#susItems > .field').forEach(function (f) { f.classList.toggle('t-off', f !== t.sub); }); S.$('#bloqueSus > .enc-bajada').classList.toggle('t-off', t.sus !== 0); }
-    S.$('#encPaso').innerHTML = '<b>' + S.esc(S.$('h2', t.paso).textContent) + '</b> · ' + (i + 1) + ' de ' + v.length;
-    S.$$('#tSegs i').forEach(function (x, k) {   // un segmento por momento, que se llena con sus preguntas
-      var p = pasos[k], deP = v.filter(function (y) { return y.paso === p; }), j = deP.indexOf(t);
-      x.style.width = k < idxDe(t) ? '100%' : k > idxDe(t) ? '0' : Math.round((j + 1) / deP.length * 100) + '%';
-    });
+    if (t.subs) { S.$$('#susItems > .field').forEach(function (f) { f.classList.toggle('t-off', t.subs.indexOf(f) < 0); }); S.$('#bloqueSus > .enc-bajada').classList.toggle('t-off', t.desde !== 0); }
     S.$('#heroP').hidden = i > 0; S.$('#hero').classList.toggle('sr', i > 0);
     S.$('#atras').hidden = i === 0;
     var ultimo = i === v.length - 1; S.show('#seguir', !ultimo); S.show('#enviar', ultimo);
     idx = pasos.indexOf(t.paso);
+    progresoT();
   }
-  function idxDe(t) { return pasos.indexOf(t.paso); }
   function arrancarT() {
     construirT();
     var barra = S.$('.enc-barra'); barra.id = 'tSegs'; barra.className = 'enc-barra t-segs'; barra.innerHTML = pasos.map(function () { return '<span><i></i></span>'; }).join('');
-    if (!soloUsab && !revisar) S.$('#heroP').textContent = 'Una pregunta a la vez. No hay respuestas buenas ni malas.';
     irT(null);
+    if (!soloUsab && !revisar) S.$('#heroP').textContent = visiblesT().length + ' tarjetas cortas. No hay respuestas buenas ni malas.';
   }
   function moverT(d) { var v = visiblesT(), i = v.indexOf(cur); irT(v[Math.max(0, Math.min(v.length - 1, i + d))], d); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function faltaT(t) {
     if (!t) return '';
-    if (t.sub) return !S.$('#susOmitir').checked && !sus[t.sus].value() ? 'Elige un número del 1 al 5, o sáltate las frases.' : '';
-    for (var k = 0, r = reqs(); k < r.length; k++) { var el = S.$(r[k][0]); if (t.el.contains(el) && visible(el) && !r[k][1].value()) return 'Elige una respuesta para seguir.'; }
-    if (t.el.contains(S.$('#seqContinuidad')) && !seqC.value() && !S.$('#seqContNa').checked) return 'Elige un número, o marca que no participaste.';
-    if (t.el.id === 'bloquePrecios') return faltaPrecios();
+    if (t.subs) { var f = t.subs.filter(function (x, k) { return !sus[t.desde + k].value(); }).length;
+      return f && !S.$('#susOmitir').checked ? (f === 1 ? 'Te falta 1 frase. Si prefieres, puedes saltártelas.' : 'Te faltan ' + f + ' frases. Si prefieres, puedes saltártelas.') : ''; }
+    var r = reqs(), faltan = 0;
+    r.forEach(function (q) { var el = S.$(q[0]); if (t.els.some(function (e) { return e.contains(el); }) && visible(el) && !q[1].value()) faltan++; });
+    var c = S.$('#seqContinuidad'); if (t.els.some(function (e) { return e.contains(c); }) && visible(c) && !seqC.value() && !S.$('#seqContNa').checked) faltan++;
+    if (faltan) return faltan === 1 ? 'Te falta 1 respuesta en esta tarjeta.' : 'Te faltan ' + faltan + ' respuestas en esta tarjeta.';
+    if (t.els.indexOf(S.$('#bloquePrecios')) >= 0 && visible(S.$('#bloquePrecios'))) return faltaPrecios();
     return '';
   }
-  // Avance al tocar: solo en preguntas de una respuesta (escalas y opciones), nunca en precios, textos ni casillas.
+  // Microinteracciones: cada respuesta avanza el segmento y marca su pregunta; la siguiente sin responder se acerca a la vista;
+  // con la tarjeta completa (sin textos ni precios a la vista), se pasa sola a la siguiente.
   S.$('#form').addEventListener('change', function (ev) {
-    if (!modoT || !cur || cur.el.id === 'bloquePrecios') return;
-    var tg = ev.target; if (tg.type === 'checkbox' || tg.type === 'number' || tg.tagName === 'TEXTAREA' || !cur.el.contains(tg)) return;
-    var v = visiblesT(); if (v.indexOf(cur) === v.length - 1 || faltaT(cur)) return;
-    var antes = cur; clearTimeout(avT);
-    avT = setTimeout(function () { if (cur === antes) moverT(1); }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
+    if (!modoT || !cur) return;
+    var tg = ev.target; if (!cur.els.some(function (e) { return e.contains(tg); })) return;
+    setTimeout(function () {
+      progresoT();
+      if (tg.type === 'checkbox' || tg.type === 'number' || tg.tagName === 'TEXTAREA') return;
+      var cs = camposDe(cur), sig = cs.filter(function (f) { return !respondido(f); })[0];
+      if (sig) { var r = sig.getBoundingClientRect(); if (r.bottom > innerHeight - 90) sig.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+      var v = visiblesT(), conTexto = cur.els.some(function (e) { return visible(e) && S.$('textarea, input[type=number]', e); });
+      if (conTexto || v.indexOf(cur) === v.length - 1 || faltaT(cur)) return;
+      var antes = cur; clearTimeout(avT);
+      avT = setTimeout(function () { if (cur === antes) moverT(1); }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 520);
+    }, 0);
   }, true);   // en captura: la escala emite un «change» que no burbujea
   S.$('#susOmitir').addEventListener('change', function () {
-    if (!modoT || !cur || !cur.sub || !this.checked) return;
+    if (!modoT || !cur || !cur.subs || !this.checked) return;
     var pos = tarjetas.indexOf(cur), sig = visiblesT().filter(function (t) { return tarjetas.indexOf(t) > pos; })[0];
     irT(sig || visiblesT().slice(-1)[0], 1);
   });
+
   function aplicarModo() {
     S.$$('.f-retro').forEach(function (x) { S.show(x, !soloUsab); });
     S.$$('.f-usab').forEach(function (x) { S.show(x, conUsab); });
