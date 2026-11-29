@@ -1,9 +1,16 @@
-// Sintonía · E1.5 · parada al 40 % (v0.1, 28/11/2026, noche). Regla del equipo: E1.5 se para si el error supera el 40 %
+// Sintonía · E1.5 · parada al 40 % (v0.2, 29/11/2026: cuadre de votos; v0.1, 28/11/2026, noche). Regla del equipo: E1.5 se para si el error supera el 40 %
 // frente a lo ejecutado. Definición que se construye (d3 = B, propuesta del equipo del 28/11; la valida Néstor antes del grupo):
 //   error = escalamiento forzado (el motor falló) + mensaje que una persona tuvo que corregir o retirar (causa del formulario;
 //           sin formulario, el código del aviso, como provisional). HUMANO escrito por su cuenta y los carriles por diseño no cuentan.
+//           v0.2 (dec. equipo, 29/11): + votos mal leídos, que se detectan solos y no abren escalamiento (cuadre de votos, abajo).
 //   base  = acciones del motor: mensajes enviados + bloqueados + envíos fallidos (e15_acciones) + votos registrados de las
-//           encuestas nativas (e15_entrada). Lo frenado por una pausa no cuenta.
+//           encuestas nativas (e15_entrada), incluidos los que no se pudieron descifrar. Lo frenado por una pausa no cuenta.
+//           Los votos en una encuesta que no mandó el motor (no está en e15_encuestas) no son trabajo del motor: no entran.
+//   cuadre de votos (v0.2) = en cada voto, el conteo que rearma el motor (último voto de cada seudónimo) se compara con el
+//           conteo que WhatsApp manda en la misma fila (`conteos`, `n_votantes`). Es voto mal leído si no cuadra o si trae
+//           una opción que no está en la encuesta. Los votos con la misma `hora` se comparan juntos. Los dos conteos salen
+//           del mismo conector: detecta fallas del motor (filas perdidas, repetidas o en desorden), no un error de descifrado
+//           común a los dos. Se apaga con Config `cuadre_votos = false` (antes del grupo, no después de ver datos).
 //   cuándo = al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado desde el inicio; sin mínimo de acciones.
 // Al superarlo (dec. equipo 28/11, noche): pausa los grupos contados con pausa.js y avisa; solo una persona la quita.
 // Solo cuentan los grupos de Config `grupos_contados` (códigos g_…): los grupos en modo prueba no cuentan (vacío = no calcula).
@@ -14,6 +21,47 @@ const PARADA = (() => {
   const lista = (s) => String(s || '').split(/[\s,]+/).map((x) => x.trim().toLowerCase()).filter((x) => /^g_[0-9a-f]{10}$/.test(x));
   const lleno = (v) => v !== undefined && v !== null && String(v).trim() !== '';
   const pct = (t) => Math.round(t * 1000) / 10;
+
+  const parse = (v, d) => { if (Array.isArray(v)) return v; try { const j = JSON.parse(String(v || '')); return j == null ? d : j; } catch (e) { return d; } };
+  const etq = (v) => String(v == null ? '' : v).trim();
+
+  // Cuadre de votos de una encuesta: filas = voto_encuesta de esa encuesta; opciones = textos de la encuesta (e15_encuestas)
+  // Devuelve { base, no_cuadra, no_reconocida, malos } (un voto cuenta una vez como malo)
+  function cuadre(filas, opciones) {
+    const validas = new Set(opciones.map(etq).filter(Boolean));
+    const orden = filas.slice().sort((a, b) => (String(a.hora || '') < String(b.hora || '') ? -1 : String(a.hora || '') > String(b.hora || '') ? 1
+      : (Number(a.id) || 0) - (Number(b.id) || 0)));
+    const porVotante = new Map(); const r = { base: orden.length, no_cuadra: 0, no_reconocida: 0, malos: 0 };
+    let i = 0;
+    while (i < orden.length) {
+      const h = String(orden[i].hora || ''); let j = i;
+      while (j < orden.length && String(orden[j].hora || '') === h && h !== '') j++;
+      if (j === i) j = i + 1;   // sin hora: uno por uno, en el orden de la tabla
+      const lote = orden.slice(i, j), malo = new Set();
+      lote.forEach((f, k) => {
+        const sel = parse(f.opciones, null), votante = etq(f.votante);
+        if (!votante || !Array.isArray(sel)) return;   // solo agregado: entra a la base, no se compara
+        const set = new Set(sel.map(etq).filter(Boolean));
+        if (validas.size && [...set].some((x) => !validas.has(x))) { malo.add(k); r.no_reconocida++; }
+        if (set.size) porVotante.set(votante, set); else porVotante.delete(votante);
+      });
+      // El conteo de WhatsApp de la última fila del lote con conteos, contra el del motor después del lote
+      const conAgg = lote.map((f, k) => ({ f, k, agg: parse(f.conteos, null) })).filter((x) => Array.isArray(x.agg) && x.agg.length
+        && etq(x.f.votante) && Array.isArray(parse(x.f.opciones, null)));
+      if (conAgg.length) {
+        const u = conAgg[conAgg.length - 1], wa = {};
+        u.agg.forEach((o) => { const n = etq(o && (o.opcion != null ? o.opcion : o.name)); if (n) wa[n] = (wa[n] || 0) + (Number(o.n != null ? o.n : (o.voters || []).length) || 0); });
+        const motor = {}; porVotante.forEach((set) => set.forEach((x) => { motor[x] = (motor[x] || 0) + 1; }));
+        const todas = new Set(Object.keys(wa).concat(Object.keys(motor)));
+        let cuadra = [...todas].every((x) => (wa[x] || 0) === (motor[x] || 0));
+        const nv = u.f.n_votantes === '' || u.f.n_votantes == null ? NaN : Number(u.f.n_votantes);
+        if (isFinite(nv) && nv !== porVotante.size) cuadra = false;
+        if (!cuadra) { conAgg.forEach((x) => { if (!malo.has(x.k)) r.no_cuadra++; malo.add(x.k); }); }
+      }
+      r.malos += malo.size; i = j;
+    }
+    return r;
+  }
 
   // Etapas cerradas de un plan según sus marcas en e15_planes
   function etapas(p) {
@@ -44,13 +92,28 @@ const PARADA = (() => {
     const grupos = arr(x.grupos), planes = arr(x.planes);
     const idDeWa = {}; grupos.forEach((g) => { if (g.grupo_wa) idDeWa[g.grupo_wa] = String(g.grupo_id || '').toLowerCase(); });
     const grupoDePlan = {}; planes.forEach((p) => { if (p.plan_id) grupoDePlan[p.plan_id] = idDeWa[p.grupo_wa] || ''; });
-    const grupoDeEnc = {}; arr(x.encuestas).forEach((e) => { if (e.encuesta_id) grupoDeEnc[e.encuesta_id] = idDeWa[e.grupo_wa] || grupoDePlan[e.plan_id] || ''; });
+    const grupoDeEnc = {}, opcionesDeEnc = {};
+    arr(x.encuestas).forEach((e) => { if (!e.encuesta_id) return; grupoDeEnc[e.encuesta_id] = idDeWa[e.grupo_wa] || grupoDePlan[e.plan_id] || ''; opcionesDeEnc[e.encuesta_id] = parse(e.opciones, []); });
     const grupoDe = (r) => REGISTRO.codigoGrupo(r.grupo_id) || grupoDePlan[r.plan_id] || '';
 
     // Conteos por grupo contado
-    const c = {}; contados.forEach((g) => { c[g] = { acciones: 0, registros: 0, errores: 0, provisionales: 0, por_clasificar: 0, sin_cerrar: 0 }; });
+    const CERO = () => ({ acciones: 0, registros: 0, errores: 0, provisionales: 0, por_clasificar: 0, sin_cerrar: 0, votos_mal_leidos: 0, votos_no_cuadran: 0, votos_no_reconocidos: 0 });
+    const c = {}; contados.forEach((g) => { c[g] = CERO(); });
     arr(x.acciones).forEach((a) => { const g = grupoDe(a); if (c[g] && CUENTAN.has(String(a.resultado))) c[g].acciones++; });
-    arr(x.entradas).forEach((e) => { if (e.accion !== 'voto_encuesta') return; const g = grupoDeEnc[e.encuesta_id]; if (c[g]) c[g].registros++; });
+    const votosDeEnc = {};
+    arr(x.entradas).forEach((e) => {
+      const g = grupoDeEnc[e.encuesta_id]; if (!c[g]) return;
+      if (e.accion === 'voto_encuesta') (votosDeEnc[e.encuesta_id] = votosDeEnc[e.encuesta_id] || []).push(e);
+      else if (e.accion === 'escalar' && String(e.motivo) === 'voto_sin_descifrar') c[g].registros++;   // su error ya viene por el escalamiento
+    });
+    const conCuadre = !(cfg.cuadre_votos !== undefined && String(cfg.cuadre_votos).trim() !== '' && !si(cfg.cuadre_votos));
+    Object.keys(votosDeEnc).forEach((id) => {
+      const g = grupoDeEnc[id], filas = votosDeEnc[id];
+      if (!conCuadre) { c[g].registros += filas.length; return; }
+      const q = cuadre(filas, opcionesDeEnc[id] || []);
+      c[g].registros += q.base; c[g].errores += q.malos;
+      c[g].votos_mal_leidos += q.malos; c[g].votos_no_cuadran += q.no_cuadra; c[g].votos_no_reconocidos += q.no_reconocida;
+    });
     arr(x.escalamientos).forEach((e) => {
       const g = grupoDe(e); if (!c[g]) return;
       const r = REGISTRO.esError(e, cfg);
@@ -58,8 +121,7 @@ const PARADA = (() => {
       if (r.error) { c[g].errores++; if (r.provisional) c[g].provisionales++; }
       else if (r.causa === 'por_clasificar') c[g].por_clasificar++;
     });
-    const suma = (gs) => gs.reduce((s, g) => { Object.keys(s).forEach((k) => { s[k] += c[g][k]; }); return s; },
-      { acciones: 0, registros: 0, errores: 0, provisionales: 0, por_clasificar: 0, sin_cerrar: 0 });
+    const suma = (gs) => gs.reduce((s, g) => { Object.keys(s).forEach((k) => { s[k] += c[g][k]; }); return s; }, CERO());
 
     // Etapas recién cerradas (una fila por plan y etapa; las que ya están en e15_parada no se repiten)
     const hechas = new Set(arr(x.previas).map((r) => r.plan_id + '|' + r.etapa));
@@ -87,13 +149,14 @@ const PARADA = (() => {
       .filter((g) => !(si(g.pausa) && String(g.pausa_motivo) === 'parada')).map((g) => ({ grupo_wa: g.grupo_wa, grupo_id: String(g.grupo_id).toLowerCase() })) : [];
     const aviso = 'Parada de E1.5: el error acumulado va en ' + u.s.errores + ' de ' + u.base + ' acciones (' + pct(u.tasa).toString().replace('.', ',') + ' %), '
       + 'sobre el umbral del ' + pct(umbral).toString().replace('.', ',') + ' %, al cierre de la etapa «' + u.e + '» del plan ' + u.p.plan_id
-      + (u.s.provisionales ? ' (' + u.s.provisionales + ' sin causa del formulario)' : '') + '. '
+      + (u.s.provisionales || u.s.votos_mal_leidos ? ' (' + [u.s.provisionales ? u.s.provisionales + ' sin causa del formulario' : '',
+        u.s.votos_mal_leidos ? u.s.votos_mal_leidos + (u.s.votos_mal_leidos === 1 ? ' voto mal leído' : ' votos mal leídos') : ''].filter(Boolean).join(', ') + ')' : '') + '. '
       + (u.pausa ? (pausar.length ? 'El motor pausó ' + pausar.length + (pausar.length === 1 ? ' grupo' : ' grupos') + ': nada sale solo hasta que una persona lo reanude en «Pausa del grupo».'
         : 'Los grupos ya estaban en pausa.') : 'El motor sigue enviando: decide con el equipo si se para.')
       + ' La regla no se mueve después de ver los datos (d3).';
     return { calcula: true, motivo: 'supera', filas, pausar, aviso, codigo_aviso: 'parada_supera', resumen: global };
   }
 
-  return { evaluar, etapas, version: '0.1' };
+  return { evaluar, etapas, cuadre, version: '0.2' };
 })();
 if (typeof module !== 'undefined') module.exports = PARADA;

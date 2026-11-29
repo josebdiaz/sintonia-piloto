@@ -1,6 +1,6 @@
 # Reloj único, registro y parada de E1.5
 
-Versión 0.1 · 28 nov 2026, noche. Estado: **construido en el repo, sin importar a n8n, n = 0** (verificación técnica con datos ficticios).
+Versión 0.2 · 29 nov 2026 (cuadre de votos, cupo revisado y orden de activación; v0.1, 28/11, noche). Estado: **importado a n8n por Gemini el 29/11, inactivo salvo `SW · Enviar` y `SW · Avisar revisor`; `parada.js` v0.2 solo en el repo; n = 0** (verificación técnica con datos ficticios).
 Decisiones del equipo de esta noche, antes de los datos. d3 y d4 los sigue validando Néstor antes del grupo de E1.5.
 
 ## 1. Las cuatro decisiones
@@ -12,7 +12,20 @@ Decisiones del equipo de esta noche, antes de los datos. d3 y d4 los sigue valid
 | `d4.opcion_n` | `/opcion_n` sale sola, sin el «por qué» (opción B de d4) | `opciones.js` v0.2: solo campos del inventario y nunca el Redactor. Cambia la propuesta del equipo del 28/11 (que era A) |
 | `esc.F1` | Formulario al cerrar cada escalamiento | `SW · Escalamientos`: causa y minutos; cada aviso abre una fila en `e15_escalamientos` |
 
-**Cupo de n8n.** En n8n Cloud solo cuenta la ejecución de arriba; un subflujo llamado con «Execute Sub-workflow» no suma ([docs de n8n, «Understand executions»](https://docs.n8n.io/build/understand-workflows/understand-executions)). Antes: cuatro relojes de 15 min y la pausa cada hora ≈ 12.200 al mes, frente a 2.500. Ahora: ≈ 48 al día, ≈ 1.440 al mes si `SW · Reloj` queda prendido todo el mes, más los mensajes que entran por E15-00 (`[Dato pendiente: cuántos con grupos reales]`). Si W3 se llama sin esperar, que no cuente aparte está `[Por verificar en el historial de ejecuciones]`.
+**Cupo de n8n (revisado el 29/11).** Solo cuentan las ejecuciones de producción: las manuales, las de subflujos y las del flujo de errores no suman ([n8n, «Understand executions»](https://docs.n8n.io/build/understand-workflows/understand-executions); [«Sub-workflows»](https://docs.n8n.io/flow-logic/subworkflows)). W3 llamado sin esperar aparece en el historial como ejecución aparte en modo `integrated` (RL2, Gemini, 29/11): es el modo de un subflujo, así que no suma. La documentación no distingue esperar o no esperar: se confirma con el contador de uso la primera vez que el reloj corra publicado. En los JSON, el único reloj es `SW · Reloj`; todo lo demás se llama como subflujo, y `SW · Pausa del grupo` ya no tiene reloj propio.
+
+| Término | Ejecuciones | Estatus |
+|---|---|---|
+| `SW · Reloj` | 48 al día (1.440 en 30 días) | Calculado |
+| Eco de lo que manda el motor (el filtro deja pasar lo propio; PZ4 lo necesita) | ≈ 16 por plan (W1 6, W2 1–2, W3 4, W4 3, W5 2) | Supuesto (lectura de los flujos) |
+| Votos de las encuestas nativas | ≈ 12–24 por plan (3–6 personas, ≈ 4 encuestas) | Supuesto |
+| Formularios (W1, pausa, escalamientos) | 1 por envío | Calculado |
+| Conversación libre del grupo | `[Dato pendiente]` | El término más grande |
+| Uso ya gastado en el mes, pruebas incluidas | `[Dato pendiente: contador de n8n]` | — |
+
+Ejemplo: 2 grupos × 2 planes con el reloj prendido 21 días = 1.008 + ≈ 160 fijos; quedan ≈ 1.330 para conversación y pruebas (≈ 330 por plan). Con el reloj todo el mes, ≈ 225 por plan.
+
+**Ventana del reloj (dec. equipo, 29/11, `reloj.R2`):** `SW · Reloj` se prende solo mientras haya un plan en curso y se apaga al cerrar el último. Sin horario nocturno: `/en_casa` puede caer de madrugada. **Eco del motor (dec. equipo, 29/11, `reloj.R3`):** no se filtra en el relay por ahora (rompe PZ4); se revisa después de la migración al número de Sintonía, con la salida del relay, que conoce los id de lo que envía.
 
 **Costo de los 30 min.** Cada paso puede salir hasta 30 min tarde. El aviso de `/no_llega` (a los 30 min del checkpoint) queda entre 30 y 60 min. `/en_casa` y el aviso de «faltan en casa» también corren 30 min como máximo.
 
@@ -55,9 +68,10 @@ No abren escalamiento: `pausa_*`, `grupo_pausado*` y `parada_*` (son consecuenci
 - **Supera** = errores / base **mayor que** el umbral (40 % exacto no supera).
 - **Alcance:** `global` (todos los grupos contados) o `grupo`. Por defecto `global`: la regla es de la condición E1.5.
 - **Grupos contados:** solo los códigos de `grupos_contados` en la Config. Vacío = no calcula. Los grupos en modo prueba no cuentan; en pruebas se pone el del grupo del equipo.
-- Umbral, alcance, `codigos_error` y `codigos_diseno` están en la Config para el ajuste de Néstor **antes** del grupo. Después de ver datos no se mueven.
+- **Cuadre de votos (v0.2, dec. equipo, 29/11).** Los votos siguen en la base y ahora también pueden sumar error, sin abrir escalamiento. En cada voto, el conteo que rearma el motor (el último voto de cada seudónimo) se compara con el que WhatsApp manda en la misma fila (`conteos`, `n_votantes`). Es **voto mal leído** si no cuadra (fila perdida, repetida o en desorden) o si trae una opción que no está en la encuesta. Los votos con la misma `hora` se comparan juntos; una fila solo con el agregado entra a la base y no se compara. Los votos que no se pudieron descifrar entran a la base (su error ya viene por el escalamiento `voto_sin_descifrar`), y los de encuestas que no mandó el motor no entran. **Límite:** los dos conteos salen del mismo conector, así que detecta fallas del motor en n8n y no un error de descifrado común a los dos. Que el conteo llegue con cada voto está visto una vez (Kathe, 28/11, n = 1) y que `hora` sea la del voto está `[Por verificar en CV1]`; si todos los votos traen la misma hora, el cuadre se hace solo al final. Se apaga con `cuadre_votos = false`. El aviso de la parada dice cuántos votos mal leídos lleva. `e15_parada` no cambia: van dentro de `n_errores`.
+- Umbral, alcance, `codigos_error`, `codigos_diseno` y `cuadre_votos` están en la Config para el ajuste de Néstor **antes** del grupo. Después de ver datos no se mueven.
 
-## 5. Para importar (en este orden; con n8n libre)
+## 5. Para importar (en este orden; con n8n libre) · hecho por Gemini el 29/11
 
 1. **Tablas:** las de §3 y las columnas de `e15_planes` (pendiente 55), `e15_grupos` y `e15_entrada` (`PAUSA-grupo.md` §4).
 2. **Importar encima, mismo id:** W1, W2, W3, W4, W5, `SW · Enviar`, `SW · Avisar revisor`, `SW · Pausa del grupo` (o crear, si no existe). Volver a poner la Config que vive solo en n8n.
@@ -65,22 +79,36 @@ No abren escalamiento: `pausa_*`, `grupo_pausado*` y `parada_*` (son consecuenci
 4. Publicar el formulario y poner su URL en `form_url` de `SW · Avisar revisor`.
 5. Todo queda **inactivo**. Se prueba con el grupo del equipo (§6) y `grupos_contados` con su código.
 
+## 5.1 Orden para activar (29/11)
+
+Las pruebas de Gemini fueron manuales: en una corrida manual, n8n puede llamar subflujos que son borradores. En producción, un flujo publicado necesita sus subflujos publicados (informado en el foro de n8n; la documentación no dice qué versión llama, `[Por verificar al publicar]`). Por eso se publica desde abajo y se confirma que la versión publicada sea la del traspaso.
+
+| Paso | Qué | Quién | Pasa si |
+|---|---|---|---|
+| 0 | Limpiar las filas de prueba (`p_test_*`, `e15_parada`, `e15_acciones`, `e15_entrada` y `e15_escalamientos`, después de ver de qué flujo salieron las 148) y quitar la pausa de `g_0a1b2c3d4e`. Con `grupos_contados` en el grupo del equipo, esas filas dispararían la parada en el primer ciclo | José (editor) | Tablas sin filas ficticias; grupo sin pausa |
+| 1 | Importar `parada.js` v0.2 (nodo «Calcular» de `SW · Parada E1.5`, sha en `n8n/CHANGELOG.md`). Publicar las hojas: `SW · Escalamientos` (con la credencial del formulario y ES2), `SW · Pausa del grupo`, `SW · Parada E1.5`, `SW · Cruce de agendas` | Claude o Gemini | La versión publicada es la del repo; ES2 ✓ |
+| 2 | Importar E15-00 v0.7 encima (con el id `fDYCfXljdEA1lAgh` en los dos «Pausar», `PAUSA-grupo.md` §7.1 paso 4), encender `pausa_por_grupo` y `pausa_grupo`, y correr PZ1–PZ8 | Gemini o José, con Claude | PZ1–PZ8 ✓ |
+| 3 | Publicar W1 y correr `PRUEBA-E2E.md` §6 y CV1 | Equipo, con Claude | W1.1–W1.5, EV.1–EV.5 y CV1 ✓ |
+| 4 | Publicar W2–W5; prender `SW · Reloj` con relojes cortos para `tramo.T3`; apagarlo al terminar (`reloj.R2`) | Equipo, con Claude | `tramo.T3` ✓; contador de uso coherente con §1 |
+
 ## 6. Pruebas (grupo del equipo, número de prueba)
 
 | # | Prueba | Pasa si |
 |---|---|---|
 | RL1 | `SW · Reloj` a mano con un plan votando ficticio | Corre W2, W3 (una ejecución por plan), W4, W5, pausa y parada, en ese orden |
-| RL2 | Historial de ejecuciones | Solo `SW · Reloj` aparece como ejecución de producción `[Por verificar: W3 sin esperar]` |
+| RL2 | Historial de ejecuciones | W2–W5, pausa y parada aparecen como subflujos (modo `integrated`), no como ejecuciones de producción (✓ 29/11, Gemini, manual). Falta: el contador de uso con el reloj publicado |
 | ES1 | Forzar un aviso (`envio_fallido`) | Llega con su código y enlace; queda una fila abierta en `e15_escalamientos` |
 | ES2 | Cerrar con el enlace | La fila queda con causa, minutos y minutos de reloj |
 | PA1 | Parada con datos ficticios sobre el 40 % | Fila en `e15_parada` con `supera = true`, grupo en pausa (motivo `parada`) y aviso |
 | PA2 | Repetir el reloj | No repite la fila ni la pausa |
 | OP1 | W1 con `opcion_n = inventario` | `/opcion_n` sin el «por qué» y con el precio del inventario |
+| CV1 | Tres personas votan en una encuesta del motor y una cambia su voto (WhatsApp real) | `n_errores` de la parada no sube; cada fila trae `conteos` y `n_votantes`, y su `hora` es la del voto |
 
 Sin red, ya pasan: `node n8n/motor/prueba-registro.js` (40 ✓), `prueba-parada.js` (18 ✓), `prueba-opciones.js` (52 ✓), `prueba-pausa.js` (34 ✓) y `node n8n/qa/simular-registro.js` (20 ✓).
 
 ## 7. Lo que falta decidir o validar
 
-- Néstor: d3 (esta definición), d4 con `/opcion_n` = B y la nota del título, y d6 (cómo se usan los minutos).
+- Néstor: d3 (esta definición, con el cuadre de votos), d4 con `/opcion_n` = B y la nota del título, y d6 (cómo se usan los minutos).
+- **Mínimo de acciones (equipo, después de las pruebas del equipo y antes del grupo real de E1.5):** hoy la parada calcula desde la primera etapa, sin mínimo y con alcance global; con pocas acciones, uno o dos errores mueven mucho la tasa (3 de 6 = 50 % para toda la condición). Las pruebas del equipo son verificación técnica (n = 0), no datos del piloto, así que decidirlo después de ellas no mueve la regla después de ver datos. Va con d3 a Néstor.
 - `grupos_contados` del grupo real de E1.5, antes de encender.
 - Si los mensajes que entran por E15-00 con grupos reales caben en el cupo: `[Dato pendiente]`.

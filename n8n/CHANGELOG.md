@@ -2,6 +2,17 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · Cuadre de votos en la parada, cupo revisado y orden de activación (Claude, repo, n = 0)
+
+- [`motor/parada.js`](motor/parada.js) v0.2 (31 ✓, `qa/simular-registro.js` 20 ✓; dec. equipo, 29/11): **cuadre de votos**. Los votos siguen en la base y el que no cuadra con el conteo de WhatsApp, o trae una opción que no está en la encuesta, suma error sin abrir escalamiento. `voto_sin_descifrar` entra a la base; los votos de encuestas que no mandó el motor, no. `cuadre_votos = false` lo apaga. Sin cambios en E15-00, W3 ni las tablas.
+- `flujos/sw-parada.json`: solo el bloque de `parada.js` del nodo «Calcular» (sha-256 `7560b3c9a33092597938d6fa2a2db36b152f2e94350ad045778dd14c09069e97`). En n8n sigue la v0.1: falta importarla (paso 1 de [`PARADA-y-RELOJ.md`](PARADA-y-RELOJ.md) §5.1).
+- `PARADA-y-RELOJ.md` v0.2: cupo revisado (los subflujos no suman según la documentación de n8n; RL2 pasa; faltaban el eco del motor, los votos y los formularios), `reloj.R2` (el reloj solo con un plan en curso), `reloj.R3` (el eco no se filtra hasta la migración del número), orden de activación §5.1, prueba CV1 y el mínimo de acciones como decisión del equipo después de las pruebas. `PAUSA-grupo.md` §7.1: quitado el reloj propio de la pausa (720 al mes), superado por `reloj.R1`.
+## 29 nov 2026 · Reloj, parada, pausa y escalamientos importados a n8n (Gemini por MCP, traspaso 2026-11-29-motor-reloj-parada, n = 0)
+
+- Actualizados en su mismo id, inactivos: W1–W5; publicados `SW · Avisar revisor` (con `form_url`) y `SW · Enviar` (con `pausa_por_grupo = false`). Nuevos e inactivos: `SW · Pausa del grupo` (`fDYCfXljdEA1lAgh`), `SW · Escalamientos` (`2HNROghujNp5NJe0`), `SW · Parada E1.5` (`yE7txgozwpnLa8ef`, `grupos_contados` = grupo del equipo) y `SW · Reloj` (`T815zkFkOOYlHF3w`). Data Tables enlazadas por id. Corregido el bucle que multiplicaba ítems en W2, W4 y W5 (`executeOnce` y `runOnceForEachItem`; `motor/construir-continuidad.py`).
+- Pruebas manuales con datos ficticios: RL1 (`2678`), RL2 (W3 como subflujo `integrated`, `2681`), ES1, PA1 (`2691`: 3 de 6 = 50 %, pausó el grupo del equipo), PA2 (`2699`, idempotente) y OP1 (`2704`). Quedaron filas de prueba en las tablas y el grupo del equipo en pausa (paso 0 de [`PARADA-y-RELOJ.md`](PARADA-y-RELOJ.md) §5.1).
+- Falta: la credencial Basic Auth en `SW · Pausa del grupo` y `SW · Escalamientos`, el campo oculto `esc_id`, publicar Escalamientos y ES2. E15-00 v0.7 no se importó (paso 2 de §5.1).
+
 ## 28 nov 2026 (noche, 23:11) · s1-c aplicado en el conector (Claude por el navegador, con José; verificación técnica, n = 1)
 
 - Evolution pasa a `sintonia/evolution-api:2.3.8-s1` (CVE-2026-48063, [`conector/README.md`](conector/README.md)). En el Docker Manager de hPanel, proyecto `evolution-api-iyhs`: solo la línea `image:` del servicio `api` y `pull_policy: never` (la imagen solo existe en el VPS). Vuelta atrás: `evoapicloud/evolution-api:latest` (puede bajar una versión más nueva que la 2.3.8). El Deploy reinició también Postgres y Redis; volúmenes intactos.

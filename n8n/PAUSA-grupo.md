@@ -88,7 +88,7 @@ Simulación de los nodos Code con datos ficticios: `node n8n/qa/simular-pausa.js
 2. **Importar (Gemini por MCP o José):** `SW · Pausa del grupo` nuevo, inactivo; copiar su id en los dos nodos «Pausar (…)» de E15-00 (`PEGAR_ID_SW_PAUSA`). Crear la credencial Basic Auth «Sintonia formulario pausa (basic)» y enlazar las Data Tables (`mode: list` sin valor, como en E15-00).
 3. **`SW · Enviar`:** exportar el de n8n y compararlo con `git show dbef287:n8n/flujos/sw-enviar-mensaje.json`. Si solo cambian valores de Config o credenciales, importar el del repo encima (mismo flujo). Si cambió algo más, poner el exportado en esa ruta y correr `python3 n8n/motor/construir-pausa.py` sobre él.
 4. **E15-00:** importar encima (es el activo del grupo del equipo); volver a poner en Config `grupos_permitidos`, `sal_votante` y lo demás que vive solo en n8n.
-5. **Encender** `pausa_por_grupo = true` en `SW · Enviar` y `pausa_grupo = true` en E15-00, y correr PZ1–PZ8 (§8). El reloj de `SW · Pausa del grupo` se activa al final: cuesta ≈ 720 ejecuciones al mes [Por decidir: cada hora o cada 2 h, ≈ 360, con el aviso entre 2 y 4 h].
+5. **Encender** `pausa_por_grupo = true` en `SW · Enviar` y `pausa_grupo = true` en E15-00, y correr PZ1–PZ8 (§8). `SW · Pausa del grupo` ya no tiene reloj propio: la llama `SW · Reloj` cada 30 min y `pausa.js` avisa cada 2 h mientras siga la pausa (superado por `reloj.R1`, 28/11, noche; orden de activación en `PARADA-y-RELOJ.md` §5.1).
 
 ## 8. Pruebas (grupo del equipo, número de prueba)
 

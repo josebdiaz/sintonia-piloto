@@ -51,6 +51,53 @@ r = P.evaluar(base({ acciones: acc('PA', 2), encuestas: [{ encuesta_id: 'E1', pl
   escalamientos: [esc('PA', 'envio_fallido'), esc('PA', 'sin_grupo')] }));
 caso('votos nativos en la base', r.filas[0].n_acciones === '4' && r.filas[0].supera === 'true', r.filas);   // 2 / 4 = 50 %
 
+// v0.2 · cuadre de votos (dec. equipo, 29/11): los votos siguen en la base y los mal leídos suman error sin escalar
+const ENC = [{ encuesta_id: 'E1', plan_id: 'PA', grupo_wa: 'A' + AT + 'g.us', opciones: JSON.stringify(['Parque', 'Cine', 'Ninguna me sirve']) }];
+const cnt = (o) => JSON.stringify(Object.keys(o).map((k) => ({ opcion: k, n: o[k] })));
+const v = (hora, votante, ops, agg, nv) => ({ accion: 'voto_encuesta', encuesta_id: 'E1', hora, votante, opciones: JSON.stringify(ops),
+  conteos: agg ? cnt(agg) : '', n_votantes: nv === undefined ? '' : String(nv) });
+const conVotos = (entradas, o) => base(Object.assign({ acciones: acc('PA', 4), encuestas: ENC, entradas }, o || {}));
+let q;
+
+r = P.evaluar(conVotos([v('t1', 's1', ['Parque'], { Parque: 1 }, 1), v('t2', 's2', ['Cine'], { Parque: 1, Cine: 1 }, 2), v('t3', 's1', ['Cine'], { Cine: 2 }, 2)]));
+caso('cuadre: votos que cuadran (con cambio de voto) entran a la base sin error', r.filas[0].n_acciones === '7' && r.filas[0].n_errores === '0' && r.resumen.votos_mal_leidos === 0, r.resumen);
+
+r = P.evaluar(conVotos([v('t1', 's1', ['Parque'], { Parque: 1 }, 1), v('t3', 's3', ['Parque'], { Parque: 3 }, 3)]));
+caso('cuadre: fila perdida (WhatsApp cuenta 3, el motor 2) es voto mal leído', r.filas[0].n_errores === '1' && r.resumen.votos_no_cuadran === 1, r.resumen);
+
+r = P.evaluar(conVotos([v('t1', 's1', ['Parque'], { Parque: 1 }, 1), v('t1', 's1', ['Parque'], { Parque: 1 }, 1)]));
+caso('cuadre: fila repetida no descuadra (último voto por seudónimo)', r.filas[0].n_errores === '0' && r.filas[0].n_acciones === '6', r.resumen);
+
+r = P.evaluar(conVotos([v('t1', 's1', ['3f9a…huella'], null)]));
+caso('cuadre: opción que no está en la encuesta es voto mal leído', r.filas[0].n_errores === '1' && r.resumen.votos_no_reconocidos === 1, r.resumen);
+
+r = P.evaluar(conVotos([v('t1', 's1', ['Parque'], { Parque: 2 }, 2), v('t1', 's2', ['Parque'], { Parque: 2 }, 2)]));
+caso('cuadre: votos del mismo segundo se comparan juntos', r.filas[0].n_errores === '0', r.resumen);
+
+r = P.evaluar(conVotos([v('t1', 's1', ['Parque'], { Parque: 1 }, 2)]));
+caso('cuadre: n_votantes distinto es voto mal leído', r.filas[0].n_errores === '1', r.resumen);
+
+r = P.evaluar(conVotos([v('t1', 's1', [], { }, 0), v('t2', 's2', ['Cine'], { Cine: 1 }, 1)]));
+caso('cuadre: quitar todos los votos cuadra', r.filas[0].n_errores === '0', r.resumen);
+
+r = P.evaluar(conVotos([{ accion: 'voto_encuesta', encuesta_id: 'E1', hora: 't1', conteos: cnt({ Parque: 5 }), n_votantes: '5' }]));
+caso('cuadre: fila solo con agregado entra a la base y no se compara', r.filas[0].n_acciones === '5' && r.filas[0].n_errores === '0', r.resumen);
+
+r = P.evaluar(conVotos([{ accion: 'escalar', motivo: 'voto_sin_descifrar', encuesta_id: 'E1' }, { accion: 'escalar', motivo: 'no_entendido', encuesta_id: 'E1' }]));
+caso('voto sin descifrar entra a la base (su error viene del escalamiento)', r.filas[0].n_acciones === '5', r.filas);
+
+r = P.evaluar(conVotos([Object.assign(v('t1', 's1', ['Parque'], { Parque: 9 }, 9), { encuesta_id: 'DE_ALGUIEN' })]));
+caso('voto en encuesta que no mandó el motor no entra', r.filas[0].n_acciones === '4' && r.filas[0].n_errores === '0', r.filas);
+
+r = P.evaluar(conVotos([v('t1', 's1', ['Parque'], { Parque: 3 }, 3)], { cfg: Object.assign({}, cfg, { cuadre_votos: 'false' }) }));
+caso('cuadre_votos = false: solo base', r.filas[0].n_acciones === '5' && r.filas[0].n_errores === '0', r.filas);
+
+r = P.evaluar(conVotos([v('t1', 's1', ['Parque'], { Parque: 3 }, 3), v('t2', 's2', ['x'], null)], { acciones: acc('PA', 1), escalamientos: [esc('PA', 'envio_fallido')] }));
+caso('aviso cuenta los votos mal leídos', r.filas[0].supera === 'true' && /2 votos mal leídos/.test(r.aviso), r.aviso);
+
+q = P.cuadre([v('t2', 's1', ['Cine'], { Cine: 1 }, 1), v('t1', 's1', ['Parque'], { Parque: 1 }, 1)], ['Parque', 'Cine']);
+caso('cuadre ordena por hora antes de comparar', q.malos === 0 && q.base === 2, q);
+
 // Alcance por grupo
 r = P.evaluar(base({ cfg: Object.assign({}, cfg, { alcance: 'grupo' }), escalamientos: [esc('PA', 'envio_fallido'), esc('PA', 'sin_grupo'), esc('PA', 'marca_fallida')] }));
 caso('alcance grupo: 3 / 6 en A supera y pausa solo A', r.filas[0].alcance === GA && r.filas[0].supera === 'true' && r.pausar.length === 1 && r.pausar[0].grupo_id === GA, r);
