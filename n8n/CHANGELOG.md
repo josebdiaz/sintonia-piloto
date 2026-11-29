@@ -6,7 +6,7 @@ Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
 - Traspaso `2026-11-29-motor-ola-tarde` (rama `gemini/2026-11-29-motor-ola-tarde`, `73db9b9`). Tabla `e15_senales` (`bsJzZk1dcGBZSjX9`) y columnas nuevas en `e15_encuestas`, `e15_grupos` y `e15_planes`. Flujos nuevos `SW · Entregado` (`gkIpmBh0IBEvOpFG`) y `SW · Crear grupo` (`3O8r95BYEGlnLrlG`); actualizados en borrador `SW · Enviar mensaje`, E15-00, `SW · Reloj`, `SW · Pausa del grupo`, W2–W5. Sha-256 de cada nodo Code igual al repo; sin ejecuciones; Config de n8n conservada e interruptores en false.
 - Revisión en el editor con el asistente de n8n: tablas y credenciales por nombre; «Ver plan» y «Ver plan antes de salida» de W3 sin credencial (vista pública); `backend_url` con id `c7b` en E15-00 (repo `ed5c5dd`); «Sintonia relay entregado (header)» creada por José y enlazada en `SW · Entregado`. Las columnas `t` y `vence` son texto y se comparan en ISO UTC con `Z`: todos los flujos que las escriben usan ese formato; si alguno escribiera otra zona, el borrado por fecha se corre.
-- Sin importar: `SW · Aceptación` y `SW · Enviar a una persona` («Available in MCP» apagado). Nada publicado: lo que corre sigue en las versiones anteriores.
+- Segunda vuelta (mismo traspaso, 29/11 noche): `SW · Aceptación` (`52jTxhSNeqeMt8RY`, borrador `03cd1c2c`, `enviar_solo = "false"`) y `SW · Enviar a una persona` (`olEmz0RQ8VyO1u5F`, borrador `946a6f0f`, `activo = "false"`; lo publicado sigue en `48146bee`) en borrador, sha de cada nodo Code igual al repo. Quedaron con «Available in MCP» encendido: apagarlo al publicar. Nada publicado: lo que corre sigue en las versiones anteriores.
 
 ## 29 nov 2026, tarde · Entrega del relay, crear grupo, aceptación sola y aviso de /asistencia (Claude, repo, n = 0)
 

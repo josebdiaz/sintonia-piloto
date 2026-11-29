@@ -6,7 +6,7 @@ Las fechas son de 2026 (hora de Colombia).
 ## Repositorio
 
 ### 2026-11-29 (noche) · Integra el traspaso de Gemini `2026-11-29-motor-ola-tarde`
-- La ola del 29/11, tarde, quedó en n8n en borrador (10 flujos, tabla `e15_senales` y columnas nuevas), con el código igual al repo; ids en `n8n/motor/instancia.py`. Faltan `SW · Aceptación` y `SW · Enviar a una persona`, publicar desde el editor, el relay en el servidor y el backend 2.12.0. Detalle: `n8n/CHANGELOG.md`; pendiente 62.
+- La ola del 29/11, tarde, quedó en n8n en borrador (10 flujos, tabla `e15_senales` y columnas nuevas), con el código igual al repo; ids en `n8n/motor/instancia.py`. Segunda vuelta: `SW · Aceptación` y `SW · Enviar a una persona` también en borrador. Faltan publicar desde el editor, el relay en el servidor y el backend 2.12.0. Detalle: `n8n/CHANGELOG.md`; pendiente 62.
 
 ### 2026-11-29 · Marca: titulares en Kanit
 - Los titulares de cartel del home y de las páginas de participantes (`--f-cartel`) pasan de Archivo condensada (75–88 % de ancho, peso 850) a Kanit (Google Fonts, pesos 700–800). Interlineado de 0,9 a 1 y tamaño de portada en el celular algo menor, para que Kanit (más ancha) quepa sin cortes.
