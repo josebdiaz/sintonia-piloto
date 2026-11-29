@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.1, 29/11/2026).
+// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
 // Decide, por plan y en cada vuelta del reloj, qué toca y arma el mensaje con los textos de la consola 2.16.0
 // (SINTONIA.texto): /recordatorio · /hoy · /checkpoint · /todos · /en_casa · /retro. Nada inventado: si un dato falta,
 // no sale (corchetes) y avisa a una persona. Los conteos de llegada y de «en casa» salen de las encuestas nativas que manda
@@ -30,9 +30,16 @@ const CONTINUIDAD = (() => {
   const CARRIL = { '/recordatorio': 'datos', '/hoy': 'datos', '/todos': 'social', '/retro': 'social' };
   const PERSONA = 'Usa «Pasar al mago» en la consola';
 
-  function cfgDe(c) {
+  function cfgDe(c, fila) {
     const r = Object.assign({}, DEF);
     Object.keys(DEF).forEach((k) => { const v = Number(c && c[k]); if (c && c[k] !== undefined && c[k] !== '' && isFinite(v)) r[k] = v; });
+    // v0.2 · n8n.N23: W1 marca `relojes = cortos` en e15_planes solo para grupos del equipo en modo prueba; los minutos se dividen
+    // entre `factor_corto` (60: 2 h → 2 min), nunca menos de 1. Las horas fijas del día (hoy_hora, casa_h…) no cambian.
+    if (fila && String(fila.relojes || '') === 'cortos') {
+      const fac = Number(c && c.factor_corto) > 0 ? Number(c.factor_corto) : 60;
+      ['recordatorio_min', 'no_llega_min', 'casa_revisar_min', 'retro_tras_min'].forEach((k) => { r[k] = Math.max(1, Math.round(r[k] / fac)); });
+      r.relojes = 'cortos';
+    }
     r.redactar = String(c && c.redactar) === 'true';
     r.retro_al_grupo = String(c && c.retro_al_grupo) === 'true';
     r.casa_revisar_min = Math.max(r.casa_revisar_min, r.retro_tras_min);   // /retro primero: el aviso de «en casa» saca el plan de W5
@@ -139,7 +146,7 @@ const CONTINUIDAD = (() => {
 
   // ── W2 · /recordatorio (una vez por plan, al grupo, 2 h después de publicar) ──
   function recordatorio(x) {
-    const c = cfgDe(x.cfg), L = leer(x), pre = comunes(L);
+    const c = cfgDe(x.cfg, x.fila), L = leer(x), pre = comunes(L);
     if (pre) return pre;
     if (L.f.recordatorio_enviado) return base(L, { motivo: 'ya_enviado' });
     if (String(L.p.estado || '').toLowerCase() !== 'votando') return base(L, { motivo: 'no_votando' });   // N15
@@ -161,7 +168,7 @@ const CONTINUIDAD = (() => {
 
   // ── W4 · día del plan: /hoy → /checkpoint → /todos (o aviso a una persona si faltan) ──
   function diaDelPlan(x) {
-    const c = cfgDe(x.cfg), L = leer(x), pre = comunes(L);
+    const c = cfgDe(x.cfg, x.fila), L = leer(x), pre = comunes(L);
     if (pre) return pre;
     if (String(L.p.estado || '').toLowerCase() !== 'cerrado') return base(L, { motivo: 'no_cerrado' });
     if (!L.enc) return error(L, 'sin_hora_encuentro', 'W4 no encuentra la hora del encuentro');
@@ -205,7 +212,7 @@ const CONTINUIDAD = (() => {
     return enc + c.casa_h * H;
   }
   function enCasa(x) {
-    const c = cfgDe(x.cfg), L = leer(x), pre = comunes(L);
+    const c = cfgDe(x.cfg, x.fila), L = leer(x), pre = comunes(L);
     if (pre) return pre;
     if (String(L.p.estado || '').toLowerCase() !== 'cerrado') return base(L, { motivo: 'no_cerrado' });
     if (!L.enc) return error(L, 'sin_hora_encuentro', 'W5 no encuentra la hora del encuentro');

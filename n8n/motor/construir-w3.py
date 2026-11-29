@@ -124,7 +124,8 @@ nodos = [
             {"id": "c2", "name": "redactar", "value": "false", "type": "string"},
             {"id": "c3", "name": "plazo_min", "value": "1440", "type": "string"},
             {"id": "c4", "name": "max_rondas", "value": "2", "type": "string"},
-            {"id": "c5", "name": "pausa_s", "value": "3", "type": "string"}]}, "options": {}}),
+            {"id": "c5", "name": "pausa_s", "value": "3", "type": "string"},
+            {"id": "c6", "name": "factor_corto", "value": "60", "type": "string"}]}, "options": {}}),
     nodo("Buscar plan en tabla", "n8n-nodes-base.dataTable", 1.1, [880, 260], {
         "resource": "row", "operation": "get",
         "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
@@ -158,7 +159,9 @@ nodos = [
          "  modo_entrada: e.modo_entrada, resultado_manual: e.resultado_manual,\n"
          "  opcion_ganadora_manual: e.opcion_ganadora_manual, fecha_hora_encuentro: e.fecha_hora_encuentro,\n"
          "  hora_salida_manual: e.hora_salida_manual, causa_caida: e.causa_caida,\n"
-         "  ahora_iso: new Date().toISOString(), plazo_min: Number(cfg.plazo_min) || 1440,\n"
+         "  ahora_iso: new Date().toISOString(),\n"
+         "  // n8n.N23: relojes cortos solo si W1 los marcó en e15_planes (grupo del equipo en modo prueba)\n"
+         "  plazo_min: fila.relojes === 'cortos' ? Math.max(1, Math.round((Number(cfg.plazo_min) || 1440) / (Number(cfg.factor_corto) || 60))) : (Number(cfg.plazo_min) || 1440),\n"
          "  max_rondas: Number(cfg.max_rondas) || 2, redactar: String(cfg.redactar) === 'true'\n"
          "});\n"
          "return [{ json: r }];", lib=True),

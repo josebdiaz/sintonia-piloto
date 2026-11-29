@@ -158,7 +158,7 @@ COMUN = ("Sin reloj propio: lo llama `SW · Reloj` cada 30 min (con 15 min, los 
          "La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos).")
 
 construir('w2', "W2 · Recordatorio de voto", "7jbtq83MWI5hpjEH", 'w2-recordatorio-de-voto.json', 'recordatorio',
-          [f_eq("estado", "votando"), f_vacio("recordatorio_enviado")], [("recordatorio_min", "120")],
+          [f_eq("estado", "votando"), f_vacio("recordatorio_enviado")], [("recordatorio_min", "120"), ("factor_corto", "60")],
           "## W2 v2 · recordatorio de voto (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n"
           "A los `recordatorio_min` de publicar (N5: 2 h), si faltan votos, `/recordatorio` de la consola 2.16.0 al grupo, una vez por plan. "
           "Cuenta los votos de la encuesta nativa en `e15_entrada` (mismo conteo que W3, n8n.N15), no `n_votos` de `view=plan`. "
@@ -166,7 +166,7 @@ construir('w2', "W2 · Recordatorio de voto", "7jbtq83MWI5hpjEH", 'w2-recordator
           "Columnas en `e15_planes`: `recordatorio_enviado`. " + COMUN)
 construir('w4', "W4 · Día del plan", "9t0tnr9joYVHyuk7", 'w4-dia-del-plan.json', 'diaDelPlan',
           [f_eq("estado", "confirmado"), f_vacio("w4_fin")],
-          [("hoy_hora", "9"), ("ventana_h", "3"), ("no_llega_min", "30")],
+          [("hoy_hora", "9"), ("ventana_h", "3"), ("no_llega_min", "30"), ("factor_corto", "60")],
           "## W4 v2 · día del plan (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n"
           "`/hoy` a las `hoy_hora` del día (solo con el plazo para confirmar cumplido, n8n.N13, y si cabe antes de `/salida`) → "
           "`/checkpoint` como encuesta nativa a la hora del encuentro → `/todos` cuando «Ya llegué» alcanza a quienes siguen (n_invitados − «No voy a poder»). "
@@ -174,7 +174,7 @@ construir('w4', "W4 · Día del plan", "9t0tnr9joYVHyuk7", 'w4-dia-del-plan.json
           "Columnas en `e15_planes`: `hoy_enviado`, `checkpoint_enviado`, `llegaron_enviado`, `aviso_llegada_enviado`, `w4_fin` (fuera de la ventana o después de `/todos`, W4 deja de mirar el plan). " + COMUN)
 construir('w5', "W5 · En casa y pulso", "Zbw7kUrEgrIZjAMJ", 'w5-en-casa-y-pulso.json', 'enCasa',
           [f_eq("estado", "confirmado"), f_vacio("aviso_casa_enviado")],
-          [("casa_h", "3"), ("noche_desde", "20"), ("casa_manana_h", "10"), ("retro_tras_min", "15"), ("casa_revisar_min", "120"), ("retro_al_grupo", "false")],
+          [("casa_h", "3"), ("noche_desde", "20"), ("casa_manana_h", "10"), ("retro_tras_min", "15"), ("casa_revisar_min", "120"), ("retro_al_grupo", "false"), ("factor_corto", "60")],
           "## W5 v2 · en casa y pulso (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n"
           "`/en_casa` como encuesta nativa `casa_h` después del encuentro, o al otro día a las `casa_manana_h` si empezó desde las `noche_desde` (N5). "
           "`/retro` en la vuelta siguiente: con `retro_al_grupo = false` avisa a una persona para que mande el aviso y los enlaces personales desde la consola (n8n.N18 sin construir). "

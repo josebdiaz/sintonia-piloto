@@ -4,8 +4,9 @@ const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../flujos/');
 const carga = (f) => Object.fromEntries(JSON.parse(fs.readFileSync(R + f, 'utf8')).nodes.map((n) => [n.name, n]));
 function run(N, nombre, out, input) {
-  const $ = (n) => ({ first: () => (out[n] || [])[0], all: () => out[n] || [] });
-  return new Function('$', '$input', N[nombre].parameters.jsCode)($, { all: () => input, first: () => input[0] });
+  const $ = (n) => ({ first: () => (out[n] || [])[0], all: () => out[n] || [], get item() { return (out[n] || [])[0]; } });   // .item: modo por ítem (29/11)
+  const r = new Function('$', '$input', '$json', N[nombre].parameters.jsCode)($, { all: () => input, first: () => input[0], item: input[0] }, (input[0] || {}).json);
+  return Array.isArray(r) ? r : [r];   // los nodos «por ítem» devuelven un solo { json }
 }
 let malos = 0, n = 0; const ok = (c, m) => { n++; if (!c) { malos++; console.log('✗', m); } };
 const hora = (s) => new Date(s + '-05:00').toISOString();
@@ -21,14 +22,14 @@ const base2 = { Config: [{ json: { redactar: 'false', recordatorio_min: '120' } 
                          { json: { plan_id: 'p2', grupo_wa: 'G2', estado: 'votando', t_publicado: iso(AHORA - 30 * 6e4) } }] };
 let d = run(W2, 'Decidir', base2, [{ json: { ok: true, estado: 'votando', n_invitados: 4, opciones: OPS } }, { json: { ok: true, estado: 'votando', n_invitados: 4, opciones: OPS } }]);
 ok(d.length === 1 && d[0].json.plan_id === 'p1' && d[0].json.paso === '/recordatorio', 'W2 Decidir: solo el plan que toca');
-let m = run(W2, 'Marcas a guardar', { 'Uno por plan': d }, d);
+let m = run(W2, 'Marcas a guardar', { 'Uno por plan': d, Decidir: d }, d);
 ok(m[0].json.plan_id === 'p1' && m[0].json.recordatorio_enviado && Object.keys(m[0].json).length === 2, 'W2 Marcas: plan_id + recordatorio_enviado');
-let e = run(W2, 'Mensaje a enviar', { 'Uno por plan': d }, d);
+let e = run(W2, 'Mensaje a enviar', { 'Uno por plan': d, Decidir: d }, d);
 ok(e[0].json.sale && e[0].json.texto.includes('¿Cuál les suena más?') && e[0].json.origen === 'plantilla' && e[0].json.grupo_wa === 'G1', 'W2 Mensaje: plantilla');
 const dR = [{ json: Object.assign({}, d[0].json) }];
-e = run(W2, 'Mensaje a enviar', { 'Uno por plan': dR }, [{ json: { texto: 'Texto del Redactor', origen: 'redactor', escalar: false } }]);
+e = run(W2, 'Mensaje a enviar', { 'Uno por plan': dR, Decidir: dR }, [{ json: { texto: 'Texto del Redactor', origen: 'redactor', escalar: false } }]);
 ok(e[0].json.sale && e[0].json.texto === 'Texto del Redactor' && e[0].json.origen === 'redactor', 'W2 Mensaje: texto del Redactor');
-e = run(W2, 'Mensaje a enviar', { 'Uno por plan': dR }, [{ json: { texto: '', origen: 'plantilla', escalar: true, motivo_escalar: 'sensible' } }]);
+e = run(W2, 'Mensaje a enviar', { 'Uno por plan': dR, Decidir: dR }, [{ json: { texto: '', origen: 'plantilla', escalar: true, motivo_escalar: 'sensible' } }]);
 ok(e[0].json.sale === false && e[0].json.codigo === 'redactar_sensible', 'W2 Mensaje: el Redactor escala → no sale');
 
 // W4: checkpoint a la hora del encuentro

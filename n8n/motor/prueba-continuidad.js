@@ -75,6 +75,12 @@ caso('W2.10 relojes cortos: recordatorio_min en Config', () => {
   const r = C.recordatorio({ fila: FILA2, respuesta: VOTANDO, encuestas: ENC, entradas: [], cfg: { recordatorio_min: '5' }, ahora_iso: hora('2026-12-01T10:06') });
   assert.strictEqual(r.accion, 'enviar');
 });
+caso('W2.11 relojes cortos por plan (n8n.N23): 2 h → 2 min solo con relojes = cortos', () => {
+  const corta = Object.assign({}, FILA2, { relojes: 'cortos' });
+  assert.strictEqual(C.recordatorio({ fila: corta, respuesta: VOTANDO, encuestas: ENC, entradas: [], ahora_iso: hora('2026-12-01T10:03') }).accion, 'enviar');
+  assert.strictEqual(C.recordatorio({ fila: FILA2, respuesta: VOTANDO, encuestas: ENC, entradas: [], ahora_iso: hora('2026-12-01T10:03') }).motivo, 'aun_no');
+  assert.strictEqual(C.recordatorio({ fila: corta, respuesta: VOTANDO, encuestas: ENC, entradas: [], cfg: { factor_corto: '12' }, ahora_iso: hora('2026-12-01T10:03') }).motivo, 'aun_no');
+});
 
 // ── W4 ──
 const CERRADO = { ok: true, plan_id: 'p_001', estado: 'cerrado', elegida: 1, hora_encuentro: '2026-12-05 19:00', n_invitados: 4, n_apuntados: 0, opciones: OPS };
