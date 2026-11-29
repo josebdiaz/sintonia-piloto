@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · registro de acciones y escalamientos (v0.1, 28/11/2026, noche). Para d3 (qué es error, propuesta B)
+// Sintonía · E1.5 · registro de acciones y escalamientos (v0.2, 29/11/2026: el aviso del pulso, d6, no abre escalamiento; v0.1, 28/11/2026, noche). Para d3 (qué es error, propuesta B)
 // y para los minutos de «Mago in» (d6 los mide Néstor). Puro: no lee tablas ni envía nada.
 // Lo usan `SW · Avisar revisor` (abre un escalamiento por aviso), `SW · Escalamientos` (formulario al cerrar) y
 // `SW · Parada E1.5` (motor/parada.js). Lo pega n8n/motor/construir-registro.py. Prueba: node n8n/motor/prueba-registro.js
@@ -26,7 +26,7 @@ const REGISTRO = (() => {
     'ronda_2', 'plan_caido'];
   const DISENO_PREFIJO = ['agenda_nivel_', 'empate_ronda_', 'aceptacion_'];
   // Estos avisos no abren escalamiento: son consecuencia de uno ya abierto (pausa) o del cálculo de la parada
-  const SIN_ESCALAMIENTO = ['pausa_', 'grupo_pausado', 'parada_'];
+  const SIN_ESCALAMIENTO = ['pausa_', 'grupo_pausado', 'parada_', 'pulso_'];   // v0.2: pulso_mago (d6) es un pedido al equipo, no un escalamiento
 
   const lista = (s) => String(s || '').split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
   const empieza = (c, ps) => ps.some((p) => c.startsWith(p));
@@ -114,6 +114,6 @@ const REGISTRO = (() => {
     return { error: p === 'error', provisional: true, causa: p };
   }
 
-  return { etapaDe, causaProvisional, abrir, leerFormulario, cerrar, esError, causaDe, alias, codigoGrupo, ES_ERROR, SIN_ESCALAMIENTO, version: '0.1' };
+  return { etapaDe, causaProvisional, abrir, leerFormulario, cerrar, esError, causaDe, alias, codigoGrupo, ES_ERROR, SIN_ESCALAMIENTO, version: '0.2' };
 })();
 if (typeof module !== 'undefined') module.exports = REGISTRO;

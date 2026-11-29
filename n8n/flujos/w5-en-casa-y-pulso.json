@@ -89,6 +89,18 @@
               "name": "factor_corto",
               "value": "60",
               "type": "string"
+            },
+            {
+              "id": "e76cac68-c664-5090-9891-92ff8ea2bd5b",
+              "name": "pulso",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "fdf25122-1542-5448-b972-8f3480f2e5ee",
+              "name": "pulso_form_url",
+              "value": "",
+              "type": "string"
             }
           ]
         },
@@ -1129,8 +1141,210 @@
       "parameters": {
         "width": 1100,
         "height": 240,
-        "content": "## W5 v2 · en casa y pulso (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n`/en_casa` como encuesta nativa `casa_h` después del encuentro, o al otro día a las `casa_manana_h` si empezó desde las `noche_desde` (N5). `/retro` en la vuelta siguiente: con `retro_al_grupo = false` avisa a una persona para que mande el aviso y los enlaces personales desde la consola (n8n.N18 sin construir). A los `casa_revisar_min`, si faltan «Ya en casa», avisa a una persona con conteos (piso de seguridad).\nColumnas en `e15_planes`: `en_casa_enviado`, `retro_enviado`, `aviso_casa_enviado`. Sin reloj propio: lo llama `SW · Reloj` cada 30 min (con 15 min, los cuatro flujos sumaban ≈ 11.500 ejecuciones al mes). Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos)."
+        "content": "## W5 v2 · en casa y pulso (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n`/en_casa` como encuesta nativa `casa_h` después del encuentro, o al otro día a las `casa_manana_h` si empezó desde las `noche_desde` (N5). `/retro` en la vuelta siguiente: con `retro_al_grupo = false` avisa a una persona para que mande el aviso y los enlaces personales desde la consola (n8n.N18 sin construir). A los `casa_revisar_min`, si faltan «Ya en casa», avisa a una persona con conteos (piso de seguridad).\nColumnas en `e15_planes`: `en_casa_enviado`, `retro_enviado`, `aviso_casa_enviado`. Sin reloj propio: lo llama `SW · Reloj` cada 30 min (con 15 min, los cuatro flujos sumaban ≈ 11.500 ejecuciones al mes). Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos).\n\n**Pulso (d6)** (`n8n/motor/construir-pulso.py`, `motor/pulso.js`): al terminar cada plan, aunque se caiga, una vez, avisa a quien atendió con «Mago in» (minutos declarados, con los de reloj al lado) y el enlace de `SW · Pulso de quien atiende` (`pulso_form_url`). Columnas nuevas en `e15_planes`: `pulso_avisado`, `mago_in_min`, `mago_in_reloj_min`, `n_escalamientos`."
       }
+    },
+    {
+      "id": "f345e556-4bf0-565c-9ba9-8b903e9ae425",
+      "name": "Planes (d6)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        560
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Y4jUSn8qX988jY2A",
+          "cachedResultName": "e15_planes"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3f1d025a-93c9-5771-b4e0-d29cfd6fb701",
+      "name": "Escalamientos (d6)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        560
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZc3SrYmdZ5UlnyN",
+          "cachedResultName": "e15_escalamientos"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "e1b83900-67eb-555c-962e-5da7f02d604d",
+      "name": "Pulso de quien atendió (pulso.js)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// Sintonía · E1.5 · d6: «Mago in» por plan y aviso del pulso a quien atendió (v0.1, 29/11/2026). n8n.N19.\n// Néstor aprobó d6 el 29/11 (claude/nestor-d3-d6.md §4): d6.1 = A, «Mago in» de E1.5 = suma de los minutos que declara quien\n// atendió cada escalamiento del plan, con los minutos de reloj al lado; d6.2 = escalamientos por plan y por causa; d6.3 = NASA-TLX\n// y encuesta del mago a quien atendió, una vez por plan, aunque el plan se caiga; d6.4 = sin SUS.\n// Plan terminado = se cayó o ya salió el aviso de «en casa» (la etapa «cierre» de motor/parada.js).\n// Sin texto del grupo, nombres ni números: los alias de quien atiende son del equipo y van sin dígitos.\n// Puro. Prueba: node n8n/motor/prueba-pulso.js\nconst PULSO = (() => {\n  const lleno = (v) => v !== undefined && v !== null && String(v).trim() !== '';\n  const num = (v) => { const n = Number(v); return isFinite(n) && String(v).trim() !== '' ? n : 0; };\n  const alias = (s) => String(s || '').replace(/[^\\p{L} ._-]/gu, '').trim().slice(0, 20);\n  const CAUSAS = { motor_fallo: 'el motor falló', corregi_mensaje: 'corrigió un mensaje', por_su_cuenta: 'HUMANO', por_diseno: 'por diseño' };\n  const TLX = ['mental', 'fisica', 'temporal', 'desempeno', 'esfuerzo', 'frustracion'];\n\n  function terminado(p) { return String(p.estado || '').toLowerCase() === 'caido' || lleno(p.aviso_casa_enviado); }\n\n  /** «Mago in» de un plan (d6.1 = A) con el desglose de d6.2. */\n  function resumen(plan_id, escalamientos) {\n    const es = (escalamientos || []).filter((e) => e && String(e.plan_id || '') === String(plan_id));\n    const r = { plan_id, n: es.length, por_causa: {}, sin_cerrar: 0, minutos_declarados: 0, minutos_reloj: 0, quien: [] };\n    es.forEach((e) => {\n      if (!lleno(e.t_cierre)) { r.sin_cerrar++; return; }\n      const c = CAUSAS[e.causa] ? e.causa : 'sin_causa';\n      r.por_causa[c] = (r.por_causa[c] || 0) + 1;\n      r.minutos_declarados += num(e.minutos); r.minutos_reloj += num(e.minutos_reloj);\n      const a = alias(e.quien); if (a && a !== 'sin_alias' && !r.quien.includes(a)) r.quien.push(a);\n    });\n    return r;\n  }\n\n  function texto(p, r, form_url) {\n    const causas = Object.keys(r.por_causa).map((k) => r.por_causa[k] + ' ' + (CAUSAS[k] || 'sin causa')).join(', ');\n    const url = String(form_url || '').trim();\n    const enlace = url ? url + (url.includes('?') ? '&' : '?') + 'plan_id=' + encodeURIComponent(p.plan_id) : '';\n    return 'Sintonía E1.5 · plan ' + p.plan_id + (String(p.estado || '').toLowerCase() === 'caido' ? ' (se cayó)' : ' (terminó)') + ': '\n      + (r.n ? r.n + (r.n === 1 ? ' escalamiento' : ' escalamientos') + (causas ? ' (' + causas + ')' : '') + (r.sin_cerrar ? ', ' + r.sin_cerrar + ' sin cerrar' : '')\n        : 'sin escalamientos')\n      + '. «Mago in»: ' + r.minutos_declarados + ' min declarados (' + r.minutos_reloj + ' min de reloj)'\n      + (r.quien.length ? '. Atendió: ' + r.quien.join(', ') : '')\n      + '. Quien atendió responde una vez por plan el NASA-TLX y la encuesta del mago (sin SUS, d6): '\n      + (enlace || 'falta pulso_form_url en la Config de W5') + '.';\n  }\n\n  /** x = { planes (e15_planes), escalamientos, form_url, ahora } → ítems a avisar (uno por plan terminado sin pulso_avisado). */\n  function pendientes(x) {\n    x = x || {};\n    const t = new Date(x.ahora || Date.now()).toISOString();\n    return (x.planes || []).filter((p) => p && p.plan_id && terminado(p) && !lleno(p.pulso_avisado)).map((p) => {\n      const r = resumen(p.plan_id, x.escalamientos);\n      return { plan_id: p.plan_id, grupo_wa: p.grupo_wa || '', codigo: 'pulso_mago', aviso: texto(p, r, x.form_url), resumen: r,\n        marca: { plan_id: p.plan_id, pulso_avisado: t, mago_in_min: String(r.minutos_declarados), mago_in_reloj_min: String(r.minutos_reloj), n_escalamientos: String(r.n) } };\n    });\n  }\n\n  /** Formulario «Pulso de quien atiende»: NASA-TLX sin ponderar (0–100) y comentario corto. Devuelve { ok, fila } o { ok: false, error }. */\n  function leerFormulario(f, ahora) {\n    f = f || {};\n    const plan_id = String(f.plan_id || f['Plan'] || '').trim();\n    if (!/^pl_[0-9a-z]{10}$/i.test(plan_id) && !/^[\\w-]{3,40}$/.test(plan_id)) return { ok: false, error: 'sin_plan' };\n    const fila = { t: new Date(ahora || Date.now()).toISOString(), plan_id, quien: alias(f.quien || f['Tu alias']) || 'sin_alias', condicion: 'E1.5' };\n    let suma = 0;\n    for (const k of TLX) {\n      const v = f['tlx_' + k] !== undefined ? f['tlx_' + k] : f[k];\n      const n = Number(v);\n      if (String(v ?? '').trim() === '' || !isFinite(n) || n < 0 || n > 100) return { ok: false, error: 'falta_tlx_' + k };\n      fila['tlx_' + k] = String(Math.round(n)); suma += Math.round(n);\n    }\n    fila.tlx_raw = String(Math.round(suma / TLX.length * 10) / 10);\n    fila.comentario = String(f.comentario || f['Comentario'] || '').replace(/\\+?\\d[\\d\\s().-]{6,}\\d/g, '').replace(/@\\S+/g, '').trim().slice(0, 300);\n    return { ok: true, fila };\n  }\n  return { terminado, resumen, pendientes, leerFormulario, TLX, version: '0.1' };\n})();\n\n\n// ── d6 (Néstor, 29/11): al terminar cada plan, aunque se caiga, una vez: «Mago in» y el enlace del NASA-TLX a quien atendió ──\nconst c = $('Config').first().json;\nif (String(c.pulso) !== 'true') return [{ json: { saltar: true } }];\nconst filas = (n) => $(n).all().map(i => i.json).filter(r => r && Object.keys(r).length);\nconst p = PULSO.pendientes({ planes: filas('Planes (d6)'), escalamientos: filas('Escalamientos (d6)'), form_url: c.pulso_form_url });\nreturn p.length ? p.map(x => ({ json: x })) : [{ json: { saltar: true } }];\n"
+      }
+    },
+    {
+      "id": "e0bef254-6b8e-5460-9acc-cc5c5e4ef04b",
+      "name": "¿Hay pulso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27584192-a9f9-535a-ba34-42712cfd0a89",
+              "leftValue": "={{ $json.saltar !== true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e4a0e39a-89f0-5c08-a23c-156ba1026683",
+      "name": "Marcar pulso_avisado",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        560
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Y4jUSn8qX988jY2A",
+          "cachedResultName": "e15_planes"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "plan_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.plan_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pulso_avisado": "={{ $json.marca.pulso_avisado }}",
+            "mago_in_min": "={{ $json.marca.mago_in_min }}",
+            "mago_in_reloj_min": "={{ $json.marca.mago_in_reloj_min }}",
+            "n_escalamientos": "={{ $json.marca.n_escalamientos }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "notes": "La marca va antes del aviso: si el aviso falla, no se repite cada 30 min (el revisor lo ve en el historial de SW · Avisar revisor)."
+    },
+    {
+      "id": "75b2c136-a812-5350-8abb-3710348e8876",
+      "name": "Avisar: pulso del mago",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        560
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vH5Q2DxwhLl7rP4p",
+          "cachedResultName": "SW · Avisar revisor"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plan_id": "={{ $('Pulso de quien atendió (pulso.js)').item.json.plan_id }}",
+            "motivo": "={{ $('Pulso de quien atendió (pulso.js)').item.json.aviso }}",
+            "codigo": "pulso_mago"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -1150,6 +1364,11 @@
         [
           {
             "node": "Leer encuestas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Planes (d6)",
             "type": "main",
             "index": 0
           }
@@ -1365,6 +1584,61 @@
         [
           {
             "node": "Avisar revisor: no salió",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planes (d6)": {
+      "main": [
+        [
+          {
+            "node": "Escalamientos (d6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalamientos (d6)": {
+      "main": [
+        [
+          {
+            "node": "Pulso de quien atendió (pulso.js)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pulso de quien atendió (pulso.js)": {
+      "main": [
+        [
+          {
+            "node": "¿Hay pulso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar pulso_avisado": {
+      "main": [
+        [
+          {
+            "node": "Avisar: pulso del mago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay pulso?": {
+      "main": [
+        [
+          {
+            "node": "Marcar pulso_avisado",
             "type": "main",
             "index": 0
           }

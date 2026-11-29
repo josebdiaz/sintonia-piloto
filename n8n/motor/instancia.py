@@ -12,6 +12,8 @@ TABLAS = {   # Data Tables (n8n Cloud del equipo, 29/11)
     "e15_planes": "Y4jUSn8qX988jY2A", "e15_encuestas": "8EZeV263Pli9SXkK", "e15_entrada": "yql7UH0ajszyNEF6",
     "e15_escalamientos": "BZc3SrYmdZ5UlnyN", "e15_acciones": "Cyf0Bp3Wva2IHo6H", "e15_enviados": "yMiWFUtiP0ArWHPp",
     "e15_grupos": "MOFzZjdD3zSGjoDr", "e15_parada": "hAXuHDpoO6GOosRd", "e15_mensajes": "nbCsTVyh3CYnJzm7",
+    # Nuevas (29/11, repo): se crean en n8n al importar y su id se pega aquí
+    "e15_pulso": "", "e15_aceptacion": "",
 }
 FLUJOS = {   # nombre exacto en n8n → id. Los que aún no existen en n8n quedan sin id (se crean al importar)
     "E15-00 · Entrada (modo prueba)": "jDyM8QcWPX5pc4Uv", "W0 · Ingreso": "Mzl5uLOb1wDqcijQ",
@@ -22,7 +24,7 @@ FLUJOS = {   # nombre exacto en n8n → id. Los que aún no existen en n8n queda
     "SW · Parada E1.5": "yE7txgozwpnLa8ef", "SW · Reloj": "T815zkFkOOYlHF3w", "SW · Errores del motor": "ZtjMHX8opJzakkm0",
     "E1.5-01 · Voto mínimo (modo prueba)": "m1ucCHfJHm2vHjGd",
     # Nuevos (29/11, repo): sin id hasta que se importen. El generador deja PEGAR_ID_… y IMPORTAR-resto.md dice dónde pegarlo
-    "SW · Intérprete": "", "SW · Enviar a una persona": "", "SW · Aceptación": "", "SW · Avisar al mago": "",
+    "SW · Intérprete": "", "SW · Enviar a una persona": "", "SW · Aceptación": "", "SW · Pulso de quien atiende": "",
 }
 CRED = {
     "motor_body": {"httpCustomAuth": {"id": "Ejk44b6kRLGGSchK", "name": "Sintonia MOTOR_KEY (body)"}},

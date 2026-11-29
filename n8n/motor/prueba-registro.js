@@ -65,5 +65,6 @@ caso('con causa manda la causa', R.esError({ causa: 'por_su_cuenta', codigo: 'en
 caso('sin causa: provisional por código', R.esError({ codigo: 'envio_fallido' }).error === true && R.esError({ codigo: 'envio_fallido' }).provisional);
 caso('humano sin causa no es error', R.esError({ codigo: 'pidio_humano' }).error === false);
 
+caso('v0.2 el aviso del pulso (d6) no abre escalamiento', R.abrir({ plan_id: 'p', motivo: 'm', codigo: 'pulso_mago' }, {}).abre === false);
 console.log(mal ? '✗ ' + mal + ' de ' + (ok + mal) : '✓ ' + ok + ' casos (registro.js v' + R.version + ')');
 process.exit(mal ? 1 : 0);

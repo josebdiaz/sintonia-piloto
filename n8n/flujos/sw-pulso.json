@@ -1,0 +1,294 @@
+{
+ "name": "SW · Pulso de quien atiende",
+ "nodes": [
+  {
+   "id": "28036a56-1ec4-58cf-9fbb-b2a534b3ecb5",
+   "name": "Formulario «Pulso de quien atiende»",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "6e257d9e-9462-5a48-a094-10c7e14f4357",
+   "credentials": {
+    "httpBasicAuth": {
+     "name": "Sintonia formulario pausa (basic)"
+    }
+   },
+   "parameters": {
+    "authentication": "basicAuth",
+    "formTitle": "Pulso de quien atiende · Sintonía E1.5",
+    "formDescription": "Una vez por plan, aunque se haya caído (d6). NASA-TLX sin ponderar, de 0 a 100, sobre el trabajo de atender este plan. Sin SUS en E1.5 (d6.4).",
+    "formFields": {
+     "values": [
+      {
+       "fieldType": "hiddenField",
+       "fieldName": "plan_id"
+      },
+      {
+       "fieldLabel": "Tu alias",
+       "placeholder": "Sin números",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Exigencia mental: ¿cuánto tuviste que pensar, decidir y recordar?",
+       "fieldName": "tlx_mental",
+       "fieldType": "number",
+       "requiredField": true,
+       "placeholder": "0 a 100"
+      },
+      {
+       "fieldLabel": "Exigencia física: ¿cuánta actividad física requirió?",
+       "fieldName": "tlx_fisica",
+       "fieldType": "number",
+       "requiredField": true,
+       "placeholder": "0 a 100"
+      },
+      {
+       "fieldLabel": "Exigencia temporal: ¿cuánta prisa sentiste?",
+       "fieldName": "tlx_temporal",
+       "fieldType": "number",
+       "requiredField": true,
+       "placeholder": "0 a 100"
+      },
+      {
+       "fieldLabel": "Desempeño: ¿qué tan bien crees que lo hiciste? (0 = muy bien, 100 = muy mal)",
+       "fieldName": "tlx_desempeno",
+       "fieldType": "number",
+       "requiredField": true,
+       "placeholder": "0 a 100"
+      },
+      {
+       "fieldLabel": "Esfuerzo: ¿cuánto te costó lograrlo?",
+       "fieldName": "tlx_esfuerzo",
+       "fieldType": "number",
+       "requiredField": true,
+       "placeholder": "0 a 100"
+      },
+      {
+       "fieldLabel": "Frustración: ¿qué tan irritado o estresado te sentiste?",
+       "fieldName": "tlx_frustracion",
+       "fieldType": "number",
+       "requiredField": true,
+       "placeholder": "0 a 100"
+      },
+      {
+       "fieldLabel": "Comentario",
+       "fieldName": "comentario",
+       "fieldType": "textarea",
+       "placeholder": "Opcional. Sin nombres ni números"
+      }
+     ]
+    },
+    "responseMode": "lastNode",
+    "options": {
+     "path": "e15-pulso"
+    }
+   }
+  },
+  {
+   "id": "e26f48ce-9f26-5bfb-93f5-433981bff1b6",
+   "name": "Leer (pulso.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · d6: «Mago in» por plan y aviso del pulso a quien atendió (v0.1, 29/11/2026). n8n.N19.\n// Néstor aprobó d6 el 29/11 (claude/nestor-d3-d6.md §4): d6.1 = A, «Mago in» de E1.5 = suma de los minutos que declara quien\n// atendió cada escalamiento del plan, con los minutos de reloj al lado; d6.2 = escalamientos por plan y por causa; d6.3 = NASA-TLX\n// y encuesta del mago a quien atendió, una vez por plan, aunque el plan se caiga; d6.4 = sin SUS.\n// Plan terminado = se cayó o ya salió el aviso de «en casa» (la etapa «cierre» de motor/parada.js).\n// Sin texto del grupo, nombres ni números: los alias de quien atiende son del equipo y van sin dígitos.\n// Puro. Prueba: node n8n/motor/prueba-pulso.js\nconst PULSO = (() => {\n  const lleno = (v) => v !== undefined && v !== null && String(v).trim() !== '';\n  const num = (v) => { const n = Number(v); return isFinite(n) && String(v).trim() !== '' ? n : 0; };\n  const alias = (s) => String(s || '').replace(/[^\\p{L} ._-]/gu, '').trim().slice(0, 20);\n  const CAUSAS = { motor_fallo: 'el motor falló', corregi_mensaje: 'corrigió un mensaje', por_su_cuenta: 'HUMANO', por_diseno: 'por diseño' };\n  const TLX = ['mental', 'fisica', 'temporal', 'desempeno', 'esfuerzo', 'frustracion'];\n\n  function terminado(p) { return String(p.estado || '').toLowerCase() === 'caido' || lleno(p.aviso_casa_enviado); }\n\n  /** «Mago in» de un plan (d6.1 = A) con el desglose de d6.2. */\n  function resumen(plan_id, escalamientos) {\n    const es = (escalamientos || []).filter((e) => e && String(e.plan_id || '') === String(plan_id));\n    const r = { plan_id, n: es.length, por_causa: {}, sin_cerrar: 0, minutos_declarados: 0, minutos_reloj: 0, quien: [] };\n    es.forEach((e) => {\n      if (!lleno(e.t_cierre)) { r.sin_cerrar++; return; }\n      const c = CAUSAS[e.causa] ? e.causa : 'sin_causa';\n      r.por_causa[c] = (r.por_causa[c] || 0) + 1;\n      r.minutos_declarados += num(e.minutos); r.minutos_reloj += num(e.minutos_reloj);\n      const a = alias(e.quien); if (a && a !== 'sin_alias' && !r.quien.includes(a)) r.quien.push(a);\n    });\n    return r;\n  }\n\n  function texto(p, r, form_url) {\n    const causas = Object.keys(r.por_causa).map((k) => r.por_causa[k] + ' ' + (CAUSAS[k] || 'sin causa')).join(', ');\n    const url = String(form_url || '').trim();\n    const enlace = url ? url + (url.includes('?') ? '&' : '?') + 'plan_id=' + encodeURIComponent(p.plan_id) : '';\n    return 'Sintonía E1.5 · plan ' + p.plan_id + (String(p.estado || '').toLowerCase() === 'caido' ? ' (se cayó)' : ' (terminó)') + ': '\n      + (r.n ? r.n + (r.n === 1 ? ' escalamiento' : ' escalamientos') + (causas ? ' (' + causas + ')' : '') + (r.sin_cerrar ? ', ' + r.sin_cerrar + ' sin cerrar' : '')\n        : 'sin escalamientos')\n      + '. «Mago in»: ' + r.minutos_declarados + ' min declarados (' + r.minutos_reloj + ' min de reloj)'\n      + (r.quien.length ? '. Atendió: ' + r.quien.join(', ') : '')\n      + '. Quien atendió responde una vez por plan el NASA-TLX y la encuesta del mago (sin SUS, d6): '\n      + (enlace || 'falta pulso_form_url en la Config de W5') + '.';\n  }\n\n  /** x = { planes (e15_planes), escalamientos, form_url, ahora } → ítems a avisar (uno por plan terminado sin pulso_avisado). */\n  function pendientes(x) {\n    x = x || {};\n    const t = new Date(x.ahora || Date.now()).toISOString();\n    return (x.planes || []).filter((p) => p && p.plan_id && terminado(p) && !lleno(p.pulso_avisado)).map((p) => {\n      const r = resumen(p.plan_id, x.escalamientos);\n      return { plan_id: p.plan_id, grupo_wa: p.grupo_wa || '', codigo: 'pulso_mago', aviso: texto(p, r, x.form_url), resumen: r,\n        marca: { plan_id: p.plan_id, pulso_avisado: t, mago_in_min: String(r.minutos_declarados), mago_in_reloj_min: String(r.minutos_reloj), n_escalamientos: String(r.n) } };\n    });\n  }\n\n  /** Formulario «Pulso de quien atiende»: NASA-TLX sin ponderar (0–100) y comentario corto. Devuelve { ok, fila } o { ok: false, error }. */\n  function leerFormulario(f, ahora) {\n    f = f || {};\n    const plan_id = String(f.plan_id || f['Plan'] || '').trim();\n    if (!/^pl_[0-9a-z]{10}$/i.test(plan_id) && !/^[\\w-]{3,40}$/.test(plan_id)) return { ok: false, error: 'sin_plan' };\n    const fila = { t: new Date(ahora || Date.now()).toISOString(), plan_id, quien: alias(f.quien || f['Tu alias']) || 'sin_alias', condicion: 'E1.5' };\n    let suma = 0;\n    for (const k of TLX) {\n      const v = f['tlx_' + k] !== undefined ? f['tlx_' + k] : f[k];\n      const n = Number(v);\n      if (String(v ?? '').trim() === '' || !isFinite(n) || n < 0 || n > 100) return { ok: false, error: 'falta_tlx_' + k };\n      fila['tlx_' + k] = String(Math.round(n)); suma += Math.round(n);\n    }\n    fila.tlx_raw = String(Math.round(suma / TLX.length * 10) / 10);\n    fila.comentario = String(f.comentario || f['Comentario'] || '').replace(/\\+?\\d[\\d\\s().-]{6,}\\d/g, '').replace(/@\\S+/g, '').trim().slice(0, 300);\n    return { ok: true, fila };\n  }\n  return { terminado, resumen, pendientes, leerFormulario, TLX, version: '0.1' };\n})();\n\nconst f = Object.assign({}, $input.first().json);\nreturn [{ json: PULSO.leerFormulario(f) }];"
+   }
+  },
+  {
+   "id": "5f1ddbc1-0df9-5387-be4a-b3761b5c0351",
+   "name": "¿Válido?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "013b48df-697a-597e-b285-36b4694b67f1",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "083becbb-a81b-50e9-b89a-3270251d06ac",
+   "name": "Guardar en e15_pulso",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    660,
+    -80
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "",
+     "cachedResultName": "e15_pulso"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "t": "={{ $json.fila.t }}",
+      "plan_id": "={{ $json.fila.plan_id }}",
+      "quien": "={{ $json.fila.quien }}",
+      "condicion": "={{ $json.fila.condicion }}",
+      "tlx_mental": "={{ $json.fila.tlx_mental }}",
+      "tlx_fisica": "={{ $json.fila.tlx_fisica }}",
+      "tlx_temporal": "={{ $json.fila.tlx_temporal }}",
+      "tlx_desempeno": "={{ $json.fila.tlx_desempeno }}",
+      "tlx_esfuerzo": "={{ $json.fila.tlx_esfuerzo }}",
+      "tlx_frustracion": "={{ $json.fila.tlx_frustracion }}",
+      "tlx_raw": "={{ $json.fila.tlx_raw }}",
+      "comentario": "={{ $json.fila.comentario }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "onError": "continueErrorOutput"
+  },
+  {
+   "id": "5429835e-c46e-56d2-8a8e-ebb8d0d3ca75",
+   "name": "Respuesta",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    880,
+    -120
+   ],
+   "parameters": {
+    "operation": "completion",
+    "completionTitle": "Gracias",
+    "completionMessage": "Quedó registrado el pulso de este plan."
+   }
+  },
+  {
+   "id": "4d4a943c-1256-5a8c-93f6-ebbe527d39ca",
+   "name": "Respuesta: no se guardó",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    880,
+    40
+   ],
+   "parameters": {
+    "operation": "completion",
+    "completionTitle": "No se guardó",
+    "completionMessage": "Revisa que estén los seis números (0 a 100) y vuelve a intentarlo desde el enlace del aviso."
+   }
+  },
+  {
+   "id": "2db2693e-ec36-57cf-b71f-4c9382defca3",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -320
+   ],
+   "parameters": {
+    "width": 900,
+    "height": 200,
+    "content": "## SW · Pulso de quien atiende (d6 · n8n.N19) · generado por `n8n/motor/construir-pulso.py`\nEl enlace llega en el aviso que manda W5 al terminar cada plan (`?plan_id=`). Guarda el NASA-TLX sin ponderar en `e15_pulso` (tabla nueva). Sin SUS (d6.4): la hoja `pulso_mago` del backend exige el SUS, así que E1.5 no escribe ahí (por decidir si se cambia al descongelar). n = 0."
+   }
+  }
+ ],
+ "connections": {
+  "Formulario «Pulso de quien atiende»": {
+   "main": [
+    [
+     {
+      "node": "Leer (pulso.js)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer (pulso.js)": {
+   "main": [
+    [
+     {
+      "node": "¿Válido?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Válido?": {
+   "main": [
+    [
+     {
+      "node": "Guardar en e15_pulso",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Respuesta: no se guardó",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar en e15_pulso": {
+   "main": [
+    [
+     {
+      "node": "Respuesta",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Respuesta: no se guardó",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ },
+ "active": false,
+ "pinData": {}
+}

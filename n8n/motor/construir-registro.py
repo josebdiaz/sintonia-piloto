@@ -132,7 +132,7 @@ comp = next(n for n in d["nodes"] if n["name"] == "Componer aviso")
 comp["parameters"]["assignments"]["assignments"][0]["value"] = (
     "={{ '⚠️ Sintonía E1.5' + ($('Entrada').first().json.plan_id ? ' · plan ' + $('Entrada').first().json.plan_id : '') + ': ' + ($('Entrada').first().json.motivo || 'error desconocido')"
     " + ($('Entrada').first().json.codigo ? ' (código: ' + $('Entrada').first().json.codigo + ')' : '') + '.'"
-    " + ($('Entrada').first().json.plan_id ? ' Usa «Pasar al mago» en la consola. No se envió nada al grupo.' : '')"
+    " + ($('Entrada').first().json.plan_id && !String($('Entrada').first().json.codigo || '').startsWith('pulso_') ? ' Usa «Pasar al mago» en la consola. No se envió nada al grupo.' : '')"
     " + ($('Abrir escalamiento (registro.js)').isExecuted ? ($('Abrir escalamiento (registro.js)').first().json.sufijo || '') : '') }}")
 env = next(n for n in d["nodes"] if n["name"] == "Enviar al revisor (Evolution)")
 for k in ("url", "jsonBody"):
