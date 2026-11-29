@@ -7,7 +7,7 @@
 <title>Sintonía</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* Landing pública (QR del material POP · comercial desde el 29/11): portada con el glifo, los 3 pasos para participar, lo que conviene saber y crear el grupo o anotarse en la lista de espera.
    El menú del equipo sigue oculto detrás de ↑↑↓↓←→←→ (teclado) o de esos deslizamientos sobre el glifo (celular). */
@@ -16,7 +16,7 @@
   --noche:#0e1116; --naranja:#ff4f00; --naranja-700:#c23a00;
   --mostaza:#ebc46a; --crema:#f3e9b8; --vitral:#2c6a86;
   --f-txt:'Graphik','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-cartel:'Archivo','Inter',system-ui,sans-serif;   /* evolución 29/11: titulares de cartel, condensados */
+  --f-cartel:'Kanit','Inter',system-ui,sans-serif;   /* 29/11: titulares en Kanit (antes Archivo condensada) */
   --gutter:max(16px,env(safe-area-inset-left,0px));
   --ease-enter:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
@@ -52,7 +52,7 @@ html{scrollbar-color:var(--noche) var(--papel-100);caret-color:var(--naranja-700
 .z-vitral .btn{background:var(--noche)}
 .z-vitral .btn:focus-visible,.z-vitral a:focus-visible,.z-vitral input:focus-visible,.z-vitral select:focus-visible{outline-color:var(--mostaza)}
 
-.cartel{font-family:var(--f-cartel);font-stretch:75%;font-weight:850;letter-spacing:-.02em;line-height:.9;text-wrap:balance}
+.cartel{font-family:var(--f-cartel);font-weight:800;letter-spacing:-.015em;line-height:1;text-wrap:balance}
 
 /* portada */
 .cover{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:clamp(32px,5vh,64px)}
@@ -111,7 +111,7 @@ h1{font-size:clamp(64px,min(12vw,17vh),184px);margin:0;max-width:9ch}
 .b-puntos i.no{background:transparent}
 .b-sello{flex:none;width:92px;height:92px;position:relative;transform:rotate(-8deg)}
 .b-sello svg{width:100%;height:100%;display:block;overflow:visible}
-.b-sello span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 13px/1.05 var(--f-cartel);font-stretch:112%;color:var(--noche)}
+.b-sello span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 13px/1.05 var(--f-cartel);color:var(--noche)}
 .boleto-pie{margin:16px 0 0;font-size:14px;color:#47494d;max-width:46ch}
 /* la firma: el plan se cierra al llegar a la vista (si no hay JS o con movimiento reducido, se ve cerrado de una vez) */
 .boleto.armando .b-puntos i{background:transparent;transform:scale(.85)}
@@ -125,8 +125,8 @@ h1{font-size:clamp(64px,min(12vw,17vh),184px);margin:0;max-width:9ch}
 .pasos{list-style:none;margin:clamp(40px,5vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,3.4vw,48px);counter-reset:paso}
 .pasos li{counter-increment:paso;margin:0;display:grid;align-content:start;gap:18px}
 .pasos img{display:block;width:100%;height:auto;aspect-ratio:1200/896;object-fit:cover;border-radius:18px;background:var(--papel-50);border:2px solid var(--noche)}
-.pasos h3{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:14px;margin:0;font-size:clamp(24px,2.3vw,30px);font-family:var(--f-cartel);font-stretch:88%;font-weight:800;letter-spacing:-.015em;line-height:1.05;text-wrap:balance}
-.pasos h3::before{content:counter(paso);font-size:clamp(56px,5.6vw,80px);font-stretch:75%;font-weight:900;line-height:.8}
+.pasos h3{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:14px;margin:0;font-size:clamp(24px,2.3vw,30px);font-family:var(--f-cartel);font-weight:700;letter-spacing:-.01em;line-height:1.1;text-wrap:balance}
+.pasos h3::before{content:counter(paso);font-size:clamp(56px,5.6vw,80px);font-weight:800;line-height:.85}
 .pasos p{margin:0;font-size:17px;line-height:1.5;max-width:36ch}
 
 /* antes de empezar */
@@ -428,7 +428,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
         <span class="tag">Estado del repo · 29 nov 2026</span>
         <h3>En qué va</h3>
         <p class="versiones"><b>Frontend 2.16.0</b> · <b>Backend 2.11.0</b></p>
-        <p class="muted">Último cambio: 2026-11-29 · Home: el saludo del glifo pasa por Interstate</p>
+        <p class="muted">Último cambio: 2026-11-29 · Marca: titulares en Kanit</p>
         <p class="muted" style="margin-top:6px">Pendientes que siguen:</p>
         <ol class="pend"><li>Ensayo con WhatsApp real, 28–29/11 (guion en el Proyecto). Antes, en iPhone y Android: Maps, «Falta un paso», 5 toques en el glifo, /decks y /equipo (si algo falla, anotar modelo y navegador). Después: «Empezar piloto real»</li><li>Grupo de Cali confirmado (28/11). Falta la fecha del encuentro (a más tardar el 30/11; se confirma el 29/11) y quién activa el modo piloto. Encuesta actual</li><li>Regla de seguir o parar. Definiciones decididas (§0); falta la regla de salida (opciones en claude/reglas-antes-de-los-datos.md)</li></ol>
         <ul><li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/ESTADO.md" target="_blank" rel="noopener">Estado del proyecto</a> <span class="muted">· todo el detalle</span></li></ul>

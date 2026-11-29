@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Marca: titulares en Kanit
+- Los titulares de cartel del home y de las páginas de participantes (`--f-cartel`) pasan de Archivo condensada (75–88 % de ancho, peso 850) a Kanit (Google Fonts, pesos 700–800). Interlineado de 0,9 a 1 y tamaño de portada en el celular algo menor, para que Kanit (más ancha) quepa sin cortes.
+- Archivos: `index.html`, `piloto/assets/marca.css` y el enlace de fuentes de `piloto/aviso`, `index`, `plan`, `retro` y `unirse`. El DS 3.0 (Archivo) y la consola del equipo no cambian. Solo cambia cómo se ven: sin cambios de texto ni de comportamiento.
+
 ### 2026-11-29 · Home: el saludo del glifo pasa por Interstate
 - En la pose cruzada, los brazos toman la posición de `Brand assets/Interstate.svg` (su forma visible, con el trazo que la adelgaza): el hombro derecho baja y el izquierdo sube; a mitad de camino forman una sola línea.
 - Solo se mueven los brazos: el cuerpo de la S queda fijo y las esquinas superior derecha e inferior izquierda no cambian nunca. Cuando un hombro se corre, la punta de la S se alarga recta y la base del brazo entra limpia a la silueta.
