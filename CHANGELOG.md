@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Home: el glifo saluda una vez
+- Nuevo movimiento del isotipo: los contraformas de la S son brazos que se rozan palma con palma al cruzarse y dorso con dorso al volver, en un solo movimiento continuo; en reposo la S es idéntica a `piloto/assets/glifo.svg`.
+- El movimiento vive en `piloto/assets/marca/saludo.js`. La portada lo reproduce una sola vez, sin loop, unos 3,3 s después de cargar (cuando la entrada del glifo terminó) y solo si el glifo está a la vista; con movimiento reducido no se mueve.
+- Página de revisión con línea de tiempo, cámara lenta y prueba de tamaños: `/marca/logo-animado/`, enlazada en «Documentación» del menú del equipo.
+
 ### 2026-11-29 · Motor E1.5: resto importado a n8n (Gemini), bloque B apagado
 - Gemini importó por MCP `n8n/IMPORTAR-resto.md`: bloque A publicado, bloque B en borrador y apagado, tablas `e15_pulso` y `e15_aceptacion`; ids en `n8n/motor/instancia.py` y JSONs regenerados (traspaso `2026-11-29-motor-e15-importar-resto`, verificación técnica, n = 0).
 - Pendiente 61 cerrado; 38, 49, 55 y 56 actualizados. Detalle por flujo: `n8n/CHANGELOG.md`.

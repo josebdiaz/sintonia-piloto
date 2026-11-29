@@ -132,6 +132,11 @@
           "nota": "se regenera en cada cierre"
         },
         {
+          "texto": "Logo animado · el saludo de la S",
+          "href": "marca/logo-animado/",
+          "nota": "29 nov · se ve una vez en la portada"
+        },
+        {
           "texto": "Guion de la prueba con Cali (27 nov)",
           "href": "https://github.com/josebdiaz/sintonia-piloto/blob/main/docs/guias/prueba-cali.md",
           "nota": "22 nov"

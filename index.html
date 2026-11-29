@@ -263,12 +263,21 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   <div class="barra"><img class="logo" src="piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="160" height="35"><span class="tag">Piloto en Cali</span></div>
   <div class="glyph" id="glifo" role="img" aria-label="Glifo de Sintonía">
     <svg viewBox="-40 -40 280 280" aria-hidden="true">
+      <!-- 29 nov · saludo: los contraformas de la S son brazos que se rozan una vez (piloto/assets/marca/saludo.js; revisión en /marca/logo-animado/) -->
+      <circle class="s-r1" cx="100" cy="100" r="99" fill="none" stroke="#ff2500" opacity="0"/>
+      <circle class="s-r2" cx="100" cy="100" r="99" fill="none" stroke="#ff2500" opacity="0"/>
+      <g class="s-cuerpo">
       <circle class="zl" cx="100" cy="100" r="99" fill="#ebc46a"/>
       <circle class="ring r1" cx="100" cy="100" r="87.65" fill="none" stroke="#ff2500" stroke-width="7.05"/>
       <circle class="ring r2" cx="100" cy="100" r="95.55" fill="none" stroke="#0e1116" stroke-width="8.9"/>
       <circle class="wave" cx="100" cy="100" r="100" fill="none" stroke="#ebc46a" stroke-width="3" vector-effect="non-scaling-stroke"/>
       <circle class="wave loop" cx="100" cy="100" r="100" fill="none" stroke="#ebc46a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-      <g class="stone"><path d="M 507.0 774.5 C 678.5 768.2 791.2 715.9 813.0 632.5 C 819.1 609.2 819.1 578.5 813.0 554.4 C 799.4 500.7 747.8 467.5 662.8 457.5 C 644.5 455.4 630.9 454.3 608.1 453.2 C 604.7 453.1 581.4 452.9 549.9 452.8 C 495.7 452.6 495.1 452.5 487.5 451.5 C 469.6 449.0 459.4 439.9 458.0 425.2 C 456.7 411.7 464.6 399.4 479.4 391.8 C 534.5 363.7 689.3 377.4 788.2 421.6 L 788.2 256.9 C 685.6 221.3 581.2 206.1 478.1 212.0 C 325.4 220.8 213.0 277.1 190.3 356.4 C 180.9 388.9 184.8 429.3 199.6 453.9 C 227.4 500.2 287.4 523.0 395.0 528.1 C 419.0 529.2 432.5 529.5 472.2 529.5 C 511.4 529.5 514.8 529.6 522.4 531.4 C 536.2 534.7 543.5 542.9 543.9 555.8 C 545.0 588.1 506.9 604.2 429.4 604.2 C 348.9 604.2 262.7 586.2 203.2 554.6 L 203.2 724.6 C 291.9 760.9 403.6 778.3 507.0 774.5 Z" fill="#0e1116" transform="translate(-0.221 -0.221) scale(0.20145)"/></g>
+      <g class="stone"><g transform="translate(-0.221 -0.221) scale(0.20145)">
+        <path d="M 507.0 774.5 C 678.5 768.2 791.2 715.9 813.0 632.5 C 819.1 609.2 819.1 578.5 813.0 554.4 L 788.2 421.6 L 788.2 256.9 C 685.6 221.3 581.2 206.1 478.1 212.0 C 325.4 220.8 213.0 277.1 190.3 356.4 C 180.9 388.9 184.8 429.3 199.6 453.9 L 203.2 554.6 L 203.2 724.6 C 291.9 760.9 403.6 778.3 507.0 774.5 Z" fill="#0e1116"/>
+        <path class="s-au" d="M 813 554.4 C 799.4 500.7 747.8 467.5 662.8 457.5 C 644.5 455.4 630.9 454.3 608.1 453.2 C 604.7 453.1 581.4 452.9 549.9 452.8 C 495.7 452.6 495.1 452.5 487.5 451.5 C 469.6 449 459.4 439.9 458 425.2 C 456.7 411.7 464.6 399.4 479.4 391.8 C 534.5 363.7 689.3 377.4 788.2 421.6 L 880 421.6 L 880 554.4 L 813 554.4 Z" fill="#ebc46a"/><path class="s-al" d="M 199.6 453.9 C 227.4 500.2 287.4 523 395 528.1 C 419 529.2 432.5 529.5 472.2 529.5 C 511.4 529.5 514.8 529.6 522.4 531.4 C 536.2 534.7 543.5 542.9 543.9 555.8 C 545 588.1 506.9 604.2 429.4 604.2 C 348.9 604.2 262.7 586.2 203.2 554.6 L 120 554.6 L 120 453.9 L 199.6 453.9 Z" fill="#ebc46a"/>
+        <g class="s-sp" stroke="#ebc46a" stroke-width="15" stroke-linecap="round"><line opacity="0"/><line opacity="0"/><line opacity="0"/><line opacity="0"/><line opacity="0"/><line opacity="0"/></g>
+      </g></g>
+      </g>
     </svg>
   </div>
   <div class="texto">
@@ -419,7 +428,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
         <span class="tag">Estado del repo · 29 nov 2026</span>
         <h3>En qué va</h3>
         <p class="versiones"><b>Frontend 2.16.0</b> · <b>Backend 2.11.0</b></p>
-        <p class="muted">Último cambio: 2026-11-29 · Motor E1.5: resto importado a n8n (Gemini), bloque B apagado</p>
+        <p class="muted">Último cambio: 2026-11-29 · Home: el glifo saluda una vez</p>
         <p class="muted" style="margin-top:6px">Pendientes que siguen:</p>
         <ol class="pend"><li>Ensayo con WhatsApp real, 28–29/11 (guion en el Proyecto). Antes, en iPhone y Android: Maps, «Falta un paso», 5 toques en el glifo, /decks y /equipo (si algo falla, anotar modelo y navegador). Después: «Empezar piloto real»</li><li>Grupo de Cali confirmado (28/11). Falta la fecha del encuentro (a más tardar el 30/11; se confirma el 29/11) y quién activa el modo piloto. Encuesta actual</li><li>Regla de seguir o parar. Definiciones decididas (§0); falta la regla de salida (opciones en claude/reglas-antes-de-los-datos.md)</li></ol>
         <ul><li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/ESTADO.md" target="_blank" rel="noopener">Estado del proyecto</a> <span class="muted">· todo el detalle</span></li></ul>
@@ -445,6 +454,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
         <ul>
           <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/ESTADO.md" target="_blank" rel="noopener">Estado del proyecto</a> <span class="muted">· empieza aquí</span></li>
           <li><a href="tablero/">Tablero de frentes</a> <span class="muted">· se regenera en cada cierre</span></li>
+          <li><a href="marca/logo-animado/">Logo animado · el saludo de la S</a> <span class="muted">· 29 nov · se ve una vez en la portada</span></li>
           <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/docs/guias/prueba-cali.md" target="_blank" rel="noopener">Guion de la prueba con Cali (27 nov)</a> <span class="muted">· 22 nov</span></li>
           <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/docs/plan-correcciones-2.8.1.md" target="_blank" rel="noopener">Plan de correcciones 2.8.1 (auditoría E2E)</a> <span class="muted">· 22 nov</span></li>
           <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/docs/prompts-mejoras-prueba-externa.md" target="_blank" rel="noopener">Aprendizajes de la prueba externa y prompts</a> <span class="muted">· 22 nov</span></li>
@@ -475,6 +485,21 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   </div>
 </div>
 
+<script src="piloto/assets/marca/saludo.js"></script>
+<script>
+  // 29 nov · saludo del glifo: una sola vez, un momento después de que termina la entrada (anillos asentados ≈ 2,85 s) y solo si el glifo está a la vista. Sin loop.
+  (() => {
+    const svg = document.querySelector('#glifo svg');
+    if (!svg || !window.SintoniaSaludo) return;
+    const listo = performance.now() + 3300;   // entrada + pequeño respiro
+    let hecho = false;
+    const lanzar = () => { if (hecho) return; hecho = true;
+      SintoniaSaludo.reproducir(svg, { retraso: Math.max(0, listo - performance.now()) }); };
+    if (!('IntersectionObserver' in window)) { lanzar(); return; }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); lanzar(); } }, { threshold: .6 });
+    io.observe(svg);
+  })();
+</script>
 <script src="piloto/assets/sintonia.js"></script>
 <script>
 (function(){
