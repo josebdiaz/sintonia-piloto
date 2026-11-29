@@ -15,7 +15,6 @@
         "authentication": "basicAuth",
         "formTitle": "Cerrar escalamiento · Sintonía E1.5",
         "formDescription": "Al terminar de atender un aviso del motor. La causa decide si cuenta como error en la parada de E1.5 (d3) y los minutos van a «Mago in». Sin nombres ni números de nadie.",
-        "path": "e15-cerrar-escalamiento",
         "formFields": {
           "values": [
             {
@@ -63,7 +62,9 @@
           ]
         },
         "responseMode": "lastNode",
-        "options": {}
+        "options": {
+          "path": "e15-cerrar-escalamiento"
+        }
       },
       "credentials": {
         "httpBasicAuth": {

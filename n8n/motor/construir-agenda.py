@@ -49,14 +49,14 @@ CONFIG = [("enviar_solo", "false"), ("piso", "2"), ("max_fechas", "4"), ("antici
 nodos = [
     nodo("Cruce de agendas (prueba)", "n8n-nodes-base.formTrigger", 2.2, [0, 200], {
         "formTitle": "Cruce de agendas", "formDescription": "Sintonía E1.5 · Decide qué proponer cuando las agendas no coinciden. Solo grupos en modo prueba hasta conectarlo a W1.",
-        "path": "e15-cruce-agendas", "formFields": {"values": [
+        "formFields": {"values": [
             {"fieldLabel": "plan_id", "fieldType": "text", "requiredField": True},
             {"fieldLabel": "grupo_wa", "fieldType": "text", "requiredField": True, "placeholder": "el JID del grupo (termina en @g.us)"},
             {"fieldLabel": "total", "fieldType": "number", "requiredField": True, "placeholder": "personas del parche"},
             {"fieldLabel": "conteos", "fieldType": "textarea", "requiredField": True, "placeholder": "la línea de la consola: Vie 4 dic 2 de 2 · Sáb 5 dic 2 de 2"},
             {"fieldLabel": "franjas", "fieldType": "text", "requiredField": False, "placeholder": "mañana, tarde, noche"},
             {"fieldLabel": "ronda", "fieldType": "dropdown", "requiredField": True, "fieldOptions": {"values": [{"option": "1"}, {"option": "2"}]}}]},
-        "responseMode": "onReceived", "options": {"respondWithOptions": {"values": {"formSubmittedText": "Listo. Revisamos las agendas del parche."}}}},
+        "responseMode": "onReceived", "options": {"path": "e15-cruce-agendas", "respondWithOptions": {"values": {"formSubmittedText": "Listo. Revisamos las agendas del parche."}}}},
         webhookId=nid('form')),
     nodo("Desde W1 (automático)", "n8n-nodes-base.executeWorkflowTrigger", 1.1, [0, 400],
          {"inputSource": "workflowInputs", "workflowInputs": {"values": [{"name": k, "type": "string"} for k in ENTRADAS]}}),

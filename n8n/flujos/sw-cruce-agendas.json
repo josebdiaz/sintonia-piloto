@@ -13,7 +13,6 @@
    "parameters": {
     "formTitle": "Cruce de agendas",
     "formDescription": "Sintonía E1.5 · Decide qué proponer cuando las agendas no coinciden. Solo grupos en modo prueba hasta conectarlo a W1.",
-    "path": "e15-cruce-agendas",
     "formFields": {
      "values": [
       {
@@ -64,6 +63,7 @@
     },
     "responseMode": "onReceived",
     "options": {
+     "path": "e15-cruce-agendas",
      "respondWithOptions": {
       "values": {
        "formSubmittedText": "Listo. Revisamos las agendas del parche."

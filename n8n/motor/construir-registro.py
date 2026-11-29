@@ -177,7 +177,6 @@ nodos = [
    "webhookId": nid(F, 'form-webhook'),
    "parameters": {"authentication": "basicAuth", "formTitle": "Cerrar escalamiento · Sintonía E1.5",
      "formDescription": "Al terminar de atender un aviso del motor. La causa decide si cuenta como error en la parada de E1.5 (d3) y los minutos van a «Mago in». Sin nombres ni números de nadie.",
-     "path": "e15-cerrar-escalamiento",
      "formFields": {"values": [
        {"fieldType": "hiddenField", "fieldName": "esc_id"},
        {"fieldLabel": "Código del aviso", "placeholder": "e_… (si no vino en el enlace)"},
@@ -185,7 +184,7 @@ nodos = [
        {"fieldLabel": "Causa", "fieldType": "dropdown", "fieldOptions": {"values": [{"option": c} for c in CAUSAS]}, "requiredField": True},
        {"fieldLabel": "Minutos que le dedicaste", "fieldType": "number", "requiredField": True},
        {"fieldLabel": "Tu alias", "placeholder": "Sin números"}]},
-     "responseMode": "lastNode", "options": {}},
+     "responseMode": "lastNode", "options": {"path": "e15-cerrar-escalamiento"}},
    "credentials": CRED_FORM,
    "notes": "esc_id llega por el enlace del aviso (?esc_id=…, campo oculto). Si el campo oculto no existe en esta versión de n8n, se borra y se usa «Código del aviso»."},
   code(F, "Pedido (registro.js)", [220, 0], """

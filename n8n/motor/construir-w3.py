@@ -89,7 +89,6 @@ nodos = [
     nodo("Cerrar plan", "n8n-nodes-base.formTrigger", 2.2, [0, 380], {
         "formTitle": "Cerrar plan",
         "formDescription": "Sintonía E1.5 · Cierra la votación (automático desde e15_entrada, opción manual o plan caído).",
-        "path": "e15-cerrar-plan",
         "formFields": {"values": [
             {"fieldLabel": "plan_id", "fieldType": "text", "requiredField": True},
             {"fieldLabel": "resultado", "fieldType": "dropdown", "requiredField": True,
@@ -101,7 +100,7 @@ nodos = [
             {"fieldLabel": "causa_caida", "fieldType": "dropdown",
              "fieldOptions": {"values": [{"option": k} for k in ["trafico", "lluvia", "agenda", "costo", "desinteres", "imprevisto", "otro"]]}}]},
         "responseMode": "onReceived",
-        "options": {"respondWithOptions": {"values": {"formSubmittedText": "Listo. Procesando el cierre del plan."}}}},
+        "options": {"path": "e15-cerrar-plan", "respondWithOptions": {"values": {"formSubmittedText": "Listo. Procesando el cierre del plan."}}}},
         webhookId=nid('form')),
     code("Normalizar entrada", [440, 260],
          "// Las dos entradas (reloj o formulario temporal) dejan los mismos campos.\n"

@@ -50,7 +50,6 @@
       "parameters": {
         "formTitle": "Cerrar plan",
         "formDescription": "Sintonía E1.5 · Cierra la votación (automático desde e15_entrada, opción manual o plan caído).",
-        "path": "e15-cerrar-plan",
         "formFields": {
           "values": [
             {
@@ -136,6 +135,7 @@
         },
         "responseMode": "onReceived",
         "options": {
+          "path": "e15-cerrar-plan",
           "respondWithOptions": {
             "values": {
               "formSubmittedText": "Listo. Procesando el cierre del plan."

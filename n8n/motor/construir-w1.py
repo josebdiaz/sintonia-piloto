@@ -59,12 +59,12 @@ ENTRADAS = ["plan_id", "pid_organizador", "grupo_wa", "fechas", "total", "conteo
 nodos = [
     nodo("Plan creado", "n8n-nodes-base.formTrigger", 2.2, [0, 200], {
         "formTitle": "Plan creado", "formDescription": "Sintonía E1.5 · Pide opciones al motor y las publica en el grupo. Temporal: se apaga cuando el motor cree el plan (pendiente 49).",
-        "path": "e15-plan-creado", "formFields": {"values": [
+        "formFields": {"values": [
             {"fieldLabel": "plan_id", "fieldType": "text", "requiredField": True},
             {"fieldLabel": "pid_organizador", "fieldType": "text", "requiredField": True},
             {"fieldLabel": "grupo_wa", "fieldType": "text", "requiredField": True, "placeholder": "el JID del grupo (termina en @g.us)"},
             {"fieldLabel": "fechas", "fieldType": "text", "requiredField": False, "placeholder": "2026-12-06, 2026-12-07 (las de la consola; vacío si no hay)"}]},
-        "responseMode": "onReceived", "options": {"respondWithOptions": {"values": {"formSubmittedText": "Listo. Estamos preparando las opciones para el grupo."}}}},
+        "responseMode": "onReceived", "options": {"path": "e15-plan-creado", "respondWithOptions": {"values": {"formSubmittedText": "Listo. Estamos preparando las opciones para el grupo."}}}},
         webhookId=nid('form')),
     nodo("Desde el motor (automático)", "n8n-nodes-base.executeWorkflowTrigger", 1.1, [0, 400],
          {"inputSource": "workflowInputs", "workflowInputs": {"values": [{"name": k, "type": "string"} for k in ENTRADAS]}}),

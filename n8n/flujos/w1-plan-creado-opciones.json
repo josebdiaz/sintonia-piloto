@@ -13,7 +13,6 @@
       "parameters": {
         "formTitle": "Plan creado",
         "formDescription": "Sintonía E1.5 · Pide opciones al motor y las publica en el grupo. Temporal: se apaga cuando el motor cree el plan (pendiente 49).",
-        "path": "e15-plan-creado",
         "formFields": {
           "values": [
             {
@@ -42,6 +41,7 @@
         },
         "responseMode": "onReceived",
         "options": {
+          "path": "e15-plan-creado",
           "respondWithOptions": {
             "values": {
               "formSubmittedText": "Listo. Estamos preparando las opciones para el grupo."

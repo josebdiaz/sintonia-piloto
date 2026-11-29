@@ -88,6 +88,8 @@ def revisar(w):
         strs = list(textos(par))
         joined = '\n'.join(strs)
 
+        if corto == 'formTrigger' and float(n.get('typeVersion', 0)) >= 2.2 and 'path' in par:
+            add('Bloquea', nom, 'formulario v2.2 con la ruta arriba: n8n la ignora y el enlace da 404; va en options.path (pendiente 56)')
         if corto == 'webhook' and par.get('authentication', 'none') == 'none':
             add('Bloquea', nom, 'webhook sin autenticación: cualquiera con la URL inyecta mensajes (relay.R1, pendiente 39)')
 
