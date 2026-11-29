@@ -6,7 +6,8 @@ Las fechas son de 2026 (hora de Colombia).
 ## Repositorio
 
 ### 2026-11-29 · Néstor aprobó d3–d6 y tablero por épicas del roadmap
-- Néstor aprobó las propuestas del equipo de `claude/nestor-d3-d6.md` (lo informa José, 29/11): d3 = B, d4 (d4.1 = A, d4.2 = B, d4.3, d4.5 = A), d5 (aviso v3) y d6 = A. Ética del aviso v3 = A: la frase sobre la IA va en la bienvenida de E1.5 (José, 29/11; pendiente 46). El deck para Néstor sigue (pendiente 57). Queda por proponer el mínimo de acciones (d3.3). Pendiente 26 cerrado; nuevos 59 (cargar lo aprobado en el motor) y 60 (ordenar los flujos de n8n, que estaba solo en §0).
+- Néstor aprobó las propuestas del equipo de `claude/nestor-d3-d6.md` (lo informa José, 29/11): d3 = B, d4 (d4.1 = A, d4.2 = B, d4.3, d4.5 = A), d5 (aviso v3) y d6 = A. Ética del aviso v3 = A: la frase sobre la IA va en la bienvenida de E1.5 (José, 29/11; pendiente 46). El deck para Néstor sigue (pendiente 57).
+- W0 publicado en n8n con esa bienvenida (versión `b740d385`, igual al repo; n = 0) y `n8n/agentes/bienvenida.md` con la decisión vigente. Pendiente 46 cerrado. Detalle: `n8n/CHANGELOG.md`. Queda por proponer el mínimo de acciones (d3.3). Pendiente 26 cerrado; nuevos 59 (cargar lo aprobado en el motor) y 60 (ordenar los flujos de n8n, que estaba solo en §0).
 - Tablero: roadmap en 8 etapas y 19 épicas por frente con sus tareas hechas (61 de 107 al 29/11), épica por pendiente y dos chequeos nuevos de la casa (pendientes sin épica, retirados sin pasar a «hechas»). Capa curada auditada: niveles mal escritos en 51–53 y 58, decisiones y plan rehechos.
 
 ### 2026-11-29 · Motor E1.5: paso 3, W1 publicado y guion de W1 y eventos

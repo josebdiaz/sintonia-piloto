@@ -76,7 +76,7 @@
             {
               "id": "t1",
               "name": "plantilla_ingreso",
-              "value": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
+              "value": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística. En este piloto mis mensajes los escribe una IA y otra los revisa.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
               "type": "string"
             },
             {
@@ -264,7 +264,7 @@
     },
     {
       "parameters": {
-        "content": "## W0 · Ingreso (opcional)\nSe dispara con el formulario «Grupo creado» (grupo_id + grupo_wa, el JID del grupo que termina en @g.us).\n\n1. Revisa que grupo_wa sea un grupo válido; si no, avisa al revisor y no escribe nada al grupo.\n2. Toma el texto exacto de /ingreso del nodo «Textos».\n3. Lo envía al grupo con el sub-flujo «SW · Enviar mensaje» y registra el evento msg_ingreso.\n\nSi el envío falla, el sub-flujo ya avisa al revisor («Usa «Pasar al mago» en la consola»). No guarda datos de ejecución ni claves."
+        "content": "## W0 · Ingreso (opcional)\nSe dispara con el formulario «Grupo creado» (grupo_id + grupo_wa, el JID del grupo que termina en @g.us).\n\n1. Revisa que grupo_wa sea un grupo válido; si no, avisa al revisor y no escribe nada al grupo.\n2. Toma el texto exacto de /ingreso del nodo «Textos» (opción A de ética, 29/11: dice que una IA escribe y otra revisa).\n3. Lo envía al grupo con el sub-flujo «SW · Enviar mensaje» y registra el evento msg_ingreso.\n\nSi el envío falla, el sub-flujo ya avisa al revisor («Usa «Pasar al mago» en la consola»). No guarda datos de ejecución ni claves."
       },
       "id": "7a54487f-c7b2-4a97-9c31-d77f675b981f",
       "name": "Nota",

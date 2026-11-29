@@ -717,13 +717,17 @@
           "t": "Aviso v3 aprobado por Néstor",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Bienvenida de E1.5 con la frase sobre la IA, publicada en W0 (n = 0)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
         38,
         39,
         40,
-        46,
         47,
         51,
         53,
@@ -865,7 +869,7 @@
     },
     "44": {
       "frente": "motor",
-      "nota": "prueba.P1: pasos 1–20 hechos; paso 14 explicado (encuesta sin votos al final). Queda la bienvenida al entrar el número",
+      "nota": "prueba.P1: pasos 1–20 hechos; paso 14 explicado (encuesta sin votos al final). Queda la bienvenida al entrar el número (la bienvenida ya trae la frase de la IA, 29/11)",
       "nivel": "adyacente",
       "epica": "m2"
     },
@@ -874,12 +878,6 @@
       "nota": "v0.4 en n8n (29/11) y banco 2235 leído: 76,7 % Redactor, 0 errores de datos (n = 0). /en_casa solo plantilla (v0.5, sin importar). Falta el Resumen del Revisor (José)",
       "nivel": "transformacional",
       "epica": "m3"
-    },
-    "46": {
-      "frente": "motor",
-      "nota": "Opción A (29/11): falta llevar la frase a W0 y a /ingreso",
-      "nivel": "adyacente",
-      "epica": "m6"
     },
     "47": {
       "frente": "motor",

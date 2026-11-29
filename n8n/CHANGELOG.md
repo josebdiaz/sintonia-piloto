@@ -2,6 +2,11 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · W0 con la bienvenida de la opción A de ética (Claude por el navegador; n = 0)
+
+- `W0 · Ingreso` (`Mzl5uLOb1wDqcijQ`): el nodo «Textos» dice «En este piloto mis mensajes los escribe una IA y otra los revisa» (opción A del aviso v3 §3, José, 29/11). Borrador guardado por la API interna del editor, con el texto anterior verificado igual al repo, y publicado desde el editor como «claude · bienvenida etica A» (versión `b740d385`, activa). Igual a `n8n/flujos/w0-ingreso.json`. Sin enviar al grupo: se ve salir con el primer grupo nuevo (pendiente 44).
+- Una sola bienvenida para pruebas y grupos reales: la versión sin la frase no puede llegar a un grupo real.
+
 ## 29 nov 2026 · Paso 3 de la activación: W1 publicado, guion §6 y CV1 parcial (Claude por el navegador, con José y Kathe; verificación técnica, n = 1)
 
 - W1 (`I79tvrKvhyZr8rbo`) revisado (4 nodos Code iguales al repo; «Armar mensajes» igual sin comentarios) y publicado como «claude · paso3»; n8n pidió publicar antes `SW · Redactar` (`x0K2uJGrLhbwKSlm`, borrador de Gemini con Flash, sin la v0.5; dec. José), que W1 no llama con `redactar = false`. El 1.er envío falló en «Armar mensajes»: **el sandbox de Code no trae `URL`** (`link()` de `snippets/plantilla.js`). Arreglado sin `URL` ni `URLSearchParams` (5 de 5 enlaces iguales a la consola; `snippets/prueba.js` 753 ✓) en el repo para W1–W5 y en n8n solo en W1 («claude · paso3b»). W2–W5 van con el paso 4.
