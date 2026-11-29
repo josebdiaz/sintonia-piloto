@@ -32,5 +32,16 @@ caso('en la lista pero piloto: normales y avisa', (() => { const x = W.relojes({
 caso('en la lista sin respuesta del backend: normales', W.relojes({ grupo_id: 'g_0000000001', lista: 'g_0000000001', modo_backend: '' }).relojes === 'normales');
 caso('modoDe lee view=motor', W.modoDe({ data: JSON.stringify({ ok: true, grupos: [{ grupo_id: 'g_0000000001', modo: 'prueba' }] }) }, 'g_0000000001') === 'prueba');
 caso('acortar: 120 → 2 con cortos; igual con normales', W.acortar(120, 'cortos') === 2 && W.acortar(120, 'normales') === 120 && W.acortar(15, 'cortos') === 1 && W.acortar(1440, 'cortos', 60) === 24);
-console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (w1.js v0.1, ficticios, n = 0)`);
+// B4 · crear_plan por el motor
+const PO = 'p_' + 'o'.repeat(10);
+const M = (o, planes) => ({ data: JSON.stringify({ ok: true, grupos: [Object.assign({ grupo_id: 'g_0000000001', estado: 'activo', n_consentidos: 4, miembros: [{ pid: PO, rol: 'organizador' }, { pid: 'p_' + 'm'.repeat(10), rol: 'miembro' }] }, o)], planes: planes || [] }) });
+let pp = W.pedirPlan({ motor: M(), grupo_id: 'g_0000000001' });
+caso('B4 grupo activo sin plan: se crea, con quien organiza y req_id', pp.ok && pp.pid_organizador === PO && pp.req_id === 'e15_g_0000000001_crear_plan_1' && pp.total === '4', pp);
+caso('B4 plan en curso: no crea otro', W.pedirPlan({ motor: M({}, [{ plan_id: 'pl_0000000001', grupo_id: 'g_0000000001', estado: 'votando' }]), grupo_id: 'g_0000000001' }).error === 'plan_en_curso');
+caso('B4 plan 2 después de cerrar el 1: req_id del plan 2', W.pedirPlan({ motor: M({}, [{ plan_id: 'pl_0000000001', grupo_id: 'g_0000000001', estado: 'cerrado' }]), grupo_id: 'g_0000000001' }).req_id.endsWith('_2'));
+caso('B4 grupo que recluta o de E1: no', W.pedirPlan({ motor: M({ estado: 'reclutando' }), grupo_id: 'g_0000000001' }).error === 'grupo_no_activo_reclutando'
+  && W.pedirPlan({ motor: M(), grupo_id: 'g_0000000009' }).error === 'grupo_no_es_e15');
+caso('B4 respuesta de crear_plan', W.leerCrearPlan({ data: JSON.stringify({ ok: true, plan_id: 'pl_0123456789', ronda: 2 }) }).plan_id === 'pl_0123456789'
+  && W.leerCrearPlan({ ok: false, error: 'solo_e15' }).error === 'crear_plan_solo_e15');
+console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (w1.js v0.2, ficticios, n = 0)`);
 process.exit(mal ? 1 : 0);

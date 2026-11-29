@@ -35,7 +35,7 @@ def nodo(nombre, tipo, ver, pos, params, **extra):
     d = {"id": nid(nombre), "name": nombre, "type": tipo, "typeVersion": ver, "position": pos, "parameters": params}
     d.update(extra); return d
 def code(nombre, pos, cuerpo, lib=False):
-    pre = LIB_W1 + '\n' if lib == 'w1' else (LIB + '\n' if lib else '')
+    pre = LIB + '\n' + LIB_W1 + '\n' if lib == 'todo' else (LIB_W1 + '\n' if lib == 'w1' else (LIB + '\n' if lib else ''))
     return nodo(nombre, "n8n-nodes-base.code", 2, pos, {"jsCode": pre + cuerpo})
 def si(nombre, pos, expr):
     return nodo(nombre, "n8n-nodes-base.if", 2.2, pos, {"conditions": {
@@ -58,7 +58,7 @@ def avisar(nombre, pos, motivo, codigo):
     return sub(nombre, pos, SW_AVISAR, "SW · Avisar revisor", {"plan_id": "={{ $('Normalizar entrada').first().json.plan_id }}", "motivo": motivo, "codigo": codigo})
 
 E = "$('Entrada lista').first().json"   # A6: todo lo de abajo lee la entrada ya completa
-ENTRADAS = ["plan_id", "pid_organizador", "grupo_wa", "fechas", "total", "conteos", "franjas", "ronda", "restricciones", "evo_url", "evo_instancia"]
+ENTRADAS = ["plan_id", "grupo_id", "pid_organizador", "grupo_wa", "fechas", "total", "conteos", "franjas", "ronda", "restricciones", "evo_url", "evo_instancia"]
 nodos = [
     nodo("Plan creado", "n8n-nodes-base.formTrigger", 2.2, [0, 200], {
         "formTitle": "Plan creado", "formDescription": "Sintonía E1.5 · Pide opciones al motor y las publica en el grupo. Temporal: se apaga cuando el motor cree el plan (pendiente 49).",
@@ -78,7 +78,7 @@ nodos = [
          "// Las dos entradas dejan los mismos campos; el resto del flujo no sabe cuál fue.\n"
          "const i = $input.first().json || {};\n"
          "const s = (v) => String(v === undefined || v === null ? '' : v).trim();\n"
-         "return [{ json: { plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa), fechas: s(i.fechas),\n"
+         "return [{ json: { plan_id: s(i.plan_id), grupo_id: s(i.grupo_id).toLowerCase(), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa), fechas: s(i.fechas),\n"
          "  total: s(i.total), conteos: s(i.conteos), franjas: s(i.franjas), ronda: s(i.ronda) || '1', restricciones: s(i.restricciones),\n"
          "  evo_url: s(i.evo_url), evo_instancia: s(i.evo_instancia), entrada: i.formMode !== undefined || i.submittedAt ? 'formulario' : 'motor' } }];"),
     nodo("Config", "n8n-nodes-base.set", 3.4, [440, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
@@ -87,9 +87,33 @@ nodos = [
         {"id": "c3", "name": "pausa_s", "value": "3", "type": "string"},
         {"id": "c4", "name": "opcion_n", "value": "inventario", "type": "string"},
         {"id": "c5", "name": "relojes_cortos_grupos", "value": "", "type": "string"},
-        {"id": "c6", "name": "factor_corto", "value": "60", "type": "string"}]}, "options": {}},
+        {"id": "c6", "name": "factor_corto", "value": "60", "type": "string"},
+        {"id": "c7", "name": "crear_plan_motor", "value": "false", "type": "string"}]}, "options": {}},
         notes="relojes_cortos_grupos: códigos g_… de grupos del equipo en modo prueba (n8n.N23). Solo valen si view=motor dice modo = prueba."),
-    code("Entrada lista", [550, 300], "// A6/B4: la entrada que leen todos los nodos de abajo (hoy, la normalizada).\nreturn [{ json: $('Normalizar entrada').first().json }];"),
+    # B4 (pendiente 49): segunda entrada del mismo «Normalizar entrada». Con grupo_id y sin plan_id, el motor crea el plan
+    si("¿Crear plan?", [550, 300], "={{ String($('Config').first().json.crear_plan_motor) === 'true' && $('Normalizar entrada').first().json.entrada === 'motor' && !$('Normalizar entrada').first().json.plan_id && !!$('Normalizar entrada').first().json.grupo_id }}"),
+    nodo("Grupo (view=motor)", "n8n-nodes-base.httpRequest", 4.2, [550, 120], {
+        "method": "GET", "url": "={{ $('Config').first().json.backend_url }}", "authentication": "genericCredentialType", "genericAuthType": "httpCustomAuth",
+        "sendQuery": True, "queryParameters": {"parameters": [{"name": "view", "value": "motor"}, {"name": "grupo_id", "value": "={{ $('Normalizar entrada').first().json.grupo_id }}"}]},
+        "options": {"redirect": {"redirect": {"followRedirects": True}}, "response": {"response": {"neverError": True}}}},
+        credentials=CRED_MOTOR_QS, onError="continueRegularOutput", alwaysOutputData=True),
+    code("Pedir plan (w1.js)", [660, 120], "// B4: grupo E1.5 activo, sin plan en curso; fechas como la consola (n8n.N12)\n"
+         "const e = $('Normalizar entrada').first().json;\nconst r = W1.pedirPlan({ motor: $input.first().json, grupo_id: e.grupo_id });\n"
+         "if (r.ok) r.fechas = SINTONIA.fechasPlan(r.grupo).join(', ');\ndelete r.grupo;\nreturn [{ json: r }];", lib="todo"),
+    si("¿Se puede crear?", [770, 120], "={{ $json.ok === true }}"),
+    http("crear_plan", [880, 40], "={{ JSON.stringify({ action: 'crear_plan', grupo_id: $('Normalizar entrada').first().json.grupo_id, req_id: $json.req_id }) }}"),
+    code("Plan del motor (w1.js)", [990, 40], "const r = W1.leerCrearPlan($input.first().json);\nreturn [{ json: r }];", lib="w1"),
+    si("¿Plan creado?", [1100, 40], "={{ $json.ok === true }}"),
+    nodo("Avisar revisor: crear_plan", "n8n-nodes-base.executeWorkflow", 1.2, [1210, -60], {
+        "source": "database", "workflowId": {"__rl": True, "mode": "id", "value": SW_AVISAR, "cachedResultName": "SW · Avisar revisor"}, "mode": "once",
+        "workflowInputs": {"mappingMode": "defineBelow", "value": {"plan_id": "", "motivo": "={{ 'W1 no creó el plan del grupo ' + $('Normalizar entrada').first().json.grupo_id + ' (' + ($json.error || 'sin detalle') + '). Créalo desde la consola' }}", "codigo": "={{ $json.error || 'crear_plan_fallo' }}"},
+            "matchingColumns": [], "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in ["plan_id", "motivo", "codigo"]]},
+        "options": {"waitForSubWorkflow": True}}),
+    code("Entrada lista", [660, 300], "// A6/B4: la entrada que leen todos los nodos de abajo. Si el motor creó el plan, trae su plan_id, ronda, quien organiza y fechas\n"
+         "const e = Object.assign({}, $('Normalizar entrada').first().json);\n"
+         "if ($('Plan del motor (w1.js)').isExecuted) {\n  const c = $('Plan del motor (w1.js)').first().json, p = $('Pedir plan (w1.js)').first().json;\n"
+         "  Object.assign(e, { plan_id: c.plan_id, ronda: c.ronda || '1', pid_organizador: e.pid_organizador || p.pid_organizador, fechas: e.fechas || p.fechas, total: e.total || p.total });\n}\n"
+         "return [{ json: e }];"),
     nodo("Buscar plan", "n8n-nodes-base.dataTable", 1.1, [660, 300], {
         "resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
         "matchType": "allConditions", "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + E + ".plan_id }}"}]},
@@ -187,7 +211,9 @@ nodos = [
         "Config `redactar`: false = Ruta A (plantillas de E1); true = Ruta B (SW · Redactar). Votos: los lee E15-00; el backend solo recibe la decisión en W3, como en E1.\n"
         "Config `opcion_n`: `inventario` (d4 = B, 28/11) = /opcion_n sale sola sin el «por qué» y con el precio del inventario, nunca por el Redactor; `consola` = como E1.\n"
         "A6 (29/11, `motor/w1.js`): una vez por plan + ronda (n8n.N7); en la ronda 2, las opciones que no sirvieron, el conteo final y el texto del formulario van como `restricciones` a `proponer_ia` (pendiente 48); "
-        "relojes cortos (n8n.N23) solo para códigos de `relojes_cortos_grupos` que el backend tenga en modo prueba (se guardan en `e15_planes.relojes`; W2–W5 y W3 los leen)."}),
+        "relojes cortos (n8n.N23) solo para códigos de `relojes_cortos_grupos` que el backend tenga en modo prueba (se guardan en `e15_planes.relojes`; W2–W5 y W3 los leen).\n"
+        "B4 (pendiente 49): con `crear_plan_motor = true`, «Desde el motor» con `grupo_id` y `grupo_wa` y sin `plan_id` crea el plan (view=motor + `crear_plan` con req_id, fechas como la consola). "
+        "El formulario «Plan creado» se queda hasta probar que las dos entradas dan lo mismo."}),
 ]
 C = {}
 def con(a, b, salida=0):
@@ -195,7 +221,8 @@ def con(a, b, salida=0):
     while len(m) <= salida: m.append([])
     m[salida].append({"node": b, "type": "main", "index": 0})
 for a, b in [("Plan creado", "Normalizar entrada"), ("Desde el motor (automático)", "Normalizar entrada"), ("Normalizar entrada", "Config"),
-             ("Config", "Entrada lista"), ("Entrada lista", "Buscar plan"), ("Buscar plan", "¿Ya publicado? (w1.js)"), ("¿Ya publicado? (w1.js)", "¿Plan sin publicar?"),
+             ("Config", "¿Crear plan?"), ("Grupo (view=motor)", "Pedir plan (w1.js)"), ("Pedir plan (w1.js)", "¿Se puede crear?"),
+             ("crear_plan", "Plan del motor (w1.js)"), ("Plan del motor (w1.js)", "¿Plan creado?"), ("Entrada lista", "Buscar plan"), ("Buscar plan", "¿Ya publicado? (w1.js)"), ("¿Ya publicado? (w1.js)", "¿Plan sin publicar?"),
              ("Buscar grupo", "¿Pidió relojes cortos?"), ("Leer grupo (view=motor)", "Leer encuestas"), ("Leer encuestas", "Leer votos"),
              ("Leer votos", "Relojes y restricciones (w1.js)"), ("Relojes y restricciones (w1.js)", "¿Cruzar agendas?"), ("Relojes y restricciones (w1.js)", "¿Aviso de relojes?"), ("SW · Cruce de agendas", "¿Seguir a opciones?"),
              ("proponer_ia", "Armar mensajes"), ("Armar mensajes", "¿Hay mensajes?"),
@@ -203,6 +230,9 @@ for a, b in [("Plan creado", "Normalizar entrada"), ("Desde el motor (automátic
              ("SW · Redactar", "Mensaje a enviar"), ("Mensaje a enviar", "Enviar al grupo"), ("Enviar al grupo", "¿Enviado?"), ("Pausa corta", "Uno por uno")]:
     con(a, b)
 con("¿Plan sin publicar?", "Buscar grupo")
+con("¿Crear plan?", "Grupo (view=motor)"); con("¿Crear plan?", "Entrada lista", 1)
+con("¿Se puede crear?", "crear_plan"); con("¿Se puede crear?", "Avisar revisor: crear_plan", 1)
+con("¿Plan creado?", "Entrada lista"); con("¿Plan creado?", "Avisar revisor: crear_plan", 1)
 con("¿Pidió relojes cortos?", "Leer grupo (view=motor)"); con("¿Pidió relojes cortos?", "Leer encuestas", 1)
 con("¿Aviso de relojes?", "Avisar revisor: relojes")
 con("¿Cruzar agendas?", "SW · Cruce de agendas"); con("¿Cruzar agendas?", "proponer_ia", 1)

@@ -1,4 +1,6 @@
-// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2 y relojes cortos (v0.1, 29/11/2026).
+// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2, relojes cortos (v0.1) y crear el plan por el motor (v0.2, 29/11/2026).
+//   · crear_plan (B4, pendiente 49; backend 2.11.0): la entrada «Desde el motor» con grupo_id y sin plan_id crea el plan con view=motor
+//     (quien organiza por rol, sin nombres) y `crear_plan` con req_id. Las fechas las elige SINTONIA.fechasPlan como la consola (n8n.N12).
 //   · dedup (n8n.N7): W1 publica una vez por plan_id + ronda. Una fila con t_publicado y sin ronda_publicada cuenta como ronda 1.
 //   · restricciones (pendiente 48): en la ronda 2, lo que el grupo ya dijo va a `proponer_ia` como `restricciones`, como en E1
 //     lo pega el mago. El motor no guarda el texto del chat (aviso v3, «sin historial»): junta lo que sí tiene (las opciones que
@@ -71,6 +73,27 @@ const W1 = (() => {
     if (rel !== 'cortos' || !isFinite(m)) return m;
     return Math.max(1, Math.round(m / (Number(factor) > 0 ? Number(factor) : 60)));
   }
-  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, version: '0.1' };
+  /** B4 · ¿se puede crear el plan de este grupo? motor = respuesta de view=motor&grupo_id. Devuelve { ok, grupo, pid_organizador, req_id, total } o { ok: false, error } */
+  function pedirPlan(x) {
+    x = x || {};
+    const j = typeof x.motor === 'string' ? parse(x.motor, {}) : (x.motor && typeof x.motor.data === 'string' ? parse(x.motor.data, {}) : x.motor || {});
+    if (!j || j.ok === false) return { ok: false, error: 'view_motor_' + String((j && j.error) || 'sin_respuesta') };
+    const g = (j.grupos || []).find((y) => String(y.grupo_id) === String(x.grupo_id));
+    if (!g) return { ok: false, error: 'grupo_no_es_e15' };
+    if (String(g.estado) !== 'activo') return { ok: false, error: 'grupo_no_activo_' + String(g.estado || '') };
+    const ps = (j.planes || []).filter((p) => String(p.grupo_id) === String(g.grupo_id));
+    const vivo = ps.find((p) => ['borrador', 'en_revision', 'votando'].includes(String(p.estado)));
+    if (vivo) return { ok: false, error: 'plan_en_curso', plan_id: vivo.plan_id };
+    const org = (g.miembros || []).find((y) => y && y.rol === 'organizador');
+    if (!org) return { ok: false, error: 'sin_organizador' };
+    return { ok: true, grupo: g, pid_organizador: org.pid, total: String(Number(g.n_consentidos) || (g.miembros || []).length),
+      req_id: ('e15_' + String(g.grupo_id) + '_crear_plan_' + (ps.length + 1)).slice(0, 80) };
+  }
+  function leerCrearPlan(resp) {
+    const j = typeof resp === 'string' ? parse(resp, {}) : (resp && typeof resp.data === 'string' ? parse(resp.data, {}) : resp || {});
+    if (j && j.ok && /^pl_[0-9a-z]{10}$/.test(String(j.plan_id || ''))) return { ok: true, plan_id: j.plan_id, ronda: String(j.ronda || '1') };
+    return { ok: false, error: 'crear_plan_' + String((j && j.error) || 'sin_respuesta') };
+  }
+  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, pedirPlan, leerCrearPlan, version: '0.2' };
 })();
 if (typeof module !== 'undefined') module.exports = W1;
