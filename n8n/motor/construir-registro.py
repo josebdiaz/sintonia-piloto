@@ -238,7 +238,11 @@ escribir('sw-escalamientos.json', {"name": "SW · Escalamientos", "nodes": nodos
 
 # ── 4 · SW · Parada E1.5 ────────────────────────────────────────────────────────────────────────────────────
 F = 'sw-parada'
-CFG = [("activo", "true"), ("umbral", "0.4"), ("alcance", "global"), ("grupos_contados", ""), ("pausar", "true"), ("codigos_error", ""), ("codigos_diseno", "")]
+# d3 aprobada por Néstor el 29/11 (A4): con d3 = nestor_29_11, parada.js v0.3 no calcula si un valor cambia. minimo_acciones vacío hasta d3.3;
+# grupos_contados vacío en el repo (en pruebas, el código del grupo del equipo; con el grupo real, el suyo)
+CFG = [("activo", "true"), ("d3", "nestor_29_11"), ("umbral", "0.40"), ("supera", "mayor_que"), ("alcance", "global"), ("calculo", "etapa_acumulado"),
+       ("cuadre_votos", "true"), ("dudosos", "no_cuentan"), ("minimo_acciones", ""), ("grupos_contados", ""), ("pausar", "true"),
+       ("codigos_error", ""), ("codigos_diseno", "")]
 R = "$('Calcular (parada.js)').first().json"
 LECTURAS = [("Leer planes", "e15_planes"), ("Leer grupos", "e15_grupos"), ("Leer acciones", "e15_acciones"), ("Leer escalamientos", "e15_escalamientos"),
             ("Leer entrada", "e15_entrada"), ("Leer encuestas", "e15_encuestas"), ("Leer paradas", "e15_parada")]
@@ -264,6 +268,7 @@ const r = PARADA.evaluar({ planes: filas('Leer planes'), grupos: filas('Leer gru
 return [{ json: r }];
 """, LIB_PAR),
   si(F, "¿Etapas nuevas?", [x + 220, 0], "($json.filas || []).length > 0"),
+  si(F, "¿Config fuera de d3?", [x + 440, 160], R + ".motivo === 'config_fuera_de_d3'"),
   code(F, "Filas a guardar", [x + 440, -80], "return " + R + ".filas.map(f => ({ json: f }));"),
   insertar(F, "Guardar en e15_parada", [x + 660, -80], "e15_parada",
            {k: "={{ $json." + k + " }}" for k in ["t", "alcance", "etapa", "plan_id", "n_acciones", "n_errores", "tasa", "umbral", "supera", "accion"]}),
@@ -276,19 +281,20 @@ return [{ json: r }];
       executeOnce=True),
   {"id": nid(F, 'nota'), "name": "Nota", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -480],
    "parameters": {"width": 1200, "height": 330, "content":
-     "## SW · Parada E1.5 (v0.1 · 28/11, noche) · regla: se para si el error supera el 40 % frente a lo ejecutado\n"
+     "## SW · Parada E1.5 (parada.js v0.3 · 29/11: d3 aprobada por Néstor) · regla: se para si el error supera el 40 % frente a lo ejecutado\n"
      "Definición construida con la propuesta del equipo (d3 = B; **la valida Néstor antes del grupo de E1.5** y no se mueve después de ver datos):\n"
      "- **Error:** escalamiento forzado (el motor falló) o mensaje que hubo que corregir, según la causa del formulario «Cerrar escalamiento»; sin causa, el código del aviso (provisional). "
      "HUMANO por su cuenta y los pasos por diseño no cuentan.\n"
      "- **Base:** mensajes enviados + bloqueados + envíos fallidos (`e15_acciones`) + votos de las encuestas nativas (`e15_entrada`). Lo frenado por una pausa no cuenta.\n"
-     "- **Cuándo:** al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado; sin mínimo de acciones. Una fila por plan y etapa en `e15_parada`.\n"
+     "- **Cuándo:** al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado; `minimo_acciones` vacío hasta d3.3. Una fila por plan y etapa en `e15_parada`.\n"
+     "- **Config fija (d3 = nestor_29_11):** umbral 0,40, supera = mayor que, global, por etapa acumulado, cuadre de votos, dudosos sin formulario no cuentan. Si algo cambia, no calcula y avisa.\n"
      "- **Al superarlo** (dec. equipo 28/11, noche): pausa los grupos contados (`SW · Pausa del grupo`, motivo `parada`) y avisa. Solo una persona la quita.\n\n"
      "Solo cuentan los grupos de `grupos_contados` (vacío = no calcula). La llama `SW · Reloj`. Generado por `n8n/motor/construir-registro.py` "
      "(lógica en `n8n/motor/parada.js`). Pegar el id de `SW · Pausa del grupo` en «Pausar». n = 0."}},
 ]
 pares = [("Desde SW · Reloj", "Config"), ("Config", "¿Activo?"), ("¿Activo?", LECTURAS[0][0], 0)]
 pares += [(LECTURAS[i][0], LECTURAS[i + 1][0]) for i in range(len(LECTURAS) - 1)]
-pares += [(LECTURAS[-1][0], "Calcular (parada.js)"), ("Calcular (parada.js)", "¿Etapas nuevas?"), ("¿Etapas nuevas?", "Filas a guardar", 0),
+pares += [(LECTURAS[-1][0], "Calcular (parada.js)"), ("Calcular (parada.js)", "¿Etapas nuevas?"), ("¿Etapas nuevas?", "Filas a guardar", 0), ("¿Etapas nuevas?", "¿Config fuera de d3?", 1), ("¿Config fuera de d3?", "Avisar: parada", 0),
           ("Filas a guardar", "Guardar en e15_parada"), ("Guardar en e15_parada", "¿Supera?"), ("¿Supera?", "Grupos a pausar", 0),
           ("Grupos a pausar", "¿Pausar este?"), ("¿Pausar este?", "Pausar (SW · Pausa del grupo)", 0), ("¿Pausar este?", "Avisar: parada", 1),
           ("Pausar (SW · Pausa del grupo)", "Avisar: parada")]

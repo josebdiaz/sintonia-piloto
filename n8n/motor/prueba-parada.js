@@ -115,5 +115,23 @@ caso('etapas de un plan completo', P.etapas({ t_confirmado: 'x', salida_enviada:
 caso('plan caído cierra votación y cierre', P.etapas({ estado: 'caido' }).join() === 'votacion,cierre');
 caso('sin base no supera', P.evaluar(base({ acciones: [], escalamientos: [esc('PA', 'envio_fallido')] })).filas[0].supera === 'false');
 
+// ── v0.3 · d3 aprobada por Néstor (29/11): Config fija, mínimo de acciones vacío ──
+const D3OK = { d3: 'nestor_29_11', umbral: '0.40', supera: 'mayor_que', alcance: 'global', calculo: 'etapa_acumulado', cuadre_votos: 'true',
+  dudosos: 'no_cuentan', minimo_acciones: '', grupos_contados: GA + ',' + GB, pausar: 'true' };
+caso('v0.3 la Config aprobada valida', P.validarD3(D3OK).ok, P.validarD3(D3OK));
+for (const [k, v] of [['umbral', '0.5'], ['umbral', ''], ['supera', 'mayor_o_igual'], ['alcance', 'grupo'], ['calculo', 'final'], ['cuadre_votos', 'false'], ['dudosos', 'cuentan'], ['minimo_acciones', 'diez']]) {
+  const rr = P.evaluar(base({ cfg: Object.assign({}, D3OK, { [k]: v }) }));
+  caso('v0.3 Config fuera de d3 (' + k + ' = ' + v + ') no calcula y avisa', !rr.calcula && rr.motivo === 'config_fuera_de_d3' && rr.codigo_aviso === 'parada_config' && rr.aviso.includes(k) && !rr.pausar.length, rr);
+}
+const ESC4 = [esc('PA', 'envio_fallido'), esc('PA', 'x', 'motor_fallo'), esc('PB', 'y', 'corregi_mensaje'), esc('PB', 'sin_grupo')];
+r = P.evaluar(base({ cfg: D3OK, escalamientos: ESC4 }));
+caso('v0.3 con la Config aprobada, 4 de 10 = 40 % no para (mayor que)', r.calcula && r.filas[0].supera === 'false' && r.filas[0].umbral === '0.4', r);
+r = P.evaluar(base({ cfg: D3OK, escalamientos: ESC4.concat([esc('PA', 'z', 'motor_fallo')]) }));
+caso('v0.3 5 de 10 supera y pausa los dos grupos (global)', r.motivo === 'supera' && r.pausar.length === 2, r);
+r = P.evaluar(base({ cfg: Object.assign({}, D3OK, { minimo_acciones: '20' }), escalamientos: ESC4.concat([esc('PA', 'z', 'motor_fallo')]) }));
+caso('v0.3 con mínimo 20 y base 10: se anota bajo_minimo, no para', r.motivo === 'bajo_umbral' && r.filas[0].accion === 'bajo_minimo' && r.filas[0].supera === 'false' && !r.pausar.length, r);
+r = P.evaluar(base({ cfg: Object.assign({}, D3OK, { grupos_contados: '' }) }));
+caso('v0.3 grupos_contados vacío no calcula (como hoy en el repo)', !r.calcula && r.motivo === 'sin_grupos_contados');
+caso('v0.3 sin d3 en Config sigue como v0.2 (las pruebas viejas no cambian)', P.evaluar(base({ cfg: Object.assign({}, cfg, { alcance: 'grupo' }) })).calcula === true);
 console.log(mal ? '✗ ' + mal + ' de ' + (ok + mal) : '✓ ' + ok + ' casos (parada.js v' + P.version + ')');
 process.exit(mal ? 1 : 0);

@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · parada al 40 % (v0.2, 29/11/2026: cuadre de votos; v0.1, 28/11/2026, noche). Regla del equipo: E1.5 se para si el error supera el 40 %
+// Sintonía · E1.5 · parada al 40 % (v0.3, 29/11/2026: d3 aprobada por Néstor, mínimo de acciones y guarda de Config; v0.2, 29/11: cuadre de votos; v0.1, 28/11/2026, noche). Regla del equipo: E1.5 se para si el error supera el 40 %
 // frente a lo ejecutado. Definición que se construye (d3 = B, propuesta del equipo del 28/11; la valida Néstor antes del grupo):
 //   error = escalamiento forzado (el motor falló) + mensaje que una persona tuvo que corregir o retirar (causa del formulario;
 //           sin formulario, el código del aviso, como provisional). HUMANO escrito por su cuenta y los carriles por diseño no cuentan.
@@ -11,7 +11,11 @@
 //           una opción que no está en la encuesta. Los votos con la misma `hora` se comparan juntos. Los dos conteos salen
 //           del mismo conector: detecta fallas del motor (filas perdidas, repetidas o en desorden), no un error de descifrado
 //           común a los dos. Se apaga con Config `cuadre_votos = false` (antes del grupo, no después de ver datos).
-//   cuándo = al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado desde el inicio; sin mínimo de acciones.
+//   cuándo = al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado desde el inicio.
+//   v0.3 (Néstor aprobó d3 = B el 29/11): «supera» = mayor que el umbral (40 % exacto no para), alcance global, cuadre de votos
+//           encendido y los dudosos sin formulario no cuentan. `minimo_acciones` vacío = sin mínimo (d3.3 lo propone el equipo
+//           después de sus pruebas y antes del grupo real); con un número, la etapa se anota pero no para mientras la base sea menor.
+//           Con Config `d3 = nestor_29_11`, si un valor de la Config no es el aprobado, no calcula y avisa (`parada_config`).
 // Al superarlo (dec. equipo 28/11, noche): pausa los grupos contados con pausa.js y avisa; solo una persona la quita.
 // Solo cuentan los grupos de Config `grupos_contados` (códigos g_…): los grupos en modo prueba no cuentan (vacío = no calcula).
 // Puro: no lee tablas ni envía nada. Usa REGISTRO (motor/registro.js). Prueba: node n8n/motor/prueba-parada.js
@@ -78,9 +82,29 @@ const PARADA = (() => {
    * x = { planes, grupos, acciones, escalamientos, entradas, encuestas, previas (e15_parada), cfg, ahora }
    * Devuelve { calcula, motivo, filas (para e15_parada), pausar: [{ grupo_wa, grupo_id }], aviso, codigo_aviso, resumen }
    */
+  // v0.3 · lo que aprobó Néstor el 29/11 (claude/nestor-d3-d6.md §1). Cambiarlo es cambiar la regla: no se hace después de ver datos.
+  const D3 = { umbral: 0.4, supera: 'mayor_que', alcance: 'global', calculo: 'etapa_acumulado', cuadre_votos: 'true', dudosos: 'no_cuentan' };
+  function validarD3(cfg) {
+    cfg = cfg || {};
+    const dif = [];
+    const v = (k) => String(cfg[k] == null ? '' : cfg[k]).trim().toLowerCase();
+    if (!(isFinite(Number(cfg.umbral)) && v('umbral') !== '' && Math.abs(Number(cfg.umbral) - D3.umbral) < 1e-9)) dif.push('umbral');
+    ['supera', 'alcance', 'calculo', 'cuadre_votos', 'dudosos'].forEach((k) => { if (v(k) !== D3[k]) dif.push(k); });
+    const m = v('minimo_acciones');
+    if (m !== '' && !(/^\d+$/.test(m) && Number(m) > 0)) dif.push('minimo_acciones');
+    return { ok: dif.length === 0, diferencias: dif };
+  }
+
   function evaluar(x) {
     x = x || {};
     const cfg = x.cfg || {};
+    if (String(cfg.d3 || '').trim() === 'nestor_29_11') {
+      const vd = validarD3(cfg);
+      if (!vd.ok) return { calcula: false, motivo: 'config_fuera_de_d3', filas: [], pausar: [], resumen: null, codigo_aviso: 'parada_config',
+        aviso: 'Parada de E1.5 sin calcular: la Config no coincide con d3, aprobada por Néstor el 29/11 (' + vd.diferencias.join(', ')
+          + '). Corrígela en «SW · Parada E1.5»; la regla no se mueve después de ver los datos.' };
+    }
+    const minimo = /^\d+$/.test(String(cfg.minimo_acciones || '').trim()) ? Number(cfg.minimo_acciones) : 0;
     const umbral = isFinite(Number(cfg.umbral)) && cfg.umbral !== '' ? Number(cfg.umbral) : 0.4;
     const alcance = String(cfg.alcance || 'global') === 'grupo' ? 'grupo' : 'global';
     const contados = new Set(lista(cfg.grupos_contados));
@@ -135,10 +159,11 @@ const PARADA = (() => {
       const s = alcance === 'grupo' ? suma([g]) : global;
       const base = s.acciones + s.registros;
       const tasa = base > 0 ? s.errores / base : 0;
-      const supera = base > 0 && tasa > umbral;
+      const bajoMinimo = minimo > 0 && base < minimo;   // v0.3: con mínimo (d3.3), la etapa se anota pero no para
+      const supera = base > 0 && !bajoMinimo && tasa > umbral;
       const pausa = supera && si(cfg.pausar === undefined ? 'true' : cfg.pausar);
       filas.push({ t, alcance: alcance === 'grupo' ? g : 'global', etapa: e, plan_id: p.plan_id, n_acciones: String(base), n_errores: String(s.errores),
-        tasa: String(Math.round(tasa * 1000) / 1000), umbral: String(umbral), supera: String(supera), accion: supera ? (pausa ? 'pausar' : 'avisar') : 'seguir' });
+        tasa: String(Math.round(tasa * 1000) / 1000), umbral: String(umbral), supera: String(supera), accion: supera ? (pausa ? 'pausar' : 'avisar') : (bajoMinimo && base > 0 && tasa > umbral ? 'bajo_minimo' : 'seguir') });
       if (supera) superan.push({ g, e, p, s, base, tasa, pausa });
     });
     if (!superan.length) return { calcula: true, motivo: 'bajo_umbral', filas, pausar: [], aviso: '', codigo_aviso: '', resumen: global };
@@ -157,6 +182,6 @@ const PARADA = (() => {
     return { calcula: true, motivo: 'supera', filas, pausar, aviso, codigo_aviso: 'parada_supera', resumen: global };
   }
 
-  return { evaluar, etapas, cuadre, version: '0.2' };
+  return { evaluar, etapas, cuadre, validarD3, D3, version: '0.3' };
 })();
 if (typeof module !== 'undefined') module.exports = PARADA;
