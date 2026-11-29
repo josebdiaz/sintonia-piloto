@@ -6,7 +6,8 @@ Las fechas son de 2026 (hora de Colombia).
 ## Repositorio
 
 ### 2026-11-29 · Home: el saludo del glifo pasa por Interstate
-- La pose cruzada del saludo es ahora el reflejo exacto de la S, tomado de `Brand assets/Interstate.svg` (su forma visible, con el trazo que la adelgaza). Cuerpo y brazos se transforman punto a punto entre la S y ese reflejo: a mitad de camino los dos brazos forman una sola línea.
+- En la pose cruzada, los brazos toman la posición de `Brand assets/Interstate.svg` (su forma visible, con el trazo que la adelgaza): el hombro derecho baja y el izquierdo sube; a mitad de camino forman una sola línea.
+- Solo se mueven los brazos: el cuerpo de la S queda fijo y las esquinas superior derecha e inferior izquierda no cambian nunca. Cuando un hombro se corre, la punta de la S se alarga recta y la base del brazo entra limpia a la silueta.
 - Los roces se ubican donde las formas se tocan de verdad: palmas al 27 % del camino de ida y dorsos al 73 % del de vuelta. Mismo uso en la portada: una vez, sin loop. Revisión en `/marca/logo-animado/`.
 
 ### 2026-11-29 · Home: el glifo saluda una vez
