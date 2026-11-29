@@ -637,6 +637,11 @@
           "t": "Guion de W1 y eventos corrido (n = 1, parcial)",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Resto del motor importado a n8n (bloque A publicado, B apagado)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
@@ -852,7 +857,7 @@
     "38": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de Cali; freno de salida sin aprobación humana. D1, D2, R1 y salida R4–R8 construidos el 28/11 (sin desplegar)",
+      "nota": "Después de Cali; freno de salida sin aprobación humana. Relay construido e instalado apagado; credencial de salida creada (29/11), falta B3",
       "nivel": "adyacente",
       "epica": "m6"
     },
@@ -898,7 +903,7 @@
     },
     "49": {
       "frente": "motor",
-      "nota": "Construido en W1 (29/11, apagado); falta probar las dos entradas y decidir quién dispara",
+      "nota": "Importado en W1 (29/11, apagado); falta probar las dos entradas y decidir quién dispara",
       "nivel": "adyacente",
       "epica": "m5"
     },
@@ -935,13 +940,13 @@
     },
     "55": {
       "frente": "motor",
-      "nota": "Importados a n8n por Gemini (29/11), inactivos; falta publicarlos y tramo.T3 con el reloj solo mientras dure (reloj.R2)",
+      "nota": "Actualizados en n8n desde el repo (29/11, borrador); falta publicarlos y tramo.T3 con el reloj solo mientras dure (reloj.R2)",
       "nivel": "adyacente",
       "epica": "m5"
     },
     "56": {
       "frente": "motor",
-      "nota": "Pasos 0–3 ✓ (29/11); options.path y generadores resueltos en el repo; falta CV1, RL3, el contador y limpiar filas antes del paso 4",
+      "nota": "Pasos 0–3 ✓ y resto importado (29/11); falta CV1, RL3, el contador, correr P3 y limpiar filas antes del paso 4",
       "nivel": "adyacente",
       "tipo": "epica",
       "epica": "m4"
@@ -969,12 +974,6 @@
       "nota": "Nuevo (29/11): estaba solo en §0",
       "nivel": "base",
       "epica": "m1"
-    },
-    "61": {
-      "frente": "motor",
-      "nota": "Nuevo (29/11): Gemini importa con n8n/IMPORTAR-resto.md; José crea la credencial del relay y publica",
-      "nivel": "adyacente",
-      "epica": "m4"
     }
   },
   "hitos": [

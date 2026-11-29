@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Motor E1.5: resto importado a n8n (Gemini), bloque B apagado
+- Gemini importó por MCP `n8n/IMPORTAR-resto.md`: bloque A publicado, bloque B en borrador y apagado, tablas `e15_pulso` y `e15_aceptacion`; ids en `n8n/motor/instancia.py` y JSONs regenerados (traspaso `2026-11-29-motor-e15-importar-resto`, verificación técnica, n = 0).
+- Pendiente 61 cerrado; 38, 49, 55 y 56 actualizados. Detalle por flujo: `n8n/CHANGELOG.md`.
+
 ### 2026-11-29 · Motor E1.5: resto construido en el repo y backend 2.11.0 en main
 - Bloques `resto.A1–A8` y `resto.B1–B5` del motor en el repo, inactivos y sin importar (n = 0): Intérprete, pulso d6, guarda de d4.4, Config de la parada con d3, W1 por ronda, aceptación, envío a una persona y relay de salida v0.2. Detalle y sha: `n8n/CHANGELOG.md`.
 - Para importar: `n8n/IMPORTAR-resto.md`; cobertura por código y tipo de mensaje: `n8n/COBERTURA.md`. Pendiente 37 cerrado; 36, 48–50, 56 y 59 actualizados; 61 nuevo (importar).

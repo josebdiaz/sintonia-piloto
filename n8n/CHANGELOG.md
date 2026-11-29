@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · Resto del motor importado a n8n: bloque A publicado, bloque B apagado (Gemini por MCP, n = 0)
+
+- Con [`IMPORTAR-resto.md`](IMPORTAR-resto.md), en orden. **Nuevos:** `SW · Intérprete` (`NGFbCajTipiaL6XK`, publicado; `interprete = false` en E15-00), `SW · Pulso de quien atiende` (`NVLmVp3JleHVSHKS`, publicado; su URL en `W5.pulso_form_url`), `SW · Enviar a una persona` (`olEmz0RQ8VyO1u5F`), `SW · Aceptación` (`52jTxhSNeqeMt8RY`) y `P3 · Banco del Intérprete` (`1v2EmzKVenwWbFh5`), estos tres en borrador; «Available in MCP» apagado en los cinco.
+- **Actualizados y publicados:** `SW · Redactar`, `SW · Avisar revisor`, `SW · Escalamientos`, `SW · Cruce de agendas`, `SW · Parada E1.5`, E15-00 y W1 (`crear_plan_motor = false`); `SW · Enviar` con la rama del relay y la credencial «Sintonia relay salida (bearer)» (José), `salida_relay = false`. **En borrador:** W2–W5, `SW · Reloj` (`aceptacion = false`) y el banco `prueba.P2`.
+- Tablas `e15_pulso` (`Ojih8hy6NdRig9qc`) y `e15_aceptacion` (`8x66tsS4B8VAYeT7`) nuevas; 6 columnas de texto en `e15_planes`. sha de los nodos Code igual al repo en los flujos importados; ejecuciones 2859, 2860, 2861, 2863, 2865, 2866 y 2867 `success` con datos de prueba. Falta: correr `prueba.P3` en el editor, B3 del relay (pendiente 38) y el paso 4 (`tramo.T3`). Tabla por flujo con versiones: traspaso `2026-11-29-motor-e15-importar-resto` (local, `.gemini/traspasos/`).
+
 ## 29 nov 2026 · Resto del motor construido en el repo: bloques A y B, todo inactivo (Claude, repo, n = 0)
 
 - **Sin escribir en n8n.** Lo importa Gemini con [`IMPORTAR-resto.md`](IMPORTAR-resto.md) (orden, ids, credenciales, tablas, prueba y vuelta atrás). Cobertura por código y por tipo de mensaje: [`COBERTURA.md`](COBERTURA.md). Backend 2.11.0 desplegado el 29/11 (José) y fusionado a `main`: el bloque B ya se importa apagado.
