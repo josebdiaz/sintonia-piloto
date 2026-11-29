@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · W3 y SW · Cruce de agendas en n8n, inactivos (Gemini por MCP)
+
+- `W3 · Cierre y salida` actualizado en su lugar (mismo id; versión anterior guardada en el historial) y `SW · Cruce de agendas` creado. Los dos quedan inactivos y sin probar (n = 0).
+- sha-256 de los nodos Code igual al repo (5 de 5 en W3, 5 de 5 en el cruce). Credencial del backend enlazada en `cerrar_plan` y `reabrir_opciones`; subflujos `SW · Enviar`, `SW · Avisar revisor` y `SW · Redactar` verificados.
+- Por MCP, `publish_workflow` activa el flujo y no nombra la versión: el cruce quedó activo un momento y se apagó; W3 quedó como borrador guardado. Faltan en el editor: confirmar las tablas `e15_encuestas` y `e15_entrada` en W3 y apagar «Available in MCP» en los dos si no deben quedar expuestos.
+
 ## 28 nov 2026 (noche) · SW · Cruce de agendas v0.1 (sin publicar)
 
 - [`motor/agenda.js`](motor/agenda.js) v0.1: siete puertas cuando las agendas no coinciden (datos, tamaño, anticipación, nivel 0 todos, nivel 1 todos menos uno con quien organiza y piso de 3, nivel 2 una ronda extra, nivel 3 a una persona). Fechas siempre en encuesta nativa; código fijo, sin Gemini; hora de Bogotá sin depender del servidor. Protocolo: [`docs/protocolo-cruce-agendas.md`](../docs/protocolo-cruce-agendas.md).

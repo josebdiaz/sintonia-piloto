@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Integrado el traspaso de Gemini: W3 y cruce de agendas en n8n, inactivos
+- Gemini por MCP: `W3 · Cierre y salida` actualizado en su lugar y `SW · Cruce de agendas` v0.1 creado, los dos inactivos; el sha de los 10 nodos Code coincide con el repo (traspaso `2026-11-28-motor-importar-w3-agenda`, sin código, n = 0). Pendientes 48 y 54.
+- Visto: por MCP, publicar activa el flujo y no nombra la versión; el cruce se apagó enseguida. Falta revisar las tablas de W3 en el editor y apagar «Available in MCP».
+
 ### 2026-11-28 · Integrados dos traspasos de Gemini: MCP de n8n funcionando
 - Gemini se conecta a n8n por MCP y lista los flujos (solo lectura): 19 flujos, 6 activos. Traspasos `2026-11-28-motor-listar-flujos-n8n` y `2026-11-28-n8n-listar-flujos-mcp`, sin código.
 - ESTADO §0 y §1: la conexión ya funciona; «E1.5 · Prueba Evolution (ping)» activo y fuera del registro, por apagar o justificar (José).
