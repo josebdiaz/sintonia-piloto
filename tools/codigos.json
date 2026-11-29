@@ -189,6 +189,45 @@
         "H"
       ],
       "vivo": false
+    },
+    "grp": {
+      "nombre": "Creación de los grupos de WhatsApp (G decisiones, V verificaciones, T pruebas)",
+      "dueno": "n8n/PLAN-grupos.md",
+      "archivos": [
+        "n8n/PLAN-grupos.md",
+        "n8n/PRUEBA-grupos.md"
+      ],
+      "letras": [
+        "G",
+        "V",
+        "T"
+      ],
+      "vivo": true
+    },
+    "resto": {
+      "nombre": "Frente del 29/11 que construyó el resto del motor (A bloque A, B bloque B)",
+      "dueno": "claude/prompt-motor-construir-resto.md (Proyecto)",
+      "archivos": [
+        "n8n/IMPORTAR-resto.md",
+        "n8n/COBERTURA.md",
+        "n8n/CHANGELOG.md"
+      ],
+      "letras": [
+        "A",
+        "B"
+      ],
+      "vivo": true
+    },
+    "ola": {
+      "nombre": "Decisiones del equipo del 29/11, tarde (D1 entrega del relay … D8 aceptación sola)",
+      "dueno": "ESTADO.md §0",
+      "archivos": [
+        "ESTADO.md"
+      ],
+      "letras": [
+        "D"
+      ],
+      "vivo": true
     }
   },
   "nombres_no_codigos": [

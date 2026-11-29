@@ -21,7 +21,7 @@
 | `n8n.N13` | Plazo para confirmar | construido | `cierre.js` (W3) |
 | `n8n.N14` | Opciones en 4 líneas, un precio | construido (`/opcion_n` sin el «por qué», d4.2 = B) | `opciones.js` |
 | `n8n.N15` | Mensajes bloqueados mientras votan | construido | W2, W3 |
-| `n8n.N16` | Antes del grupo (crear el grupo, invitar) | crear el grupo: espera `grp.V1–V4`; recordatorio de aceptación: por una persona (resto.B3 construido, avisa) | `n8n/PLAN-grupos.md`, `SW · Aceptación` |
+| `n8n.N16` | Antes del grupo (crear el grupo, invitar) | crear el grupo: **construido** (29/11, tarde; B completo para el equipo, apagado; el ensayo `PRUEBA-grupos.md` decide si sigue con gente real); recordatorio de aceptación: construido para salir solo con acep.M1–M4 (`enviar_solo = false` hasta el relay v0.3 y el backend 2.12.0) | `SW · Crear grupo`, relay `grupo.mjs`, `SW · Aceptación` v0.2 |
 | `n8n.N17` | Textos de la consola 2.16.0 y voz | construido (`/ingreso` con la frase de ética A, visto en W0) | snippets, W0 |
 | `n8n.N18` | `/retro` con enlace personal | construido, apagado (`retro_al_grupo = false`); espera relay v0.2 (la fase B, paso 3, del pendiente 38). Hoy: por una persona | W5 + `SW · Enviar a una persona`, relay salida v0.2 |
 | `n8n.N19` | Encuesta del mago por plan | construido (resto.A7): aviso con «Mago in» y NASA-TLX sin SUS; el formulario guarda en `e15_pulso` | W5, `SW · Pulso de quien atiende` |
@@ -29,7 +29,7 @@
 | `n8n.N21` | `cerrar_plan` con la hora | construido | W3 |
 | `n8n.N22` | Llegadas y «en casa» por persona | por encuesta nativa: construido (conteos); por `pid`: espera relay.D1 encendido (`relay_pid`) | W4, W5, `pid.mjs` |
 | `n8n.N23` | Relojes cortos solo en modo prueba | construido (resto.A6): código en Config **y** modo prueba en view=motor | W1, `continuidad.js` v0.2, W3, `SW · Aceptación` |
-| `n8n.N24` | Asignación de condición escrita antes | por decidir (equipo, antes de reclutar E1.5) | — |
+| `n8n.N24` | Asignación de condición escrita antes | decidido (29/11): E1.5 abierta a quienes pasaron por E1, condición suficiente y no necesaria; se marca `paso_por_e1` | `GUIA-CONTINUACION.md` §8, pendiente 66 |
 | `n8n.N25` | `SW · Aprobar` | fuera (27/11) | — |
 | `n8n.N26` | Términos sensibles iguales | construido (`entrada.js`, `interprete.js` escalan sensible en código) | — |
 | `n8n.N27` | `view=motor` | construido y desplegado en el backend 2.11.0 (29/11); lo leen W1, W5 y `SW · Aceptación` | backend |
@@ -44,13 +44,13 @@
 | `/encuesta`, `/dia` | construido | Encuesta nativa |
 | `/agenda_franja`, `/agenda_cerca`, `/agenda_ronda` (niveles 0–2) | por una persona (`enviar_solo = false`, d4.5) | Salen solos cuando el equipo confirme los textos de Cali |
 | `/agenda_organiza` (nivel 3) | por una persona | Siempre |
-| `/horario` | por decidir | Construir o declarar fuera (`IMPORTAR-resto.md` §3) |
+| `/horario` | construido (ola.D5, aprobado el 29/11), inactivo con W3 | Solo sin acuerdo en las franjas del formulario. Horas: mañana 9 a. m., tarde 4 y 5 p. m., noche 8 y 9 p. m., según la franja del plan (`horario.js`, 16 ✓). Encuesta de la consola, texto previo aprobado; recordatorio con conteo a las 2 h y persona a las 4 h |
 | `/recordatorio` al grupo | construido | W2 |
 | `/recordatorio` a una persona | por una persona | Podría ir por `SW · Enviar a una persona` después de la fase B, paso 3, del pendiente 38 `[Por decidir]` |
 | `/empate` | construido | W3 |
 | `/confirmado` × 3 | construido | Siempre plantilla (d4.4) |
-| `/evento` | por una persona | Baileys espera `prueba.E1` (pendiente 52) |
-| `/asistencia` | por decidir | Construir o declarar fuera |
+| `/evento` | por una persona, con aviso (29/11) | W3 avisa al terminar `/confirmado`; Baileys espera `prueba.E1` (pendiente 52) |
+| `/asistencia` | por una persona, con aviso (ola.D6, 29/11) | El mismo aviso de W3 trae la encuesta de la consola («¿Van?» · Me apunto / No puedo) |
 | `/reprogramar` | por una persona | — |
 | `/hoy` | construido | Siempre plantilla (d4.4) |
 | `/salida` al grupo | construido | Siempre plantilla (d4.4) |
@@ -65,5 +65,5 @@
 | `/guardrail` | por una persona; el Intérprete (`ag.F3`) construido y apagado | `interprete = false` |
 | Respuesta a SALIR | por una persona (d4.1) | E15-00 avisa |
 | `/humano` y HUMANO | por una persona; HUMANO pausa el grupo | `SW · Pausa del grupo` (visto en el grupo del equipo, PZ3) |
-| Errores y lo no clasificado | por una persona, con escalamiento y formulario | Con el Intérprete encendido, lo que entiende ya no escala |
-| Recordatorio de aceptación (`acep.M1–M4`, fuera de la tabla d4) | por una persona (resto.B3 construido, avisa con el texto listo) | Salir solo: por decidir (`IMPORTAR-resto.md` §4.3) |
+| Errores y lo no clasificado | por una persona, con escalamiento y formulario | Con el Intérprete encendido, lo que entiende ya no escala. Con `senales = true` (29/11), lo que deja una señal del plan tampoco escala y el aviso lleva el resumen en conteos |
+| Recordatorio de aceptación (`acep.M1–M4`, fuera de la tabla d4) | construido para salir solo (ola.D8, 29/11), apagado | A quien organiza por `SW · Enviar a una persona`; si no sale, avisa a una persona. Diferencia de texto declarada con E1 (consola 2.16.0) |

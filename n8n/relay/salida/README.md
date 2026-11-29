@@ -1,4 +1,11 @@
-# Relay de salida · R4–R8 · v0.2 (29 nov 2026; v0.1 del 28/11 instalada en el servidor)
+# Relay de salida · relay.R4–relay.R8 · v0.3 (29 nov 2026, tarde; v0.1 del 28/11 instalada en el servidor)
+
+> **v0.3 (29/11, tarde, repo, sin instalar, n = 0):**
+> - **relay.D4** (dec. equipo: «que avise»): al entregar, avisa a `ENTREGADO_URL` (`SW · Entregado`) con `{ req_id, id_mensaje, tipo, paso, grupo, grupo_id }`, sin texto. Sin `ENTREGADO_URL` y `ENTREGADO_TOKEN` no arranca. El aviso no frena la cola; si no llega tras 3 reintentos, relay.R8 `relay_entrega_sin_aviso`.
+> - **Crear grupo** (grp.G1 = B, `grupo.mjs`): `POST /grupo` y `POST /grupo/confirmar`, firmados con relay.D2; `GRUPOS_ARCHIVO` (compartido con el filtro v0.4) guarda los grupos creados y solo cuentan los confirmados. Respaldo por enlace por la misma cola, a una persona. `RESPALDO_MAX` 5 y pausa de 8 a 25 s, provisionales hasta relay.D3.
+> - **A quien organiza sin grupo** (ola.D8): `grupo` = `g_…` con `pid`; el backend ≥ 2.12.0 solo devuelve a quien organiza mientras el grupo recluta.
+> - Pruebas: `node n8n/relay/salida/prueba-salida.mjs` (58) y `node n8n/relay/salida/prueba-grupo.mjs` (19).
+
 
 n8n → **relay** → Evolution. Es la mitad de salida de [`../SPEC.md`](../SPEC.md); la de entrada es [`../filtro/`](../filtro/). **Instalada en pausa el 29/11** (n = 0): no manda nada; se enciende después de cerrar E1 (pendiente 38, fase B), junto con el cambio de `SW · Enviar` para que mande aquí en vez de a Evolution.
 

@@ -29,6 +29,33 @@ const ENC_DIA = [{ encuesta_id: 'enc_dia_1', plan_id: 'p_001', paso: '/dia', t_e
 
 console.log('Pruebas de cierre.js v' + CIERRE.version);
 
+// ola.D5 · /horario cuando el parche no se pone de acuerdo (horario.js)
+const VOTOS_TODOS = ['v1', 'v2', 'v3', 'v4'].map((v, i) => ({ accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: v, hora: '2026-12-01T15:0' + i + ':00Z', opciones: JSON.stringify(['Café y caminata en San Antonio']) }));
+const MOTOR_DESACUERDO = { grupos: [{ grupo_id: 'g_0a1b2c3d4e', miembros: ['tarde', 'noche', 'tarde', 'noche'].map((f, i) => ({ pid: 'p_00000000' + i + i, rol: 'miembro', disponibilidad: 'dias: sabado · franjas: ' + f })) }],
+  planes: [{ plan_id: 'p_001', grupo_id: 'g_0a1b2c3d4e' }] };
+caso('H1. Ganadora sin acuerdo de hora: sale /horario (texto + encuesta) en vez de cerrar', () => {
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas: VOTOS_TODOS, motor: MOTOR_DESACUERDO,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'horario');
+  assert.strictEqual(r.mensajes[0].paso, '/horario');
+  assert.deepStrictEqual(JSON.parse(r.mensajes[0].encuesta).ops, ['4:00 p. m.', '5:00 p. m.']);
+});
+caso('H2. Con los votos de /horario: cierra con la hora elegida y la salida 1 h antes', () => {
+  const encH = { encuesta_id: 'enc_h', plan_id: 'p_001', paso: '/horario', t_envio: '2026-12-01T15:20:00.000Z', opciones: JSON.stringify(['4:00 p. m.', '5:00 p. m.']) };
+  const vh = ['v1', 'v2', 'v3', 'v4'].map((v, i) => ({ accion: 'voto_encuesta', encuesta_id: 'enc_h', votante: v, opciones: JSON.stringify([i < 3 ? '5:00 p. m.' : '4:00 p. m.']) }));
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN.concat([encH]), entradas: VOTOS_TODOS.concat(vh), motor: MOTOR_DESACUERDO,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:40:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.strictEqual(r.hora_encuentro, '2026-12-05 17:00');
+  assert.strictEqual(r.hora_salida, '16:00');
+  assert.deepStrictEqual(r.decision.votos, [4, 0, 0]);   // los votos de /horario no se mezclan con los de las opciones
+});
+caso('H3. Sin view=motor, todo igual que antes', () => {
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas: VOTOS_TODOS,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'confirmar');
+});
+
 caso('1. Reloj espera si faltan votos y no venció el plazo', () => {
   const r = CIERRE.decidir({
     plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN,

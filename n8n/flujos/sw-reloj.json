@@ -77,6 +77,12 @@
               "name": "aceptacion",
               "value": "false",
               "type": "string"
+            },
+            {
+              "id": "dff6ae89-0f34-522f-9c0f-a457f64b0908",
+              "name": "crear_grupo",
+              "value": "false",
+              "type": "string"
             }
           ]
         },
@@ -760,6 +766,83 @@
       },
       "onError": "continueRegularOutput",
       "alwaysOutputData": true
+    },
+    {
+      "id": "105283b9-dae1-570d-90e8-5ab7d96a7e40",
+      "name": "¿Crear grupo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3740,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fa17e2c4-9091-5989-96fa-0b20068d3565",
+              "leftValue": "={{ String($('Config').first().json.crear_grupo) === 'true' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a0988dd3-0a5f-5ed6-8f2d-5f17f70f9c0a",
+      "name": "SW · Crear grupo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3960,
+        -100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGAR_ID_SW___CREAR_GRUPO",
+          "cachedResultName": "SW · Crear grupo"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origen": "reloj"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -975,6 +1058,35 @@
         [
           {
             "node": "SW · Aceptación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Crear grupo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW · Aceptación": {
+      "main": [
+        [
+          {
+            "node": "¿Crear grupo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Crear grupo?": {
+      "main": [
+        [
+          {
+            "node": "SW · Crear grupo",
             "type": "main",
             "index": 0
           }

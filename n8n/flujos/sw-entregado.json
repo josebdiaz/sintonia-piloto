@@ -1,0 +1,504 @@
+{
+ "name": "SW · Entregado",
+ "nodes": [
+  {
+   "id": "554a4949-d132-51f5-ae5f-9f71a946080a",
+   "name": "Relay (entregado)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    200
+   ],
+   "webhookId": "be822459-f5ee-502b-bcd7-ea9c91e53114",
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "sintonia-e15-entregado",
+    "authentication": "headerAuth",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Sintonia relay entregado (header)"
+    }
+   }
+  },
+  {
+   "id": "54194a2e-4eaa-5948-b66c-3ad24f99ac1b",
+   "name": "Leer aviso (entregado.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    200
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · aviso de entrega del relay de salida (relay.D4, v0.1, 29/11/2026). n = 0.\n// Decisión del equipo (29/11): el relay «avisa» a n8n cuando Evolution entrega, con el id que WhatsApp le dio al mensaje.\n// Lo usa `SW · Entregado` (n8n/motor/construir-entregado.py). Puro: no lee tablas ni envía nada. Prueba: node n8n/motor/prueba-entregado.js\n// Entra: { v, origen, req_id, id_mensaje, tipo, paso, grupo, grupo_id, a_persona, t }. Nunca texto, número ni nombre: si llega\n// algo que lo parezca, se rechaza sin guardarlo.\nconst ENTREGADO = (() => {\n  const REQ_ID = /^[\\w.:-]{8,120}$/, ID = /^[A-Za-z0-9]{8,64}$/, GRUPO = /^\\d{10,30}@g\\.us$/, GID = /^g_[0-9a-z]{10}$/, PASO = /^\\/?[\\w-]{1,40}$/;\n  const PERMITIDOS = ['v', 'origen', 'req_id', 'id_mensaje', 'tipo', 'paso', 'grupo', 'grupo_id', 'a_persona', 't'];\n  /** @returns {{ ok, motivo?, fila_enviados?, encuesta? }} */\n  function leer(o) {\n    if (!o || typeof o !== 'object') return { ok: false, motivo: 'json_invalido' };\n    const extra = Object.keys(o).filter((k) => !PERMITIDOS.includes(k));\n    if (extra.length) return { ok: false, motivo: 'campo_no_permitido' };   // p. ej. «texto»: no se guarda nada\n    if (o.origen !== 'relay_salida') return { ok: false, motivo: 'origen' };\n    if (!REQ_ID.test(String(o.req_id || ''))) return { ok: false, motivo: 'sin_req_id' };\n    const tipo = o.tipo === 'encuesta' ? 'encuesta' : o.tipo === 'texto' ? 'texto' : '';\n    if (!tipo) return { ok: false, motivo: 'tipo_invalido' };\n    const id = String(o.id_mensaje || '');\n    if (!ID.test(id)) return { ok: true, sin_id: true, motivo: 'entrega_sin_id', req_id: o.req_id };   // se avisa: E15-00 no lo encontrará\n    const a_persona = o.a_persona === true;\n    const grupo = String(o.grupo || '');\n    if (!a_persona && !GRUPO.test(grupo)) return { ok: false, motivo: 'grupo_invalido' };\n    const gid = GID.test(String(o.grupo_id || '')) ? String(o.grupo_id) : '';\n    const paso = PASO.test(String(o.paso || '')) ? String(o.paso) : '';\n    const t = isNaN(Date.parse(o.t)) ? new Date().toISOString() : new Date(o.t).toISOString();\n    return {\n      ok: true, req_id: String(o.req_id), tipo, a_persona, grupo_id: gid,\n      // A una persona no va a e15_enviados: su eco llega por privado y E15-00 solo atiende grupos\n      fila_enviados: a_persona ? null : { id_mensaje: id, grupo_wa: grupo, paso, t },\n      encuesta: tipo === 'encuesta' && !a_persona ? { req_id: String(o.req_id), encuesta_id: id, t_envio: t } : null,\n    };\n  }\n  return { leer };\n})();\n\n// ── Uso en n8n: solo el cuerpo; nada de cabeceras ni IP. Sin texto, número ni nombre ──\nreturn [{ json: ENTREGADO.leer($('Relay (entregado)').first().json.body) }];"
+   }
+  },
+  {
+   "id": "04471a43-6bbd-50ba-815b-76aac00a438b",
+   "name": "¿Aviso válido?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "cbd2748a-ec71-5ce7-ac00-f23f9b5e028f",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "11bb2f9e-b156-5691-a77c-6fcdfa768eb8",
+   "name": "¿Trae id?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    660,
+    100
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "34a0a729-7267-54f6-b2dc-8c14c1fc7364",
+       "leftValue": "={{ $json.sin_id !== true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "5eb6b485-b398-5adf-8829-6cf9f586edef",
+   "name": "¿Al grupo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    880,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "3f0387f9-a3e6-5b40-bb36-5e6b1ae73704",
+       "leftValue": "={{ !!$json.fila_enviados }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "0e4e7a02-3eed-5ebf-8456-6acf4f6fd253",
+   "name": "Anotar en e15_enviados",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1100,
+    -60
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "yMiWFUtiP0ArWHPp",
+     "cachedResultName": "e15_enviados"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "id_mensaje": "={{ $('Leer aviso (entregado.js)').first().json.fila_enviados.id_mensaje }}",
+      "grupo_wa": "={{ $('Leer aviso (entregado.js)').first().json.fila_enviados.grupo_wa }}",
+      "paso": "={{ $('Leer aviso (entregado.js)').first().json.fila_enviados.paso }}",
+      "t": "={{ $('Leer aviso (entregado.js)').first().json.fila_enviados.t }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "notes": "pausa.P2: E15-00 busca aquí el id (dos miradas, a los 10 y a los 20 s). Sin texto."
+  },
+  {
+   "id": "5acb5eef-d583-5206-a965-22cfad140ebe",
+   "name": "¿Es encuesta?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1320,
+    -60
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "3443eb4d-cdc8-5b7a-9031-d37fae1b3491",
+       "leftValue": "={{ !!$('Leer aviso (entregado.js)').first().json.encuesta }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "43e136a8-3f7c-5c0b-b20f-9b6480cb9cc2",
+   "name": "Poner id a la encuesta",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1540,
+    -140
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "8EZeV263Pli9SXkK",
+     "cachedResultName": "e15_encuestas"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "req_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Leer aviso (entregado.js)').first().json.encuesta.req_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "encuesta_id": "={{ $('Leer aviso (entregado.js)').first().json.encuesta.encuesta_id }}",
+      "t_envio": "={{ $('Leer aviso (entregado.js)').first().json.encuesta.t_envio }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "notes": "La fila la reservó SW · Enviar («Reservar encuesta») antes de mandarla al relay."
+  },
+  {
+   "id": "c156658f-7873-5318-b257-2857accca158",
+   "name": "Listo (200)",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    1760,
+    0
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+    "options": {
+     "responseCode": 200
+    }
+   }
+  },
+  {
+   "id": "90808aec-4da5-5e06-9cfc-7f0061e53131",
+   "name": "Avisar: entrega sin id",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    880,
+    220
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "codigo": "relay_entrega_sin_id",
+      "motivo": "={{ 'El relay entregó ' + $('Leer aviso (entregado.js)').first().json.req_id + ' sin id: E15-00 lo tomará como escrito a mano y pausará el grupo. Revisar y reanudar.' }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": false
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "df5a7533-e14a-5a49-888a-9f58352cc8e6",
+   "name": "Rechazado (400)",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    660,
+    340
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ ok: false, motivo: $json.motivo }) }}",
+    "options": {
+     "responseCode": 400
+    }
+   }
+  },
+  {
+   "id": "8e50c966-bf15-5a78-98a5-ea7ca398e1af",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -260
+   ],
+   "parameters": {
+    "width": 640,
+    "height": 220,
+    "content": "## SW · Entregado (relay.D4, v0.1)\nEl relay de salida (≥ v0.3) avisa aquí cada mensaje que Evolution entregó, con el id que le dio WhatsApp. **Sin texto, número ni nombre** (`entregado.js` rechaza cualquier otro campo).\n\n1. Anota el id en `e15_enviados` (pausa.P2).\n2. Si es encuesta, le pone `encuesta_id` a la fila reservada por `req_id` en `e15_encuestas`.\n3. Sin id → avisa a una persona.\n\nPublicar **antes** de encender `salida_relay` en `SW · Enviar`. Credencial: «Sintonia relay entregado (header)», cabecera `x-sintonia-relay`."
+   }
+  }
+ ],
+ "connections": {
+  "Relay (entregado)": {
+   "main": [
+    [
+     {
+      "node": "Leer aviso (entregado.js)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer aviso (entregado.js)": {
+   "main": [
+    [
+     {
+      "node": "¿Aviso válido?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Aviso válido?": {
+   "main": [
+    [
+     {
+      "node": "¿Trae id?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Rechazado (400)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Trae id?": {
+   "main": [
+    [
+     {
+      "node": "¿Al grupo?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: entrega sin id",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Avisar: entrega sin id": {
+   "main": [
+    [
+     {
+      "node": "Listo (200)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Al grupo?": {
+   "main": [
+    [
+     {
+      "node": "Anotar en e15_enviados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Listo (200)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Anotar en e15_enviados": {
+   "main": [
+    [
+     {
+      "node": "¿Es encuesta?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Es encuesta?": {
+   "main": [
+    [
+     {
+      "node": "Poner id a la encuesta",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Listo (200)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Poner id a la encuesta": {
+   "main": [
+    [
+     {
+      "node": "Listo (200)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ },
+ "active": false,
+ "pinData": {}
+}

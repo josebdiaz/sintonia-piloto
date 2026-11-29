@@ -338,7 +338,12 @@ chk('2.5.0 ?view=mago&inv=0 no envía el inventario y sí cuántos hay', liv.ok 
   chk('2.11.0 miembros_relay no responde con MOTOR_KEY ni ADMIN_KEY', get({ view: 'miembros_relay', key: M, grupo_id: g3 }).error === 'no_autorizado' && get({ view: 'miembros_relay', key: A, grupo_id: g3 }).error === 'vista_desconocida', null);
   chk('2.11.0 miembros_relay no sirve para E1 ni para grupos reclutando', get({ view: 'miembros_relay', key: R, grupo_id: gE1 }).error === 'solo_e15', null);
   const o4 = post(Object.assign({ action: 'registrar', experimento: 'E2', modo: 'piloto', tipo_grupo: 'amigos', n_invitados: 3, nombre_pila: 'OrgCuatro', whatsapp: '+573009990011' }, cons));
-  chk('2.11.0 miembros_relay no da números de un grupo que aún recluta', get({ view: 'miembros_relay', key: R, grupo_id: o4.grupo_id }).error === 'grupo_no_elegible:reclutando', null);
+  const mr4 = get({ view: 'miembros_relay', key: R, grupo_id: o4.grupo_id });
+  chk('2.12.0 miembros_relay en reclutando: solo quien organiza (D8, aceptación sola)', mr4.ok && mr4.reclutando === true && mr4.miembros.length === 1 && mr4.miembros[0].rol === 'organizador' && /^\+?573009990011$/.test(mr4.miembros[0].whatsapp), mr4);
+  const r4 = SHEETS.grupos.rows.find(r => r[1] === o4.grupo_id), gh = SHEETS.grupos.rows[0];
+  const antesEstado = r4[gh.indexOf('estado')]; r4[gh.indexOf('estado')] = 'excluido';
+  chk('2.12.0 miembros_relay no responde para un grupo excluido', get({ view: 'miembros_relay', key: R, grupo_id: o4.grupo_id }).error === 'grupo_no_elegible:excluido', null);
+  r4[gh.indexOf('estado')] = antesEstado;
   PROPS.RELAY_KEY = M;
   chk('2.11.0 RELAY_KEY igual a MOTOR_KEY no vale', get({ view: 'miembros_relay', key: M, grupo_id: g3 }).error === 'no_autorizado', null);
   PROPS.RELAY_KEY = R;

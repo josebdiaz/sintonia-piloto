@@ -3,6 +3,7 @@
 // n8n nunca ve números (n8n.N22). Lo que sale hacia n8n lleva `sintonia.pid` y, en lugar de cada número, un hash con sal.
 // Puro salvo `resolver` (recibe fetch). Prueba: node n8n/relay/prueba-pid.mjs → ✓
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 
 // GRUPOS del .env: «jid» o «jid=grupo_id» separados por coma (la forma vieja del filtro v0.1 sigue valiendo, sin pid)
 export function leerGrupos(s) {
@@ -12,6 +13,26 @@ export function leerGrupos(s) {
     m.set(jid, /^g_[0-9a-f]{10}$/i.test(gid || '') ? gid.toLowerCase() : '');
   }
   return m;
+}
+
+// grp (29/11, PLAN-grupos §8.4): los grupos que crea el motor se agregan solos a un archivo compartido por el filtro y la salida
+// (GRUPOS_ARCHIVO, JSON { v: 1, grupos: { g_…: { jid, estado: 'creado' | 'confirmado', t, req_id } } }). Solo cuentan los
+// «confirmado»: n8n confirma después de guardar la fila en e15_grupos, así E15-00 nunca ve un grupo nuevo sin su fila.
+// El archivo no tiene números ni nombres. Se relee cada `ttlMs` (5 s) sin reiniciar el contenedor.
+export function leerArchivoGrupos(archivo) {
+  try { const j = JSON.parse(fs.readFileSync(archivo, 'utf8')); return j && j.grupos && typeof j.grupos === 'object' ? j.grupos : {}; }
+  catch { return {}; }
+}
+export function gruposVivos(envStr, archivo, { ttlMs = 5000, ahora = () => Date.now() } = {}) {
+  const fijos = leerGrupos(envStr);
+  let cache = null, t = 0;
+  return () => {
+    if (cache && ahora() - t < ttlMs) return cache;
+    const m = new Map(fijos);
+    if (archivo) for (const [gid, x] of Object.entries(leerArchivoGrupos(archivo)))
+      if (x && x.estado === 'confirmado' && /^\d{10,30}@g\.us$/.test(String(x.jid || '')) && /^g_[0-9a-f]{10}$/i.test(gid)) m.set(String(x.jid), gid.toLowerCase());
+    cache = m; t = ahora(); return m;
+  };
 }
 
 const digitos = (s) => String(s || '').split('@')[0].split(':')[0].replace(/\D/g, '');

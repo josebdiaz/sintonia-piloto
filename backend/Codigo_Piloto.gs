@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.11.0 — backend en Google Apps Script
+ * Sintonía · Piloto v2.12.0 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -805,16 +805,20 @@ function vistaMotor_(q) {
 }
 
 /** v2.11.0 · solo para el relay (RELAY_KEY, grp.G3): crear el grupo de WhatsApp y el respaldo por enlace (grp.G1 = B, grp.G4 = a).
- *  Un grupo de E1.5 activo. Nunca devuelve preferencias, encuestas ni nada de la investigación. */
+ *  Un grupo de E1.5 activo. Nunca devuelve preferencias, encuestas ni nada de la investigación.
+ *  v2.12.0 (D8, dec. equipo 29/11: el recordatorio de aceptación sale solo, acep.M1–M4): en `reclutando` responde SOLO a quien
+ *  organiza (la única persona a la que E1 le escribe en esa etapa) y marca `reclutando: true`. Así el relay no puede escribirle a nadie
+ *  más del parche antes de que todos acepten. */
 function vistaMiembrosRelay_(q) {
   var g = findOne_('grupos', 'grupo_id', String((q && q.grupo_id) || ''));
   if (!g) return { ok: false, error: 'grupo_no_existe' };
   if (g.experimento !== 'E2') return { ok: false, error: 'solo_e15' };
-  if (g.estado !== 'activo') return { ok: false, error: 'grupo_no_elegible:' + g.estado };
+  var reclutando = g.estado === 'reclutando';
+  if (g.estado !== 'activo' && !reclutando) return { ok: false, error: 'grupo_no_elegible:' + g.estado };
   var nombres = {}; rows_('contactos').forEach(function (c) { nombres[c.pid] = c; });
-  var miembros = activos_(g.grupo_id).map(function (p) { var c = nombres[p.pid] || {};
+  var miembros = activos_(g.grupo_id).filter(function (p) { return !reclutando || p.rol === 'organizador'; }).map(function (p) { var c = nombres[p.pid] || {};
     return { pid: p.pid, rol: p.rol, whatsapp: String(c.whatsapp || ''), nombre_pila: String(c.nombre_pila || '') }; });
-  return { ok: true, grupo_id: g.grupo_id, nombre: g.nombre || '', miembros: miembros };
+  return { ok: true, grupo_id: g.grupo_id, nombre: g.nombre || '', reclutando: reclutando, miembros: miembros };
 }
 
 /** ¿el piloto recibe grupos nuevos desde la landing? Lo decide el equipo (propiedad CUPO_ABIERTO), no un conteo. */

@@ -212,7 +212,8 @@
         }
       ],
       "pendientes": [
-        25
+        25,
+        66
       ]
     },
     {
@@ -642,12 +643,24 @@
           "t": "Resto del motor importado a n8n (bloque A publicado, B apagado)",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Crear grupo (B) y aviso de entrega del relay construidos en el repo",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
+        },
+        {
+          "t": "/horario sin acuerdo construido en W3 (ola.D5)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
         48,
         54,
-        56
+        56,
+        62,
+        63
       ]
     },
     {
@@ -686,6 +699,11 @@
           "t": "Backend 2.11.0 desplegado y en main (view=motor, crear_plan, miembros_relay)",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Contexto temporal con señales sin texto construido en el repo",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
@@ -693,7 +711,8 @@
         49,
         50,
         52,
-        55
+        55,
+        65
       ]
     },
     {
@@ -974,6 +993,30 @@
       "nota": "Nuevo (29/11): estaba solo en §0",
       "nivel": "base",
       "epica": "m1"
+    },
+    "62": {
+      "frente": "motor",
+      "nota": "Nuevo (29/11): instalar relay salida v0.3 y filtro v0.4, importar SW · Entregado y SW · Crear grupo, columnas nuevas y desplegar backend 2.12.0",
+      "nivel": "adyacente",
+      "epica": "m4"
+    },
+    "63": {
+      "frente": "motor",
+      "nota": "Nuevo (29/11): ensayo del equipo con n8n/PRUEBA-grupos.md; grp.V3 decide si B sigue con gente real",
+      "nivel": "adyacente",
+      "epica": "m4"
+    },
+    "65": {
+      "frente": "motor",
+      "nota": "Construido el 29/11, apagado: señales sin texto (senales.js). Falta la frase del aviso v3 con Néstor e importarlo",
+      "nivel": "transformacional",
+      "epica": "m5"
+    },
+    "66": {
+      "frente": "investigacion",
+      "nota": "Nuevo (29/11): marcar paso_por_e1 en cada parche de E1.5 (n8n.N24)",
+      "nivel": "nucleo",
+      "epica": "in-reglas"
     }
   },
   "hitos": [

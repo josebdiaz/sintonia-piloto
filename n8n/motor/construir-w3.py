@@ -19,7 +19,7 @@ n8n = raiz.parent
 def js(p):
     t = p.read_text(encoding='utf-8')
     return re.sub(r"^if \(typeof module !== 'undefined'\) module\.exports = \w+;\n?", '', t, flags=re.M)
-LIB = js(n8n / 'snippets' / 'sintonia-e1.js') + '\n' + js(raiz / 'cierre.js')
+LIB = js(n8n / 'snippets' / 'sintonia-e1.js') + '\n' + js(raiz / 'senales.js') + '\n' + js(raiz / 'horario.js') + '\n' + js(raiz / 'cierre.js')   # horario.js: ola.D5 · senales.js: contexto temporal
 
 # Toma la URL pública del backend desde construir-w1.py para no duplicarla
 _w1 = (raiz / 'construir-w1.py').read_text(encoding='utf-8')
@@ -162,10 +162,15 @@ nodos = [
          "  ahora_iso: new Date().toISOString(),\n"
          "  // n8n.N23: relojes cortos solo si W1 los marcó en e15_planes (grupo del equipo en modo prueba)\n"
          "  plazo_min: fila.relojes === 'cortos' ? Math.max(1, Math.round((Number(cfg.plazo_min) || 1440) / (Number(cfg.factor_corto) || 60))) : (Number(cfg.plazo_min) || 1440),\n"
-         "  max_rondas: Number(cfg.max_rondas) || 2, redactar: String(cfg.redactar) === 'true'\n"
+         "  max_rondas: Number(cfg.max_rondas) || 2, redactar: String(cfg.redactar) === 'true',\n"
+         "  // ola.D5: /horario con las franjas de view=motor; 2 h (relojes cortos: 2 min) y la marca del recordatorio en e15_planes\n"
+         "  motor: $('Disponibilidad (view=motor)').first().json, t_recordatorio_horario: fila.t_recordatorio_horario || '',\n"
+         "  plazo_horario_min: fila.relojes === 'cortos' ? 2 : 120,\n"
+         "  // contexto temporal (29/11): lo que el parche dijo en el chat durante la votación (señales sin texto)\n"
+         "  senales: $('Señales del grupo (W3)').all().map((i) => i.json).filter((f) => f && f.tipo)\n"
          "});\n"
          "return [{ json: r }];", lib=True),
-    switch_accion("Según decisión", [1980, 260], ["confirmar", "empate", "ronda_2", "caido", "error"]),
+    switch_accion("Según decisión", [1980, 260], ["confirmar", "empate", "ronda_2", "caido", "error", "horario"]),
 
     # Rama 1 · Confirmar (ganadora única → cerrar_plan con decision → /confirmado → esperar → /salida)
     si("¿Aún sin confirmar?", [2200, 40],
@@ -300,6 +305,44 @@ nodos = [
         "Al importar en n8n: elegir las tablas `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`."}),
 ]
 
+# ola.D5 (29/11): /horario sin acuerdo de hora. Lee las franjas de view=motor antes de «Ver plan» y, si toca, manda la encuesta
+# (o el recordatorio con conteo) y marca el recordatorio en e15_planes. La siguiente vuelta del reloj lee los votos y cierra.
+nodos.append(nodo("Disponibilidad (view=motor)", "n8n-nodes-base.httpRequest", 4.2, [1430, 460], {
+    "method": "GET", "url": "={{ $('Config').first().json.backend_url }}", "authentication": "genericCredentialType", "genericAuthType": "httpCustomAuth",
+    "sendQuery": True, "queryParameters": {"parameters": [{"name": "view", "value": "motor"}]},
+    "options": {"redirect": {"redirect": {"followRedirects": True}}, "response": {"response": {"neverError": True}}}},
+    onError="continueRegularOutput", alwaysOutputData=True, executeOnce=True,
+    credentials={"httpCustomAuth": {"id": "wENvHiRm2KwdjAQ2", "name": "Sintonia MOTOR_KEY (qs)"}}))
+nodos.append(nodo("Señales del grupo (W3)", "n8n-nodes-base.dataTable", 1.1, [1430, 640], {
+    "resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_senales"},
+    "matchType": "allConditions", "filters": {"conditions": [{"keyName": "grupo_wa", "condition": "eq",
+        "keyValue": "={{ $('Buscar plan en tabla').first().json.grupo_wa || " + E + ".grupo_wa || '__sin_grupo__' }}"}]}, "returnAll": True},
+    executeOnce=True, alwaysOutputData=True, onError="continueRegularOutput"))
+nodos.append(nodo("Borrar señales de la votación", "n8n-nodes-base.dataTable", 1.1, [2860, -120], {
+    "resource": "row", "operation": "deleteRows", "dataTableId": {"__rl": True, "mode": "list", "value": "", "cachedResultName": "e15_senales"},
+    "matchType": "allConditions", "filters": {"conditions": [{"keyName": "grupo_wa", "condition": "eq", "keyValue": "={{ " + A + ".grupo_wa || '__sin_grupo__' }}"}]}, "options": {}},
+    onError="continueRegularOutput", notes="Contexto temporal: las señales vencen al cerrar la etapa de votación (y, si no, a las 24 h)."))
+nodos.append(sub("Enviar /horario", [2200, 620], SW_ENVIAR, "SW · Enviar mensaje", {
+    "paso": "={{ " + A + ".mensajes[0].paso }}", "texto": "={{ " + A + ".mensajes[0].texto }}", "encuesta": "={{ " + A + ".mensajes[0].encuesta }}",
+    "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "", "grupo_wa": "={{ " + A + ".grupo_wa }}"}))
+nodos.append(si("¿Fue el recordatorio de /horario?", [2420, 620], "={{ " + A + ".codigo === 'horario_recordar' && $json.ok === true }}"))
+nodos.append(nodo("Marcar recordatorio de /horario", "n8n-nodes-base.dataTable", 1.1, [2640, 600], {
+    "resource": "row", "operation": "update",
+    "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
+    "matchType": "allConditions",
+    "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + A + ".plan_id }}"}]},
+    "columns": {"mappingMode": "defineBelow", "value": {"t_recordatorio_horario": "={{ $now.toISO() }}"},
+        "matchingColumns": [], "schema": [{"id": "t_recordatorio_horario", "displayName": "t_recordatorio_horario", "required": False,
+            "defaultMatch": False, "display": True, "type": "string", "canBeUsedToMatch": True}]}, "options": {}},
+    onError="continueRegularOutput", notes="Columna nueva de e15_planes (texto): t_recordatorio_horario. Sin ella, a las 4 h sin votos se repite el recordatorio en vez de escalar."))
+
+# D6 (dec. equipo 29/11): /evento lo hace una persona (Baileys espera prueba.E1) y /asistencia también: «debería funcionar como HUMANO».
+# Al terminar /confirmado, W3 le avisa a quien atiende con el texto listo de la consola 2.16.0. Sus minutos van a «Mago in».
+nodos.append(avisar("Avisar: /evento o /asistencia", [4400, -160], "={{ " + A + ".plan_id }}",
+    "={{ 'Plan ' + " + A + ".plan_id + ' confirmado en el grupo. Toca /evento: crear el evento de WhatsApp con los datos del plan. '"
+    " + 'Si no lo creas, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo, una sola respuesta). Tus minutos van a «Mago in».' }}",
+    "evento_o_asistencia"))
+
 C = {}
 def con(a, b, salida=0):
     C.setdefault(a, {"main": []}); m = C[a]["main"]
@@ -310,7 +353,7 @@ for a, b in [
     ("Desde SW · Reloj", "Normalizar entrada"),
     ("Cerrar plan", "Normalizar entrada"), ("Normalizar entrada", "Config"),
     ("Config", "Buscar plan en tabla"), ("Buscar plan en tabla", "Leer encuestas"),
-    ("Leer encuestas", "Leer votos (e15_entrada)"), ("Leer votos (e15_entrada)", "Ver plan"),
+    ("Leer encuestas", "Leer votos (e15_entrada)"), ("Leer votos (e15_entrada)", "Disponibilidad (view=motor)"), ("Disponibilidad (view=motor)", "Señales del grupo (W3)"), ("Señales del grupo (W3)", "Ver plan"),
     ("Ver plan", "Decidir ronda"), ("Decidir ronda", "Según decisión"),
     ("cerrar_plan (elegida)", "¿Cierre ok?"), ("Mensajes de /confirmado", "Uno por uno"),
     ("SW · Redactar", "Mensaje a enviar"), ("Mensaje a enviar", "Enviar /confirmado"),
@@ -328,12 +371,17 @@ con("Según decisión", "Enviar /empate", 1)
 con("Según decisión", "reabrir_opciones (ronda 2)", 2)
 con("Según decisión", "cerrar_plan (caído)", 3)
 con("Según decisión", "Avisar revisor: cierre inválido", 4)
+con("Según decisión", "Enviar /horario", 5)   # ola.D5
+con("Enviar /horario", "¿Fue el recordatorio de /horario?", 0)
+con("¿Fue el recordatorio de /horario?", "Marcar recordatorio de /horario", 0)
 
 con("¿Aún sin confirmar?", "cerrar_plan (elegida)", 0)
 con("¿Cierre ok?", "Mensajes de /confirmado", 0)
+con("¿Cierre ok?", "Borrar señales de la votación", 0)   # contexto temporal
 con("¿Cierre ok?", "Avisar revisor: cierre falló", 1)
 
 con("Uno por uno", "Guardar confirmación", 0)
+con("Uno por uno", "Avisar: /evento o /asistencia", 0)   # D6
 con("Uno por uno", "¿Redactar?", 1)
 con("¿Redactar?", "SW · Redactar", 0)
 con("¿Redactar?", "Mensaje a enviar", 1)
