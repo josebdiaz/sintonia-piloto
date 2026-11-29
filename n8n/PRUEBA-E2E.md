@@ -99,7 +99,7 @@ Lo automatizado reemplaza las tareas que hoy hace una persona del equipo en E1.5
 
 **Orden:** primero lo que no toca el backend (bienvenida automática, votos al backend, cierre automático). Los dos cambios de backend (`crear_plan` para el motor y `view=motor`) van juntos en un backend nuevo después del congelamiento; mientras tanto, crear el plan sigue en la consola y es la única tarea que no se automatiza todavía.
 
-## 6. Guion · W1 v2 y eventos al backend en el grupo del equipo (28/11, por correr)
+## 6. Guion · W1 v2 y eventos al backend en el grupo del equipo (corrido el 29/11, paso 3 de `PARADA-y-RELOJ.md` §5.1; verificación técnica, n = 1)
 
 > Pendiente 48. Grupo del equipo en modo prueba, solo el equipo, con el número de prueba. Antes: s1-c aplicado (`n8n/conector/README.md`) o, si se corre antes, dejarlo anotado como prueba con el conector sin parche. Resultado esperado = lo que haría la consola 2.16.0. Es verificación técnica (n = 1), no resultado del piloto.
 
@@ -112,16 +112,16 @@ Lo automatizado reemplaza las tareas que hoy hace una persona del equipo en E1.5
 
 | # | Paso | Se espera | ✓ / ✗ |
 |---|---|---|---|
-| W1.1 | Abrir el formulario «Plan creado» de W1 (URL de prueba) con `plan_id`, `pid_organizador`, `grupo_wa` y `fechas` | En el grupo, en orden: `/opciones`, `/opcion_1–3`, `/dia` (solo con 2 o más fechas) y la encuesta nativa. Sin corchetes |  |
-| W1.2 | Consola, vista del mago | El plan pasa a `votando` con las mismas opciones, títulos y precio que salieron en el grupo |  |
-| W1.3 | Tablas de n8n | `e15_planes`: el plan en `votando` con `t_publicado`; `e15_mensajes`: una fila por mensaje; `e15_encuestas`: la encuesta |  |
-| W1.4 | Enviar el formulario otra vez con el mismo `plan_id` | No sale nada al grupo (`n8n.T6`, deduplicación) |  |
-| W1.5 | Dos personas votan en la encuesta; una cambia su voto | En `e15_entrada`, filas `voto_encuesta` con seudónimo; el cambio reemplaza al anterior. Nada va a `votar` del backend (§1.2) |  |
-| EV.1 | Kathe escribe «me apunto» | Hoja `eventos` del backend: fila con el `plan_id`, `tipo = me_apunto`, `pid` vacío y `nota = e15 · seud:…`. Ningún número ni nombre |  |
-| EV.2 | Kathe escribe «no puedo»; otra persona «llegué» | Dos filas más (`no_puedo`, `checkpoint_llegada`) |  |
-| EV.3 | En n8n, volver a ejecutar EV.1 desde su ejecución | No aparece una segunda fila (`req_id` fijo, `n8n.N20`) |  |
-| EV.4 | «salir» | No va al backend: avisa a una persona, como hoy |  |
-| EV.5 | `backend_eventos = false` y «me apunto» | Queda en `e15_entrada` y no llega al backend |  |
+| W1.1 | Abrir el formulario «Plan creado» de W1 (URL de prueba) con `plan_id`, `pid_organizador`, `grupo_wa` y `fechas` | En el grupo, en orden: `/opciones`, `/opcion_1–3`, `/dia` (solo con 2 o más fechas) y la encuesta nativa. Sin corchetes | ✓ 29/11 (2.º intento): 6 mensajes en orden, ≈ 6 s entre uno y otro (`e15_acciones` 6–11). El 1.º falló en «Armar mensajes» (`URL is not defined`) sin enviar nada |
+| W1.2 | Consola, vista del mago | El plan pasa a `votando` con las mismas opciones, títulos y precio que salieron en el grupo | [Por confirmar: José, vista del mago] |
+| W1.3 | Tablas de n8n | `e15_planes`: el plan en `votando` con `t_publicado`; `e15_mensajes`: una fila por mensaje; `e15_encuestas`: la encuesta | ✓ con cambio: plan en `votando` con `t_publicado`, 2 encuestas (`/dia` y opciones); las filas por mensaje quedan en `e15_acciones`, no en `e15_mensajes` (ya no se escribe) |
+| W1.4 | Enviar el formulario otra vez con el mismo `plan_id` | No sale nada al grupo (`n8n.T6`, deduplicación) | ✓ 29/11: 0 filas nuevas |
+| W1.5 | Dos personas votan en la encuesta; una cambia su voto | En `e15_entrada`, filas `voto_encuesta` con seudónimo; el cambio reemplaza al anterior. Nada va a `votar` del backend (§1.2) | ✓ parcial (solo Kathe, `n_votantes` = 1): cada cambio es una fila nueva (no reemplaza; el último voto se toma al contar); nada a `votar` |
+| EV.1 | Kathe escribe «me apunto» | Hoja `eventos` del backend: fila con el `plan_id`, `tipo = me_apunto`, `pid` vacío y `nota = e15 · seud:…`. Ningún número ni nombre | ✓ 29/11 (hoja `eventos`, José) |
+| EV.2 | Kathe escribe «no puedo»; otra persona «llegué» | Dos filas más (`no_puedo`, `checkpoint_llegada`) | ✓ 29/11 (una sola persona) |
+| EV.3 | En n8n, volver a ejecutar EV.1 desde su ejecución | No aparece una segunda fila (`req_id` fijo, `n8n.N20`) | No corrido: E15-00 no guarda ejecuciones (`saveDataSuccessExecution = none`, para no guardar textos). Cubierto por el QA del backend (`req_id`) |
+| EV.4 | «salir» | No va al backend: avisa a una persona, como hoy | ✓ aviso `salir` (`e15_escalamientos` 82), nada al backend |
+| EV.5 | `backend_eventos = false` y «me apunto» | Queda en `e15_entrada` y no llega al backend | ✓ fila 92 en `e15_entrada` y nada en la hoja `eventos` (José) |
 
 **Lo que esta prueba no cubre:** `n_apuntados` del plan **no** cambia con EV.1–EV.2, porque el evento va sin `pid` (`recontar_` solo cuenta eventos con `pid`). Que cuente depende de `relay.D1` / `n8n.N22` (quién resuelve el `pid`): decidirlo antes del grupo real de E1.5, porque el 60 % de llegadas se calcula sobre quienes se apuntaron.
 

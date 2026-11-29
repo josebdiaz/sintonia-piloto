@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Motor E1.5: paso 3, W1 publicado y guion de W1 y eventos
+- W1 y `SW · Redactar` publicados en n8n; `link()` sin `URL` (el sandbox de n8n no lo trae) en W1–W5 del repo. §6 de `n8n/PRUEBA-E2E.md` corrido (n = 1). Pendientes 48, 54 y 56.
+- CV1 parcial (una votante): la hora es la del voto; `entrada.js` v0.8 la toma en ms, sin importar. Sin pausa llegaron todos los cambios de voto (pendiente 58). Detalle: `n8n/CHANGELOG.md`.
+
 ### 2026-11-29 · Motor E1.5: paso 2, pausa del grupo encendida y PZ1–PZ8
 - E15-00 v0.7 y `SW · Enviar` publicados en n8n con la pausa encendida; PZ1–PZ4 y PZ6–PZ8 ✓ (n = 1), PZ5 ✗. Pendientes 51 y 58 (nuevo).
 - 13 nodos de n8n llevados al `onError`/`alwaysOutputData` del repo. Detalle: `n8n/CHANGELOG.md`.

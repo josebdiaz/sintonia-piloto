@@ -39,7 +39,10 @@ const SINTONIA = (() => {
   function grupo(id) { return (D.grupos || []).filter(function (g) { return g.grupo_id === id; })[0]; }
   function invById(id) { return (D.inventario || []).filter(function (i) { return i.id === id; })[0]; }
   function fv(id) { return FV[id] === undefined || FV[id] === null ? '' : String(FV[id]); }
-  function link(page, params) { var u = new URL(page, BASE); Object.keys(params || {}).forEach(function (k) { if (params[k] !== undefined && params[k] !== '') u.searchParams.set(k, params[k]); }); return u.toString(); }
+  // Sin `URL` ni `URLSearchParams`: el sandbox de los nodos Code de n8n no los trae (W1, 29/11: «URL is not defined»).
+  // Mismo resultado que la consola (new URL(page, BASE) + searchParams.set) para páginas simples como 'plan.html'.
+  function encQ(s) { return encodeURIComponent(s).replace(/[!'()~]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%20/g, '+'); }
+  function link(page, params) { var q = Object.keys(params || {}).filter(function (k) { return params[k] !== undefined && params[k] !== ''; }).map(function (k) { return encQ(k) + '=' + encQ(String(params[k])); }).join('&'); return BASE.replace(/[^/]*$/, '') + String(page) + (q ? '?' + q : ''); }
 
   /* ---- Copiado de la consola (sin cambios salvo new Date → new /*@@DL@@*/) ---- */
 /*@@CUERPO@@*/

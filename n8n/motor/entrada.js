@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · entrada del motor (v0.7, 28/11/2026, noche: pausa del grupo, pausa.P1–P2 = a: HUMANO pide pausa y un texto escrito a mano desde el teléfono de Sintonía es candidato a pausa; v0.6, 28/11: lee el pid que pone el relay (relay.D1), solo con cfg.relay_pid; v0.5: votos de la encuesta nativa, también en encuestas que manda Sintonía; v0.4: la bienvenida solo sale cuando entra el número)
+// Sintonía · E1.5 · entrada del motor (v0.8, 29/11/2026: hora del voto en ms con senderTimestampMs, CV1; v0.7, 28/11/2026, noche: pausa del grupo, pausa.P1–P2 = a: HUMANO pide pausa y un texto escrito a mano desde el teléfono de Sintonía es candidato a pausa; v0.6, 28/11: lee el pid que pone el relay (relay.D1), solo con cfg.relay_pid; v0.5: votos de la encuesta nativa, también en encuestas que manda Sintonía; v0.4: la bienvenida solo sale cuando entra el número)
 // Clasifica lo que Evolution API manda al webhook de n8n y devuelve SOLO lo mínimo.
 // Se pega completo en el nodo Code «Clasificar» de E15-00 y se prueba con `node n8n/motor/prueba-entrada.js`.
 // No devuelve el texto, el nombre (pushName) ni la apikey que Evolution incluye en el cuerpo.
@@ -101,6 +101,21 @@ const ENTRADA = (() => {
 
   const PREFIJOS_MOTOR = ['🧪 Prueba · ', '⚠️ Sintonía E1.5'];   // eco de E15-00 y SW · Avisar revisor (no pasan por SW · Enviar)
 
+  // v0.8 (CV1, 29/11): messageTimestamp viene en segundos y dos cambios de voto del mismo segundo, o que llegan en desorden,
+  // no se pueden ordenar (n = 1, grupo del equipo: dos filas con 1 s de diferencia llegaron al revés). El voto trae
+  // senderTimestampMs (Long de protobuf { high, low }, número o texto): con él se ordena al milisegundo.
+  function msDe(v) {
+    if (v == null || v === '') return NaN;
+    if (typeof v === 'object') { const hi = Number(v.high) || 0, lo = Number(v.low) || 0; return hi * 4294967296 + (lo >>> 0); }
+    return Number(v);
+  }
+  function horaDe(d) {
+    const pu = (d.message || {}).pollUpdateMessage || {};
+    const ms = msDe(pu.senderTimestampMs);
+    if (isFinite(ms) && ms > 1e12) return new Date(ms).toISOString();
+    return d.messageTimestamp ? new Date(Number(d.messageTimestamp) * 1000).toISOString() : '';
+  }
+
   function clasificar(body, cfg = {}) {
     const grupos = (cfg.grupos || []).map(String);
     const b = body && body.body && !body.event ? body.body : (body || {});   // acepta el item del Webhook o el cuerpo
@@ -112,7 +127,7 @@ const ENTRADA = (() => {
       id_mensaje: String(key.id || d.keyId || d.messageId || ''),
       grupo: String(key.remoteJid || d.remoteJid || ''),
       autor: String(key.participant || d.participant || ''),   // solo en memoria, para resolver el pid; nunca se guarda
-      hora: d.messageTimestamp ? new Date(Number(d.messageTimestamp) * 1000).toISOString() : '',
+      hora: horaDe(d),   // v0.8: en un voto, la del voto en ms (senderTimestampMs); si no, messageTimestamp (segundos)
       tipo_whatsapp: String(d.messageType || ''),
       // v0.6 · relay.D1 = C: el relay resuelve el pid y n8n no ve números. Solo se cree si Config lo dice (relay_pid = true),
       // porque sin el secreto de entrada (relay.R1) cualquiera podría mandar un `sintonia.pid` inventado
@@ -214,6 +229,6 @@ const ENTRADA = (() => {
     return '';
   }
 
-  return { clasificar, interpretarTexto, forma, eco, aviso, codigoGrupo, votoEncuesta, seudonimo };
+  return { clasificar, interpretarTexto, forma, eco, aviso, codigoGrupo, votoEncuesta, seudonimo, horaDe };
 })();
 if (typeof module !== 'undefined') module.exports = ENTRADA;

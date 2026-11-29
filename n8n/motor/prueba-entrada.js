@@ -124,6 +124,16 @@ if (E.clasificar(upd({ pollUpdates: [{ vote: { selectedOptions: ['A'] } }] }), c
 // Eco de encuesta: sin nombres de opciones ni de personas
 const ev = E.eco(E.clasificar(upd({ pollUpdates: [{ vote: { selectedOptions: ['Opción secreta'] } }] }), cfg));
 if (!ev.includes('1 opción') || ev.includes('secreta')) { fallas++; console.log('✗ eco encuesta', ev); }
-const extra = ecos.length + 2 + avisos.length + gcasos.length + 3;
+// v0.8 · CV1: hora del voto en ms (senderTimestampMs como Long, número o texto); sin él, messageTimestamp
+const horas = [
+  [{ messageTimestamp: 1795962905, message: { pollUpdateMessage: { senderTimestampMs: { high: 417, low: -1250000000 + 0, unsigned: false } } } }, null],
+  [{ messageTimestamp: 1795962905, message: { pollUpdateMessage: { senderTimestampMs: 1795962904321 } } }, '2026-11-29T14:35:04.321Z'],
+  [{ messageTimestamp: 1795962905, message: { pollUpdateMessage: { senderTimestampMs: '1795962904321' } } }, '2026-11-29T14:35:04.321Z'],
+  [{ messageTimestamp: 1795962905, message: { conversation: 'hola' } }, '2026-11-29T14:35:05.000Z'],
+  [{ message: {} }, ''],
+];
+{ const L = { high: Math.floor(1795962904321 / 4294967296), low: (1795962904321 % 4294967296) | 0 }; horas[0][0].message.pollUpdateMessage.senderTimestampMs = L; horas[0][1] = '2026-11-29T14:35:04.321Z'; }
+horas.forEach(([d, esp], i) => { const h = E.horaDe(d); if (h !== esp) { fallas++; console.log('✗ hora', i, h, esp); } });
+const extra = ecos.length + 2 + avisos.length + gcasos.length + 3 + horas.length;
 console.log(fallas ? `✗ ${fallas} de ${casos.length + 1 + extra} casos fallan` : `✓ ${casos.length + 1 + extra} casos de entrada (ficticios, n = 0)`);
 process.exit(fallas ? 1 : 0);

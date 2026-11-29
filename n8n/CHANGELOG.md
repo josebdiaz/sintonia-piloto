@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · Paso 3 de la activación: W1 publicado, guion §6 y CV1 parcial (Claude por el navegador, con José y Kathe; verificación técnica, n = 1)
+
+- W1 (`I79tvrKvhyZr8rbo`) revisado (4 nodos Code iguales al repo; «Armar mensajes» igual sin comentarios) y publicado como «claude · paso3»; n8n pidió publicar antes `SW · Redactar` (`x0K2uJGrLhbwKSlm`, borrador de Gemini con Flash, sin la v0.5; dec. José), que W1 no llama con `redactar = false`. El 1.er envío falló en «Armar mensajes»: **el sandbox de Code no trae `URL`** (`link()` de `snippets/plantilla.js`). Arreglado sin `URL` ni `URLSearchParams` (5 de 5 enlaces iguales a la consola; `snippets/prueba.js` 753 ✓) en el repo para W1–W5 y en n8n solo en W1 («claude · paso3b»). W2–W5 van con el paso 4.
+- `PRUEBA-E2E.md` §6 en el grupo del equipo con el plan de prueba `pl_bb2077709d`: W1.1 (6 mensajes en orden), W1.3–W1.5, EV.1, EV.2, EV.4 y EV.5 ✓; W1.2 por confirmar; EV.3 no corrido (E15-00 no guarda ejecuciones). `backend_eventos` quedó en `false`. CV1 parcial (solo Kathe vota): `hora` = la del voto, cuadre 0 de 5 malos; dos filas con 1 s de diferencia llegaron al revés y el voto final de WhatsApp coincide con el orden por `hora`, no con el último conteo de Evolution → `motor/entrada.js` v0.8 toma `senderTimestampMs` (77 ✓), sin importar. Sin pausa, los 5 cambios de voto llegaron (pendiente 58).
+- Ojo: los generadores (`construir-w1.py`, `construir-w3.py`, `construir-continuidad.py`) ya no reproducen los JSON del repo (pierden credenciales y `dataTableId`): el arreglo se aplicó solo sobre el código. El grupo quedó en pausa (`propio`, 9:42) y las filas de esta prueba siguen en las tablas (planes 1, acciones 6–11, escalamientos 81–83, entrada 80–92).
+
 ## 29 nov 2026 · Paso 2 de la activación: pausa del grupo encendida y PZ1–PZ8 (Claude por el navegador, con José; verificación técnica, n = 1)
 
 - E15-00 (`jDyM8QcWPX5pc4Uv`): borrador v0.7 de Gemini revisado (sha de los 3 nodos Code igual al repo, 27 nodos y 25 conexiones iguales, «Pausar» → `SW · Pausa del grupo`) y publicado como «claude · paso2» con `pausa_grupo = true`; luego «claude · paso2c». `SW · Enviar` (`tI8cHPMw88jpu5XY`) con `pausa_por_grupo = true` («claude · paso2», «paso2b», «paso2c»). Su «¿Grupo pausado? (pausa.js)» tiene otro sha porque Gemini quitó los comentarios; el código es el mismo.
