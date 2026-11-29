@@ -274,6 +274,11 @@
           "t": "d6 aprobada: cómo se mide a quien opera",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Ética del aviso v3: opción A, la frase sobre la IA va en la bienvenida",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
@@ -872,7 +877,7 @@
     },
     "46": {
       "frente": "motor",
-      "nota": "Falta confirmar qué opción de ética aprobó Néstor (29/11)",
+      "nota": "Opción A (29/11): falta llevar la frase a W0 y a /ingreso",
       "nivel": "adyacente",
       "epica": "m6"
     },
@@ -944,7 +949,7 @@
     },
     "57": {
       "frente": "investigacion",
-      "nota": "Néstor aprobó d3–d6 el 29/11: decidir si el deck sigue",
+      "nota": "Sigue (José, 29/11), aunque Néstor ya aprobó d3–d6",
       "nivel": "adyacente",
       "epica": "in-nestor"
     },
@@ -1040,15 +1045,6 @@
       "nivel": "adyacente"
     },
     {
-      "id": "d5-ética",
-      "decision": "Qué opción de ética del aviso v3 (§3: A, B o C) quedó aprobada con d5",
-      "decide": "José confirma lo que aprobó Néstor",
-      "fecha": "",
-      "frente": "motor",
-      "por_que": "Cierra la bienvenida de E1.5 (pendiente 46) y el texto del aviso v3",
-      "nivel": "adyacente"
-    },
-    {
       "id": "d3.3",
       "decision": "Mínimo de acciones antes de aplicar la parada del 40 %",
       "decide": "Equipo, después de sus pruebas y antes del grupo real",
@@ -1056,15 +1052,6 @@
       "frente": "motor",
       "por_que": "Sin mínimo, 3 errores en las primeras 6 acciones paran E1.5 el primer día",
       "nivel": "adyacente"
-    },
-    {
-      "id": "57",
-      "decision": "Si el deck para la sentada con Néstor sigue, ahora que aprobó d3–d6",
-      "decide": "Equipo",
-      "fecha": "",
-      "frente": "investigacion",
-      "por_que": "Si ya no hace falta, el pendiente 57 sale de §4",
-      "nivel": "base"
     }
   ],
   "plan": [
@@ -1097,12 +1084,12 @@
     },
     {
       "orden": 4,
-      "accion": "Confirmar qué opción de ética aprobó Néstor (pendiente 46) y si el deck del 57 sigue",
+      "accion": "Confirmar qué opción de ética aprobó Néstor (pendiente 46) y si el deck del 57 sigue (A; el deck sigue)",
       "frente": "motor",
       "dueno": "José",
       "cuando": "Hoy",
       "esfuerzo": "5 min",
-      "estado": "pendiente"
+      "estado": "hecho"
     },
     {
       "orden": 5,
