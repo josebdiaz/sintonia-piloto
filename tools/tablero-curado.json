@@ -322,9 +322,9 @@
   "decisiones": [
     {
       "id": "d2",
-      "decision": "Qué cuenta como «cerrar E1» (adelantarla del 3/12)",
+      "decision": "Qué cuenta como «cerrar E1» (A, B o C). Ya decidido: un plan caído cuenta si tiene causa y encuesta (28/11). El equipo responde el 29 o el 30/11 (varios grupos en simultánea)",
       "decide": "José y Katherine",
-      "fecha": "2026-12-03",
+      "fecha": "2026-11-30",
       "frente": "investigacion",
       "por_que": "Abre la puerta de E1.5; cuanto antes, más margen antes del 12/12",
       "nivel": "nucleo"
@@ -363,15 +363,6 @@
       "fecha": "",
       "frente": "motor",
       "por_que": "Con agentes nadie revisa cada mensaje: la carga se mide en los escalamientos para comparar con el mago de E1",
-      "nivel": "adyacente"
-    },
-    {
-      "id": "d7",
-      "decision": "Umbrales del cruce de agendas (anticipación, piso del nivel 1, plazo del nivel 2) y si el mago lo aplica en Cali",
-      "decide": "José y Katherine",
-      "fecha": "2026-11-30",
-      "frente": "motor",
-      "por_que": "La comparación solo vale si E1.5 copia la lógica de E1; los umbrales se escriben antes de los datos",
       "nivel": "adyacente"
     }
   ],

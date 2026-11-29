@@ -34,7 +34,7 @@ Reglas que el código aplica (no el Redactor):
 |---|---|---|
 | Condición | `estado = reclutando`, `n_consentidos < n_invitados`, `modo ≠ prueba` | Igual |
 | Reloj | 2 h desde la última aceptación o desde el último clic en «Recordar a … que comparta la invitación» | Igual. En pruebas, con relojes cortos (`n8n.N23`) |
-| Tope de recordatorios | No hay | [Por decidir · d-acep.1] Sin tope, uno cada 2 h podría leerse como presión |
+| Tope de recordatorios | No hay en la consola; el mago se detiene en 3 (d-acep.1, 28/11) | Máximo 3 por grupo (d-acep.1, 28/11) |
 | Horario | No hay restricción | [Por decidir · d-acep.2] No enviar de noche. Si se decide, aplica igual en E1 para no cambiar la comparación |
 | Registro | Solo en el navegador del mago (`localStorage`, `sintonia_recordo_<grupo>`). **No queda en el backend** | Evento en el backend, por ejemplo `recordatorio_org` |
 
@@ -78,11 +78,11 @@ Pendiente: correr estos casos con `node n8n/motor/prueba-guardas.js` cuando entr
 
 | Id | Qué decidir | Quién |
 |---|---|---|
-| d-acep.1 | Tope de recordatorios de aceptación por grupo | Equipo |
-| d-acep.2 | Horario sin envíos (aplica igual en E1 y E1.5) | Equipo |
-| d-acep.3 | `{nombre}` en la plantilla o «¡Hola!» sin nombre en E1.5 | Equipo |
-| d-acep.4 | Usar `acep.M1`–`acep.M4` ya en Cali (edición manual marcada) o dejar el texto de la consola 2.16.0 | Equipo |
-| d-acep.5 | «nuestro +1 de confianza» en la invitación de `index.html`: excepción aceptada o cambio a «Sintonía» después del congelamiento | Equipo |
+| d-acep.1 | Tope de recordatorios de aceptación por grupo · **decidido 28/11: máximo 3 por grupo** (en E1, el mago lo respeta a mano; la consola 2.16.0 no tiene tope) | Equipo |
+| d-acep.2 | Horario sin envíos (aplica igual en E1 y E1.5) · **decidido 28/11: sin restricción** | Equipo |
+| d-acep.3 | `{nombre}` en la plantilla o «¡Hola!» sin nombre en E1.5 · **decidido 28/11: el nombre lo pone el código en la plantilla; el modelo no lo ve** | Equipo |
+| d-acep.4 | Usar `acep.M1`–`acep.M4` ya en Cali (edición manual marcada) o dejar el texto de la consola 2.16.0 · **decidido 28/11: consola 2.16.0 en Cali** | Equipo |
+| d-acep.5 | «nuestro +1 de confianza» en la invitación de `index.html`: excepción aceptada o cambio a «Sintonía» después del congelamiento · **decidido 28/11: se cambia después del congelamiento** | Equipo |
 
 ## 8. Implicaciones
 

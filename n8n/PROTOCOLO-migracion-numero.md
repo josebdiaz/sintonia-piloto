@@ -25,6 +25,8 @@
 | m3 | **¿Quién opera el teléfono después?** El motor ignora lo que sale del propio número (`fromMe`). Si la persona que entra con HUMANO escribe desde ese teléfono, el grupo lo lee como «su +1» y el motor no se entera de que ya alguien respondió | (a) La persona responde desde el teléfono de Sintonía y marca la pausa del grupo en n8n · (b) Responde desde su propio número | **(a)**, con la pausa por grupo (por construir: `e15_grupos.pausa`) | Voz de Sintonía y que el motor no hable encima de una persona |
 | m4 | **¿Aviso v3 listo?** Tiene que nombrar el número, a Evolution/Hostinger, a n8n y a Google (Gemini), y decir cuánto tiempo se guardan los mensajes de las encuestas | — | Publicado **antes** de T, revisado por Néstor | Sin aviso v3 no hay personas reales en E1.5 (dec. equipo 26–27/11) |
 
+**Decidido (equipo, José, 28/11):** m1 = (a) migrar al cerrar E1 y antes del grupo real de E1.5 · m2 = (a) salir de los grupos de E1 ya cerrados, con despedida aprobada (si hay un plan 2 abierto, se espera) · m3 = (a) responder desde el teléfono de Sintonía con la pausa por grupo (`e15_grupos.pausa`, por construir). m4 sigue atado a d5 (aviso v3, Néstor).
+
 ## 2. Qué cambia y qué no
 
 | Pieza | Hoy (número de prueba) | Después | Quién |

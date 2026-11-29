@@ -2,7 +2,7 @@
 
 Versión 0.1 · 28 nov 2026. Qué proponer cuando las agendas del parche no coinciden. Vale igual en **E1** (el mago lo aplica desde la consola) y en **E1.5** (`SW · Cruce de agendas`, generado desde `n8n/motor/agenda.js`). Si un texto cambia aquí, cambia en `agenda.js` y se regenera el flujo: la comparación solo vale si E1.5 copia la lógica y los textos de E1.
 
-**Estatus:** regla de diseño del equipo, no un resultado. Los umbrales marcados [Por decidir] se escriben en `claude/reglas-antes-de-los-datos.md` antes de ver datos.
+**Estatus:** regla de diseño del equipo, no un resultado. Umbrales decididos por el equipo el 28/11, antes de los datos (d7, José; registro en `claude/reglas-antes-de-los-datos.md` §5): anticipación de 24 h, piso de 2 personas en el nivel 1 y plazo de 24 h en el nivel 2. El mago lo aplica en Cali (E1) desde la consola y anota el nivel y las rondas.
 
 ## Reglas fijas
 
@@ -18,10 +18,10 @@ Versión 0.1 · 28 nov 2026. Qué proponer cuando las agendas del parche no coin
 |---|---|---|
 | 1 | Datos que sirven: hay total y conteos, y ningún conteo pasa el total | Si no: a una persona (`escalar`) |
 | 2 | Tamaño del parche (foco de 3 a 6) | Se marca, no frena |
-| 3 | Anticipación: fuera las fechas pasadas y, si el equipo lo decide, las de menos de X horas [Por decidir; hoy apagado] | Se marca |
+| 3 | Anticipación: fuera las fechas pasadas y las de menos de 24 h (d7, 28/11; en `agenda.js` v0.1 todavía apagado) | Se marca |
 | 4 | **Nivel 0** · hay fechas en las que pueden todos | Hasta 4 fechas, la encuesta «¿Qué día les queda mejor?» de siempre (/dia) |
-| 5 | **Nivel 1** · todos menos uno, con quien organiza y con al menos 3 personas [piso por decidir] | Texto + encuesta con conteos; no sale /dia |
-| 6 | **Nivel 2** · sin quórum en la primera ronda | Pedir más días con plazo [plazo por decidir; hoy: al día siguiente a las 6:00 p. m.] |
+| 5 | **Nivel 1** · todos menos uno, con quien organiza y con al menos 2 personas (d7, 28/11; en un parche de 3 deja planes de 2) | Texto + encuesta con conteos; no sale /dia |
+| 6 | **Nivel 2** · sin quórum en la primera ronda | Pedir más días con plazo de 24 h desde el mensaje (d7, 28/11; `agenda.js` v0.1 todavía usa el día siguiente a las 6:00 p. m.) |
 | 7 | **Nivel 3** · sin quórum después de la ronda extra | A quien organiza, en privado, por una persona del equipo |
 
 Si quedaron abiertas dos o más franjas (mañana, tarde, noche), en el nivel 0 y el 1 se agrega la encuesta de franja.

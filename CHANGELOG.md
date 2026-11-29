@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Decisiones del motor E1.5 cerradas por el equipo
+- `ag.F1-a–c` (`n8n/agentes/contrato.md` §7.1): 30 s y banco con p95 ≤ 30 s; `/confirmado` en tres mensajes como E1; voz media con el tipo de parche como única señal de tono. Sin aplicar todavía en `Config` ni en `redactar.js` (pendiente 45).
+- Conector: s1-c ahora y s1-a al salir (`n8n/SEGURIDAD-conector.md`, pendiente 53). `relay.D1` = C, el relay pone el `pid` (`n8n/relay/SPEC.md`, pendiente 38).
+- Migración del número: `migracion.m1–m3` = (a) (`n8n/PROTOCOLO-migracion-numero.md` §1, pendiente 51). Aceptación: `d-acep.1–5`, con un máximo de 3 recordatorios (`n8n/agentes/aceptacion.md` §7, pendiente 50).
+- `relay.D2` = token firmado (`n8n/relay/SPEC.md` §10). d7: 24 h de anticipación, piso de 2 en el nivel 1, plazo de 24 h en el nivel 2, y el mago lo aplica en Cali (`docs/protocolo-cruce-agendas.md`; `agenda.js` sin ajustar, pendiente 54). d2: un plan caído cuenta como cierre si tiene causa y encuesta; la opción A, B o C queda para el 29 o el 30/11.
+
 ### 2026-11-28 · Integrado el traspaso de Gemini: W3 y cruce de agendas en n8n, inactivos
 - Gemini por MCP: `W3 · Cierre y salida` actualizado en su lugar y `SW · Cruce de agendas` v0.1 creado, los dos inactivos; el sha de los 10 nodos Code coincide con el repo (traspaso `2026-11-28-motor-importar-w3-agenda`, sin código, n = 0). Pendientes 48 y 54.
 - Visto: por MCP, publicar activa el flujo y no nombra la versión; el cruce se apagó enseguida. Falta revisar las tablas de W3 en el editor y apagar «Available in MCP».

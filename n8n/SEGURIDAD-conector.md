@@ -20,7 +20,7 @@
 | s1-b | **Imagen de `develop`** (2.4.0 con rc13) | Construir la imagen desde `develop` en Hostinger y repetir `prueba.P1` y la prueba de encuesta (`PROTOCOLO-migracion-numero.md` §5.6) | Arreglo de la librería, sin parche propio | Rama sin lanzar: puede romper votos, eventos de grupo o la bienvenida, que ya están probados en 2.3.8 |
 | s1-c | **2.3.8 parchada** | Traer a Baileys rc.9 el arreglo de rc12 (descartar mensajes de protocolo «solo propios» que vienen de otro número) y quitar los disparadores `requestPlaceholder` y `onDemandHistSync`; historial apagado. Imagen propia (`n8n/conector/`) | Es el arreglo de la librería; cierra también historial y llaves falsas; no cambia nada de lo que ya pasó las pruebas | Imagen propia que hay que mantener hasta que salga s1-a |
 
-**Recomendación (Claude): s1-c ahora y s1-a cuando salga.** Es lo único que deja intacto lo que ya se verificó con WhatsApp real (votos descifrados, bienvenida, eventos de grupo) y cierra la vía concreta. s1-b cambia demasiadas piezas a la vez justo antes del grupo real.
+**Decidido (equipo, José, 28/11): s1-c ahora y s1-a cuando salga.** Falta aplicarla (pasos 2–5 y pruebas de `n8n/conector/README.md` §3). Recomendación original (Claude): Es lo único que deja intacto lo que ya se verificó con WhatsApp real (votos descifrados, bienvenida, eventos de grupo) y cierra la vía concreta. s1-b cambia demasiadas piezas a la vez justo antes del grupo real.
 
 ## 2. El parche de s1-c
 

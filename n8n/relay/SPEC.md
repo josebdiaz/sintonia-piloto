@@ -136,7 +136,7 @@ Respuestas: `202 en_cola` · `409 repetido` (mismo `req_id`) · `422 corchetes |
 **Decisiones del equipo (26/11):**
 - **Orden:** primero se prueban los flujos tal como están; D1 y D2 se aplican después, al asegurar los flujos. Mientras tanto, las pruebas siguen solo con el número y el grupo de prueba (n = 0, sin participantes reales).
 - **D3:** se calcula cuando terminen las pruebas del mago, con los logs de E1 (`eventos`, `msg_*`). Método: tope por minuto ≈ 2 × el pico observado, pausa menor que la brecha mínima observada y tope diario como freno. Es un parámetro técnico, no un resultado.
-- **Recomendación pendiente de confirmar:** D1 = opción C (el relay resuelve el `pid` y n8n nunca ve números); D2 = sello firmado por `SW · Aprobar`.
+- **D1 decidido (equipo, José, 28/11):** opción C, el relay resuelve el `pid` y n8n nunca ve números (`n8n.N22`). **D2 decidido (equipo, José, 28/11):** token firmado (HMAC-SHA256 sobre el texto exacto y el `req_id`, con una clave compartida entre las credenciales de n8n y el relay, nunca en el repo). Se firma en el mismo flujo antes de `SW · Enviar` (sin ejecución aparte) y el relay rechaza firma ausente, alterada o de un texto cambiado después de firmar; falla cerrado. Pruebas: T7 más firma alterada y texto cambiado.
 
 
 - **D1.** ¿`autor` en hash con consulta al relay, o número directo a n8n sin guardar ejecuciones?

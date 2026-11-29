@@ -218,4 +218,6 @@ Con lo medido hasta hoy (n = 3, verificación técnica, `PLAN-pruebas.md` §3.2)
 | ag.F1-b | `/confirmado` en uno o tres mensajes | (1) uno con todo el bloque, como hoy · (2) tres, como E1 | El Revisor marcó `dos_ideas` en 1 de 3. La comparación solo vale si E1.5 copia la lógica y los textos de E1 (instrucciones §4.1) | (2) tres mensajes |
 | ag.F1-c | Libertad de voz del Redactor | (1) baja: la plantilla de E1 con pocos cambios · (2) media: libre alrededor del bloque, como hoy | Ensayo de voz: 6 de 11 mensajes del Redactor. Más libertad = más respaldos y más diferencia con E1 | (1) baja, para la comparación; la media se prueba después del piloto |
 
+**Decidido (equipo, José, 28/11):** ag.F1-a = (2) 30 s, y el criterio del banco pasa a «p95 ≤ 30 s» antes de volver a correrlo · ag.F1-b = (2) tres mensajes, como E1 · ag.F1-c = (2) media, con el **tipo de parche** (amigos, familia o pareja, del backend) como única señal de tono que pone el código; el Redactor sigue sin ver el texto del grupo ni nombres. Se revisa con lo que anote el mago en Cali frente a la plantilla (`ag.F0`), antes del grupo de E1.5.
+
 Después de decidir: ajustar `Config` y `redactar.js` si cambia ag.F1-b, `python3 n8n/motor/construir-redactar.py`, importar `n8n/flujos/sw-redactar.json` sobre el `SW · Redactar` de n8n (mismo flujo, no uno nuevo) y correr `P2 · Banco de SW · Redactar`.
