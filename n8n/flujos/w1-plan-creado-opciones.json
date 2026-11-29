@@ -441,6 +441,12 @@
           }
         }
       },
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "Ejk44b6kRLGGSchK",
+          "name": "Sintonia MOTOR_KEY (body)"
+        }
+      },
       "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 2,
@@ -583,6 +589,12 @@
               "neverError": true
             }
           }
+        }
+      },
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "Ejk44b6kRLGGSchK",
+          "name": "Sintonia MOTOR_KEY (body)"
         }
       },
       "onError": "continueRegularOutput",

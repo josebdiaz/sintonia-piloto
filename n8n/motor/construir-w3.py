@@ -12,6 +12,7 @@ W3 v2 (28/11 · pendiente 48; reloj único desde el 28/11, noche): cierre autom�
 Sin claves ni valores de Config privados: credenciales y Data Tables sin ID fijo se eligen en n8n.
 """
 import json, os, pathlib, re, uuid
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -361,5 +362,5 @@ flujo = {
     "id": "FJWe5nW8N3D29QUi"
 }
 
-(n8n / 'flujos' / 'w3-cierre-y-salida.json').write_text(json.dumps(flujo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+instancia.escribir(n8n / 'flujos' / 'w3-cierre-y-salida.json', flujo)
 print('✓ W3 v2:', len(nodos), 'nodos')

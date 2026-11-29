@@ -15,6 +15,7 @@ Uso: python3 n8n/motor/construir-registro.py
 Sin claves ni números: credenciales, tablas y la URL del formulario se eligen en n8n. n = 0 (verificación técnica).
 """
 import json, pathlib, re, uuid, hashlib
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -69,8 +70,7 @@ def con(*pares):
         c[a]["main"][salida].append({"node": b, "type": "main", "index": 0})
     return c
 def escribir(nombre_archivo, d):
-    b = (json.dumps(d, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
-    (n8n / 'flujos' / nombre_archivo).write_bytes(b)
+    instancia.escribir(n8n / 'flujos' / nombre_archivo, d); b = (n8n / 'flujos' / nombre_archivo).read_bytes()
     print('✓ n8n/flujos/%s (%d nodos, sha %s)' % (nombre_archivo, len(d["nodes"]), hashlib.sha256(b).hexdigest()[:12]))
 
 # ── 1 · Parche de SW · Enviar mensaje: una fila en e15_acciones por resultado ─────────────────────────────
@@ -115,7 +115,7 @@ nota = next(n for n in d["nodes"] if n["name"] == "Nota")
 txt = nota["parameters"]["content"].split("\n\n**Registro (d3)")[0]
 nota["parameters"]["content"] = txt + ("\n\n**Registro (d3)** (`n8n/motor/construir-registro.py`): cada resultado deja una fila en `e15_acciones` "
   "(`enviado`, `bloqueado`, `fallo_envio` o `frenado`) con el paso, la etapa y el id del mensaje, sin texto. La lee `SW · Parada E1.5`.")
-ruta.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+instancia.escribir(ruta, d)
 print('✓ n8n/flujos/sw-enviar-mensaje.json (%d nodos, sha %s)' % (len(d["nodes"]), hashlib.sha256(ruta.read_bytes()).hexdigest()[:12]))
 
 # ── 2 · Parche de SW · Avisar revisor: cada aviso abre un escalamiento ────────────────────────────────────
@@ -162,7 +162,7 @@ nota = next(n for n in d["nodes"] if n["name"] == "Nota")
 txt = nota["parameters"]["content"].split("\n\n**Escalamientos (d3)")[0]
 nota["parameters"]["content"] = txt + ("\n\n**Escalamientos (d3)** (`n8n/motor/construir-registro.py`): cada aviso abre una fila en `e15_escalamientos` "
   "(menos `pausa_*`, `grupo_pausado*` y `parada_*`) y lleva su código y, con `form_url` en Config, el enlace de «Cerrar escalamiento».")
-ruta.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+instancia.escribir(ruta, d)
 print('✓ n8n/flujos/sw-avisar-revisor.json (%d nodos, sha %s)' % (len(d["nodes"]), hashlib.sha256(ruta.read_bytes()).hexdigest()[:12]))
 
 # ── 3 · SW · Escalamientos: formulario «Cerrar escalamiento» ───────────────────────────────────────────────

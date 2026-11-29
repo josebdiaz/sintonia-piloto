@@ -160,7 +160,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "yql7UH0ajszyNEF6",
           "cachedResultName": "e15_entrada"
         },
         "columns": {
@@ -480,7 +480,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "MOFzZjdD3zSGjoDr",
           "cachedResultName": "e15_grupos"
         },
         "matchType": "allConditions",
@@ -510,7 +510,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "MOFzZjdD3zSGjoDr",
           "cachedResultName": "e15_grupos"
         },
         "columns": {
@@ -869,7 +869,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "list",
-          "value": "",
+          "value": "yMiWFUtiP0ArWHPp",
           "cachedResultName": "e15_enviados"
         },
         "matchType": "allConditions",
@@ -898,7 +898,7 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "PEGAR_ID_SW_PAUSA",
+          "value": "fDYCfXljdEA1lAgh",
           "cachedResultName": "SW · Pausa del grupo"
         },
         "workflowInputs": {
@@ -979,7 +979,7 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "PEGAR_ID_SW_PAUSA",
+          "value": "fDYCfXljdEA1lAgh",
           "cachedResultName": "SW · Pausa del grupo"
         },
         "workflowInputs": {
@@ -1307,5 +1307,6 @@
   },
   "meta": {
     "templateCredsSetupCompleted": false
-  }
+  },
+  "id": "jDyM8QcWPX5pc4Uv"
 }

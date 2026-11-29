@@ -10,6 +10,7 @@ Dos entradas que llegan al mismo flujo: el formulario «Plan creado» (temporal,
 Sin claves: las credenciales se eligen en n8n; aquí solo van sus IDs de la instancia, como en los otros flujos del repo.
 """
 import json, os, pathlib, re, uuid
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -167,5 +168,5 @@ con("¿Enviado?", "Pausa corta"); con("¿Enviado?", "Avisar revisor: secuencia c
 flujo = {"name": "W1 · Plan creado → opciones", "nodes": nodos, "connections": C,
          "settings": {"errorWorkflow": ERRORES, "executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none",
                       "saveDataErrorExecution": "none", "saveManualExecutions": False}, "id": "I79tvrKvhyZr8rbo"}
-(n8n / 'flujos' / 'w1-plan-creado-opciones.json').write_text(json.dumps(flujo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+instancia.escribir(n8n / 'flujos' / 'w1-plan-creado-opciones.json', flujo)
 print('✓ W1 v2:', len(nodos), 'nodos' + ('' if SW_REDACTAR else ' (SW_REDACTAR_ID vacío: se elige en n8n)'))

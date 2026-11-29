@@ -11,6 +11,7 @@ Retraso máximo de 30 min en cada paso: el aviso de /no_llega queda entre 30 y 6
 Cada paso tiene su interruptor en Config; un paso que falla no frena a los demás. Inactivo: se activa con E1.5 y planes vivos.
 """
 import json, pathlib, uuid, hashlib
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -90,6 +91,5 @@ con("¿Parada?", "SW · Parada E1.5")
 flujo = {"name": "SW · Reloj", "nodes": nodos, "connections": C, "active": False, "pinData": {},
          "settings": {"errorWorkflow": ERRORES, "executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none",
                       "saveDataErrorExecution": "none", "saveManualExecutions": False}}
-b = (json.dumps(flujo, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
-(n8n / 'flujos' / 'sw-reloj.json').write_bytes(b)
+instancia.escribir(n8n / 'flujos' / 'sw-reloj.json', flujo); b = (n8n / 'flujos' / 'sw-reloj.json').read_bytes()
 print('✓ n8n/flujos/sw-reloj.json (%d nodos, sha %s)' % (len(nodos), hashlib.sha256(b).hexdigest()[:12]))

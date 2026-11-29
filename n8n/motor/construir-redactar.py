@@ -4,6 +4,7 @@ Se genera, no se edita a mano. Uso: node n8n/motor/banco-redactar.js && python3 
 Sin claves: la credencial de Gemini se elige en n8n («Google Gemini (PaLM) API»); aquí solo va su tipo.
 """
 import json, pathlib, re, uuid
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -246,5 +247,5 @@ con_b = con(("Correr banco", "Config"), ("Config", "Casos del Redactor"), ("Conf
 bp = {"name": "P2 · Banco de SW · Redactar", "nodes": nodos_b, "connections": con_b, "settings": AJUSTES_BANCO, "active": False, "pinData": {}}
 
 for nombre, d in (("sw-redactar.json", sw), ("p2-banco-redactar.json", bp)):
-    (n8n / 'flujos' / nombre).write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    instancia.escribir(n8n / 'flujos' / nombre, d)
 print('✓ n8n/flujos/sw-redactar.json (%d nodos) y n8n/flujos/p2-banco-redactar.json (%d nodos)' % (len(nodos), len(nodos_b)))

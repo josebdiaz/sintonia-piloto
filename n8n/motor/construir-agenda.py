@@ -11,6 +11,7 @@ Se pasa a true cuando el equipo confirme que estos textos son el protocolo de E1
 Sin claves ni llamadas al backend. Dos entradas: formulario (prueba) y «Desde W1» (cuando se conecte, pendiente).
 """
 import json, pathlib, re, uuid
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -130,5 +131,5 @@ con("¿Algo para una persona?", "Texto para el revisor"); con("¿Algo para una p
 flujo = {"name": "SW · Cruce de agendas", "nodes": nodos, "connections": C,
          "settings": {"errorWorkflow": ERRORES, "executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none",
                       "saveDataErrorExecution": "none", "saveManualExecutions": False}}
-(n8n / 'flujos' / 'sw-cruce-agendas.json').write_text(json.dumps(flujo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+instancia.escribir(n8n / 'flujos' / 'sw-cruce-agendas.json', flujo)
 print('✓ SW · Cruce de agendas:', len(nodos), 'nodos')

@@ -83,6 +83,11 @@
         "responseMode": "lastNode",
         "options": {}
       },
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Sintonia formulario pausa (basic)"
+        }
+      },
       "notes": "Con usuario y clave (credencial Basic Auth, se crea en n8n): sin ella cualquiera con el enlace podría pausar o reanudar un grupo."
     },
     {

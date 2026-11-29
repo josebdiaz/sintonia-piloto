@@ -6,6 +6,7 @@ Apagado por defecto: `pausa_por_grupo = false` en la Config de SW · Enviar. Imp
 (y hasta que existan las columnas y la tabla de PAUSA-grupo.md §4). Sin claves ni números: la credencial del formulario se elige en n8n.
 """
 import json, pathlib, re, uuid, hashlib
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -147,7 +148,7 @@ nodos.append(si(F, "¿Es el reloj?", [440, 360], "$('Pedido (E15-00)').isExecute
 conexiones["¿Es el reloj?"] = {"main": [[{"node": "Grupos", "type": "main", "index": 0}, {"node": "Borrar e15_enviados de más de 7 días", "type": "main", "index": 0}],
                                          [{"node": "¿Pedido válido?", "type": "main", "index": 0}]]}
 sw = {"name": "SW · Pausa del grupo", "nodes": nodos, "connections": conexiones, "settings": AJUSTES, "active": False, "pinData": {}}
-(n8n / 'flujos' / 'sw-pausa-grupo.json').write_text(json.dumps(sw, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+instancia.escribir(n8n / 'flujos' / 'sw-pausa-grupo.json', sw)
 
 # ── Parche de SW · Enviar mensaje ───────────────────────────────────────────────────────
 E = 'sw-enviar-pausa'
@@ -201,7 +202,7 @@ nota = next(n for n in d["nodes"] if n["name"] == "Nota")
 txt = nota["parameters"]["content"].split("\n\n**Pausa por grupo")[0]
 nota["parameters"]["content"] = txt + ("\n\n**Pausa por grupo** (`n8n/PAUSA-grupo.md`, parche de `n8n/motor/construir-pausa.py`): con `pausa_por_grupo = true` y "
   "`e15_grupos.pausa` puesta, no sale nada a ese grupo: anota el paso frenado y avisa (urgente si es de seguridad). Cada texto enviado deja su `id` en `e15_enviados` (sin texto).")
-ruta.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+instancia.escribir(ruta, d)
 for f in ('sw-pausa-grupo.json', 'sw-enviar-mensaje.json'):
     b = (n8n / 'flujos' / f).read_bytes()
     print('✓ n8n/flujos/%s (%d nodos, sha %s)' % (f, len(json.loads(b)["nodes"]), hashlib.sha256(b).hexdigest()[:12]))

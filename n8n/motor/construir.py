@@ -5,6 +5,7 @@ Uso: python3 n8n/motor/construir.py
 El flujo trae marcadores (PEGAR_…) en vez de grupos, URLs o claves: se llenan en n8n, nunca en el repo.
 """
 import json, pathlib, uuid
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 js = (raiz / 'entrada.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = ENTRADA;\n", '')
@@ -223,5 +224,5 @@ wf = {"name": "E15-00 · Entrada (modo prueba)", "nodes": nodos, "connections": 
                    "saveDataErrorExecution": "none", "saveManualExecutions": False, "errorWorkflow": ERRORES},
       "meta": {"templateCredsSetupCompleted": False}}
 out = raiz.parent / 'E15-00-entrada.json'
-out.write_text(json.dumps(wf, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+instancia.escribir(out, wf)
 print('✓', out.relative_to(raiz.parent.parent))

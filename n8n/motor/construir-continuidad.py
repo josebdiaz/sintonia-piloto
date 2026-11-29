@@ -12,6 +12,7 @@ Lo que va a una persona según d4 (/no_llega, «todavía no en casa», enlaces d
 Sin claves ni valores privados: credenciales y tablas sin id fijo se eligen en n8n.
 """
 import json, os, pathlib, re, uuid
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import instancia
 
 raiz = pathlib.Path(__file__).resolve().parent
 n8n = raiz.parent
@@ -147,7 +148,7 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
              "settings": {"errorWorkflow": ERRORES, "executionOrder": "v1", "timezone": "America/Bogota",
                           "saveDataSuccessExecution": "none", "saveDataErrorExecution": "none", "saveManualExecutions": False},
              "id": wid}
-    (n8n / 'flujos' / archivo).write_text(json.dumps(flujo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    instancia.escribir(n8n / 'flujos' / archivo, flujo)
     print('✓', nombre + ':', len(nodos), 'nodos')
 
 def f_eq(k, v): return {"keyName": k, "condition": "eq", "keyValue": v}

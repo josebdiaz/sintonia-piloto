@@ -65,6 +65,11 @@
         "responseMode": "lastNode",
         "options": {}
       },
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Sintonia formulario pausa (basic)"
+        }
+      },
       "notes": "esc_id llega por el enlace del aviso (?esc_id=…, campo oculto). Si el campo oculto no existe en esta versión de n8n, se borra y se usa «Código del aviso»."
     },
     {
