@@ -7,7 +7,7 @@
 
 - **Qué es:** dos mensajes de Sintonía a quien organiza (1:1) y dos textos que quien organiza reenvía a quienes no han aceptado. Sintonía no tiene los números de esas personas, así que no les escribe directamente.
 - **Cuándo:** igual que en E1. Grupo en `reclutando`, faltan aceptaciones y pasaron 2 h desde la última aceptación o el último recordatorio.
-- **Qué falta para construirlo:** hoy el motor no ve los grupos que reclutan ni puede escribirle a una persona sin conocer su número (§4). Depende de `n8n.N27` (`view=motor`, después del congelamiento).
+- **Construido el 29/11** (`motor/aceptacion.js`, `SW · Aceptación`, apagado; n = 0) con `view=motor` del backend 2.11.0. Hoy avisa a una persona con el texto listo: `view=miembros_relay` solo responde para grupos activos, así que el motor todavía no le escribe solo a quien organiza (`n8n/IMPORTAR-resto.md` §4.3).
 - **Mientras tanto:** en E1.5 este recordatorio lo hace una persona desde la consola, como en E1, y sus minutos cuentan en «Mago in».
 
 ## 1. Los mensajes (aprobados por el equipo, 28/11)

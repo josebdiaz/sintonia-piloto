@@ -2,6 +2,84 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · Resto del motor construido en el repo: bloques A y B, todo inactivo (Claude, repo, n = 0)
+
+- **Sin escribir en n8n.** Lo importa Gemini con [`IMPORTAR-resto.md`](IMPORTAR-resto.md) (orden, ids, credenciales, tablas, prueba y vuelta atrás). Cobertura por código y por tipo de mensaje: [`COBERTURA.md`](COBERTURA.md). Backend 2.11.0 desplegado el 29/11 (José) y fusionado a `main`: el bloque B ya se importa apagado.
+- **resto.A1** · [`motor/instancia.py`](motor/instancia.py): los generadores conservan los ids de tablas, flujos y credenciales y la sangría del repo. Regenerar sin cambios de lógica dejó 11 JSON iguales byte a byte y 7 con diferencias explicadas (credenciales e ids que el export de n8n no trae). [`qa/comparar-flujos.py`](qa/comparar-flujos.py) y [`motor/construir-todo.py`](motor/construir-todo.py) (`--revisar`: dos corridas dan lo mismo).
+- **resto.A2** · ruta de los formularios v2.2 en `options.path` (escalamientos, cruce de agendas, W1 y W3); `qa/revisar-flujos.py` lo bloquea.
+- **resto.A3** · `motor/redactar.js` v0.6 (60 ✓): guarda de d4.4, `/confirmado`, `/hoy`, `/salida` y `/opcion_n` siempre con la plantilla de E1, sin Config que lo cambie. Banco prueba.P2 con 6 tipos.
+- **resto.A4** · `motor/parada.js` v0.3 (45 ✓): Config de d3 aprobada por Néstor (0,40, mayor que, global, por etapa acumulado, cuadre de votos, dudosos sin formulario no cuentan); `minimo_acciones` y `grupos_contados` vacíos; con `d3 = nestor_29_11`, un valor distinto no calcula y avisa.
+- **resto.A5** · E15-00 ya traía `entrada.js` v0.8 y W2–W5 `link()` sin `URL`: sin regenerar.
+- **resto.A6** · `motor/w1.js` v0.2 (23 ✓): n8n.N7 (plan + ronda), restricciones de la ronda 2 a `proponer_ia` (pendiente 48), n8n.N23 relojes cortos (Config + modo prueba en view=motor); `motor/continuidad.js` v0.2 y W3 los aplican.
+- **resto.A7** · `motor/pulso.js` v0.1 (11 ✓) y `SW · Pulso de quien atiende` (nuevo): d6 en W5, «Mago in» por plan y NASA-TLX sin SUS (n8n.N19). `motor/registro.js` v0.2.
+- **resto.A8** · `motor/interprete.js` v0.1 (40 mensajes ficticios ✓), `SW · Intérprete` y `prueba.P3 · Banco del Intérprete` (nuevos); E15-00 lo llama detrás de `interprete = false`. No había rama de Gemini con casos de prueba.P3.
+- **resto.B1** · `motor/persona.js` v0.1 (10 ✓) y `SW · Enviar a una persona` (nuevo); relay de salida v0.2 (46 ✓: a una persona por `pid`, número y nombre de pila los pone el relay) y `relay/firma.js` v0.2 (firma el `pid`).
+- **resto.B2** · W5 manda los enlaces personales de `/retro` detrás de `retro_al_grupo = false` (n8n.N18).
+- **resto.B3** · `motor/aceptacion.js` v0.1 (12 ✓) y `SW · Aceptación` (nuevo), en `SW · Reloj` con `aceptacion = false`: avisa a una persona con el texto listo.
+- **resto.B4** · W1 crea el plan por el motor (`crear_plan_motor = false`, pendiente 49, n8n.N12).
+- **resto.B5** · `SW · Enviar` firma y manda a `/out` detrás de `salida_relay = false`.
+- Pruebas: todas las `prueba-*.js` ✓, `qa/simular-*.js` ✓ (simular-continuidad arreglado para nodos por ítem), relay ✓, `revisar-flujos.py` sin «Bloquea».
+
+sha-256 de cada nodo Code que cambió o es nuevo (frente a `004cc56`):
+
+- `p2-banco-redactar.json` (prueba.P2 · Banco de SW · Redactar):
+  - «Casos del Redactor» (cambió): `9a159dd1c8a5577619a157b9fbe21571b454cf0fceb9249a11c4e301da90a77e`
+  - «Resumen del Redactor» (cambió): `4ced47a2db4f51c28d7ac2fad7adb734f0799aba50a2ca52a3adc9c763ff3dd2`
+  - «Casos del Revisor» (cambió): `c2fa324733046c08a56306486fb90d1bd91724df26163ca4b6ab4b76c8e2787c`
+  - «Resumen del Revisor» (cambió): `5b6212f98119ff463ef9f09116ab0dc2bea5972954c68f6d3c06065c9fc4081f`
+- `p3-banco-interprete.json` (prueba.P3 · Banco del Intérprete, flujo nuevo):
+  - «Casos» (nuevo): `f673a499f6386c36bcee88ba50150ea3b5153c49c3307802780e2ab1ad19c0f3`
+  - «Resumen» (nuevo): `8d19853d2af9dfabcf66e78d1d86730f3d777da24bb5316a28714a5f0ac83316`
+- `sw-aceptacion.json` (SW · Aceptación, flujo nuevo):
+  - «Decidir (aceptacion.js)» (nuevo): `918375edbbc6c22342c53c821633beaa2d5f93df1df05b7278682ea2ca45a83f`
+- `sw-avisar-revisor.json` (SW · Avisar revisor):
+  - «Abrir escalamiento (registro.js)» (cambió): `5e22f29ca8505c6c7b5a4f11ad2a78c87afe5fd7dc02faf9448813f6f6aa85ab`
+- `sw-enviar-mensaje.json` (SW · Enviar mensaje):
+  - «Firmar (firma.js)» (nuevo): `31ca38adcdf00c766a7607c343be231b84570e1248b5c5056a08761f9b24a781`
+- `sw-enviar-persona.json` (SW · Enviar a una persona, flujo nuevo):
+  - «Preparar (persona.js)» (nuevo): `c884fe8ef464dab8af4f1fda7a7435e624fb6ff30e0cbeb03973f05d8d4bf1f0`
+  - «Leer respuesta» (nuevo): `44af8516f2f5d488461da3e9d2b337575afb156b1d2ed9b1c26dd7131340302c`
+  - «Resultado» (nuevo): `18da2d68da67695e4aa9d51a8251865d34eb5d91454a136536264d709b6f0fb1`
+- `sw-escalamientos.json` (SW · Escalamientos):
+  - «Pedido (registro.js)» (cambió): `de53b15af6b28ea08cb1ebd928f961c372c7c2d092f6e31e696a9e0c9a3c2073`
+  - «Cerrar (registro.js)» (cambió): `0c02f0f3acce98da619be362b613c2b4db958bf06a1693ae0b0d14ec55678092`
+- `sw-interprete.json` (SW · Intérprete, flujo nuevo):
+  - «Preparar (interprete.js)» (nuevo): `f206d189c34a570925be01da3bfc01d54ca04dac86702a7a81295d9a5f38e306`
+  - «Leer (interprete.js)» (nuevo): `b7e3ab7800ba6a96880e114b3917b06a739ea66deb937d57a399737ca1f9181b`
+  - «Resultado» (nuevo): `80afbd76fccc49519cbbccac51915255e96a37e47da5f0a6b6be1efee4e00469`
+- `sw-parada.json` (SW · Parada E1.5):
+  - «Calcular (parada.js)» (cambió): `6f389ef46a65131d1acb0a73c1ea70bd074f0309a96f031df668e5045314ebc8`
+- `sw-pulso.json` (SW · Pulso de quien atiende, flujo nuevo):
+  - «Leer (pulso.js)» (nuevo): `ae244ac5aafa84aec2b35bd915b12f9c1a5f48e90b3ebd3d14788fe8365ff876`
+- `sw-redactar.json` (SW · Redactar):
+  - «Preparar» (cambió): `6aeb7cf073be73fa928fec6248141326e9dd6847866f35eb26b8bec42f89b744`
+  - «Guardas» (cambió): `75315b72e5dbaffd26c6cb4f9128229378294474c7dcc947b6bf5910a20d9090`
+  - «Leer Revisor» (cambió): `f91260341df109a1a9b065a6b5b00b4d8fb5bfc66b6b09b2c13b8f8b9d7ce750`
+  - «Cerrar» (cambió): `2beae863e98c672da5494be5e28b27a6928075f3aa867a1500e3ae79cafa63bd`
+- `w1-plan-creado-opciones.json` (W1 · Plan creado → opciones):
+  - «Normalizar entrada» (cambió): `f4e9de4d1191ac6f6bf4c4e240297e67cfa002ca32304ee2417aea642b7175a0`
+  - «Pedir plan (w1.js)» (nuevo): `3ca0f75edeffc52251be34500c216d397ecc267554cb75960034c860bf03eda3`
+  - «Plan del motor (w1.js)» (nuevo): `c77805bdf3e90745f29f47a0a535d99aa560d7fc3168c35c1cffbc16e071b639`
+  - «Entrada lista» (nuevo): `b1c8a3fb6b54bac3ded9eacf8de47946e0ca8eff24e43a4c8917a4cdc424e938`
+  - «¿Ya publicado? (w1.js)» (nuevo): `23da6f27a60b0626f071a4a6869e69393433892cebf2b5ae049e067cd33892c1`
+  - «Relojes y restricciones (w1.js)» (nuevo): `39c3b8103da407b424be31171dca51d663637aa3f89d2602aececae39e0c7b81`
+  - «Armar mensajes» (cambió): `b8bbdd64f83d9ee8bec465403f759bf0f2b52c51c2dd2c87f4c847e7d694ebab`
+- `w2-recordatorio-de-voto.json` (W2 · Recordatorio de voto):
+  - «Decidir» (cambió): `0c86859775d9e876cbee2fae2f33a591828d2f3165969257050dbb34be4405e3`
+- `w3-cierre-y-salida.json` (W3 · Cierre y salida):
+  - «Decidir ronda» (cambió): `28150d4f1c0c947f5094ea2af378fa67fd58483fd28d703d78f402e17cb580bf`
+- `w4-dia-del-plan.json` (W4 · Día del plan):
+  - «Decidir» (cambió): `9d1fd1ca5dd22d498f04692502e09391d1d1927558062d12ac08a571e3afbafb`
+- `w5-en-casa-y-pulso.json` (W5 · En casa y pulso):
+  - «Decidir» (cambió): `2699305268908ffcfa04b6dda0475b2c722a4e4a69f3059bba28542278b9f51d`
+  - «Pulso de quien atendió (pulso.js)» (nuevo): `d9bce866cd37f3445f6b6615f62dbe87f291b2505ed2880f0d5f5399246c675c`
+  - «Enlaces personales (continuidad.js)» (nuevo): `66d76fc8ddd56de702bc88ebec765b9b1586af077710fbd925221c781d560007`
+  - «¿Faltó alguno?» (nuevo): `369c8dfafc1dbbb339737cc26208e0b9dc4cc68b0c6184605a0ce8ba342a0b8d`
+- `E15-00-entrada.json` (E15-00 · Entrada (modo prueba)):
+  - «Código del grupo» (cambió): `b4f78efe3cf142b6846e65d6bab481413eb7af2ca59530860143162c0eb588f4`
+  - «Texto para el Intérprete» (nuevo): `d0abc7023f7e193dbb18203b01ec924e098486d4d7869fe106acecaeb5815e39`
+  - «Entrada final» (nuevo): `7d6e585c6477b0741e6f2d3893c1aaa477c53cf206f9d217499fa62c0d15e0fc`
+
 ## 29 nov 2026 · W0 con la bienvenida de la opción A de ética (Claude por el navegador; n = 0)
 
 - `W0 · Ingreso` (`Mzl5uLOb1wDqcijQ`): el nodo «Textos» dice «En este piloto mis mensajes los escribe una IA y otra los revisa» (opción A del aviso v3 §3, José, 29/11). Borrador guardado por la API interna del editor, con el texto anterior verificado igual al repo, y publicado desde el editor como «claude · bienvenida etica A» (versión `b740d385`, activa). Igual a `n8n/flujos/w0-ingreso.json`. Sin enviar al grupo: se ve salir con el primer grupo nuevo (pendiente 44).

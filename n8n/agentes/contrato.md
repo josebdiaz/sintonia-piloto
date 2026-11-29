@@ -144,7 +144,7 @@ El Revisor **sí** ve los valores del bloque, porque su trabajo es comprobar que
 
 ## 5. Intérprete
 
-Solo para lo que E15-00 marca `escalar · no_entendido` (`ag.F3`). Sin herramientas, sin memoria y sin poder redactar.
+Solo para lo que E15-00 marca `escalar · no_entendido` (`ag.F3`). Sin herramientas, sin memoria y sin poder redactar. **Construido el 29/11** (`motor/interprete.js` v0.1, `SW · Intérprete`, apagado con `interprete = false`; n = 0): lo sensible, HUMANO y las órdenes se deciden en código antes del modelo.
 
 ### 5.1 Entrada
 

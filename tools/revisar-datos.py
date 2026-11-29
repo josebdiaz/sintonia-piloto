@@ -58,7 +58,7 @@ def main():
                 if c not in CORREOS_OK and c != JID_EJEMPLO and not re.search(r'@(\d+x|2x|3x)\.', c) and not c.endswith(('.png', '.svg', '.jpg')) and 'example' not in c:
                     malos.append('%s:%d · correo no permitido (%s…)' % (f, n, c[:3]))
             if not f.startswith(RUTAS_TEL_OK) and 'placeholder=' not in linea:   # ejemplos en campos de formulario
-                for m in TEL.finditer(linea):
+                for m in TEL.finditer(re.sub(r'[0-9a-f]{40,}', ' ', linea)):   # un sha-256 no es un teléfono (29/11)
                     if not TEL_PRUEBA.fullmatch(m.group(0).strip()):
                         malos.append('%s:%d · posible teléfono personal' % (f, n))
     for x in malos:

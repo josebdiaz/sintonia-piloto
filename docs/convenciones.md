@@ -45,6 +45,7 @@ Hasta el 26/11 cada documento numeraba desde 1 con letras sueltas, y luego se ci
 | `ag` | `n8n/PLAN-agentico.md` · fases del motor con agentes (F0 contrato, F1 Redactor y Revisor, … F6 antes de una persona real) | F | `ag.F1`. Se llamaban A0–A6 hasta el 27/11; se cambiaron porque chocaban con los criterios globales A1–A6 |
 | `prueba` | `n8n/PLAN-pruebas.md` · capas de prueba del motor (P0 sin red … P5 continuidad) | P | `prueba.P1`. No confundir con `ui.P` ni `ds.P` |
 | `grp` | `n8n/PLAN-grupos.md` · creación de los grupos de WhatsApp: decisiones (G) y verificaciones (V) | G, V | `grp.G1`, `grp.V3` |
+| `resto` | `claude/prompt-motor-construir-resto.md` (Proyecto) · tareas del frente del 29/11 que construyó el resto del motor: bloque A (A1–A8) y bloque B (B1–B5) | A, B | `resto.A3`. No confundir con los criterios globales A1–A6 |
 
 **Cerrados (solo historia, no se crean códigos nuevos):** `fix281` (plan 2.8.1: G, M, B), `p7` (Decisiones del Periodo 7: C, D), `f05` (plan F0–F5 de la 2.7.0), `be225` (backend 2.2.5: R), `p4` (hipótesis H1–H4).
 

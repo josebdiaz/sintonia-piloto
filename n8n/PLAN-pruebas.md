@@ -10,7 +10,7 @@
 | P0 · Sin red | Código y textos con casos ficticios | En cada cambio y antes de cada push | **✓** (guardas 36, entrada 24, snippets 753) |
 | P1 · Entrada en el grupo del equipo | `E15-00` con mensajes reales del equipo (`tramo.T1`) | Ya: no depende de nada más | **En curso:** 13 de 20 ✓ (27/11; ver pendiente 44) |
 | P2 · `SW · Redactar` fuera del grupo | Redactor → guardas → Revisor → texto o plantilla (`ag.F1`) | Cuando exista la credencial de Gemini | Construido el 28/11 (`flujos/sw-redactar.json` y el banco `flujos/p2-banco-redactar.json`); rutas P2.1–P2.9 ✓ sin red (`node n8n/motor/prueba-redactar.js`, 30 casos simulados). Primera corrida con Gemini el 28/11 (§3.2): el Revisor rechazó 15 de 15 malos; 10 s no alcanzan. Falta el banco completo |
-| P3 · Intérprete | Lo que la entrada no entiende, con salida cerrada (`ag.F3`) | Después de P2 | Por construir |
+| P3 · Intérprete | Lo que la entrada no entiende, con salida cerrada (`ag.F3`) | Después de P2 | Construido (29/11): 40 casos sin red ✓; falta correr `P3 · Banco del Intérprete` con el modelo |
 | P4 · Salida con agentes en el grupo del equipo | W0 y W1 de punta a punta hasta `/confirmado` (`ag.F2`, `tramo.T2`) | Después de P1 y P2, con el verificador independiente | Por construir |
 | P5 · Continuidad | W3–W5 (`ag.F4`, `tramo.T3`) | Cuando exista `view=motor` (`n8n.N27`) | **Bloqueada** |
 
