@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · d7 en agenda.js v0.2, relay.D1–D2 y pausa por grupo (repo, n = 0)
+
+- `agenda.js` v0.2 con los umbrales d7 (24 h medidas a la primera hora de la franja, piso de 2, plazo de 24 h redondeado a la hora) y `sw-cruce-agendas.json` regenerado; en n8n sigue la v0.1 hasta importar.
+- relay.D1: `relay/pid.mjs`, `filtro.mjs` v0.2, `entrada.js` v0.6 (`relay_pid`, apagado) y `evento-backend.js` v0.2; `E15-00-entrada.json` regenerado. relay.D2: `relay/firma.js`. Nada desplegado ni importado (n8n en uso por Gemini).
+- `PAUSA-grupo.md` v0.1: especificación de `e15_grupos.pausa` con decisiones `pausa.P1–P3` abiertas.
+
 ## 28 nov 2026 (noche) · W3 y SW · Cruce de agendas en n8n, inactivos (Gemini por MCP)
 
 - `W3 · Cierre y salida` actualizado en su lugar (mismo id; versión anterior guardada en el historial) y `SW · Cruce de agendas` creado. Los dos quedan inactivos y sin probar (n = 0).

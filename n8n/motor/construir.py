@@ -22,6 +22,7 @@ const cfg = {
   sonda: String(c.sonda) === 'true',
   sticker_entrante: c.sticker_entrante,
   sal: String(c.sal_votante || '').startsWith('PEGAR_') ? '' : String(c.sal_votante || ''),   // v0.5: seudónimo de quien vota
+  relay_pid: String(c.relay_pid) === 'true',   // v0.6: creer el pid del relay (relay.D1); en true solo con el relay y su secreto (R1) en marcha
 };
 const eco = String(c.eco) === 'true';   // respuesta de prueba en el grupo del equipo; en el piloto real va en false
 return $('Evolution (entrada)').all().map(i => {
@@ -47,6 +48,7 @@ nodos = [
      {"id": "c4", "name": "eco", "value": "true", "type": "string"},
      {"id": "c5", "name": "sal_votante", "value": "PEGAR_SAL_EN_N8N", "type": "string"},
      {"id": "c6", "name": "backend_eventos", "value": "false", "type": "string"},
+     {"id": "c7", "name": "relay_pid", "value": "false", "type": "string"},
      {"id": "c7", "name": "backend_url", "value": BACKEND, "type": "string"}]}, "options": {}}},
   {"id": nid('code'), "name": "Clasificar (entrada.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [440, 200],
    "parameters": {"jsCode": js + pie}},
@@ -164,7 +166,7 @@ return [{ json: a }];
      "2. En **Config** pega el JID del grupo de prueba (aquí, nunca en el repo).\n"
      "3. `sonda = true` guarda la *forma* del mensaje (llaves y tipos, sin valores): sirve para V1 y para el sha de los stickers.\n"
      "4. Con `eco = true` (solo el grupo del equipo) responde qué entendió, marcado «🧪 Prueba». En el piloto real va en false.\n\n"
-     "5. Con `backend_eventos = true`, «me apunto», «no puedo», «llegué» y «ya en casa» van a `evento` del backend en el plan vivo del grupo (`e15_planes`), con `req_id` y sin pid (relay.D1 por decidir).\n\n"
+     "5. Con `backend_eventos = true`, «me apunto», «no puedo», «llegué» y «ya en casa» van a `evento` del backend en el plan vivo del grupo (`e15_planes`), con `req_id`; con pid solo si `relay_pid = true` y el relay lo puso (relay.D1, `n8n/relay/pid.mjs`).\n\n"
      "Se genera con `python3 n8n/motor/construir.py`; la lógica vive en `n8n/motor/entrada.js` y `n8n/motor/evento-backend.js`."}},
 ]
 con = {

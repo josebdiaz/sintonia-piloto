@@ -38,4 +38,15 @@ caso(() => {
   assert.strictEqual(a.cuerpo.req_id, 'e15_p_1_evento_MSG9');
   assert.ok(!JSON.stringify(a.cuerpo).includes(TEL), 'el número no sale al backend');
 });
+// relay.D1: con relay_pid, el pid del relay llega al backend; sin él, no se cree
+caso(() => {
+  const body = { event: 'messages.upsert', sintonia: { v: 1, pid: 'p_a1b2c3d4e5' }, data: { key: { id: 'MSG10', remoteJid: G, participant: 'h@relay', fromMe: false },
+    messageType: 'conversation', message: { conversation: 'Me apunto' }, messageTimestamp: 1764340000 } };
+  const con = EB.armar(ENTRADA.clasificar(body, { grupos: [G], relay_pid: true }), filas, 'x');
+  assert.strictEqual(con.cuerpo.pid, 'p_a1b2c3d4e5'); assert.strictEqual(con.cuerpo.nota, 'e15 · relay · seud:x');
+  assert.strictEqual(EB.armar(ENTRADA.clasificar(body, { grupos: [G] }), filas, 'x').cuerpo.pid, '', 'sin relay_pid no se cree');
+  body.sintonia.pid = 'p_<x>';
+  assert.strictEqual(EB.armar(ENTRADA.clasificar(body, { grupos: [G], relay_pid: true }), filas, 'x').cuerpo.pid, '', 'pid con forma rara');
+});
+caso(() => assert.strictEqual(EB.armar(Object.assign(ev('me_apunto'), { pid: 'nada' }), filas, 'x').cuerpo.pid, ''));
 console.log(`✓ ${n} casos de evento-backend (ficticios, n = 0)`);

@@ -34,6 +34,10 @@ node n8n/relay/filtro/prueba-cruce.mjs   # con los casos de prueba-entrada.js: n
 
 **Al migrar al número de Sintonía** (`../../PROTOCOLO-migracion-numero.md`): la instancia nueva también apunta al filtro, y su grupo entra en `GRUPOS` además de `grupos_permitidos` de E15-00.
 
+## v0.2 en el repo (28/11, sin desplegar) · relay.D1
+
+Con `BACKEND_URL`, `MOTOR_KEY` y `SAL_RELAY` en el `.env`, y `GRUPOS` como `jid=g_código`, cada mensaje sale hacia n8n con `sintonia.pid` y sin números, LID ni nombres (`../pid.mjs`). Sin esas variables se comporta como v0.1; con una sola, no arranca. En el servidor sigue la v0.1. Para encenderlo: copiar `filtro.mjs` y `../pid.mjs` (este importa `../pid.mjs`, así que va en `/root/sintonia-filtro/` con `pid.mjs` un nivel arriba o con la ruta ajustada), y poner `relay_pid = true` en Config de E15-00 solo cuando `relay.R1` (secreto de entrada) también esté.
+
 ## Pendiente
 
 - Ver pasar el primer mensaje real del grupo del equipo (`pasa` → `reenviado`) y una fila nueva en `e15_entrada` [Pendiente].

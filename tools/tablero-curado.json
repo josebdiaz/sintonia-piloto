@@ -180,7 +180,7 @@
     "38": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de Cali; es el freno de salida sin aprobación humana (autenticación, filtro, reintentos, apagado)",
+      "nota": "Después de Cali; freno de salida sin aprobación humana. D1 y D2 construidos en el repo el 28/11 (sin desplegar)",
       "nivel": "adyacente"
     },
     "39": {
@@ -236,7 +236,7 @@
     "51": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Migración al número de Sintonía al cerrar E1 (n8n/PROTOCOLO-migracion-numero.md); decidir migracion.m1–m4",
+      "nota": "Migración al cerrar E1 (n8n/PROTOCOLO-migracion-numero.md); m1–m3 decididos; pausa por grupo en n8n/PAUSA-grupo.md (pausa.P1–P3); m4 espera d5",
       "nivel": "cimientos"
     },
     "52": {
@@ -253,7 +253,7 @@
     },
     "54": {
       "frente": "motor",
-      "nota": "Cruce de agendas en el repo; falta n8n, W1 y umbrales",
+      "nota": "d7 en agenda.js v0.2 (repo, 28/11); falta importar a n8n, conectar a W1 y revisar la unidad de la Pausa corta",
       "nivel": "adyacente"
     }
   },
@@ -363,6 +363,15 @@
       "fecha": "",
       "frente": "motor",
       "por_que": "Con agentes nadie revisa cada mensaje: la carga se mide en los escalamientos para comparar con el mago de E1",
+      "nivel": "adyacente"
+    },
+    {
+      "id": "pausa.P1–P3",
+      "decision": "Pausa por grupo: ¿HUMANO pausa solo?, ¿un mensaje a mano desde el teléfono de Sintonía pausa solo?, ¿se quita solo a mano? (n8n/PAUSA-grupo.md §6; recomendado: sí, sí, a mano con aviso cada 2 h)",
+      "decide": "Equipo",
+      "fecha": "",
+      "frente": "motor",
+      "por_que": "Que el motor no hable encima de la persona que responde desde el teléfono de Sintonía (migracion.m3)",
       "nivel": "adyacente"
     }
   ],

@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Motor E1.5: d7 en agenda.js, relay.D1–D2 y pausa por grupo (repo)
+- `n8n/motor/agenda.js` v0.2 con d7 y `sw-cruce-agendas.json` regenerado (pendiente 54). Sin importar a n8n.
+- relay.D1 (`n8n/relay/pid.mjs`, filtro v0.2, `entrada.js` v0.6, `evento-backend.js` v0.2) y relay.D2 (`n8n/relay/firma.js`), n = 0, sin desplegar (pendiente 38).
+- `n8n/PAUSA-grupo.md` v0.1, con `pausa.P1–P3` abiertas para el equipo (pendiente 51).
+
 ### 2026-11-28 · Decisiones del motor E1.5 cerradas por el equipo
 - `ag.F1-a–c` (`n8n/agentes/contrato.md` §7.1): 30 s y banco con p95 ≤ 30 s; `/confirmado` en tres mensajes como E1; voz media con el tipo de parche como única señal de tono. Sin aplicar todavía en `Config` ni en `redactar.js` (pendiente 45).
 - Conector: s1-c ahora y s1-a al salir (`n8n/SEGURIDAD-conector.md`, pendiente 53). `relay.D1` = C, el relay pone el `pid` (`n8n/relay/SPEC.md`, pendiente 38).

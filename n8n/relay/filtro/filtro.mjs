@@ -1,8 +1,11 @@
-// Sintonía · E1.5 · filtro de entrada (relay R2, v0.1, 28/11/2026)
+// Sintonía · E1.5 · filtro de entrada (relay R2, v0.2, 28/11/2026: pid y sin números si hay backend, relay.D1; v0.1: solo R2)
 // Entre Evolution y n8n: reenvía solo lo que E15-00 procesaría (misma regla que n8n/motor/entrada.js v0.5)
 // y descarta el resto antes de que cueste una ejecución de n8n. No guarda ni registra contenido: solo conteos.
-// Variables: DESTINO (URL del webhook de n8n), GRUPOS (JID separados por coma), PUERTO (8790 por defecto), LOG=1 (un motivo por evento, sin contenido).
+// Variables: DESTINO (URL del webhook de n8n), GRUPOS (JID, o JID=g_código, separados por coma), PUERTO (8790 por defecto), LOG=1 (un motivo por evento, sin contenido).
+// relay.D1 (v0.2): con BACKEND_URL, MOTOR_KEY y SAL_RELAY, cada mensaje sale con `sintonia.pid` y sin números ni nombres (../pid.mjs).
+// Sin esas tres, se comporta como v0.1. Si falta una de las tres, no arranca (a medias sería peor que ninguna).
 import http from 'node:http';
+import { leerGrupos, preparar, nuevaCache } from '../pid.mjs';
 
 export function decidir(body, grupos) {
   const b = body && body.body && !body.event ? body.body : (body || {});
@@ -27,7 +30,10 @@ export function decidir(body, grupos) {
 
 const esPrincipal = import.meta.url === `file://${process.argv[1]}`;
 if (esPrincipal) {
-  const DESTINO = process.env.DESTINO, GRUPOS = String(process.env.GRUPOS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const MAPA = leerGrupos(process.env.GRUPOS), GRUPOS = [...MAPA.keys()], DESTINO = process.env.DESTINO;
+  const D1 = ['BACKEND_URL', 'MOTOR_KEY', 'SAL_RELAY'].filter((k) => process.env[k]);
+  if (D1.length && D1.length < 3) { console.error('relay.D1 a medias: faltan', ['BACKEND_URL', 'MOTOR_KEY', 'SAL_RELAY'].filter((k) => !process.env[k]).join(', ')); process.exit(1); }
+  const conPid = D1.length === 3, cache = nuevaCache();
   const PUERTO = Number(process.env.PUERTO || 8790);
   if (!DESTINO || !GRUPOS.length) { console.error('Falta DESTINO o GRUPOS'); process.exit(1); }
   const DETALLE = process.env.LOG === '1';
@@ -56,7 +62,10 @@ if (esPrincipal) {
       if (r !== 'pasa') return suma(r);
       const h = { 'content-type': req.headers['content-type'] || 'application/json' };
       for (const k of Object.keys(req.headers)) if (/^(authorization|x-|apikey)/i.test(k)) h[k] = req.headers[k];
-      reenviar(raw, h);
+      if (!conPid) return reenviar(raw, h);
+      preparar(body, { grupos: MAPA, sal: process.env.SAL_RELAY, url: process.env.BACKEND_URL, key: process.env.MOTOR_KEY, cache })
+        .then((limpio) => { suma('pid_' + limpio.sintonia.motivo); reenviar(Buffer.from(JSON.stringify(limpio)), Object.assign(h, { 'content-type': 'application/json' })); })
+        .catch(() => suma('fallo_preparar'));   // sin limpiar no se reenvía: n8n no debe ver números
     });
-  }).listen(PUERTO, () => console.log('filtro v0.1 en', PUERTO, '· grupos:', GRUPOS.length));
+  }).listen(PUERTO, () => console.log('filtro v0.2 en', PUERTO, '· grupos:', GRUPOS.length, '· pid:', conPid ? 'sí (relay.D1)' : 'no'));
 }

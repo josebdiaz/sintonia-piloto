@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera n8n/flujos/sw-cruce-agendas.json (SW · Cruce de agendas v0.1) desde motor/agenda.js.
+"""Genera n8n/flujos/sw-cruce-agendas.json (SW · Cruce de agendas v0.2) desde motor/agenda.js.
 Se genera, no se edita a mano. Uso: python3 n8n/motor/construir-agenda.py
 
 Puertas de decisión cuando las agendas no coinciden (protocolo: docs/protocolo-cruce-agendas.md):
@@ -44,7 +44,7 @@ def sub(nombre, pos, wid, cache, entradas):
 E = "$('Normalizar entrada').first().json"
 P = "$('Puertas').first().json"
 ENTRADAS = ["plan_id", "grupo_wa", "total", "conteos", "franjas", "ronda", "evo_url", "evo_instancia"]
-CONFIG = [("enviar_solo", "false"), ("piso", "3"), ("max_fechas", "4"), ("anticipacion_h", "0"), ("plazo_dias", "1"), ("plazo_hora", "18")]
+CONFIG = [("enviar_solo", "false"), ("piso", "2"), ("max_fechas", "4"), ("anticipacion_h", "24"), ("plazo_h", "24")]
 nodos = [
     nodo("Cruce de agendas (prueba)", "n8n-nodes-base.formTrigger", 2.2, [0, 200], {
         "formTitle": "Cruce de agendas", "formDescription": "Sintonía E1.5 · Decide qué proponer cuando las agendas no coinciden. Solo grupos en modo prueba hasta conectarlo a W1.",
@@ -68,7 +68,7 @@ nodos = [
     nodo("Config", "n8n-nodes-base.set", 3.4, [440, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
         {"id": f"c{k}", "name": n, "value": v, "type": "string"} for k, (n, v) in enumerate(CONFIG)]}, "options": {}}),
     code("Puertas", [660, 300],
-         "// agenda.js v0.1: siete puertas en orden; la primera que decide, decide.\n"
+         "// agenda.js v0.2: siete puertas en orden; la primera que decide, decide. Umbrales d7 (equipo, 28/11) en Config.\n"
          "const e = " + E + ", c = $('Config').first().json;\n"
          "const d = AGENDA.decidir({ total: e.total, conteos: e.conteos, franjas: e.franjas, ronda: e.ronda, ahora: new Date().toISOString() }, c);\n"
          "const sale_solo = String(c.enviar_solo) === 'true' && d.ok && !d.a_persona && d.mensajes.length > 0;\n"
@@ -104,7 +104,7 @@ nodos = [
          "return [{ json: { nivel: String(d.nivel), motivo: d.motivo, fechas: d.fechas.join(', '), seguir_w1: d.seguir_w1, dia_w1: d.dia_w1,\n"
          "  a_persona: d.a_persona, plazo: d.plazo || '', marcas: d.marcas.join(', '), via: d.sale_solo ? 'automatico' : 'persona' } }];"),
     nodo("Nota", "n8n-nodes-base.stickyNote", 1, [0, -80], {"width": 1100, "height": 240, "content":
-        "## SW · Cruce de agendas v0.1 (generado por `n8n/motor/construir-agenda.py`; no editar a mano)\n"
+        "## SW · Cruce de agendas v0.2 (generado por `n8n/motor/construir-agenda.py`; no editar a mano)\n"
         "Puertas: 1 datos · 2 tamaño (marca) · 3 anticipación · 4 nivel 0 todos pueden (fechas por /dia de W1, aquí solo la encuesta de franja) · "
         "5 nivel 1 todos menos uno, con quien organiza y piso de 3 (texto + encuesta con conteos) · 6 nivel 2 pedir más días, una ronda · 7 nivel 3 a una persona.\n"
         "Fechas siempre en encuesta nativa. Sin Gemini. Solo conteos, nunca nombres.\n"

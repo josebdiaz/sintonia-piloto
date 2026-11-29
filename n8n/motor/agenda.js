@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · cruce de agendas (v0.1, 28/11/2026)
+// Sintonía · E1.5 · cruce de agendas (v0.2, 28/11/2026: umbrales d7 del equipo; v0.1: siete puertas)
 // Puertas de decisión cuando las agendas del parche no coinciden. Código fijo, sin Gemini: proponer fechas es
 // «cambiar hora» y por la regla del 27/11 solo sale solo si viene de plantilla sin texto libre.
 // Los textos son los del protocolo del mago en E1 (docs/protocolo-cruce-agendas.md); si cambian allá, cambian aquí.
@@ -15,7 +15,10 @@
 //   (dia_w1 = true: E1 y E1.5 iguales); nivel 1 manda su propia encuesta con conteos y W1 se salta /dia (dia_w1 = false).
 //   nivel 0 todos pueden · 1 todos menos uno · 2 pedir más días · 3 a una persona · 'escalar' datos que no sirven
 const AGENDA = (() => {
-  const DEF = { piso: 3, max_fechas: 4, anticipacion_h: 0, plazo_dias: 1, plazo_hora: 18 };
+  // d7 (equipo, José, 28/11, antes de los datos): 24 h de anticipación, piso de 2 en el nivel 1 y plazo de 24 h en el nivel 2
+  const DEF = { piso: 2, max_fechas: 4, anticipacion_h: 24, plazo_h: 24 };
+  // Hora más temprana de cada franja: la primera hora que la consola 2.16.0 ofrece en /hora (mago.html, horasFranja)
+  const INICIO = { 'mañana': 9, tarde: 15, noche: 19 };
   const DSL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const MSL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const MES = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, sept: 8, oct: 9, nov: 10, dic: 11 };
@@ -72,8 +75,11 @@ const AGENDA = (() => {
       : 'No encontramos una fecha en la que pueda la mayoría. ¿Buscamos otra semana?',
   };
 
+  // Plazo del nivel 2: 24 h desde el mensaje, redondeado hacia arriba a la hora en punto (el texto dice «a las 6:00 p. m.»)
   function plazoDe(ahora, c) {
-    const p = new Date(ahora.getTime()); p.setUTCDate(p.getUTCDate() + c.plazo_dias); p.setUTCHours(c.plazo_hora, 0, 0, 0); return p;   // reloj de pared
+    const p = new Date(ahora.getTime() + c.plazo_h * 36e5);
+    if (p.getUTCMinutes() || p.getUTCSeconds() || p.getUTCMilliseconds()) { p.setUTCMinutes(0, 0, 0); p.setUTCHours(p.getUTCHours() + 1); }
+    return p;   // reloj de pared
   }
 
   function decidir(e, cfg) {
@@ -95,12 +101,14 @@ const AGENDA = (() => {
     // Puerta 2 · tamaño del parche (se marca, no frena: foco 3 a 6)
     if (total < 3) marcas.push('parche_menor_de_3');
     if (total > 6) marcas.push('parche_mayor_de_6');
-    // Puerta 3 · anticipación (fechas pasadas siempre fuera; el mínimo de horas es decisión del equipo, 0 = apagado)
-    const antes = ds.length, hoy = new Date(ahora.getTime()); hoy.setUTCHours(0, 0, 0, 0);
-    ds = ds.filter((x) => x.d >= hoy && (x.d.getTime() - ahora.getTime()) / 36e5 >= c.anticipacion_h - 12);   // d es mediodía
+    // Puerta 3 · anticipación (d7: 24 h). Se mide hasta la primera hora posible del día: la más temprana de las franjas marcadas
+    // (sin franjas, la tarde, como la consola). Las fechas pasadas quedan fuera siempre
+    const fr = leerFranjas(e.franjas), abierta = fr.length >= 2;
+    const h0 = fr.length ? Math.min.apply(null, fr.map((f) => INICIO[f])) : INICIO.tarde;
+    const antes = ds.length;
+    ds = ds.filter((x) => (x.d.getTime() - 12 * 36e5 + h0 * 36e5 - ahora.getTime()) / 36e5 >= c.anticipacion_h);   // d es mediodía
     if (ds.length < antes) marcas.push('fechas_fuera_por_anticipacion');
     ds.sort((a, b) => a.d - b.d);
-    const fr = leerFranjas(e.franjas), abierta = fr.length >= 2;
 
     // Puerta 4 · nivel 0: hay fechas en las que pueden todos
     const todos = ds.filter((x) => x.n === total).slice(0, c.max_fechas);
@@ -126,6 +134,6 @@ const AGENDA = (() => {
     return R({ nivel: 3, motivo: 'sin_quorum_ronda_2', a_persona: true, fechas: mejor ? [iso(mejor.d)] : [],
       mensajes: [{ paso: '/agenda_organiza', texto: TXT.organiza(mejor, total), a_quien: 'organiza' }] });
   }
-  return { decidir, leerLinea, leerFranjas, TXT, DEF };
+  return { decidir, leerLinea, leerFranjas, plazoDe, TXT, DEF, INICIO };
 })();
 if (typeof module !== 'undefined') module.exports = AGENDA;

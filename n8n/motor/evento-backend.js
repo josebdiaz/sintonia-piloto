@@ -1,8 +1,8 @@
-// Sintonía · E1.5 · evento del grupo → backend (v0.1, 28/11/2026). Pendiente 48, `n8n/PRUEBA-E2E.md` §1.2.
+// Sintonía · E1.5 · evento del grupo → backend (v0.2, 28/11/2026: pid del relay, relay.D1; v0.1). Pendiente 48, `n8n/PRUEBA-E2E.md` §1.2.
 // Puro: arma el cuerpo de `evento` para el backend con MOTOR_KEY desde lo que clasificó E15-00 (entrada.js).
 // Los votos NO pasan por aquí: como en E1, el backend recibe la decisión de la ronda en `cerrar_plan` (W3).
-// pid: E15-00 no sabe el pid de quien escribe (n8n.N22 / relay.D1, por decidir). Va vacío y el seudónimo va en `nota`;
-// así el evento queda en la hoja `eventos`, pero `recontar_` no lo suma a n_apuntados hasta que se decida D1.
+// pid: lo pone el relay (relay.D1 = C, equipo 28/11) y E15-00 lo lee con relay_pid = true (entrada.js v0.6). Sin relay va vacío
+// y el seudónimo va en `nota`: el evento queda en la hoja `eventos`, pero `recontar_` no lo suma a n_apuntados (n8n.N22).
 // Prueba: node n8n/motor/prueba-evento-backend.js
 const EVENTO_BACKEND = (() => {
   // Los tipos que entrada.js produce y que el backend acepta (TIPOS_EVENTO de backend 2.10.0). `salir` no va: avisa a una persona.
@@ -27,8 +27,9 @@ const EVENTO_BACKEND = (() => {
     if (!r.id_mensaje) return { enviar: false, motivo: 'sin_id_mensaje' };   // sin id no hay req_id fijo: un reintento duplicaría
     const p = planVivo(filas);
     if (!p) return { enviar: false, motivo: 'sin_plan_vivo' };
-    return { enviar: true, cuerpo: { action: 'evento', plan_id: p.plan_id, tipo: r.evento, pid: '',
-      nota: ('e15 · ' + (seud ? 'seud:' + seud : 'sin_seud')).slice(0, 300), req_id: reqId(p.plan_id, r.id_mensaje) } };
+    const pid = /^p_[\w-]+$/.test(String(r.pid || '')) ? String(r.pid) : '';
+    return { enviar: true, cuerpo: { action: 'evento', plan_id: p.plan_id, tipo: r.evento, pid,
+      nota: ('e15 · ' + (pid ? 'relay · ' : '') + (seud ? 'seud:' + seud : 'sin_seud')).slice(0, 300), req_id: reqId(p.plan_id, r.id_mensaje) } };
   }
 
   return { armar, planVivo, reqId, TIPOS };
