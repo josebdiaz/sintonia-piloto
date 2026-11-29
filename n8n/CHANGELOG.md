@@ -2,6 +2,18 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · W2, W4 y W5 v2 (Claude, repo, n = 0)
+
+- [`motor/continuidad.js`](motor/continuidad.js) v0.1 sobre los snippets y `cierre.js`: W2 `/recordatorio` a los 120 min de publicar si faltan votos (cuenta la encuesta nativa como W3); W4 `/hoy` a las 9:00 con el plazo cumplido (n8n.N13) y si cabe antes de `/salida`, `/checkpoint` como encuesta a la hora, `/todos` cuando «Ya llegué» alcanza a n_invitados − «No voy a poder», aviso a una persona a los 30 min si faltan (`/no_llega` va por una persona, d4); W5 `/en_casa` como encuesta 3 h después o a las 10:00 del día siguiente si el encuentro es desde las 8:00 p. m. (N5), `/retro` a una persona mientras no haya enlaces personales (`retro_al_grupo = false`, n8n.N18) y aviso a las 2 h si faltan «Ya en casa». `prueba-continuidad.js` 38 ✓.
+- [`motor/construir-continuidad.py`](motor/construir-continuidad.py) genera `flujos/w2-…`, `w4-…` y `w5-….json` con los mismos id: un plan por vuelta («Uno por plan»), la marca en `e15_planes` **antes** de enviar (si falla, no sale nada), Redactor opcional (`redactar = false`). `revisar-flujos.py`: 0 bloqueos y 0 de validez en los tres (antes, W2–W5 traían textos propios y no los de la consola). `qa/simular-continuidad.js` 7 ✓ sobre los nodos Code generados.
+- Para importar: columnas nuevas en `e15_planes` (`hoy_enviado`, `llegaron_enviado`, `aviso_casa_enviado`, `w4_fin`), elegir `e15_encuestas` y `e15_entrada`. Límites: los «LLEGUÉ» y «ya en casa» escritos no cuentan (la fila de `e15_entrada` no trae grupo ni seudónimo); si alguien escribe en vez de votar, el motor avisa a una persona (lado seguro). La llegada que mide E1.5 sale de la encuesta, no de la hoja `eventos` del backend como en E1: se dice al comparar. Con el reloj cada 15 min, W2–W5 suman ≈ 11.500 ejecuciones al mes frente a 2.500 del plan.
+
+## 29 nov 2026 · Banco con Flash y cruce de agendas en W1 (Gemini por MCP, traspaso 2026-11-29-motor-banco-flash, n = 0)
+
+- En n8n, borradores guardados e inactivos: `SW · Redactar` y `P2 · Banco` con `modelo_revisor = gemini-3.8-flash`; `SW · Cruce de agendas` con `agenda.js` v0.2 (sha igual al repo) y umbrales d7; W1 conectado al cruce antes de `proponer_ia`; `unit: seconds` en «Pausa corta» de W1 y W3.
+- Ejecución `2235` del banco (12 tipos menos `/confirmado`, 240 casos + 18 del Revisor) lanzada a la 1:52 UTC; al cierre de Gemini iban ≈ 44 de 240. Resultado: `[Dato pendiente: ejecución 2235]`.
+- En W1 de n8n falta `incluir_dia` en «Armar mensajes» (está en el JSON del repo). `sw-redactar.json` del repo ya trae `redactar.js` v0.4 con Flash en los dos agentes: no cambia.
+
 ## 28 nov 2026 (noche) · /confirmado en una llamada y pausa del grupo (Claude, repo, n = 0)
 
 - `redactar.js` v0.4: `/confirmado` = una llamada al Redactor (`textos`) y un Revisor (`parte`); todo o nada, 3 filas, ms en la primera. Config con Flash en los dos. 49 de 49 ✓, `qa/simular-redactar.js` ✓.

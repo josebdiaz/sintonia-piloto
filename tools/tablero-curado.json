@@ -1,6 +1,6 @@
 {
   "_nota": "Capa curada del tablero de frentes. NO es fuente de pendientes: esos salen de ESTADO.md §4. Aquí va solo lo que ESTADO no dice (frente y nivel de innovación de cada pendiente, fecha límite, estado de gestión), los hitos, las decisiones abiertas y el plan de acción. Lo actualiza la skill sintonia-tablero al cerrar cada frente. Cuando §4 tenga columna «Frente», esa columna manda sobre este mapa.",
-  "actualizado": "2026-11-28",
+  "actualizado": "2026-11-29",
   "frentes": [
     {
       "id": "operacion",
@@ -253,7 +253,12 @@
     },
     "54": {
       "frente": "motor",
-      "nota": "d7 en agenda.js v0.2 (repo, 28/11); falta importar a n8n, conectar a W1 y revisar la unidad de la Pausa corta",
+      "nota": "v0.2 importada y conectada a W1 en n8n, inactiva (Gemini, 29/11); falta incluir_dia en W1 y probar",
+      "nivel": "adyacente"
+    },
+    "55": {
+      "frente": "motor",
+      "nota": "W2, W4 y W5 v2 en el repo (29/11): importar, columnas nuevas en e15_planes y decidir el ritmo del reloj frente al cupo de n8n",
       "nivel": "adyacente"
     }
   },

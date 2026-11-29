@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Motor E1.5: W2, W4 y W5 v2 y traspaso de Gemini (banco Flash, cruce en W1)
+- `continuidad.js` v0.1 y `construir-continuidad.py`: W2, W4 y W5 con textos de la consola 2.16.0 y encuestas nativas (38 ✓), sin importar. Pendiente 55 (nuevo).
+- Gemini (29/11, `2026-11-29-motor-banco-flash`): cruce de agendas v0.2 conectado a W1, `unit: seconds` y Revisor en Flash en n8n, inactivos; banco `2235` sin leer. Pendientes 45 y 54.
+
 ### 2026-11-28 · Motor E1.5: /confirmado en una llamada y pausa del grupo (repo)
 - `redactar.js` v0.4: `/confirmado` con una llamada al Redactor y un Revisor, todo o nada (49 ✓). Pendiente 45.
 - Pausa del grupo construida y apagada: `pausa.js`, `entrada.js` v0.7, E15-00, `SW · Enviar` y `SW · Pausa del grupo` (`n8n/PAUSA-grupo.md` v0.2). Pendiente 51.
