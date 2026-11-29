@@ -278,7 +278,7 @@ Directos y táctiles: una píldora gruesa que se hunde un poco al tocarla.
 - **Casillas:** 22px, `accent-color` noche.
 
 ### Navigation
-El encabezado de participantes es el isotipo (32px) más el wordmark (104px) a la izquierda y una etiqueta con borde a la derecha, sin línea divisoria. En el home, el wordmark en papel arriba a la izquierda de la portada y la etiqueta «Piloto en Cali» a la derecha. El pie es un campo noche con el texto en papel atenuado y el wordmark pequeño.
+El encabezado de participantes es el isotipo (32px) más el wordmark (104px) a la izquierda y una etiqueta con borde a la derecha, sin línea divisoria. En el home, el wordmark en papel arriba a la izquierda de la portada, solo (la etiqueta «Piloto en Cali» salió el 29/11, pedido del equipo). El pie es un campo noche con el texto en papel atenuado y el wordmark pequeño.
 
 ### Avance por segmentos
 Segmentos de 6px de alto, redondeados, en noche al 12 %, que se llenan de noche. Debajo, la etiqueta de paso en tinta suave, caja de oración, 0,9rem («Paso 1 de 3 · Tu grupo»).
@@ -288,6 +288,9 @@ El plan cerrado como entrada: fondo crema, radio de 24px, sombra «Boleto», mue
 
 ### El glifo
 La S como piedra que cae al agua, sobre un disco mostaza con anillo rojo y contorno noche. En la portada entra una sola vez: el disco aparece, la piedra cae con un rebote, una onda se abre y los anillos se asientan; después, una onda tenue cada 6s. Como sello va girado -8°.
+
+### Movimiento (29/11)
+La onda del glifo es la única gramática. En la landing, el loop del glifo se pausa fuera de la vista y, al anotarse en la lista de espera, la confirmación entra con una piedra mostaza y su onda mientras el sello grande vuelve a caer. En participantes (capa `marca.css`, sin tocar `sintonia.js`): cada paso o vista entra con 320ms de subida corta, los segmentos de avance se llenan de izquierda a derecha, el control elegido confirma con un toque de escala, el aviso sube desde abajo y, al final de unirse y de la encuesta, cae el sello del glifo con su onda. En la inscripción falta un paso, así que la onda (en naranja tostado) señala dos veces «Enviar la invitación por WhatsApp». Con movimiento reducido quedan solo los fundidos y los cambios de color.
 
 ### Modo tarjetas (provisional, apagado)
 Formularios de una cosa a la vez en el celular, detrás de `CONFIG.TARJETAS_MOVIL = false` y de `?tarjetas=1` para revisión. Cada tarjeta ocupa hasta min(56svh, 520px) y toma un campo completo que nombra el momento: mostaza, crema (el tono que el código llama «naranja») o vitral; papel en lo demás. Los controles pierden el borde sobre campos de color, las escalas suben a 56px de alto, la tarjeta usa 14px de relleno lateral y 3px entre botones para que una escala de 7 opciones mida 44px por botón a 390px, y la barra de botones se pega abajo con el color de la tarjeta (sobre vitral, los botones secundarios van en papel). La encuesta de cierre usa 10 tarjetas de una o dos preguntas. Encenderlo es una decisión del equipo porque cambia cómo se presentan los instrumentos.

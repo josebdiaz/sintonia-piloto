@@ -58,7 +58,6 @@ html{scrollbar-color:var(--noche) var(--papel-100);caret-color:var(--naranja-700
 .cover{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:clamp(32px,5vh,64px)}
 .cover > .ancho{width:100%;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:clamp(24px,5vw,72px)}
 .barra{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:clamp(24px,4vh,48px)}
-.barra .tag{font:600 14px/1.2 var(--f-txt);border:1.5px solid currentColor;border-radius:999px;padding:7px 14px}
 .cover .texto{grid-column:1;grid-row:2;align-self:end}
 .cover .glyph{grid-column:2;grid-row:2}
 .glyph{align-self:center;width:clamp(200px,28vw,400px);aspect-ratio:1;position:relative;touch-action:none}   /* en celular los deslizamientos sobre el glifo son del código */
@@ -240,7 +239,30 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   .cierre{grid-template-columns:1fr}
   .sello-grande{display:none}
 }
+/* movimiento 29 nov · la onda sigue en la lista de espera; todo visible sin JS */
+.cover.quieta .wave.loop{animation-play-state:paused}   /* el loop del glifo se pausa fuera de la vista */
+.btn[disabled]{cursor:progress;opacity:.92}
+.spinner{display:inline-block;width:.95em;height:.95em;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:gira 700ms linear infinite}
+@keyframes gira{to{transform:rotate(1turn)}}
+.aparece{animation:aparece 280ms var(--ease-enter) both}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}}
+.listo.onda{position:relative;padding-left:30px;margin-top:24px}
+.listo.onda::before,.listo.onda::after{content:"";position:absolute;left:0;top:.42em;width:14px;height:14px;border-radius:50%}
+.listo.onda::before{background:var(--mostaza);animation:piedra 500ms cubic-bezier(.45,0,.3,1) both}
+.listo.onda::after{border:2px solid var(--mostaza);opacity:0;animation:olaListo 1300ms cubic-bezier(.25,.1,.25,1) 320ms both}
+@keyframes piedra{0%{opacity:0;transform:scale(2.2)}60%{opacity:1;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+@keyframes olaListo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(5)}}
+.sello-grande{position:relative}
+.sello-grande::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--mostaza);opacity:0;pointer-events:none}
+.sello-grande.sella{animation:sella 620ms cubic-bezier(.45,0,.3,1) both}
+.sello-grande.sella::after{animation:olaSello 1300ms cubic-bezier(.25,.1,.25,1) 380ms both}
+@keyframes sella{0%{transform:rotate(-20deg) scale(1.25);opacity:.4}65%{transform:rotate(-6deg) scale(.96);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+@keyframes olaSello{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){
+  .spinner{animation-duration:1400ms}
+  @keyframes aparece{from{opacity:0}}
+  .listo.onda::before{animation:aparece 280ms ease-out both} .listo.onda::after{display:none}
+  .sello-grande.sella,.sello-grande.sella::after{animation:none}
   .zl,.stone,.ring,.in{animation:none;opacity:1;transform:none}
   .wave{animation:none;opacity:0}
   .trazo{animation:none;stroke-dashoffset:0}
@@ -260,7 +282,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
 <main class="land">
 <section class="zona z-noche cover" aria-labelledby="claim">
  <div class="ancho">
-  <div class="barra"><img class="logo" src="piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="160" height="35"><span class="tag">Piloto en Cali</span></div>
+  <div class="barra"><img class="logo" src="piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="160" height="35"></div>
   <div class="glyph" id="glifo" role="img" aria-label="Glifo de Sintonía">
     <svg viewBox="-40 -40 280 280" aria-hidden="true">
       <circle class="zl" cx="100" cy="100" r="99" fill="#ebc46a"/>
@@ -571,6 +593,12 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   if (!origen) origen = 'web';
   const $ = id => document.getElementById(id);
   $('ctaCrear').href = 'piloto/index.html?exp=E1&origen=' + encodeURIComponent(origen);
+  const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const aparece = el => { el.classList.remove('aparece'); void el.offsetWidth; el.classList.add('aparece'); };
+  if ('IntersectionObserver' in window) {   // movimiento 29 nov · el loop del glifo se pausa fuera de la vista
+    const cover = document.querySelector('.cover');
+    new IntersectionObserver(([e]) => cover.classList.toggle('quieta', !e.isIntersecting)).observe(cover);
+  }
 
   // Evolución 29/11 · la firma: el boleto de ejemplo se cierra al llegar a la vista (los puntos se llenan y cae el sello con su onda).
   // Sin JS, sin IntersectionObserver o con movimiento reducido, el boleto ya se ve cerrado.
@@ -590,7 +618,10 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
     io.observe(b);
   })();
   const FLECHA = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  let cupoAhora = null;
   function cupo(abierto){
+    const cambia = cupoAhora !== null && cupoAhora !== abierto; cupoAhora = abierto;
+    if (cambia) requestAnimationFrame(() => { aparece(abierto ? $('vistaCrear') : $('vistaEspera')); aparece($('cta')); });   // si el backend abre cupo, el cambio se ve
     $('vistaEspera').classList.toggle('hidden', abierto); $('vistaCrear').classList.toggle('hidden', !abierto);
     $('cta').innerHTML = (abierto ? 'Quiero participar' : 'Anotarme en la lista de espera') + ' ' + FLECHA;   // landing 29/11: con cupo lleva a «Inscribe a tu parche»
     $('cta').href = '#espera';
@@ -601,7 +632,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   $('miGrupo').addEventListener('click', () => {
     const yo = window.S ? S.me() : {};
     if (yo.pid) { location.href = 'piloto/plan.html?pid=' + encodeURIComponent(yo.pid); return; }
-    $('miGrupoNota').classList.remove('hidden');
+    const nota = $('miGrupoNota'); nota.classList.remove('hidden'); aparece(nota);
   });
 
   const ERR = { faltan_autorizaciones: 'Para anotarte necesitamos las dos autorizaciones.', whatsapp_invalido: 'Revisa el número: un celular de Colombia tiene 10 dígitos y empieza por 3.',
@@ -611,13 +642,21 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
     const nombre = $('eNombre').value.trim(), tel = $('eTel').value.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
     let err = !nombre ? 'falta_nombre' : !/^3\d{9}$/.test(tel) ? 'whatsapp_invalido' : !($('eDatos').checked && $('eMayor').checked) ? 'faltan_autorizaciones' : '';
     $('eError').textContent = err ? ERR[err] : '';
+    if (err) aparece($('eError'));
     if (err) { (err === 'falta_nombre' ? $('eNombre') : err === 'whatsapp_invalido' ? $('eTel') : $('eDatos')).focus(); return; }
     S.busy($('eEnviar'), () => S.post({ action: 'lista_espera', nombre_pila: nombre, whatsapp: tel, tamano_grupo: $('eTam').value, origen: origen,
       autoriza_datos: true, mayor_18: true })).then(r => {
-      if (!r || !r.ok) { $('eError').textContent = ERR[r && r.error] || ERR.red; return; }
-      $('formEspera').classList.add('hidden');
-      $('eListo').textContent = r.ya_estaba ? 'Ya estabas en la lista. Te escribimos por WhatsApp cuando haya cupo.' : 'Listo, quedaste en la lista. Te escribimos por WhatsApp cuando haya cupo.';
-      $('eListo').classList.remove('hidden'); $('eListo').focus();
+      if (!r || !r.ok) { $('eError').textContent = ERR[r && r.error] || ERR.red; aparece($('eError')); return; }
+      // movimiento 29 nov · el formulario se va rápido; la confirmación entra con su piedra y el sello grande vuelve a caer con su onda
+      const form = $('formEspera'), listo = $('eListo'), sello = document.querySelector('.sello-grande');
+      const salida = suave && form.animate ? form.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, easing: 'ease-in' }).finished : Promise.resolve();
+      salida.catch(() => {}).then(() => {
+        form.classList.add('hidden');
+        listo.textContent = r.ya_estaba ? 'Ya estabas en la lista. Te escribimos por WhatsApp cuando haya cupo.' : 'Listo, quedaste en la lista. Te escribimos por WhatsApp cuando haya cupo.';
+        listo.classList.remove('hidden'); listo.classList.add('onda'); aparece(listo); listo.focus({ preventScroll: true });
+        if (sello) sello.classList.add('sella');
+        if (listo.getBoundingClientRect().top < 0) listo.scrollIntoView({ block: 'center', behavior: suave ? 'smooth' : 'auto' });
+      });
     });
   });
 })();
