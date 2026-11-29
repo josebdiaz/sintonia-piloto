@@ -127,7 +127,7 @@
     },
     "26": {
       "frente": "investigacion",
-      "nota": "Paquete para Néstor listo (claude/nestor-d3-d6.md): va la semana del 30/11",
+      "nota": "Paquete listo (claude/nestor-d3-d6.md). Formato: deck HTML con hallazgos y presentaciones, antes de la reunión (57)",
       "nivel": "adyacente"
     },
     "27": {
@@ -155,8 +155,8 @@
     },
     "31": {
       "frente": "investigacion",
-      "fecha": "2026-12-03",
-      "nota": "Opciones listas: decide el equipo a más tardar el 3/12",
+      "fecha": "2026-12-02",
+      "nota": "d2 decidido (28/11, noche): E1 se cierra con los hallazgos de Cali a Claude antes del miércoles 2/12 y una manifestación explícita de fin de pruebas",
       "nivel": "nucleo"
     },
     "32": {
@@ -186,7 +186,7 @@
     "39": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de Cali; B5 sin paso de aprobar. Autenticación, filtro y reintentos pasan al relay (38)",
+      "nota": "Sin historial definido (28/11): lo guardado para los votos se borra al terminar el ciclo; falta fijar ciclo y borrado (aviso v3 §4.1)",
       "nivel": "adyacente"
     },
     "40": {
@@ -197,12 +197,12 @@
     },
     "44": {
       "frente": "motor",
-      "nota": "prueba.P1 (28/11): pasos 1–20 hechos salvo el 14; diagnóstico: Evolution la descartó antes del webhook, José revisa los registros",
+      "nota": "prueba.P1: pasos 1–20 hechos; paso 14 explicado (encuesta sin votos al final). Queda la bienvenida al entrar el número",
       "nivel": "adyacente"
     },
     "45": {
       "frente": "motor",
-      "nota": "redactar.js v0.2 y banco de 260 casos en el repo (28/11); faltan decidir latencia, voz y /confirmado, pegarlo en n8n y correr el banco",
+      "nota": "v0.4 en n8n (29/11) y banco 2235 leído: 76,7 % Redactor, 0 errores de datos (n = 0). /en_casa solo plantilla (v0.5, sin importar). Falta el Resumen del Revisor (José)",
       "nivel": "transformacional"
     },
     "46": {
@@ -258,12 +258,17 @@
     },
     "55": {
       "frente": "motor",
-      "nota": "W2–W5 v2 y SW · Reloj (cada 30 min, dec. equipo 28/11, noche) en el repo: importar, columnas nuevas en e15_planes y tramo.T3 con relojes cortos",
+      "nota": "Columnas de e15_planes creadas (29/11, tipos mezclados); importación de W2–W5 en curso (Gemini); después tramo.T3",
       "nivel": "adyacente"
     },
     "56": {
       "frente": "motor",
-      "nota": "Registro y parada (d3) y /opcion_n con d4 = B en el repo (28/11, noche): tablas nuevas, importar SW · Escalamientos, SW · Parada E1.5 y SW · Reloj, y pruebas RL, ES, PA y OP (n8n/PARADA-y-RELOJ.md)",
+      "nota": "Tablas creadas (29/11); importación de reloj, registro y parada en curso (Gemini); después RL, ES, PA y OP",
+      "nivel": "adyacente"
+    },
+    "57": {
+      "frente": "investigacion",
+      "nota": "Deck HTML para la sentada con Néstor: hallazgos hasta el momento y presentaciones (backlog, dec. 28/11)",
       "nivel": "adyacente"
     }
   },
@@ -311,8 +316,8 @@
       "estado": "próximo"
     },
     {
-      "fecha": "2026-12-03",
-      "hito": "Definir qué cuenta como «cerrar E1»",
+      "fecha": "2026-12-02",
+      "hito": "Cerrar E1: hallazgos de Cali a Claude (d2)",
       "frente": "investigacion",
       "estado": "próximo"
     },
@@ -330,15 +335,6 @@
     }
   ],
   "decisiones": [
-    {
-      "id": "d2",
-      "decision": "Qué cuenta como «cerrar E1» (A, B o C). Ya decidido: un plan caído cuenta si tiene causa y encuesta (28/11). El equipo responde el 29 o el 30/11 (varios grupos en simultánea)",
-      "decide": "José y Katherine",
-      "fecha": "2026-11-30",
-      "frente": "investigacion",
-      "por_que": "Abre la puerta de E1.5; cuanto antes, más margen antes del 12/12",
-      "nivel": "nucleo"
-    },
     {
       "id": "d3",
       "decision": "Qué cuenta como error en E1.5 y sobre qué base se calcula el 40 %. Construida en el repo con la propuesta B (por etapa, acumulado, sin mínimo; error = falla del motor o corrección, por el formulario de escalamientos) y, al superarlo, pausa y aviso (equipo, 28/11, noche). Falta que Néstor la valide",

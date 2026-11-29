@@ -40,7 +40,7 @@
 | Carril | Mensajes | Quién redacta | Si falla |
 |---|---|---|---|
 | Datos | `/opciones`, `/encuesta`, `/confirmado`, `/salida`, `/checkpoint` | Redactor + bloque de datos fijo + guardas + Revisor | Plantilla |
-| Social | `/ingreso`, recordatorios, ánimo, `/en_casa`, cierre, «¿repetimos?» | Redactor + guardas + Revisor | Plantilla |
+| Social | `/ingreso`, recordatorios, ánimo, cierre, «¿repetimos?» (`/en_casa` sale con plantilla desde `redactar.js` v0.5, dec. equipo 28/11) | Redactor + guardas + Revisor | Plantilla |
 | Seguridad | HUMANO, `/no_llega`, sensible, SALIR | Plantilla fija | Escala siempre |
 | Lo que entra | `no_entendido` | Intérprete (salida cerrada) | Escala |
 

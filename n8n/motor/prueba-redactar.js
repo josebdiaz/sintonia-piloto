@@ -84,8 +84,11 @@ const casos = [
       return s.includes(CONF[0]) && u.referencia_e1 === e.plantilla && !('referencia' in u) && !s.includes(R.MARCADOR) && !s.includes('P-PRUEBA'); }],
   ['la fila no guarda texto', () => correr(msg('/confirmado'), BUENO, OK),
     (r) => !JSON.stringify(r.fila).includes('Café Ficticio') && !JSON.stringify(r.fila).includes('Hay plan')],
-  ['persona: marca tu', () => correr(msg('/en_casa', { a_quien: 'persona', bloque: { lineas: [] }, plantilla: '¿Ya en casa? Con un «ya en casa» basta.' }),
-    gem({ texto: 'Soy Sintonía, su +1 de confianza. ¿Ya en casa?' }), OK), (r) => r.origen === 'plantilla' && r.fila.guardas.includes('marca')],
+  ['persona: marca tu', () => correr(msg('/retro', { a_quien: 'persona', bloque: { lineas: [] }, plantilla: '¿Cómo les fue? Una palabra basta.' }),
+    gem({ texto: 'Soy Sintonía, su +1 de confianza. ¿Cómo les fue?' }), OK), (r) => r.origen === 'plantilla' && r.fila.guardas.includes('marca')],
+  // ── v0.5: /en_casa solo plantilla (dec. equipo, 28/11, noche) ──
+  ['v0.5 /en_casa nunca pasa por el Redactor', () => R.preparar(msg('/en_casa', { a_quien: 'persona', bloque: { lineas: [] }, plantilla: '¿Ya en casa? Con un «ya en casa» basta.' }), CFG),
+    (e) => R.carrilDe('/en_casa') === 'plantilla' && e.motivo_plantilla === 'piso_seguridad' && e.entrada_redactor === undefined],
   // ── ag.F1-c: tipo_parche (puesto por código, vacío si no hay señal) ──
   ['ag.F1-c tipo_parche válido pasa al Redactor', () => R.preparar(msg('/confirmado', { tipo_parche: 'pareja' }), CFG),
     (e) => e.entrada_redactor.tipo_parche === 'pareja'],

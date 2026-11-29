@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 (noche) · Decisiones del equipo, /en_casa solo plantilla y traspaso de Gemini (Redactor v0.4 y tablas)
+- d2 cerrada: E1 se cierra con los hallazgos de Cali a Claude antes del miércoles 2/12 y una manifestación explícita de fin de pruebas. Pendiente 31.
+- `redactar.js` v0.5: `/en_casa` solo plantilla (`piso_seguridad`); banco en 12 tipos, 240 entradas; 50 de 50 ✓, sin importar. Pendiente 45.
+- Traspaso de Gemini `2026-11-29-motor-redactar-v04-tablas` integrado: `SW · Redactar` v0.4 en n8n (sha igual al repo), banco `2235` leído (n = 0) y tablas de los pendientes 51, 55 y 56 creadas.
+- «Sin historial» definido (se borra al terminar el ciclo); paso 14 de `prueba.P1` explicado; con Néstor, deck HTML (pendiente 57). Pendientes 26, 39, 44 y 57.
+
 ### 2026-11-28 · Motor E1.5: backend 2.11.0 en rama, relay de salida y paquete para Néstor
 - Backend 2.11.0 en `claude/backend-motor-2.11`, sin desplegar: `view=motor`, `crear_plan` y `cerrar_reclutamiento` del motor, `view=miembros_relay` (147 ✓). Pendiente 37.
 - Relay: salida v0.1 (`n8n/relay/salida/`, relay.R4–R8, 33 ✓) y filtro v0.3 con relay.R1, sin desplegar. Pendiente 38.

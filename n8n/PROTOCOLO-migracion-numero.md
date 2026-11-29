@@ -35,7 +35,7 @@
 | Llave de la instancia | En la credencial «Evolution API · Hostinger» de n8n | Si la credencial usa la llave global, no cambia. Si usa la de la instancia, se actualiza en n8n y en el gestor del equipo, **nunca** en el repo | José |
 | Webhook de Evolution → n8n | Apunta a `sintonia-e15-entrada` con su encabezado | Lo mismo en la instancia nueva, con los **5 eventos**: `MESSAGES_UPSERT`, `MESSAGES_UPDATE` (los votos), `GROUP_PARTICIPANTS_UPDATE`, `GROUP_UPDATE`, `GROUPS_UPSERT` | Persona en n8n |
 | Ajustes de la instancia | — | `syncFullHistory` **apagado** antes de escanear el QR (si no, Evolution baja el historial de E1), `groupsIgnore` apagado, `readMessages` apagado, `rejectCall` encendido con un mensaje aprobado | Persona en n8n |
-| Guardado de mensajes en Evolution | El que traiga el servidor | Encendido solo para mensajes nuevos (las encuestas lo necesitan para descifrar los votos) y con retención corta. **Apagado** el guardado de historial | José (variables del servidor en Hostinger) |
+| Guardado de mensajes en Evolution | El que traiga el servidor | Encendido solo para mensajes nuevos (las encuestas lo necesitan para descifrar los votos) solo mientras dura el ciclo del grupo, y se borra al terminarlo («sin historial», dec. equipo 28/11, noche; borrador del aviso v3 §4.1). **Apagado** el guardado de historial | José (variables del servidor en Hostinger) |
 | `SW · Enviar mensaje` y `SW · Avisar revisor` | Valor por defecto: la instancia de prueba | La instancia nueva (pendiente 39) | Persona en n8n |
 | `E15-00 · Entrada` | `grupos_permitidos` = grupos del equipo · `eco = true` · `sonda = true` | Grupo del equipo **y** grupos de E1.5 · `eco = false` · `sonda = false` (salvo en el grupo del equipo, si se separa) · `sal_votante` **igual** (para que los seudónimos sigan cuadrando) | Persona en n8n |
 | Número de la instancia en la bienvenida | Lo lee de `sender` en cada evento | Igual: no hay que configurar nada | — |
@@ -115,7 +115,7 @@ Cada prueba la escribe alguien que **no** tiene el teléfono de Sintonía en la 
 | Dimensión | Riesgo | Mitigación en este protocolo |
 |---|---|---|
 | Privacidad | Evolution baja el historial de E1 al vincular el número | `syncFullHistory` apagado antes del QR (4.2) y comprobación (4.5) |
-| Privacidad | Los mensajes de las encuestas quedan guardados en Evolution | Retención corta (3.6), declarada en el aviso v3 (m4) |
+| Privacidad | Los mensajes de las encuestas quedan guardados en Evolution | Se borran al terminar el ciclo del grupo (dec. equipo 28/11, noche; 3.6), declarado en el aviso v3 (m4) |
 | Seguridad | La llave de la instancia termina en el repo o en un chat | Solo en credenciales de n8n y en el gestor del equipo; `tools/revisar-datos.py` antes de cada commit |
 | Sesgo metodológico | E1 y E1.5 con un «+1» distinto | Decisión m1 (a) |
 | Impacto emocional | Mensajes del motor que llegan dos veces o fuera de hora el día del cambio | `envios_pausados` durante toda la ventana (4.1–4.9) |
