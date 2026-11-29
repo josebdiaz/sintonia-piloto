@@ -87,6 +87,12 @@
               "name": "envios_pausados",
               "value": false,
               "type": "boolean"
+            },
+            {
+              "id": "c5",
+              "name": "pausa_por_grupo",
+              "value": "false",
+              "type": "string"
             }
           ]
         },
@@ -757,7 +763,7 @@
         608
       ],
       "parameters": {
-        "content": "## SW · Enviar mensaje\nSub-flujo compartido: todos los flujos del motor (W0–W5) lo llaman para publicar un mensaje en el grupo de WhatsApp.\n\n**Entrada:** paso, texto, encuesta (opcional, JSON {q, ops, multi}), plan_id, evento_msg (opcional), grupo_wa (opcional; si falta se busca en e15_planes).\n\n1. Envía el texto final al grupo vía Evolution API y, si hay encuesta, la encuesta nativa (`sendPoll`), que queda en `e15_encuestas` con sus huellas.\n2. Si hay evento_msg, lo registra en el backend (action evento, pid vacío) para que la consola lo marque como enviado automáticamente.\n3. Devuelve { ok, enviado, evento_ok, paso } al flujo que lo llamó.\n\nCualquier error avisa al revisor («Pasar al mago») y nunca improvisa en el grupo. No guarda el texto ni datos de ejecución. Claves solo en credenciales."
+        "content": "## SW · Enviar mensaje\nSub-flujo compartido: todos los flujos del motor (W0–W5) lo llaman para publicar un mensaje en el grupo de WhatsApp.\n\n**Entrada:** paso, texto, encuesta (opcional, JSON {q, ops, multi}), plan_id, evento_msg (opcional), grupo_wa (opcional; si falta se busca en e15_planes).\n\n1. Envía el texto final al grupo vía Evolution API y, si hay encuesta, la encuesta nativa (`sendPoll`), que queda en `e15_encuestas` con sus huellas.\n2. Si hay evento_msg, lo registra en el backend (action evento, pid vacío) para que la consola lo marque como enviado automáticamente.\n3. Devuelve { ok, enviado, evento_ok, paso } al flujo que lo llamó.\n\nCualquier error avisa al revisor («Pasar al mago») y nunca improvisa en el grupo. No guarda el texto ni datos de ejecución. Claves solo en credenciales.\n\n**Pausa por grupo** (`n8n/PAUSA-grupo.md`, parche de `n8n/motor/construir-pausa.py`): con `pausa_por_grupo = true` y `e15_grupos.pausa` puesta, no sale nada a ese grupo: anota el paso frenado y avisa (urgente si es de seguridad). Cada texto enviado deja su `id` en `e15_enviados` (sin texto)."
       }
     },
     {
@@ -1045,6 +1051,266 @@
         "options": {}
       },
       "id": "420d0456-940a-4320-a423-7af1397e728f"
+    },
+    {
+      "id": "729feb85-9ef8-57c4-821c-007d42823600",
+      "name": "Leer pausa del grupo",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        800
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "e15_grupos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "grupo_wa",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar envío').first().json.grupo || '__sin_grupo__' }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "72e5ead6-49ca-5a69-8074-5f861644a57b",
+      "name": "¿Grupo pausado? (pausa.js)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        800
+      ],
+      "parameters": {
+        "jsCode": "// Sintonía · E1.5 · pausa por grupo (v0.1, 28/11/2026, noche). Especificación: n8n/PAUSA-grupo.md (pausa.P1–P3 = a, dec. equipo 28/11, noche).\n// Puro: no lee tablas ni envía nada. Lo usan `SW · Enviar` (freno), E15-00 (HUMANO y mensaje propio) y `SW · Pausa del grupo`\n// (formulario, aviso al reanudar y aviso cada 2 h). Lo pega n8n/motor/construir-pausa.py. Prueba: node n8n/motor/prueba-pausa.js\n// Nada de esto guarda texto, nombres ni números: el grupo va por su código (g_…), los pasos por su nombre (/recordatorio).\nconst PAUSA = (() => {\n  const MOTIVOS = ['mano', 'humano', 'propio'];\n  // Piso de seguridad (métricas por fase, dec. equipo 28/11): estos pasos tampoco salen solos en pausa, pero el aviso va urgente\n  const URGENTES = new Set(['/en_casa', '/checkpoint', '/llegaron', '/no_llega', '/guardrail', '/humano']);\n  const CADA_MS = 2 * 60 * 60 * 1000;   // pausa.P3 = (a): aviso cada 2 h mientras siga\n  const MAX_FRENADOS = 20;\n  const si = (v) => v === true || String(v).trim().toLowerCase() === 'true';\n  // Bogotá no tiene horario de verano: UTC−5 fijo (evita depender del ICU de n8n)\n  const hhmm = (iso) => { const t = Date.parse(iso); return isNaN(t) ? '' : new Date(t - 5 * 3600e3).toISOString().slice(11, 16); };\n  const codigo = (g) => (g && /^g_[0-9a-f]{10}$/i.test(String(g.grupo_id || '')) ? String(g.grupo_id).toLowerCase() : 'sin código');\n  // Alias de quien pausa a mano: solo letras, espacios y . _ - (nunca un número de teléfono)\n  const alias = (s) => String(s || '').replace(/[^\\p{L} ._-]/gu, '').trim().slice(0, 20) || 'sin_alias';\n  const estaPausado = (g) => !!g && si(g.pausa);\n  function frenados(g) {\n    try { const a = JSON.parse((g && g.pausa_frenados) || '[]'); return Array.isArray(a) ? a.filter((x) => x && x.paso) : []; } catch (e) { return []; }\n  }\n  const esUrgente = (paso, texto) => URGENTES.has(String(paso || '')) || /(^|\\D)123(\\D|$)/.test(String(texto || ''));\n  const duracion = (desde, t) => { const a = Date.parse(desde), b = Date.parse(t); return isNaN(a) || isNaN(b) ? 0 : Math.max(0, Math.round((b - a) / 60000)); };\n  const enHoras = (min) => (min < 60 ? min + ' min' : (Math.round(min / 6) / 10).toString().replace('.', ',') + ' h');\n\n  /**\n   * SW · Enviar: ¿se frena este paso? g = fila de e15_grupos del grupo (o null), x = { paso, texto }, cfg = { pausa_por_grupo }.\n   * El texto solo se mira para saber si menciona el 123; nunca va en el aviso.\n   */\n  function frenar(g, x, cfg, ahora) {\n    x = x || {};\n    if (!si(cfg && cfg.pausa_por_grupo) || !estaPausado(g)) return { frenar: false };\n    const t = new Date(ahora || Date.now()).toISOString();\n    const paso = String(x.paso || 'sin_paso');\n    const urgente = esUrgente(paso, x.texto);\n    const lista = frenados(g).concat([{ paso, t, urgente }]).slice(-MAX_FRENADOS);\n    const aviso = (urgente ? 'URGENTE (seguridad) · ' : '') + 'el grupo ' + codigo(g) + ' está en pausa y no salió el paso ' + paso\n      + ' (' + hhmm(t) + '). Mándalo tú desde el teléfono de Sintonía si hace falta, o reanuda en «Pausa del grupo»'\n      + (urgente ? '. Si hay riesgo, el 123' : '');\n    return { frenar: true, urgente, codigo_aviso: urgente ? 'grupo_pausado_urgente' : 'grupo_pausado', aviso,\n      fila_grupo: { grupo_wa: g.grupo_wa, pausa_frenados: JSON.stringify(lista) } };\n  }\n\n  /**\n   * Poner o quitar la pausa. g = fila de e15_grupos, p = { accion: 'pausar' | 'reanudar', motivo: 'mano' | 'humano' | 'propio', por }.\n   * Idempotente: pausar un grupo ya pausado no cambia nada (se queda la hora y el motivo de la primera).\n   * pausa.P3 = (a): reanudar solo a mano.\n   */\n  function cambio(g, p, ahora) {\n    p = p || {};\n    const t = new Date(ahora || Date.now()).toISOString();\n    const accion = p.accion === 'reanudar' ? 'reanudar' : p.accion === 'pausar' ? 'pausar' : '';\n    if (!accion) return { cambia: false, error: 'accion_invalida' };\n    if (!g || !g.grupo_wa) return { cambia: false, error: 'grupo_no_encontrado' };\n    if (accion === 'reanudar' && p.motivo && p.motivo !== 'mano') return { cambia: false, error: 'solo_a_mano' };\n    const motivo = accion === 'reanudar' ? 'mano' : (MOTIVOS.includes(p.motivo) ? p.motivo : 'mano');\n    const por = motivo === 'mano' ? alias(p.por) : 'motor';\n    const ya = estaPausado(g);\n    if (accion === 'pausar' && ya) return { cambia: false, ya: true, mensaje: 'El grupo ' + codigo(g) + ' ya estaba en pausa desde las ' + hhmm(g.pausa_desde) + '.' };\n    if (accion === 'reanudar' && !ya) return { cambia: false, ya: true, mensaje: 'El grupo ' + codigo(g) + ' no estaba en pausa.' };\n    const fila_entrada = { hora: t, id_mensaje: '', accion: 'pausa', tipo: 'pausa', motivo: accion + ':' + motivo, grupo_id: codigo(g) };\n    if (accion === 'pausar') {\n      const por_que = { mano: 'la puso ' + por, humano: 'alguien escribió HUMANO', propio: 'salió un mensaje escrito a mano desde el teléfono de Sintonía' }[motivo];\n      return { cambia: true, accion, motivo,\n        fila_grupo: { grupo_wa: g.grupo_wa, pausa: true, pausa_desde: t, pausa_motivo: motivo, pausa_por: por, pausa_aviso: t, pausa_frenados: '[]' },\n        fila_entrada, codigo_aviso: 'pausa_' + motivo,\n        aviso: 'el grupo ' + codigo(g) + ' quedó en pausa (' + por_que + '). Nada automático sale a ese grupo hasta que lo reanudes a mano en «Pausa del grupo»',\n        mensaje: 'Listo: el grupo ' + codigo(g) + ' está en pausa.' };\n    }\n    const fr = frenados(g);\n    const min = duracion(g.pausa_desde, t);\n    fila_entrada.motivo = 'reanudar:mano:' + min + 'min';\n    const lista = fr.length\n      ? 'Pasos frenados (' + fr.length + '): ' + fr.map((x) => x.paso + (x.urgente ? ' URGENTE' : '') + ' ' + hhmm(x.t)).join(', ') + '. Decide cuáles mandar'\n      : 'No se frenó ningún paso';\n    return { cambia: true, accion, motivo, frenados: fr, minutos: min,\n      fila_grupo: { grupo_wa: g.grupo_wa, pausa: false, pausa_desde: '', pausa_motivo: '', pausa_por: '', pausa_aviso: '', pausa_frenados: '[]' },\n      fila_entrada, codigo_aviso: 'pausa_reanudada',\n      aviso: 'el grupo ' + codigo(g) + ' volvió a automático (' + por + ', tras ' + enHoras(min) + ' en pausa). No se reenvió nada. ' + lista,\n      mensaje: 'Listo: el grupo ' + codigo(g) + ' volvió a automático. ' + lista + '.' };\n  }\n\n  // pausa.P3 = (a): los grupos que siguen en pausa y llevan 2 h o más sin aviso\n  function recordatorios(grupos, ahora, cada) {\n    const n = Number(new Date(ahora || Date.now())), c = Number(cada || CADA_MS), t = new Date(n).toISOString();\n    return (Array.isArray(grupos) ? grupos : []).filter(estaPausado).filter((g) => {\n      const u = Date.parse(g.pausa_aviso || g.pausa_desde || ''); return isNaN(u) || n - u >= c;\n    }).map((g) => {\n      const fr = frenados(g), urg = fr.filter((x) => x.urgente).length;\n      return { grupo_wa: g.grupo_wa, codigo_aviso: urg ? 'pausa_sigue_urgente' : 'pausa_sigue',\n        aviso: (urg ? 'URGENTE (seguridad) · ' : '') + 'el grupo ' + codigo(g) + ' sigue en pausa desde las ' + hhmm(g.pausa_desde)\n          + ' (' + enHoras(duracion(g.pausa_desde, t)) + ')' + (fr.length ? ', con ' + fr.length + (fr.length === 1 ? ' paso frenado' : ' pasos frenados') : '')\n          + '. Si ya terminaste, reanuda en «Pausa del grupo»',\n        fila_grupo: { grupo_wa: g.grupo_wa, pausa_aviso: t } };\n    });\n  }\n\n  // Formulario «Pausa del grupo» → pedido de cambio. Solo acepta el código del grupo (g_ + 10 hex), nunca un JID ni un número\n  function leerFormulario(f) {\n    f = f || {};\n    const cod = String(f['Código del grupo'] || f.codigo || '').trim().toLowerCase();\n    const acc = String(f['Qué hacer'] || f.accion || '').trim().toLowerCase();\n    if (!/^g_[0-9a-f]{10}$/.test(cod)) return { ok: false, error: 'codigo_invalido', mensaje: 'El código del grupo es g_ seguido de 10 letras o números (está en la descripción del grupo).' };\n    const accion = /^paus/.test(acc) ? 'pausar' : /^rean/.test(acc) ? 'reanudar' : '';\n    if (!accion) return { ok: false, error: 'accion_invalida', mensaje: 'Elige Pausar o Reanudar.' };\n    return { ok: true, grupo_id: cod, accion, motivo: 'mano', por: alias(f['Tu alias'] || f.por) };\n  }\n\n  // e15_enviados se borra a los 7 días (PAUSA-grupo.md §2): ISO UTC del límite\n  const limiteEnviados = (ahora) => new Date(Number(new Date(ahora || Date.now())) - 7 * 864e5).toISOString();\n\n  return { frenar, cambio, recordatorios, leerFormulario, estaPausado, esUrgente, frenados, limiteEnviados, alias, hhmm, URGENTES, CADA_MS };\n})();\n\n\n// ── Uso en n8n: pausa por grupo (PAUSA-grupo.md §3). Con pausa_por_grupo = false no frena nada ──\nconst g = ($input.all().map(i => i.json).find(f => f && f.grupo_wa)) || null;\nconst e = $('Entrada').first().json;\nconst r = PAUSA.frenar(g, { paso: e.paso, texto: e.texto }, $('Config').first().json);   // el texto solo se mira por el 123; no sale de aquí\nreturn [{ json: Object.assign({}, $('¿Hay grupo y mensaje?').first().json, { pausa: r }) }];\n"
+      }
+    },
+    {
+      "id": "5f8204be-3aba-5f8e-b5da-0a9a5bd881e7",
+      "name": "¿Frenar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5b8cf778-d35f-5d8c-a091-e932bf526cfc",
+              "leftValue": "={{ $json.pausa.frenar === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5a52f1b0-839a-5f8f-bdd1-07284c333801",
+      "name": "Anotar paso frenado",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1696,
+        720
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "e15_grupos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "grupo_wa",
+              "condition": "eq",
+              "keyValue": "={{ $json.pausa.fila_grupo.grupo_wa }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pausa_frenados": "={{ $json.pausa.fila_grupo.pausa_frenados }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1877a3f1-954e-55cc-a5c0-8dab3209ca3b",
+      "name": "Avisar: grupo en pausa",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        720
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vH5Q2DxwhLl7rP4p",
+          "cachedResultName": "SW · Avisar revisor"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "plan_id": "={{ $('Entrada').first().json.plan_id || '' }}",
+            "motivo": "={{ $('¿Grupo pausado? (pausa.js)').first().json.pausa.aviso }}",
+            "codigo": "={{ $('¿Grupo pausado? (pausa.js)').first().json.pausa.codigo_aviso }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "97d8128d-2f27-57af-bfcd-52739829cc1c",
+      "name": "Resultado: grupo en pausa",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2144,
+        720
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rgp0",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "rgp1",
+              "name": "error",
+              "value": "grupo_pausado",
+              "type": "string"
+            },
+            {
+              "id": "rgp2",
+              "name": "urgente",
+              "value": "={{ $('¿Grupo pausado? (pausa.js)').first().json.pausa.urgente === true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "rgp3",
+              "name": "paso",
+              "value": "={{ $('Entrada').first().json.paso }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ef18aece-da5e-5b66-8572-2650a2425e77",
+      "name": "Anotar en e15_enviados",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "e15_enviados"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_mensaje": "={{ $json.key && $json.key.id || '' }}",
+            "grupo_wa": "={{ $('Preparar envío').first().json.grupo }}",
+            "paso": "={{ $('Entrada').first().json.paso || '' }}",
+            "t": "={{ $now.toUTC().toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "notes": "pausa.P2: E15-00 busca aquí el id de cada mensaje propio. Sin texto. Se borra a los 7 días (SW · Pausa del grupo)."
     }
   ],
   "connections": {
@@ -1096,7 +1362,7 @@
       "main": [
         [
           {
-            "node": "¿Es encuesta?",
+            "node": "Anotar en e15_enviados",
             "type": "main",
             "index": 0
           }
@@ -1241,7 +1507,7 @@
       "main": [
         [
           {
-            "node": "¿Hay texto?",
+            "node": "Leer pausa del grupo",
             "type": "main",
             "index": 0
           }
@@ -1314,6 +1580,79 @@
         [
           {
             "node": "¿Registrar evento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer pausa del grupo": {
+      "main": [
+        [
+          {
+            "node": "¿Grupo pausado? (pausa.js)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Grupo pausado? (pausa.js)": {
+      "main": [
+        [
+          {
+            "node": "¿Frenar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Frenar?": {
+      "main": [
+        [
+          {
+            "node": "Anotar paso frenado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Hay texto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar paso frenado": {
+      "main": [
+        [
+          {
+            "node": "Avisar: grupo en pausa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: grupo en pausa": {
+      "main": [
+        [
+          {
+            "node": "Resultado: grupo en pausa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar en e15_enviados": {
+      "main": [
+        [
+          {
+            "node": "¿Es encuesta?",
             "type": "main",
             "index": 0
           }

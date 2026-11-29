@@ -1,4 +1,4 @@
-// Prueba de n8n/motor/redactar.js sin red: las respuestas de Gemini son simuladas. Casos P2.1–P2.6 de n8n/PLAN-pruebas.md y más.
+// Prueba de n8n/motor/redactar.js (v0.4) sin red: las respuestas de Gemini son simuladas. Casos P2.1–P2.6 de n8n/PLAN-pruebas.md y más.
 // Datos ficticios. n = 0: verificación técnica, no resultado. Uso: node n8n/motor/prueba-redactar.js → tiene que terminar en ✓
 const R = require('./redactar.js');
 const CFG = { activo: 'true', modelo_redactor: 'modelo-a', modelo_revisor: 'modelo-b', max_ms: 10000 };
@@ -16,6 +16,19 @@ function correr(x, redactor, revisor, cfg) {
 }
 const BUENO = gem({ texto: '¡Hay plan, parche! 🙌\n@@BLOQUE@@\nEn el evento del grupo marquen si van.' });
 const OK = gem({ veredicto: 'ok', motivo: 'ninguno' });
+const PARTES = [
+  { plantilla: '¡Hay plan! Café 🙌\nDónde: Café Ficticio', bloque: { lineas: ['Dónde: Café Ficticio'] } },
+  { plantilla: 'Cuándo: sábado 7:00 p. m.\nSalida sugerida: 6:15 p. m.', bloque: { lineas: ['Cuándo: sábado 7:00 p. m.', 'Salida sugerida: 6:15 p. m.'] } },
+  { plantilla: 'En el evento marquen si van.', bloque: { lineas: [] } },
+];
+const lote = () => R.prepararLote(msg('/confirmado', { partes: PARTES }), CFG);
+const TRES = gem({ textos: ['¡Hay plan, parche! 🙌\n@@BLOQUE@@', '@@BLOQUE@@', 'Marquen en el evento si van.'] });
+const OK3 = gem({ veredicto: 'ok', motivo: 'ninguno', parte: 0 });
+function correrLote(redactor, revisor, atraso) {
+  const [e] = lote(); if (atraso) e.t0 -= atraso;
+  R.trasRedactor(e, redactor);
+  return R.cerrar(e, e.revisar ? revisor : null, Object.assign({}, CFG, { max_ms: 30000 }));
+}
 
 const casos = [
   ['P2.1 carril seguridad', () => correr(msg('/humano', { bloque: { lineas: [] }, plantilla: 'Ya le aviso a alguien del equipo.' }), BUENO, OK),
@@ -78,31 +91,44 @@ const casos = [
     (e) => e.entrada_redactor.tipo_parche === 'pareja'],
   ['ag.F1-c tipo_parche vacío o desconocido queda sin señal', () => R.preparar(msg('/confirmado', { tipo_parche: 'trabajo' }), CFG),
     (e) => e.entrada_redactor.tipo_parche === ''],
-  // ── ag.F1-b: /confirmado en tres mensajes (todo o nada) ──
-  ['ag.F1-b /confirmado 3 mensajes todos ok', () => {
-    const partes = [
-      { plantilla: '¡Hay plan! Café 🙌\nDónde: Café Ficticio', bloque: { lineas: ['Dónde: Café Ficticio'] } },
-      { plantilla: 'Cuándo: sábado 7:00 p. m.\nSalida sugerida: 6:15 p. m.', bloque: { lineas: ['Cuándo: sábado 7:00 p. m.', 'Salida sugerida: 6:15 p. m.'] } },
-      { plantilla: 'En el evento marquen si van.', bloque: { lineas: [] } },
-    ];
-    const ests = R.prepararLote(msg('/confirmado', { partes }), CFG);
-    const resps = [gem({ texto: '¡Hay plan, parche! 🙌\n@@BLOQUE@@' }), gem({ texto: '@@BLOQUE@@' }), gem({ texto: 'Marquen en el evento si van.' })];
-    ests.forEach((e, i) => R.trasRedactor(e, resps[i]));
-    return R.cerrarLote(ests.map((e) => ({ est: e, resp_revisor: OK })), CFG);
-  }, (r) => r.origen === 'redactor' && r.textos.length === 3 && r.textos[0].includes('Café Ficticio') && r.textos[2] === 'Marquen en el evento si van.'],
-  ['ag.F1-b /confirmado 1 de 3 falla Revisor → salen los 3 de plantilla (sin mezclar)', () => {
-    const partes = [
-      { plantilla: '¡Hay plan! Café 🙌\nDónde: Café Ficticio', bloque: { lineas: ['Dónde: Café Ficticio'] } },
-      { plantilla: 'Cuándo: sábado 7:00 p. m.\nSalida sugerida: 6:15 p. m.', bloque: { lineas: ['Cuándo: sábado 7:00 p. m.', 'Salida sugerida: 6:15 p. m.'] } },
-      { plantilla: 'En el evento marquen si van.', bloque: { lineas: [] } },
-    ];
-    const ests = R.prepararLote(msg('/confirmado', { partes }), CFG);
-    const resps = [gem({ texto: '¡Hay plan, parche! 🙌\n@@BLOQUE@@' }), gem({ texto: '@@BLOQUE@@' }), gem({ texto: 'Marquen en el evento si van.' })];
-    ests.forEach((e, i) => R.trasRedactor(e, resps[i]));
-    const rev = [OK, gem({ veredicto: 'falla', motivo: 'dos_ideas' }), OK];
-    return R.cerrarLote(ests.map((e, i) => ({ est: e, resp_revisor: rev[i] })), CFG);
-  }, (r) => r.origen === 'plantilla' && r.textos[0].startsWith('¡Hay plan! Café') && r.textos[2] === 'En el evento marquen si van.'
-    && r.filas[0].motivo_plantilla === 'hermano_fallo' && r.filas[1].motivo_revisor === 'dos_ideas'],
+  // ── ag.F1-b v0.4: /confirmado en tres mensajes, UNA llamada al Redactor y UN Revisor (todo o nada) ──
+  ['v0.4 un solo estado para los 3 mensajes', () => lote(), (ests) => ests.length === 1 && ests[0].lote && ests[0].partes.length === 3 && ests[0].redactar],
+  ['v0.4 todo ok → 3 textos del Redactor', () => correrLote(TRES, OK3), (r) => r.origen === 'redactor' && r.textos.length === 3
+    && r.textos[0] === '¡Hay plan, parche! 🙌\nDónde: Café Ficticio' && r.textos[1] === 'Cuándo: sábado 7:00 p. m.\nSalida sugerida: 6:15 p. m.'
+    && r.textos[2] === 'Marquen en el evento si van.' && r.filas.length === 3 && r.filas.every((f) => f.origen === 'redactor' && f.revisor === 'ok')],
+  ['v0.4 los ms van solo en la primera fila', () => correrLote(TRES, OK3, 5000),
+    (r) => r.filas[0].ms_redactor >= 5000 && r.filas[1].ms_redactor === 0 && r.filas[2].ms_revisor === 0],
+  ['v0.4 Revisor falla en la parte 2 → los 3 de plantilla', () => correrLote(TRES, gem({ veredicto: 'falla', motivo: 'dos_ideas', parte: 2 })),
+    (r) => r.origen === 'plantilla' && r.parte_revisor === 2 && r.textos[0] === PARTES[0].plantilla && r.textos[2] === PARTES[2].plantilla
+      && r.filas.every((f) => f.origen === 'plantilla' && f.motivo_revisor === 'dos_ideas' && f.motivo_plantilla === 'revisor')],
+  ['v0.4 Revisor con parte fuera de rango sigue fallando', () => correrLote(TRES, gem({ veredicto: 'falla', motivo: 'presion', parte: 9 })),
+    (r) => r.origen === 'plantilla' && r.parte_revisor === 0 && r.filas[0].motivo_revisor === 'presion'],
+  ['v0.4 Revisor sin parte → formato', () => correrLote(TRES, OK),
+    (r) => r.origen === 'plantilla' && r.filas[0].motivo_revisor === 'formato'],
+  ['v0.4 Redactor con 2 textos → formato, sin Revisor', () => correrLote(gem({ textos: ['@@BLOQUE@@', '@@BLOQUE@@'] }), OK3),
+    (r) => r.origen === 'plantilla' && r.filas[0].guardas === 'redactor_formato' && r.filas[0].revisor === 'no_corrio'],
+  ['v0.4 Redactor con el campo viejo (texto) → formato', () => correrLote(gem({ texto: '@@BLOQUE@@' }), OK3),
+    (r) => r.origen === 'plantilla' && r.filas[0].guardas === 'redactor_formato'],
+  ['v0.4 guarda falla en el mensaje 2 → no se llama al Revisor', () => correrLote(gem({ textos: ['¡Hay plan, parche! 🙌\n@@BLOQUE@@', '@@BLOQUE@@ 🎉🙌', 'Marquen en el evento si van.'] }), OK3),
+    (r) => r.origen === 'plantilla' && r.filas[0].guardas.startsWith('p2:') && r.filas[0].guardas.includes('emoji') && r.filas[0].revisor === 'no_corrio'],
+  ['v0.4 marcador donde no hay bloque (mensaje 3) → guarda', () => correrLote(gem({ textos: ['@@BLOQUE@@', '@@BLOQUE@@', 'Marquen. @@BLOQUE@@'] }), OK3),
+    (r) => r.origen === 'plantilla' && r.filas[0].guardas.includes('p3:')],
+  ['v0.4 más de 30 s → los 3 de plantilla por tiempo', () => correrLote(TRES, OK3, 31000),
+    (r) => r.origen === 'plantilla' && r.filas.every((f) => f.revisor === 'tiempo')],
+  ['v0.4 una parte sin plantilla → no redacta y escala', () => { const p = PARTES.map((x) => Object.assign({}, x)); p[1].plantilla = '';
+      const [e] = R.prepararLote(msg('/confirmado', { partes: p }), CFG); return Object.assign(R.cerrar(e, null, CFG), { e }); },
+    (r) => !r.e.redactar && r.escalar && r.motivo_escalar === 'sin_texto' && r.texto === '' && r.textos[0] === PARTES[0].plantilla],
+  ['v0.4 apagado → los 3 de plantilla sin llamar', () => { const [e] = R.prepararLote(msg('/confirmado', { partes: PARTES }), Object.assign({}, CFG, { activo: 'false' }));
+      return R.cerrar(e, null, CFG); }, (r) => r.origen === 'plantilla' && !r.escalar && r.textos.length === 3 && r.filas[0].motivo_plantilla === 'apagado'],
+  ['v0.4 el Redactor ve 3 partes sin valores y el esquema pide 3 textos', () => { const [e] = lote(); return R.cuerpoRedactor(e, 'reglas'); },
+    (c) => { const u = JSON.parse(c.contents[0].parts[0].text); const s = JSON.stringify(c); const esq = c.generationConfig.responseSchema.properties.textos;
+      return u.partes.length === 3 && esq.minItems === 3 && esq.maxItems === 3 && !s.includes('Café Ficticio') && !s.includes('6:15')
+        && u.partes[0].momento.includes('1 de 3') && u.partes[2].bloque.presente === false && c.systemInstruction.parts[0].text.includes('3 mensajes'); }],
+  ['v0.4 el Revisor ve los 3 con valores y E1, no la entrada del Redactor', () => { const [e] = lote(); R.trasRedactor(e, TRES); return R.cuerpoRevisor(e, 'reglas'); },
+    (c) => { const u = JSON.parse(c.contents[0].parts[0].text); const s = JSON.stringify(c);
+      return u.mensajes.length === 3 && s.includes('Café Ficticio') && u.mensajes[1].referencia_e1 === PARTES[1].plantilla && !('partes' in u)
+        && !s.includes(R.MARCADOR) && c.generationConfig.responseSchema.required.includes('parte'); }],
+  ['v0.4 la fila del lote no guarda texto', () => correrLote(TRES, OK3), (r) => !JSON.stringify(r.filas).includes('Café Ficticio') && !JSON.stringify(r.filas).includes('Hay plan')],
 ];
 
 let malos = 0;

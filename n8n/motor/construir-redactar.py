@@ -57,7 +57,7 @@ AJUSTES_BANCO = {"executionOrder": "v1", "timezone": "America/Bogota", "saveData
 # ── SW · Redactar ─────────────────────────────────────────────────────────────────────────
 F = 'sw-redactar'
 ENTRADAS = ["tipo", "a_quien", "carril", "momento", "describe", "bloque_json", "plantilla", "plan_id", "flujo", "req_id", "tipo_parche"]
-cfg = [("activo", "true"), ("modelo_redactor", "gemini-3.8-flash"), ("modelo_revisor", "gemini-3.1-pro-preview"), ("max_ms", "30000")]
+cfg = [("activo", "true"), ("modelo_redactor", "gemini-3.8-flash"), ("modelo_revisor", "gemini-3.8-flash"), ("max_ms", "30000")]   # modelo único (dec. equipo 28/11, noche)
 nodos = [
   {"id": nid(F, 'in'), "name": "Entrada", "type": "n8n-nodes-base.executeWorkflowTrigger", "typeVersion": 1.3, "position": [0, 200],
    "parameters": {"inputSource": "workflowInputs", "workflowInputs": {"values": [{"name": n, "type": "string"} for n in ENTRADAS]}}},
@@ -65,7 +65,7 @@ nodos = [
    "parameters": {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
      {"id": nid(F, 'c' + k), "name": k, "value": v, "type": "string"} for k, v in cfg]}, "options": {}}, "executeOnce": True},
   code(F, "Preparar", [440, 200], """
-// ── Uso en n8n: 1 mensaje o 3 partes para /confirmado (ag.F1-b) ──
+// ── Uso en n8n: 1 ítem por entrada; /confirmado llega con 3 partes y sale como UN estado (v0.4: una llamada al Redactor) ──
 const c = $('Config').first().json;
 const out = [];
 for (const i of $('Entrada').all()) {
@@ -93,22 +93,13 @@ return out;
   si(F, "¿Redactar?", [660, 200], "$json.redactar"),
   gemini(F, "Redactor (Gemini)", [880, 100], "$('Config').first().json.modelo_redactor", "$json.cuerpo"),
   code(F, "Guardas", [1100, 100], """
-// ── Uso en n8n: respuesta del Redactor → guardas → entrada del Revisor (si una parte del lote falla, no se llama al Revisor en sus hermanas) ──
-const ests = $input.all().map((i, k) => {
+// ── Uso en n8n: respuesta del Redactor → guardas (por mensaje si es lote) → entrada del Revisor ──
+return $input.all().map((i, k) => {
   const est = Object.assign({}, $('Preparar').itemMatching(k).json); delete est.cuerpo;
   REDACTAR.trasRedactor(est, i.json);
   if (est.revisar) est.cuerpo = REDACTAR.cuerpoRevisor(est, REGLAS);
-  return est;
+  return { json: est };
 });
-const lotesFallidos = new Set(ests.filter((e) => !e.revisar).map((e) => e.lote_id));
-for (const e of ests) {
-  if (e.revisar && lotesFallidos.has(e.lote_id)) {
-    e.revisar = false;
-    e.motivo_plantilla = 'hermano_fallo';
-    delete e.cuerpo;
-  }
-}
-return ests.map((est) => ({ json: est }));
 """),
   si(F, "¿Revisar?", [1320, 100], "$json.revisar"),
   gemini(F, "Revisor (Gemini)", [1540, 0], "$('Config').first().json.modelo_revisor", "$json.cuerpo"),
@@ -120,26 +111,16 @@ return $input.all().map((i, k) => {
 });
 """),
   code(F, "Cerrar", [1980, 200], """
-// ── Uso en n8n: agrupa por lote_id (ag.F1-b: si cualquiera de los 3 falla, salen los 3 de la plantilla de E1) ──
+// ── Uso en n8n: un ítem por entrada. Un lote (/confirmado) sale en sus 3 partes, todo o nada (v0.4) ──
 const c = $('Config').first().json;
-const porLote = new Map();
-for (const i of $input.all()) {
-  const est = Object.assign({}, i.json); delete est.cuerpo;
-  const k = est.lote_id || est.req_id || ('u_' + porLote.size);
-  if (!porLote.has(k)) porLote.set(k, []);
-  porLote.get(k).push({ est, resp_revisor: est.resp_revisor || null });
-}
 const out = [];
-for (const [lote_id, items] of porLote.entries()) {
-  const lote = REDACTAR.cerrarLote(items, c);
-  items.sort((a, b) => Number(a.est.parte || 1) - Number(b.est.parte || 1));
-  items.forEach((it, idx) => {
-    out.push({ json: Object.assign({
-      req_id: it.est.req_id, lote_id, tipo: it.est.tipo,
-      parte: Number(it.est.parte || 1), total_partes: Number(it.est.total_partes || 1),
-    }, lote.resultados[idx]) });
-  });
-}
+$input.all().forEach((i, grupo) => {
+  const est = Object.assign({}, i.json); delete est.cuerpo;
+  const r = REDACTAR.cerrar(est, est.resp_revisor || null, c);
+  const base = { grupo, req_id: est.req_id, tipo: est.tipo, total_partes: Number(est.total_partes || 1) };
+  if (r.lote) r.resultados.forEach((x) => out.push({ json: Object.assign({}, base, x, { parte_revisor: r.parte_revisor }) }));
+  else out.push({ json: Object.assign({}, base, { parte: 1 }, r) });
+});
 return out;
 """),
   {"id": nid(F, 'dt'), "name": "Registrar en e15_mensajes", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [2200, 200],
@@ -153,7 +134,7 @@ return out;
    "parameters": {"jsCode": "// Lo que recibe el flujo que llamó: 1 ítem por entrada (si total_partes > 1, junta txts en el mismo orden)\n"
      "const porLote = new Map();\n"
      "for (const i of $('Cerrar').all()) {\n"
-     "  const r = i.json; const k = r.lote_id || r.req_id || ('u_' + porLote.size);\n"
+     "  const r = i.json; const k = r.grupo;\n"
      "  if (!porLote.has(k)) porLote.set(k, []);\n"
      "  porLote.get(k).push(r);\n"
      "}\n"
@@ -170,20 +151,20 @@ return out;
      "    motivo_escalar: (items.find((x) => x.escalar) || {}).motivo_escalar || '',\n"
      "    req_id: f.req_id, tipo: f.tipo,\n"
      "    guardas: bad.fila.guardas, revisor: bad.fila.revisor, motivo_revisor: bad.fila.motivo_revisor,\n"
-     "    motivo_plantilla: bad.fila.motivo_plantilla,\n"
+     "    motivo_plantilla: bad.fila.motivo_plantilla, parte_revisor: Number(f.parte_revisor || 0),\n"
      "    detalle: items.map((x) => x.detalle).filter(Boolean).join(' | '),\n"
      "    ms_redactor: items.reduce((s, x) => s + Number(x.fila.ms_redactor || 0), 0),\n"
      "    ms_revisor: items.reduce((s, x) => s + Number(x.fila.ms_revisor || 0), 0),\n"
      "  } });\n"
      "}\n"
      "return out;"}},
-  nota(F, [0, -260], "## SW · Redactar (ag.F1, v0.3 · 29/11)\n"
+  nota(F, [0, -260], "## SW · Redactar (ag.F1, v0.4 · 28/11)\n"
    "Redactor (Gemini) → guardas (código) → Revisor (Gemini) → texto o **plantilla de E1**. Contrato: `n8n/agentes/contrato.md` §7.1.\n\n"
-   "- `ag.F1-a`: `max_ms` = 30 000 · `ag.F1-b`: `/confirmado` en 3 mensajes (si cualquiera falla, salen los 3 de la plantilla) · `ag.F1-c`: voz media + `tipo_parche` (vacío = sin señal).\n"
+   "- `ag.F1-a`: `max_ms` = 30 000 · `ag.F1-b`: `/confirmado` en 3 mensajes con **una** llamada al Redactor (`textos`) y **un** Revisor; si algo falla, salen los 3 de la plantilla · `ag.F1-c`: voz media + `tipo_parche` (vacío = sin señal).\n"
    "- Generado por `n8n/motor/construir-redactar.py`: no editar los nodos Code a mano.\n"
-   "- Credencial de Gemini y tabla `e15_mensajes` ya enlazadas. Los modelos van en Config (`gemini-3.8-flash` y `gemini-3.1-pro-preview`).\n"
+   "- Credencial de Gemini y tabla `e15_mensajes` ya enlazadas. Los dos agentes van en `gemini-3.8-flash` (Config; modelo único, dec. equipo 28/11).\n"
    "- Seguridad, encuestas y lo que cambia día u hora (`/reprogramar`) **no redactan**: sale la plantilla.\n"
-   "- La fila no guarda texto, nombres ni números: solo motivos, modelos, ms y sha.\n"
+   "- La fila no guarda texto, nombres ni números: solo motivos, modelos, ms y sha. Un lote deja una fila por mensaje; los ms van en la primera.\n"
    "- n = 0: verificación técnica.", 760, 300),
 ]
 conexiones = con(("Entrada", "Config"), ("Config", "Preparar"), ("Preparar", "¿Redactar?"),
@@ -199,7 +180,7 @@ nodos_b = [
   {"id": nid(B, 'man'), "name": "Correr banco", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 200], "parameters": {}},
   {"id": nid(B, 'cfg'), "name": "Config", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [220, 200],
    "parameters": {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
-     {"id": nid(B, 'c1'), "name": "modelo_revisor", "value": "gemini-3.1-pro-preview", "type": "string"},
+     {"id": nid(B, 'c1'), "name": "modelo_revisor", "value": "gemini-3.8-flash", "type": "string"},
      {"id": nid(B, 'c2'), "name": "max_ms", "value": "30000", "type": "string"},
      {"id": nid(B, 'c3'), "name": "solo_tipos", "value": "", "type": "string"},
      {"id": nid(B, 'c4'), "name": "por_tipo", "value": "20", "type": "string"}]}, "options": {}}, "executeOnce": True},

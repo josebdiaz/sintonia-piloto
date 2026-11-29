@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · /confirmado en una llamada y pausa del grupo (Claude, repo, n = 0)
+
+- `redactar.js` v0.4: `/confirmado` = una llamada al Redactor (`textos`) y un Revisor (`parte`); todo o nada, 3 filas, ms en la primera. Config con Flash en los dos. 49 de 49 ✓, `qa/simular-redactar.js` ✓.
+- Pausa del grupo (`PAUSA-grupo.md` v0.2): `motor/pausa.js` (33 ✓), `entrada.js` v0.7 (72 ✓), E15-00 y `SW · Enviar` con interruptor apagado, `SW · Pausa del grupo` nuevo (`motor/construir-pausa.py`, `qa/simular-pausa.js` 8 ✓).
+- Sin importar a n8n (lo tenía Gemini). Pasos para encender: `PAUSA-grupo.md` §7.1.
+
 ## 28 nov 2026 (noche) · Modelo único y pausa decididos (equipo)
 
 - Redactor y Revisor en `gemini-3.8-flash`, sin control con Pro; el banco corre con Flash (Gemini, `2026-11-29-motor-banco-flash`). `pausa.P1–P3` = (a): falta construirla.

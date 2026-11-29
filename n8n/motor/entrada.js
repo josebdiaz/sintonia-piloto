@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · entrada del motor (v0.6, 28/11/2026: lee el pid que pone el relay (relay.D1), solo con cfg.relay_pid; v0.5: votos de la encuesta nativa, también en encuestas que manda Sintonía; v0.4: la bienvenida solo sale cuando entra el número)
+// Sintonía · E1.5 · entrada del motor (v0.7, 28/11/2026, noche: pausa del grupo, pausa.P1–P2 = a: HUMANO pide pausa y un texto escrito a mano desde el teléfono de Sintonía es candidato a pausa; v0.6, 28/11: lee el pid que pone el relay (relay.D1), solo con cfg.relay_pid; v0.5: votos de la encuesta nativa, también en encuestas que manda Sintonía; v0.4: la bienvenida solo sale cuando entra el número)
 // Clasifica lo que Evolution API manda al webhook de n8n y devuelve SOLO lo mínimo.
 // Se pega completo en el nodo Code «Clasificar» de E15-00 y se prueba con `node n8n/motor/prueba-entrada.js`.
 // No devuelve el texto, el nombre (pushName) ni la apikey que Evolution incluye en el cuerpo.
@@ -14,7 +14,7 @@ const ENTRADA = (() => {
     let m;
     if (!n) return { accion: 'escalar', motivo: 'vacio' };
     if (SENSIBLE.test(n)) return { accion: 'escalar', motivo: 'sensible' };
-    if (/^humano$/.test(n)) return { accion: 'escalar', motivo: 'pidio_humano' };
+    if (/^humano$/.test(n)) return { accion: 'escalar', motivo: 'pidio_humano', pausa: 'humano' };   // v0.7 · pausa.P1 = (a)
     if ((m = n.match(/^(?:opcion |la |el |voto |voto por la |voy con la )?([123])$/))) return { accion: 'voto', opcion: Number(m[1]) - 1, veto: false };
     if (/^todas$/.test(n)) return { accion: 'voto', opcion: -1, veto: false };
     if (/^ninguna$/.test(n)) return { accion: 'voto', opcion: -1, veto: true };
@@ -99,6 +99,8 @@ const ENTRADA = (() => {
   // Código del grupo de la consola (g_ + 10 hex) en la descripción del grupo de WhatsApp. Solo se toma el código, nunca la descripción.
   function codigoGrupo(desc) { const m = String(desc || '').match(/\bg_[0-9a-f]{10}\b/i); return m ? m[0].toLowerCase() : ''; }
 
+  const PREFIJOS_MOTOR = ['🧪 Prueba · ', '⚠️ Sintonía E1.5'];   // eco de E15-00 y SW · Avisar revisor (no pasan por SW · Enviar)
+
   function clasificar(body, cfg = {}) {
     const grupos = (cfg.grupos || []).map(String);
     const b = body && body.body && !body.event ? body.body : (body || {});   // acepta el item del Webhook o el cuerpo
@@ -145,7 +147,17 @@ const ENTRADA = (() => {
     const tipo = base.tipo_whatsapp || Object.keys(msg)[0] || '';
     const esVoto = /poll(Update|Vote)/i.test(tipo) || d.pollUpdates || msg.pollUpdateMessage || d.votes || d.pollVote;
     // v0.5: un voto en una encuesta que mandó Sintonía llega amarrado al mensaje original (fromMe), así que se mira antes del filtro «propio»
-    if ((key.fromMe || d.fromMe === true) && !(esVoto && ev === 'messages.update')) return fin({ accion: 'ignorar', motivo: 'propio' });
+    if ((key.fromMe || d.fromMe === true) && !(esVoto && ev === 'messages.update')) {
+      // v0.7 · pausa.P2 = (a): un texto que sale del teléfono de Sintonía puede ser de una persona del equipo. E15-00 espera 10 s y,
+      // si su id no está en e15_enviados (lo anota SW · Enviar), pausa el grupo. El eco de prueba y los avisos salen directo
+      // por Evolution con un prefijo fijo: esos son del motor. El texto nunca sale de aquí.
+      const textoP = msg.conversation || (msg.extendedTextMessage && msg.extendedTextMessage.text) || '';
+      if (ev === 'messages.upsert' && textoP && !esVoto && base.grupo.endsWith('@g.us') && grupos.includes(base.grupo)
+          && !PREFIJOS_MOTOR.some((p) => textoP.startsWith(p))) {
+        return fin({ accion: 'propio', tipo: 'texto', motivo: 'propio_humano_candidato', pausa: 'propio' });
+      }
+      return fin({ accion: 'ignorar', motivo: 'propio' });
+    }
     if (!base.grupo.endsWith('@g.us')) return fin({ accion: 'ignorar', motivo: 'no_es_grupo' });
     if (!grupos.includes(base.grupo)) return fin({ accion: 'ignorar', motivo: 'grupo_no_permitido' });
 
@@ -181,7 +193,7 @@ const ENTRADA = (() => {
     medio_no_soportado: 'este tipo de mensaje no lo leo, así que pasaría a una persona del equipo' };
   function eco(r) {
     const p = '🧪 Prueba · ';
-    if (!r || r.accion === 'ignorar' || r.accion === 'grupo' || r.tipo === 'participantes') return '';
+    if (!r || r.accion === 'ignorar' || r.accion === 'propio' || r.accion === 'grupo' || r.tipo === 'participantes') return '';
     if (r.accion === 'voto') return p + (r.veto ? 'entendí: ninguna opción te sirve.' : r.opcion === -1 ? 'entendí: te sirve cualquiera.' : 'entendí: voto por la opción ' + (r.opcion + 1) + '.');
     if (r.accion === 'voto_encuesta') return p + (r.agregado ? 'llegaron los votos de la encuesta.' : r.n_opciones ? 'llegó tu voto de la encuesta (' + r.n_opciones + (r.n_opciones === 1 ? ' opción' : ' opciones') + ').' : 'quitaste tu voto de la encuesta.');
     if (r.tipo === 'encuesta') return p + 'vi la encuesta y la anoté.';

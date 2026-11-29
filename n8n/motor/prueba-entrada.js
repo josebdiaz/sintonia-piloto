@@ -22,7 +22,7 @@ const casos = [
   ['llegué', txt('Llegué'), { accion: 'evento', evento: 'checkpoint_llegada' }],
   ['ya en casa', txt('ya en casa'), { accion: 'evento', evento: 'llego_casa' }],
   ['salir', txt('SALIR'), { accion: 'evento', evento: 'salir', aviso_equipo: true }],
-  ['HUMANO', txt('humano'), { accion: 'escalar', motivo: 'pidio_humano' }],
+  ['HUMANO', txt('humano'), { accion: 'escalar', motivo: 'pidio_humano', pausa: 'humano' }],
   ['sensible', txt('tuve un accidente'), { accion: 'escalar', motivo: 'sensible' }],
   ['123', txt('llamen al 123'), { accion: 'escalar', motivo: 'sensible' }],
   ['charla', txt('jajaja qué nota'), { accion: 'escalar', motivo: 'no_entendido' }],
@@ -32,7 +32,14 @@ const casos = [
   ['audio', msg({ audioMessage: {} }), { accion: 'escalar', motivo: 'medio_no_soportado' }],
   ['voto encuesta descifrado', msg({ pollUpdateMessage: { vote: { selectedOptions: ['Opción 2'] } } }), { accion: 'voto_encuesta', n_opciones: 1 }],
   ['voto encuesta cifrado', msg({ pollUpdateMessage: { vote: { encPayload: 'x' } } }), { accion: 'escalar', motivo: 'voto_sin_descifrar' }],
-  ['propio', msg({ conversation: '2' }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), { accion: 'ignorar', motivo: 'propio' }],
+  // v0.7 · pausa.P2 = (a): texto propio = candidato a pausa; eco, avisos, otros grupos y lo que no es texto siguen ignorados
+  ['propio: texto a mano es candidato', msg({ conversation: 'Hola, soy del equipo' }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), { accion: 'propio', motivo: 'propio_humano_candidato', pausa: 'propio', id_mensaje: 'X' }],
+  ['propio: texto largo (extendedText) es candidato', msg({ extendedTextMessage: { text: 'Ya les escribo' } }, { key: { remoteJid: G, fromMe: true, id: 'Y' } }), { accion: 'propio', pausa: 'propio' }],
+  ['propio: eco de prueba se ignora', msg({ conversation: '🧪 Prueba · entendí: voto por la opción 2.' }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), { accion: 'ignorar', motivo: 'propio' }],
+  ['propio: aviso del motor se ignora', msg({ conversation: '⚠️ Sintonía E1.5: el grupo quedó en pausa.' }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), { accion: 'ignorar', motivo: 'propio' }],
+  ['propio: en otro grupo se ignora', msg({ conversation: 'Hola' }, { key: { remoteJid: OTRO, fromMe: true, id: 'X' } }), { accion: 'ignorar', motivo: 'propio' }],
+  ['propio: encuesta creada por Sintonía se ignora', msg({ pollCreationMessageV3: { name: 'q', options: [] } }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), { accion: 'ignorar', motivo: 'propio' }],
+  ['propio: sticker propio se ignora', msg({ stickerMessage: {} }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), { accion: 'ignorar', motivo: 'propio' }],
   ['chat privado', msg({ conversation: '2' }, { key: { remoteJid: P, fromMe: false, id: 'X' } }), { accion: 'ignorar', motivo: 'no_es_grupo' }],
   ['otro grupo', msg({ conversation: '2' }, { key: { remoteJid: OTRO, fromMe: false, id: 'X' } }), { accion: 'ignorar', motivo: 'grupo_no_permitido' }],
   ['otro evento', { body: { event: 'connection.update', data: {} } }, { accion: 'ignorar', motivo: 'evento_no_mensaje' }],
@@ -76,6 +83,8 @@ for (const [m, frag] of ecos) {
   if (!e.includes(frag) || emojis > 1 || /Nombre Ficticio|jajaja|accidente/.test(e)) { fallas++; console.log('✗ eco', frag, e); }
 }
 if (E.eco(E.clasificar(msg({ conversation: '2' }, { key: { remoteJid: OTRO, fromMe: false, id: 'X' } }), cfg)) !== '') { fallas++; console.log('✗ eco de lo ignorado'); }
+{ const rp = E.clasificar(msg({ conversation: 'Hola' }, { key: { remoteJid: G, fromMe: true, id: 'X' } }), cfg);
+  if (E.eco(rp) !== '' || E.aviso(rp) !== '' || JSON.stringify(rp).includes('Hola')) { fallas++; console.log('✗ propio sin eco, sin aviso y sin texto', JSON.stringify(rp)); } }
 // Aviso a la persona del equipo: HUMANO, sensible, no entendido y SALIR sí; votos y stickers no; nunca con texto ni nombre
 const avisos = [[txt('HUMANO'), true], [txt('accidente'), true], [txt('jajaja'), true], [txt('SALIR'), true],
   [txt('2'), false], [msg({ stickerMessage: { fileSha256: 'c2hh' } }), false]];
@@ -115,6 +124,6 @@ if (E.clasificar(upd({ pollUpdates: [{ vote: { selectedOptions: ['A'] } }] }), c
 // Eco de encuesta: sin nombres de opciones ni de personas
 const ev = E.eco(E.clasificar(upd({ pollUpdates: [{ vote: { selectedOptions: ['Opción secreta'] } }] }), cfg));
 if (!ev.includes('1 opción') || ev.includes('secreta')) { fallas++; console.log('✗ eco encuesta', ev); }
-const extra = ecos.length + 1 + avisos.length + gcasos.length + 3;
+const extra = ecos.length + 2 + avisos.length + gcasos.length + 3;
 console.log(fallas ? `✗ ${fallas} de ${casos.length + 1 + extra} casos fallan` : `✓ ${casos.length + 1 + extra} casos de entrada (ficticios, n = 0)`);
 process.exit(fallas ? 1 : 0);

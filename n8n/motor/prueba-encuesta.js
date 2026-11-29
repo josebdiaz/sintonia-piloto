@@ -45,7 +45,10 @@ const f = copia.nodes.some(n => n.name === 'Validar encuesta') ? copia : E.trans
 ok(f.nodes.find(n => n.name === 'Validar encuesta').parameters.jsCode === E.CODIGO_NODO, 'el nodo de la copia es el código actual');
 const nombres = new Set(f.nodes.map(n => n.name));
 for (const [o, k] of Object.entries(f.connections)) { ok(nombres.has(o), 'origen ' + o); for (const s of k.main) for (const d of s) ok(nombres.has(d.node), 'destino ' + d.node); }
-ok(f.connections['¿Hay texto?'].main[1][0].node === '¿Es encuesta?' && f.connections['Enviar al grupo (Evolution)'].main[0][0].node === '¿Es encuesta?', 'texto y luego encuesta');
+// Desde el 28/11 (noche) el texto enviado pasa por «Anotar en e15_enviados» (pausa.P2, construir-pausa.py) antes de la encuesta
+const trasTexto = f.connections['Enviar al grupo (Evolution)'].main[0][0].node;
+const luego = trasTexto === 'Anotar en e15_enviados' ? f.connections['Anotar en e15_enviados'].main[0][0].node : trasTexto;
+ok(f.connections['¿Hay texto?'].main[1][0].node === '¿Es encuesta?' && luego === '¿Es encuesta?', 'texto y luego encuesta');
 ok(f.nodes.find(n => n.name === 'Enviar encuesta (Evolution)').parameters.url.includes('/message/sendPoll/'), 'sendPoll');
 let doble = false; try { E.transformar(f); } catch (e) { doble = true; } ok(doble, 'no se aplica dos veces');
 console.log(fallas ? '✗ ' + fallas + ' fallas' : '✓ encuesta en SW · Enviar (ficticio, n = 0)');
