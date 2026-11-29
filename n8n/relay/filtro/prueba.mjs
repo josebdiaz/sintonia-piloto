@@ -1,5 +1,5 @@
 // node n8n/relay/filtro/prueba.mjs · casos ficticios (n = 0)
-import { decidir } from './filtro.mjs';
+import { decidir, autorizado } from './filtro.mjs';
 const AT = '@';  // armado por partes para que no parezca un correo
 const G = ['120363000000000001' + AT + 'g.us'];
 const casos = [
@@ -19,5 +19,10 @@ const casos = [
   [{ event: 'connection.update', data: { state: 'open' } }, 'evento_no_mensaje'],
   [{ body: { event: 'messages.upsert', data: { key: { remoteJid: G[0] } } } }, 'pasa'],
 ];
+const SEC = 'secreto-ficticio-de-prueba-0001';
+const r1 = [[autorizado('/in/' + SEC, SEC), true], [autorizado('/in/' + SEC + '?x=1', SEC), true], [autorizado('/', SEC), false], [autorizado('/in/otro-secreto-de-prueba-00', SEC), false], [autorizado('/in/' + SEC + 'x', SEC), false], [autorizado('/', ''), true]];
+let okR1 = 0; r1.forEach(([r, e], i) => { if (r === e) okR1++; else console.log('✗ R1 caso', i); });
+console.log(okR1 === r1.length ? `✓ ${okR1} casos de R1 (secreto en la ruta)` : `✗ R1 ${okR1} de ${r1.length}`);
+if (okR1 !== r1.length) process.exit(1);
 let ok = 0; for (const [c, e] of casos) { const r = decidir(c, G); if (r === e) ok++; else console.log('✗', JSON.stringify(c).slice(0, 80), r, '≠', e); }
 console.log(ok === casos.length ? `✓ ${ok} casos del filtro (ficticios, n = 0)` : `✗ ${ok} de ${casos.length}`); process.exit(ok === casos.length ? 0 : 1);
