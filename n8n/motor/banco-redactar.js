@@ -50,13 +50,15 @@ for (const { cmd, titulo, a_quien } of S.comandos) {
   for (const c of casos) {
     let r; try { r = S.texto(cmd, quien === 'persona' ? Object.assign({}, c, { persona_pid: 'P2' }) : c); } catch (e) { continue; }
     if (!r || !(r.txts || []).length) continue;
-    // E1 manda varios mensajes en algunos tipos (/confirmado son tres): en v1 el Redactor escribe uno con todo el bloque (contrato §2.2)
-    const plantilla = cmd === '/ingreso' ? SIN_REVISA(r.txts.join('\n')) : r.txts.join('\n');
-    if (S.tieneCorchetes(r) || vistos.has(plantilla)) continue;
-    vistos.add(plantilla);
-    // A una persona, la frase con su nombre va al bloque (el Redactor no escribe nombres: guardas)
-    const bloque = lineasDato(plantilla).concat(quien === 'persona' ? plantilla.split('\n').filter((l) => NOMBRES.some((n) => l.includes(n)) && !lineasDato(l).length) : []);
-    entradas.push({ caso: cmd + '#' + vistos.size, tipo: cmd, a_quien: quien, momento: titulo, describe: 'los datos del mensaje, sin los valores',
+    const esConfirmado = cmd === '/confirmado' && r.txts.length > 1;
+    const plantillaUnida = cmd === '/ingreso' ? SIN_REVISA(r.txts.join('\n')) : r.txts.join('\n');
+    if (S.tieneCorchetes(r) || vistos.has(plantillaUnida)) continue;
+    vistos.add(plantillaUnida);
+    // ag.F1-b: /confirmado va en tres mensajes cortos (como E1); cada uno lleva su propio bloque
+    const plantilla = esConfirmado ? JSON.stringify(r.txts) : plantillaUnida;
+    const bloque = esConfirmado ? r.txts.map(lineasDato)
+      : lineasDato(plantilla).concat(quien === 'persona' ? plantilla.split('\n').filter((l) => NOMBRES.some((n) => l.includes(n)) && !lineasDato(l).length) : []);
+    entradas.push({ caso: cmd + '#' + vistos.size, tipo: cmd, a_quien: quien, tipo_parche: '', momento: titulo, describe: 'los datos del mensaje, sin los valores',
       bloque_json: JSON.stringify(bloque), plantilla, plan_id: 'BANCO', flujo: 'BANCO', req_id: 'e15_banco_' + cmd.slice(1) + '_' + vistos.size });
     if (vistos.size >= POR_TIPO) break;
   }

@@ -331,7 +331,7 @@
     },
     {
       "id": "d3",
-      "decision": "Qué cuenta como error en E1.5 con textos generados y sobre qué base se calcula el 40 % (propuesta: PLAN-agentico §5.2)",
+      "decision": "Qué cuenta como error en E1.5 y sobre qué base se calcula el 40 %. Propuesta del equipo (28/11): opción B, calculada al cierre de cada etapa con el acumulado; con modelo único en los agentes",
       "decide": "Equipo; Néstor valida la métrica",
       "fecha": "",
       "frente": "motor",
@@ -340,7 +340,7 @@
     },
     {
       "id": "d4",
-      "decision": "Tabla de automatización por tipo de mensaje y dueño de cada carril (propuesta: PLAN-agentico §3)",
+      "decision": "Tabla de automatización por tipo de mensaje. Propuesta del equipo (28/11): /opcion_n por una persona, /en_casa sale sola, /no_llega y SALIR por una persona, un dueño por carril",
       "decide": "Equipo; Néstor por seguridad",
       "fecha": "",
       "frente": "motor",
@@ -363,15 +363,6 @@
       "fecha": "",
       "frente": "motor",
       "por_que": "Con agentes nadie revisa cada mensaje: la carga se mide en los escalamientos para comparar con el mago de E1",
-      "nivel": "adyacente"
-    },
-    {
-      "id": "pausa.P1–P3",
-      "decision": "Pausa por grupo: ¿HUMANO pausa solo?, ¿un mensaje a mano desde el teléfono de Sintonía pausa solo?, ¿se quita solo a mano? (n8n/PAUSA-grupo.md §6; recomendado: sí, sí, a mano con aviso cada 2 h)",
-      "decide": "Equipo",
-      "fecha": "",
-      "frente": "motor",
-      "por_que": "Que el motor no hable encima de la persona que responde desde el teléfono de Sintonía (migracion.m3)",
       "nivel": "adyacente"
     }
   ],

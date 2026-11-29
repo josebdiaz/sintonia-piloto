@@ -1,5 +1,5 @@
-// Sintonía · E1.5 · lógica de `SW · Redactar` (v0.2, 28/11/2026: el Revisor ve la plantilla aprobada de E1; v0.1: primera versión)
-// Redactor (IA) → guardas (código) → Revisor (IA) → texto o plantilla de E1. Contrato: n8n/agentes/contrato.md §1–§4 y §6.
+// Sintonía · E1.5 · lógica de `SW · Redactar` (v0.3, 29/11/2026: ag.F1-a 30 s, ag.F1-b /confirmado en 3 mensajes, ag.F1-c tipo_parche; v0.2: Revisor con referencia_e1)
+// Redactor (IA) → guardas (código) → Revisor (IA) → texto o plantilla de E1. Contrato: n8n/agentes/contrato.md §1–§4, §6 y §7.1.
 // Puro: no llama a ningún modelo. Arma lo que se le manda a Gemini y lee lo que vuelve; el flujo hace las llamadas.
 // Se pega en los nodos Code de `SW · Redactar` (lo hace n8n/motor/construir-redactar.py). Prueba: node n8n/motor/prueba-redactar.js
 // Necesita GUARDAS (n8n/motor/guardas.js) en el mismo nodo o por require.
@@ -16,6 +16,17 @@ const REDACTAR = (() => {
   const DATOS = new Set(['/opciones', '/opcion_1', '/opcion_2', '/opcion_3', '/confirmado', '/salida', '/hoy', '/recordatorio', '/empate']);
   const SOCIAL = new Set(['/ingreso', '/todos', '/en_casa', '/retro']);
   const MOTIVOS_REVISOR = ['contradice_datos', 'dato_inventado', 'dos_ideas', 'presion', 'persona', 'fuera_de_voz', 'seguridad'];
+  const TIPOS_PARCHE = new Set(['amigos', 'familia', 'pareja']);   // ag.F1-c: única señal de tono nueva, puesta por el código (nunca por el modelo)
+  const MOMENTOS_CONFIRMADO = [
+    'Plan cerrado · mensaje 1 de 3: qué plan es y dónde',
+    'Plan cerrado · mensaje 2 de 3: cuándo es, salida sugerida y precio',
+    'Plan cerrado · mensaje 3 de 3: cómo llegar y marcar en el evento del grupo',
+  ];
+
+  function tipoParcheDe(v) {
+    const s = String(v || '').trim().toLowerCase();
+    return TIPOS_PARCHE.has(s) ? s : '';
+  }
 
   function carrilDe(tipo, pedido) {
     if (SEGURIDAD.has(tipo) || pedido === 'seguridad') return 'seguridad';
@@ -44,7 +55,7 @@ const REDACTAR = (() => {
   const sinLlaves = (s) => String(s || '').replace(/\{\{\s*bloque[^}]*\}\}/g, MARCADOR).replace(/[{}]/g, '');
 
   /**
-   * Prepara un mensaje. x = { tipo, a_quien, carril?, momento?, bloque: { lineas }, plantilla, plan_id, flujo, ronda, req_id? }
+   * Prepara un mensaje. x = { tipo, a_quien, carril?, momento?, tipo_parche?, bloque: { lineas }, plantilla, plan_id, flujo, ronda, req_id? }
    * Devuelve el estado que viaja por el flujo: si `redactar` es false, sale la plantilla sin llamar a ningún modelo.
    */
   function preparar(x, cfg) {
@@ -52,11 +63,15 @@ const REDACTAR = (() => {
     const lineas = (x.bloque && Array.isArray(x.bloque.lineas) ? x.bloque.lineas : []).map(String).filter(Boolean);
     const carril = carrilDe(x.tipo, x.carril);
     const a_quien = x.a_quien === 'persona' ? 'persona' : 'grupo';
+    const tipo_parche = tipoParcheDe(x.tipo_parche);
     const est = {
-      contrato: CONTRATO, tipo: String(x.tipo || ''), carril, a_quien, plan_id: String(x.plan_id || ''), flujo: String(x.flujo || ''),
-      req_id: String(x.req_id || ''), bloque: { lineas }, plantilla: String(x.plantilla || ''),
+      contrato: CONTRATO, tipo: String(x.tipo || ''), carril, a_quien, tipo_parche,
+      plan_id: String(x.plan_id || ''), flujo: String(x.flujo || ''),
+      req_id: String(x.req_id || ''), lote_id: String(x.lote_id || x.req_id || ''),
+      parte: Number(x.parte || 1), total_partes: Number(x.total_partes || 1),
+      bloque: { lineas }, plantilla: String(x.plantilla || ''),
       modelo_redactor: cfg.modelo_redactor || '', modelo_revisor: cfg.modelo_revisor || '',
-      redactar: false, motivo_plantilla: '', t0: Date.now(),
+      redactar: false, motivo_plantilla: '', t0: Number(x.t0 || Date.now()),
     };
     if (!est.plantilla.trim()) { est.motivo_plantilla = 'sin_plantilla'; return est; }   // sin respaldo no se arriesga: escala el flujo
     if (G.revisar(est.plantilla, null, { a_quien }).motivos.includes('corchete')) est.plantilla_con_corchete = true;
@@ -66,7 +81,7 @@ const REDACTAR = (() => {
     const referencia = referenciaDe(est.plantilla, lineas);
     est.redactar = true;
     est.entrada_redactor = {
-      v: CONTRATO, tipo: est.tipo, carril, a_quien, momento: sinLlaves(x.momento || ''),
+      v: CONTRATO, tipo: est.tipo, carril, a_quien, tipo_parche, momento: sinLlaves(x.momento || ''),
       bloque: { presente: lineas.length > 0, describe: sinLlaves(x.bloque && x.bloque.describe || '') },
       referencia: sinLlaves(referencia),
       limites: { max_prosa: 320, max_frases: 3, emojis: 1 },
@@ -74,12 +89,34 @@ const REDACTAR = (() => {
     return est;
   }
 
+  /**
+   * ag.F1-b: prepara 1 mensaje o un lote de 3 mensajes para `/confirmado` (cada uno con su propio {{bloque}}).
+   * Si `x.partes` es un arreglo ([{ plantilla, bloque, momento? }, ...]), devuelve un arreglo de estados con el mismo `lote_id` y `t0`.
+   */
+  function prepararLote(x, cfg) {
+    x = x || {};
+    if (!Array.isArray(x.partes) || x.partes.length <= 1) {
+      const uno = Array.isArray(x.partes) && x.partes.length === 1 ? Object.assign({}, x, x.partes[0]) : x;
+      return [preparar(uno, cfg)];
+    }
+    const t0 = Number(x.t0 || Date.now());
+    const total = x.partes.length;
+    const lote_id = String(x.lote_id || x.req_id || ('lote_' + t0));
+    return x.partes.map((p, idx) => preparar(Object.assign({}, x, {
+      plantilla: p.plantilla,
+      bloque: p.bloque || { lineas: [], describe: x.bloque && x.bloque.describe || '' },
+      momento: p.momento || (x.tipo === '/confirmado' && MOMENTOS_CONFIRMADO[idx]) || x.momento || '',
+      lote_id, parte: idx + 1, total_partes: total, t0,
+    }), cfg));
+  }
+
   // ── Instrucciones (sin llaves). `reglas` = voz.md §1–§3, pegado por construir-redactar.py ──
   function sistemaRedactor(reglas) {
     return [
-      'Eres el Redactor de Sintonía. Escribes UN mensaje de WhatsApp para un parche de amigos en Cali.',
-      'Recibes un JSON con el tipo de mensaje, a quién va, el momento (lo que el mensaje tiene que lograr) y una referencia (la plantilla de E1).',
+      'Eres el Redactor de Sintonía. Escribes UN mensaje de WhatsApp para un parche en Cali.',
+      'Recibes un JSON con el tipo de mensaje, a quién va, tipo_parche (amigos, familia o pareja, o vacío si no hay señal), el momento (lo que el mensaje tiene que lograr) y una referencia (la plantilla de E1).',
       'Los datos (lugares, horas, precios, enlaces, conteos) NO los ves: van en el bloque. Escribe ' + MARCADOR + ' exactamente una vez donde va el bloque si bloque.presente es true, y nunca si es false.',
+      'Si tipo_parche es amigos, familia o pareja, adapta sutilmente el tono a ese tipo de parche sin exagerar ni usar jerga que excluya; si está vacío, usa el tono neutro de parche.',
       'No escribas cifras, horas, lugares, enlaces ni nombres de personas fuera del bloque. Si dudas, sigue la referencia.',
       'Devuelve solo JSON con la forma: "texto": "…" (un solo campo).',
       '', 'Reglas de voz:', sinLlaves(reglas),
@@ -161,7 +198,7 @@ const REDACTAR = (() => {
       if (revisor === 'ok') origen = 'redactor';
     }
     const total = Date.now() - est.t0;
-    const max = Number(cfg.max_ms || 10000);
+    const max = Number(cfg.max_ms || 30000);   // ag.F1-a: 30 s
     if (origen === 'redactor' && total > max) { origen = 'plantilla'; revisor = 'tiempo'; }
     const texto = origen === 'redactor' ? est.texto_candidato : est.plantilla;
     // Freno final (n8n.N3): ni el Redactor ni la plantilla salen con corchetes; el flujo escala
@@ -175,6 +212,44 @@ const REDACTAR = (() => {
       motivo_plantilla: origen === 'plantilla' ? (est.motivo_plantilla || (est.revisar ? 'revisor' : 'guardas')) : '',
     };
     return { detalle: est.detalle || '', texto: corchete ? '' : texto, origen, escalar: !texto || corchete, motivo_escalar: !texto ? 'sin_texto' : (corchete ? 'corchete' : ''), fila };
+  }
+
+  /**
+   * ag.F1-b: cierra un lote de mensajes (p. ej. los 3 de `/confirmado`).
+   * Si cualquiera falla, TODOS salen de la plantilla de E1 (no mezcla redactado y plantilla).
+   */
+  function cerrarLote(items, cfg) {
+    cfg = cfg || {};
+    const ordenados = (Array.isArray(items) ? items : []).slice().sort((a, b) => Number(a.est.parte || 1) - Number(b.est.parte || 1));
+    const res = ordenados.map((it) => ({ est: it.est, r: cerrar(it.est, it.resp_revisor || null, cfg) }));
+    const todosRedactor = res.length > 0 && res.every((x) => x.r.origen === 'redactor');
+    if (!todosRedactor) {
+      for (const x of res) {
+        if (x.r.origen === 'redactor') {
+          x.r.origen = 'plantilla';
+          const p = x.est.plantilla;
+          const corchete = /\[[^\]]*\]|\{\{|\}\}/.test(p);
+          x.r.texto = corchete ? '' : p;
+          x.r.escalar = !p || corchete;
+          x.r.motivo_escalar = !p ? 'sin_texto' : (corchete ? 'corchete' : '');
+          x.r.fila.origen = 'plantilla';
+          x.r.fila.motivo_plantilla = 'hermano_fallo';
+          x.r.fila.sha_texto = p ? sha256(p) : '';
+        }
+      }
+    }
+    const textos = res.map((x) => x.r.texto);
+    const escalar = res.some((x) => x.r.escalar);
+    const motivo_escalar = (res.find((x) => x.r.escalar) || { r: {} }).r.motivo_escalar || '';
+    return {
+      resultados: res.map((x) => x.r),
+      textos,
+      texto: textos.filter(Boolean).join('\n\n'),
+      origen: todosRedactor ? 'redactor' : 'plantilla',
+      escalar,
+      motivo_escalar,
+      filas: res.map((x) => x.r.fila),
+    };
   }
 
   // SHA-256 en JS puro (n8n Cloud puede no dejar usar `crypto`)
@@ -201,6 +276,6 @@ const REDACTAR = (() => {
     return H.map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
   }
 
-  return { preparar, trasRedactor, cerrar, cuerpoRedactor, cuerpoRevisor, carrilDe, referenciaDe, leerGemini, sha256, MARCADOR, MOTIVOS_REVISOR, CONTRATO };
+  return { preparar, prepararLote, trasRedactor, cerrar, cerrarLote, cuerpoRedactor, cuerpoRevisor, carrilDe, tipoParcheDe, referenciaDe, leerGemini, sha256, MARCADOR, MOTIVOS_REVISOR, TIPOS_PARCHE, CONTRATO };
 })();
 if (typeof module !== 'undefined') module.exports = REDACTAR;

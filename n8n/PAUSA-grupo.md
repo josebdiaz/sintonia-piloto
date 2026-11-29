@@ -55,7 +55,9 @@ Cada cambio de pausa deja una fila en `e15_entrada` (`tipo: pausa`, `motivo`, si
 - Cada pausa cuenta como una intervención para «mensajes sin intervención» de E1.5. Un mensaje frenado por la pausa no es un error del motor (no cuenta para la parada del 40 %, d3), pero se reporta.
 - Las pruebas del equipo con la pausa son verificación técnica (n = 0).
 
-## 6. Decisiones abiertas (equipo)
+## 6. Decisiones (equipo)
+
+**Decidido (equipo, 28/11, noche):** `pausa.P1` = (a), `pausa.P2` = (a), `pausa.P3` = (a), las tres recomendaciones. Falta construirla (§7).
 
 | # | Pregunta | Opciones | Recomendación (Claude) |
 |---|---|---|---|

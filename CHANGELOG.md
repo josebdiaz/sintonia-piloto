@@ -5,6 +5,18 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-28 · Decisiones del motor E1.5: modelo único y pausa del grupo
+- Equipo: Redactor y Revisor en `gemini-3.8-flash`, sin control con Pro (`n8n/agentes/contrato.md` §7.1); `pausa.P1–P3` = (a) (`n8n/PAUSA-grupo.md` §6). Pendientes 45 y 51.
+- Propuestas para Néstor: d3 = B por etapa, d4 = tabla recomendada (pendiente 26). Plan por olas en el artifact «Roadmap del motor E1.5».
+
+### 2026-11-28 · Integrado el traspaso de Gemini ag.F1: redactar.js v0.3
+- `redactar.js` v0.3 (30 s, `/confirmado` en tres mensajes, `tipo_parche`) y `SW · Redactar` en n8n, inactivo, con el mismo sha que el repo. La cuota que se agotó es el límite diario del Revisor (250 peticiones). Pendiente 45.
+- Decidido (equipo, José): `/confirmado` en una llamada con tres textos, banco por partes, `tipo_parche` desde el backend nuevo (pendiente 37). Ping de Evolution apagado.
+
+### 2026-11-28 · Creación automática de los grupos de E1.5: diseño y decisiones
+- `n8n/PLAN-grupos.md` v0.2: opciones A, B y C; decidido B con respaldo por enlace y `grp.G2–G4` (equipo, José). Recomendación original A, conservada como divergencia.
+- Pendientes 37 (cambios de backend para crear grupos) y 48 (`grp.V1–V4`). Ámbito `grp` en `docs/convenciones.md`.
+
 ### 2026-11-28 · Motor E1.5: d7 en agenda.js, relay.D1–D2 y pausa por grupo (repo)
 - `n8n/motor/agenda.js` v0.2 con d7 y `sw-cruce-agendas.json` regenerado (pendiente 54). Sin importar a n8n.
 - relay.D1 (`n8n/relay/pid.mjs`, filtro v0.2, `entrada.js` v0.6, `evento-backend.js` v0.2) y relay.D2 (`n8n/relay/firma.js`), n = 0, sin desplegar (pendiente 38).

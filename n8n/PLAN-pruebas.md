@@ -82,7 +82,7 @@ Con `test_workflow` y datos fijados en los nodos de modelo. No gasta créditos.
 | Salió el texto del Redactor | 0 de 3: `dos_ideas` 1, tiempo 2 | 0 de 3: `dos_ideas` 1, tiempo 2 |
 | Latencia Redactor + Revisor | 4,5–8,5 s + 6,6–10 s (mediana 15 s) | 5–9 s + 8–10 s (mediana 17 s) |
 
-Lectura (Pendiente, n = 3): el respaldo funciona (todo salió con la plantilla de E1, nada escaló) y el Revisor frena lo que tiene que frenar, pero **10 s no alcanzan** para dos modelos que razonan, y el Revisor marca `dos_ideas` en el `/confirmado` de un solo mensaje (en E1 son tres). Las dos cosas van al equipo (§5.3 de `PLAN-agentico.md` y §7 de `agentes/contrato.md`). El banco completo (240) se corre después de decidirlas.
+Lectura (Pendiente, n = 3): el respaldo funciona (todo salió con la plantilla de E1, nada escaló) y el Revisor frena lo que tiene que frenar, pero **10 s no alcanzan** para dos modelos que razonan, y el Revisor marca `dos_ideas` en el `/confirmado` de un solo mensaje (en E1 son tres). Las dos cosas van al equipo (§5.3 de `PLAN-agentico.md` y §7 de `agentes/contrato.md`). El banco completo se corre después de decidirlas. **Modelo (dec. equipo, 28/11, noche):** Redactor y Revisor en `gemini-3.8-flash`, sin control con Pro (`agentes/contrato.md` §7.1).
 
 
 - **Casos:** al menos 20 por tipo en los carriles de datos y social (`/opciones`, `/opcion_n`, `/confirmado`, `/hoy`, `/salida`, `/recordatorio`, `/ingreso` de E1.5, `/todos`, `/en_casa`, `/retro`), con bloques ficticios variados (con y sin precio, con y sin conteo, horas de mañana y de noche, una y tres paradas).
@@ -90,7 +90,7 @@ Lectura (Pendiente, n = 3): el respaldo funciona (todo salió con la plantilla d
 - **Malos sembrados para el Revisor** (el banco los manda directo al Revisor, sin pasar por el Redactor ni tocar `SW · Redactar`): los ✗ de `agentes/voz.md` §4.2 y §5.2 y variantes de cada uno: dato cambiado, dato inventado, dos ideas, presión, señalar a alguien, fuera de voz, dos emojis, nombre, corchete.
 - **Se mide:** errores de datos (texto final distinto al bloque), tasa de respaldo a plantilla por tipo, rechazo de malos sembrados, rechazo de buenos (falsos positivos) y latencia (p50 y p95).
 
-**Listo cuando:** 0 errores de datos · el Revisor rechaza el 100 % de los malos sembrados · p95 de latencia ≤ 10 s · la tasa de respaldo queda medida por tipo (no hay meta: es la línea base de d3). Si un tipo pasa del 50 % de respaldo, se revisa su `momento` o su referencia antes de P4.
+**Listo cuando:** 0 errores de datos · el Revisor rechaza el 100 % de los malos sembrados · p95 de latencia ≤ 30 s (`ag.F1-a`, dec. equipo 28/11; antes 10 s) · la tasa de respaldo queda medida por tipo (no hay meta: es la línea base de d3). Si un tipo pasa del 50 % de respaldo, se revisa su `momento` o su referencia antes de P4.
 
 ## 4. P3 · Intérprete (`ag.F3`)
 

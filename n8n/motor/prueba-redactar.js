@@ -73,6 +73,36 @@ const casos = [
     (r) => !JSON.stringify(r.fila).includes('Café Ficticio') && !JSON.stringify(r.fila).includes('Hay plan')],
   ['persona: marca tu', () => correr(msg('/en_casa', { a_quien: 'persona', bloque: { lineas: [] }, plantilla: '¿Ya en casa? Con un «ya en casa» basta.' }),
     gem({ texto: 'Soy Sintonía, su +1 de confianza. ¿Ya en casa?' }), OK), (r) => r.origen === 'plantilla' && r.fila.guardas.includes('marca')],
+  // ── ag.F1-c: tipo_parche (puesto por código, vacío si no hay señal) ──
+  ['ag.F1-c tipo_parche válido pasa al Redactor', () => R.preparar(msg('/confirmado', { tipo_parche: 'pareja' }), CFG),
+    (e) => e.entrada_redactor.tipo_parche === 'pareja'],
+  ['ag.F1-c tipo_parche vacío o desconocido queda sin señal', () => R.preparar(msg('/confirmado', { tipo_parche: 'trabajo' }), CFG),
+    (e) => e.entrada_redactor.tipo_parche === ''],
+  // ── ag.F1-b: /confirmado en tres mensajes (todo o nada) ──
+  ['ag.F1-b /confirmado 3 mensajes todos ok', () => {
+    const partes = [
+      { plantilla: '¡Hay plan! Café 🙌\nDónde: Café Ficticio', bloque: { lineas: ['Dónde: Café Ficticio'] } },
+      { plantilla: 'Cuándo: sábado 7:00 p. m.\nSalida sugerida: 6:15 p. m.', bloque: { lineas: ['Cuándo: sábado 7:00 p. m.', 'Salida sugerida: 6:15 p. m.'] } },
+      { plantilla: 'En el evento marquen si van.', bloque: { lineas: [] } },
+    ];
+    const ests = R.prepararLote(msg('/confirmado', { partes }), CFG);
+    const resps = [gem({ texto: '¡Hay plan, parche! 🙌\n@@BLOQUE@@' }), gem({ texto: '@@BLOQUE@@' }), gem({ texto: 'Marquen en el evento si van.' })];
+    ests.forEach((e, i) => R.trasRedactor(e, resps[i]));
+    return R.cerrarLote(ests.map((e) => ({ est: e, resp_revisor: OK })), CFG);
+  }, (r) => r.origen === 'redactor' && r.textos.length === 3 && r.textos[0].includes('Café Ficticio') && r.textos[2] === 'Marquen en el evento si van.'],
+  ['ag.F1-b /confirmado 1 de 3 falla Revisor → salen los 3 de plantilla (sin mezclar)', () => {
+    const partes = [
+      { plantilla: '¡Hay plan! Café 🙌\nDónde: Café Ficticio', bloque: { lineas: ['Dónde: Café Ficticio'] } },
+      { plantilla: 'Cuándo: sábado 7:00 p. m.\nSalida sugerida: 6:15 p. m.', bloque: { lineas: ['Cuándo: sábado 7:00 p. m.', 'Salida sugerida: 6:15 p. m.'] } },
+      { plantilla: 'En el evento marquen si van.', bloque: { lineas: [] } },
+    ];
+    const ests = R.prepararLote(msg('/confirmado', { partes }), CFG);
+    const resps = [gem({ texto: '¡Hay plan, parche! 🙌\n@@BLOQUE@@' }), gem({ texto: '@@BLOQUE@@' }), gem({ texto: 'Marquen en el evento si van.' })];
+    ests.forEach((e, i) => R.trasRedactor(e, resps[i]));
+    const rev = [OK, gem({ veredicto: 'falla', motivo: 'dos_ideas' }), OK];
+    return R.cerrarLote(ests.map((e, i) => ({ est: e, resp_revisor: rev[i] })), CFG);
+  }, (r) => r.origen === 'plantilla' && r.textos[0].startsWith('¡Hay plan! Café') && r.textos[2] === 'En el evento marquen si van.'
+    && r.filas[0].motivo_plantilla === 'hermano_fallo' && r.filas[1].motivo_revisor === 'dos_ideas'],
 ];
 
 let malos = 0;
@@ -81,8 +111,11 @@ for (const [n, f, ok] of casos) {
   try { r = f(); bien = !!ok(r); } catch (e) { bien = false; r = e.stack; }
   if (!bien) { malos++; console.log('✗', n, '\n ', JSON.stringify(r && r.fila ? r.fila : r)); }
 }
-// Tiempo: un Redactor lento manda la plantilla
-{ const e = R.preparar(msg('/confirmado'), CFG); e.t0 -= 11000; R.trasRedactor(e, BUENO); const r = R.cerrar(e, OK, CFG);
-  if (!(r.origen === 'plantilla' && r.fila.revisor === 'tiempo')) { malos++; console.log('✗ tiempo', JSON.stringify(r.fila)); } }
-console.log(malos ? `✗ ${malos} de ${casos.length + 1} fallaron` : `✓ ${casos.length + 1} casos (n = 0, respuestas simuladas)`);
+// Tiempo: ag.F1-a = 30 s (15 s pasa, 31 s cae a plantilla)
+{ const cfg30 = Object.assign({}, CFG, { max_ms: 30000 });
+  const eOk = R.preparar(msg('/confirmado'), cfg30); eOk.t0 -= 15000; R.trasRedactor(eOk, BUENO); const rOk = R.cerrar(eOk, OK, cfg30);
+  if (rOk.origen !== 'redactor') { malos++; console.log('✗ tiempo 15s <= 30s', JSON.stringify(rOk.fila)); }
+  const e = R.preparar(msg('/confirmado'), cfg30); e.t0 -= 31000; R.trasRedactor(e, BUENO); const r = R.cerrar(e, OK, cfg30);
+  if (!(r.origen === 'plantilla' && r.fila.revisor === 'tiempo')) { malos++; console.log('✗ tiempo > 30s', JSON.stringify(r.fila)); } }
+console.log(malos ? `✗ ${malos} de ${casos.length + 2} fallaron` : `✓ ${casos.length + 2} casos (n = 0, respuestas simuladas)`);
 process.exit(malos ? 1 : 0);

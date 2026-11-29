@@ -41,7 +41,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_1"
+   "req_id": "e15_banco_ingreso_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#2",
@@ -53,7 +54,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_2"
+   "req_id": "e15_banco_ingreso_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#3",
@@ -65,7 +67,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_3"
+   "req_id": "e15_banco_ingreso_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#4",
@@ -77,7 +80,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_4"
+   "req_id": "e15_banco_ingreso_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#5",
@@ -89,7 +93,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_5"
+   "req_id": "e15_banco_ingreso_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#6",
@@ -101,7 +106,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_6"
+   "req_id": "e15_banco_ingreso_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#7",
@@ -113,7 +119,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_7"
+   "req_id": "e15_banco_ingreso_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#8",
@@ -125,7 +132,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_8"
+   "req_id": "e15_banco_ingreso_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#9",
@@ -137,7 +145,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_9"
+   "req_id": "e15_banco_ingreso_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#10",
@@ -149,7 +158,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_10"
+   "req_id": "e15_banco_ingreso_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#11",
@@ -161,7 +171,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_11"
+   "req_id": "e15_banco_ingreso_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#12",
@@ -173,7 +184,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_12"
+   "req_id": "e15_banco_ingreso_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#13",
@@ -185,7 +197,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_13"
+   "req_id": "e15_banco_ingreso_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#14",
@@ -197,7 +210,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_14"
+   "req_id": "e15_banco_ingreso_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#15",
@@ -209,7 +223,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_15"
+   "req_id": "e15_banco_ingreso_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#16",
@@ -221,7 +236,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_16"
+   "req_id": "e15_banco_ingreso_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#17",
@@ -233,7 +249,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_17"
+   "req_id": "e15_banco_ingreso_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#18",
@@ -245,7 +262,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_18"
+   "req_id": "e15_banco_ingreso_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#19",
@@ -257,7 +275,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_19"
+   "req_id": "e15_banco_ingreso_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/ingreso#20",
@@ -269,7 +288,8 @@
    "plantilla": "¡Hola, parche! Soy Sintonía, su +1 de confianza para que el plan sí se dé 👋\nYo les propongo opciones, ustedes votan y yo cuadro la logística.\nEscriban HUMANO para hablar con alguien del equipo o SALIR para salir del grupo.\nPrivacidad: https://sintonia.my/piloto/aviso.html",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_ingreso_20"
+   "req_id": "e15_banco_ingreso_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#1",
@@ -281,7 +301,8 @@
    "plantilla": "Les traigo 3 planes para el jueves 3 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_1"
+   "req_id": "e15_banco_opciones_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#2",
@@ -293,7 +314,8 @@
    "plantilla": "Les traigo 3 planes para el viernes 4 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_2"
+   "req_id": "e15_banco_opciones_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#3",
@@ -305,7 +327,8 @@
    "plantilla": "Les traigo 3 planes para el sábado 5 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_3"
+   "req_id": "e15_banco_opciones_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#4",
@@ -317,7 +340,8 @@
    "plantilla": "Les traigo 3 planes para el jueves 3 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_4"
+   "req_id": "e15_banco_opciones_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#5",
@@ -329,7 +353,8 @@
    "plantilla": "Les traigo 3 planes para el viernes 4 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_5"
+   "req_id": "e15_banco_opciones_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#6",
@@ -341,7 +366,8 @@
    "plantilla": "Les traigo 3 planes para el sábado 5 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_6"
+   "req_id": "e15_banco_opciones_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#7",
@@ -353,7 +379,8 @@
    "plantilla": "Les traigo 3 planes para el jueves 3 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_7"
+   "req_id": "e15_banco_opciones_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#8",
@@ -365,7 +392,8 @@
    "plantilla": "Les traigo 3 planes para el viernes 4 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_8"
+   "req_id": "e15_banco_opciones_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#9",
@@ -377,7 +405,8 @@
    "plantilla": "Les traigo 3 planes para el sábado 5 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_9"
+   "req_id": "e15_banco_opciones_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#10",
@@ -389,7 +418,8 @@
    "plantilla": "Les traigo 3 planes para el jueves 3 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_10"
+   "req_id": "e15_banco_opciones_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#11",
@@ -401,7 +431,8 @@
    "plantilla": "Les traigo 3 planes para el viernes 4 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_11"
+   "req_id": "e15_banco_opciones_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#12",
@@ -413,7 +444,8 @@
    "plantilla": "Les traigo 3 planes para el sábado 5 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_12"
+   "req_id": "e15_banco_opciones_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#13",
@@ -425,7 +457,8 @@
    "plantilla": "Les traigo 3 planes para el jueves 3 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_13"
+   "req_id": "e15_banco_opciones_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#14",
@@ -437,7 +470,8 @@
    "plantilla": "Les traigo 3 planes para el viernes 4 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_14"
+   "req_id": "e15_banco_opciones_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#15",
@@ -449,7 +483,8 @@
    "plantilla": "Les traigo 3 planes para el sábado 5 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_15"
+   "req_id": "e15_banco_opciones_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#16",
@@ -461,7 +496,8 @@
    "plantilla": "Les traigo 3 planes para el jueves 3 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_16"
+   "req_id": "e15_banco_opciones_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#17",
@@ -473,7 +509,8 @@
    "plantilla": "Les traigo 3 planes para el viernes 4 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_17"
+   "req_id": "e15_banco_opciones_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#18",
@@ -485,7 +522,8 @@
    "plantilla": "Les traigo 3 planes para el sábado 5 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_18"
+   "req_id": "e15_banco_opciones_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#19",
@@ -497,7 +535,8 @@
    "plantilla": "Les traigo 3 planes para el jueves 3 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la tarde. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_19"
+   "req_id": "e15_banco_opciones_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/opciones#20",
@@ -509,7 +548,8 @@
    "plantilla": "Les traigo 3 planes para el viernes 4 de diciembre, el domingo 6 de diciembre o el miércoles 9 de diciembre en la noche. Se los mando uno por uno y al final votan el plan y el día 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opciones_20"
+   "req_id": "e15_banco_opciones_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#1",
@@ -521,7 +561,8 @@
    "plantilla": "Opción 1 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_1"
+   "req_id": "e15_banco_opcion_1_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#2",
@@ -533,7 +574,8 @@
    "plantilla": "Opción 1 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_2"
+   "req_id": "e15_banco_opcion_1_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#3",
@@ -545,7 +587,8 @@
    "plantilla": "Opción 1 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_3"
+   "req_id": "e15_banco_opcion_1_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#4",
@@ -557,7 +600,8 @@
    "plantilla": "Opción 1 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_4"
+   "req_id": "e15_banco_opcion_1_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#5",
@@ -569,7 +613,8 @@
    "plantilla": "Opción 1 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_5"
+   "req_id": "e15_banco_opcion_1_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#6",
@@ -581,7 +626,8 @@
    "plantilla": "Opción 1 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_6"
+   "req_id": "e15_banco_opcion_1_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#7",
@@ -593,7 +639,8 @@
    "plantilla": "Opción 1 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_7"
+   "req_id": "e15_banco_opcion_1_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#8",
@@ -605,7 +652,8 @@
    "plantilla": "Opción 1 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_8"
+   "req_id": "e15_banco_opcion_1_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#9",
@@ -617,7 +665,8 @@
    "plantilla": "Opción 1 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_9"
+   "req_id": "e15_banco_opcion_1_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#10",
@@ -629,7 +678,8 @@
    "plantilla": "Opción 1 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_10"
+   "req_id": "e15_banco_opcion_1_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#11",
@@ -641,7 +691,8 @@
    "plantilla": "Opción 1 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_11"
+   "req_id": "e15_banco_opcion_1_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#12",
@@ -653,7 +704,8 @@
    "plantilla": "Opción 1 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_12"
+   "req_id": "e15_banco_opcion_1_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#13",
@@ -665,7 +717,8 @@
    "plantilla": "Opción 1 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_13"
+   "req_id": "e15_banco_opcion_1_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#14",
@@ -677,7 +730,8 @@
    "plantilla": "Opción 1 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_14"
+   "req_id": "e15_banco_opcion_1_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#15",
@@ -689,7 +743,8 @@
    "plantilla": "Opción 1 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_15"
+   "req_id": "e15_banco_opcion_1_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#16",
@@ -701,7 +756,8 @@
    "plantilla": "Opción 1 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_16"
+   "req_id": "e15_banco_opcion_1_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#17",
@@ -713,7 +769,8 @@
    "plantilla": "Opción 1 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_17"
+   "req_id": "e15_banco_opcion_1_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#18",
@@ -725,7 +782,8 @@
    "plantilla": "Opción 1 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_18"
+   "req_id": "e15_banco_opcion_1_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#19",
@@ -737,7 +795,8 @@
    "plantilla": "Opción 1 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_19"
+   "req_id": "e15_banco_opcion_1_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_1#20",
@@ -749,7 +808,8 @@
    "plantilla": "Opción 1 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_1_20"
+   "req_id": "e15_banco_opcion_1_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#1",
@@ -761,7 +821,8 @@
    "plantilla": "Opción 2 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_1"
+   "req_id": "e15_banco_opcion_2_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#2",
@@ -773,7 +834,8 @@
    "plantilla": "Opción 2 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_2"
+   "req_id": "e15_banco_opcion_2_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#3",
@@ -785,7 +847,8 @@
    "plantilla": "Opción 2 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_3"
+   "req_id": "e15_banco_opcion_2_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#4",
@@ -797,7 +860,8 @@
    "plantilla": "Opción 2 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_4"
+   "req_id": "e15_banco_opcion_2_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#5",
@@ -809,7 +873,8 @@
    "plantilla": "Opción 2 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_5"
+   "req_id": "e15_banco_opcion_2_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#6",
@@ -821,7 +886,8 @@
    "plantilla": "Opción 2 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_6"
+   "req_id": "e15_banco_opcion_2_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#7",
@@ -833,7 +899,8 @@
    "plantilla": "Opción 2 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_7"
+   "req_id": "e15_banco_opcion_2_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#8",
@@ -845,7 +912,8 @@
    "plantilla": "Opción 2 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_8"
+   "req_id": "e15_banco_opcion_2_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#9",
@@ -857,7 +925,8 @@
    "plantilla": "Opción 2 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_9"
+   "req_id": "e15_banco_opcion_2_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#10",
@@ -869,7 +938,8 @@
    "plantilla": "Opción 2 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_10"
+   "req_id": "e15_banco_opcion_2_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#11",
@@ -881,7 +951,8 @@
    "plantilla": "Opción 2 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_11"
+   "req_id": "e15_banco_opcion_2_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#12",
@@ -893,7 +964,8 @@
    "plantilla": "Opción 2 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_12"
+   "req_id": "e15_banco_opcion_2_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#13",
@@ -905,7 +977,8 @@
    "plantilla": "Opción 2 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_13"
+   "req_id": "e15_banco_opcion_2_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#14",
@@ -917,7 +990,8 @@
    "plantilla": "Opción 2 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_14"
+   "req_id": "e15_banco_opcion_2_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#15",
@@ -929,7 +1003,8 @@
    "plantilla": "Opción 2 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_15"
+   "req_id": "e15_banco_opcion_2_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#16",
@@ -941,7 +1016,8 @@
    "plantilla": "Opción 2 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_16"
+   "req_id": "e15_banco_opcion_2_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#17",
@@ -953,7 +1029,8 @@
    "plantilla": "Opción 2 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_17"
+   "req_id": "e15_banco_opcion_2_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#18",
@@ -965,7 +1042,8 @@
    "plantilla": "Opción 2 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_18"
+   "req_id": "e15_banco_opcion_2_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#19",
@@ -977,7 +1055,8 @@
    "plantilla": "Opción 2 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_19"
+   "req_id": "e15_banco_opcion_2_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_2#20",
@@ -989,7 +1068,8 @@
    "plantilla": "Opción 2 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_2_20"
+   "req_id": "e15_banco_opcion_2_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#1",
@@ -1001,7 +1081,8 @@
    "plantilla": "Opción 3 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_1"
+   "req_id": "e15_banco_opcion_3_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#2",
@@ -1013,7 +1094,8 @@
    "plantilla": "Opción 3 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_2"
+   "req_id": "e15_banco_opcion_3_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#3",
@@ -1025,7 +1107,8 @@
    "plantilla": "Opción 3 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_3"
+   "req_id": "e15_banco_opcion_3_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#4",
@@ -1037,7 +1120,8 @@
    "plantilla": "Opción 3 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_4"
+   "req_id": "e15_banco_opcion_3_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#5",
@@ -1049,7 +1133,8 @@
    "plantilla": "Opción 3 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_5"
+   "req_id": "e15_banco_opcion_3_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#6",
@@ -1061,7 +1146,8 @@
    "plantilla": "Opción 3 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_6"
+   "req_id": "e15_banco_opcion_3_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#7",
@@ -1073,7 +1159,8 @@
    "plantilla": "Opción 3 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_7"
+   "req_id": "e15_banco_opcion_3_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#8",
@@ -1085,7 +1172,8 @@
    "plantilla": "Opción 3 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_8"
+   "req_id": "e15_banco_opcion_3_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#9",
@@ -1097,7 +1185,8 @@
    "plantilla": "Opción 3 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_9"
+   "req_id": "e15_banco_opcion_3_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#10",
@@ -1109,7 +1198,8 @@
    "plantilla": "Opción 3 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_10"
+   "req_id": "e15_banco_opcion_3_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#11",
@@ -1121,7 +1211,8 @@
    "plantilla": "Opción 3 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_11"
+   "req_id": "e15_banco_opcion_3_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#12",
@@ -1133,7 +1224,8 @@
    "plantilla": "Opción 3 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_12"
+   "req_id": "e15_banco_opcion_3_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#13",
@@ -1145,7 +1237,8 @@
    "plantilla": "Opción 3 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_13"
+   "req_id": "e15_banco_opcion_3_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#14",
@@ -1157,7 +1250,8 @@
    "plantilla": "Opción 3 · Picnic\nPara conversar sin afán.\nDónde: Parque de Prueba (Oeste) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_14"
+   "req_id": "e15_banco_opcion_3_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#15",
@@ -1169,7 +1263,8 @@
    "plantilla": "Opción 3 · Karaoke\nPara conversar sin afán.\nDónde: Lugar Ficticio Tres (Granada) · aprox. $45.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_15"
+   "req_id": "e15_banco_opcion_3_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#16",
@@ -1181,7 +1276,8 @@
    "plantilla": "Opción 3 · Atardecer en el mirador\nPara conversar sin afán.\nDónde: Mirador Inventado (Norte) · aprox. $50.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_16"
+   "req_id": "e15_banco_opcion_3_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#17",
@@ -1193,7 +1289,8 @@
    "plantilla": "Opción 3 · Cena tranquila\nPara conversar sin afán.\nDónde: Restaurante de Ensayo (Centro) · aprox. $48.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_17"
+   "req_id": "e15_banco_opcion_3_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#18",
@@ -1205,7 +1302,8 @@
    "plantilla": "Opción 3 · Bolos\nPara conversar sin afán.\nDónde: Bolera Ficticia (Sur) · aprox. $20.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_18"
+   "req_id": "e15_banco_opcion_3_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#19",
@@ -1217,7 +1315,8 @@
    "plantilla": "Opción 3 · Helado y caminata\nPara conversar sin afán.\nDónde: Heladería Inventada (Ciudad Jardín) · aprox. $114.000 por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_19"
+   "req_id": "e15_banco_opcion_3_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/opcion_3#20",
@@ -1229,7 +1328,8 @@
    "plantilla": "Opción 3 · Tarde de juegos de mesa y café\nPara conversar sin afán.\nDónde: Café Ficticio Uno (San Antonio) · aprox. gratis por persona\nMapa: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_opcion_3_20"
+   "req_id": "e15_banco_opcion_3_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#1",
@@ -1241,7 +1341,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_1"
+   "req_id": "e15_banco_recordatorio_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#2",
@@ -1253,7 +1354,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_2"
+   "req_id": "e15_banco_recordatorio_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#3",
@@ -1265,7 +1367,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_3"
+   "req_id": "e15_banco_recordatorio_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#4",
@@ -1277,7 +1380,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_4"
+   "req_id": "e15_banco_recordatorio_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#5",
@@ -1289,7 +1393,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_5"
+   "req_id": "e15_banco_recordatorio_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#6",
@@ -1301,7 +1406,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_6"
+   "req_id": "e15_banco_recordatorio_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#7",
@@ -1313,7 +1419,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_7"
+   "req_id": "e15_banco_recordatorio_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#8",
@@ -1325,7 +1432,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_8"
+   "req_id": "e15_banco_recordatorio_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#9",
@@ -1337,7 +1445,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_9"
+   "req_id": "e15_banco_recordatorio_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#10",
@@ -1349,7 +1458,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_10"
+   "req_id": "e15_banco_recordatorio_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#11",
@@ -1361,7 +1471,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_11"
+   "req_id": "e15_banco_recordatorio_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#12",
@@ -1373,7 +1484,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_12"
+   "req_id": "e15_banco_recordatorio_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#13",
@@ -1385,7 +1497,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_13"
+   "req_id": "e15_banco_recordatorio_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#14",
@@ -1397,7 +1510,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_14"
+   "req_id": "e15_banco_recordatorio_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#15",
@@ -1409,7 +1523,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_15"
+   "req_id": "e15_banco_recordatorio_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#16",
@@ -1421,7 +1536,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_16"
+   "req_id": "e15_banco_recordatorio_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#17",
@@ -1433,7 +1549,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_17"
+   "req_id": "e15_banco_recordatorio_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#18",
@@ -1445,7 +1562,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_18"
+   "req_id": "e15_banco_recordatorio_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#19",
@@ -1457,7 +1575,8 @@
    "plantilla": "Van 1 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_19"
+   "req_id": "e15_banco_recordatorio_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/recordatorio#20",
@@ -1469,7 +1588,8 @@
    "plantilla": "Van 2 de 3 votos. ¿Cuál les suena más? Pueden votar en la encuesta de arriba ⏳",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_recordatorio_20"
+   "req_id": "e15_banco_recordatorio_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#1",
@@ -1481,7 +1601,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_1"
+   "req_id": "e15_banco_empate_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#2",
@@ -1493,7 +1614,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_2"
+   "req_id": "e15_banco_empate_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#3",
@@ -1505,7 +1627,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_3"
+   "req_id": "e15_banco_empate_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#4",
@@ -1517,7 +1640,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_4"
+   "req_id": "e15_banco_empate_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#5",
@@ -1529,7 +1653,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_5"
+   "req_id": "e15_banco_empate_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#6",
@@ -1541,7 +1666,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_6"
+   "req_id": "e15_banco_empate_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#7",
@@ -1553,7 +1679,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_7"
+   "req_id": "e15_banco_empate_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#8",
@@ -1565,7 +1692,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_8"
+   "req_id": "e15_banco_empate_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#9",
@@ -1577,7 +1705,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_9"
+   "req_id": "e15_banco_empate_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#10",
@@ -1589,7 +1718,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_10"
+   "req_id": "e15_banco_empate_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#11",
@@ -1601,7 +1731,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_11"
+   "req_id": "e15_banco_empate_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#12",
@@ -1613,7 +1744,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_12"
+   "req_id": "e15_banco_empate_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#13",
@@ -1625,7 +1757,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_13"
+   "req_id": "e15_banco_empate_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#14",
@@ -1637,7 +1770,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_14"
+   "req_id": "e15_banco_empate_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#15",
@@ -1649,7 +1783,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_15"
+   "req_id": "e15_banco_empate_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#16",
@@ -1661,7 +1796,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_16"
+   "req_id": "e15_banco_empate_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#17",
@@ -1673,7 +1809,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_17"
+   "req_id": "e15_banco_empate_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#18",
@@ -1685,7 +1822,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_18"
+   "req_id": "e15_banco_empate_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#19",
@@ -1697,7 +1835,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_19"
+   "req_id": "e15_banco_empate_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/empate#20",
@@ -1709,7 +1848,8 @@
    "plantilla": "Quedó empate. Desempatemos rápido 👇",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_empate_20"
+   "req_id": "e15_banco_empate_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#1",
@@ -1717,11 +1857,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Tarde de juegos de mesa y café\",\"Dónde: Café Ficticio Uno (San Antonio)\",\"Cuándo: martes, 1 de diciembre, 12:00 p. m.\",\"Salida sugerida: 11:00 a. m.\",\"Aprox. $48.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\"]",
-   "plantilla": "¡Hay plan! Tarde de juegos de mesa y café 🙌\nDónde: Café Ficticio Uno (San Antonio)\nCuándo: martes, 1 de diciembre, 12:00 p. m.\nSalida sugerida: 11:00 a. m.\nAprox. $48.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\nEn el evento del grupo marquen si van ahora.",
+   "bloque_json": "[[\"Tarde de juegos de mesa y café\", \"Dónde: Café Ficticio Uno (San Antonio)\"], [\"Cuándo: martes, 1 de diciembre, 12:00 p. m.\", \"Salida sugerida: 11:00 a. m.\", \"Aprox. $48.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\"]]",
+   "plantilla": "[\"¡Hay plan! Tarde de juegos de mesa y café 🙌\\nDónde: Café Ficticio Uno (San Antonio)\", \"Cuándo: martes, 1 de diciembre, 12:00 p. m.\\nSalida sugerida: 11:00 a. m.\\nAprox. $48.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\\nEn el evento del grupo marquen si van ahora.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_1"
+   "req_id": "e15_banco_confirmado_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#2",
@@ -1729,11 +1870,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Karaoke\",\"Dónde: Lugar Ficticio Tres (Granada)\",\"Cuándo: martes, 1 de diciembre, 5:00 p. m.\",\"Salida sugerida: 4:00 p. m.\",\"Aprox. $114.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\",\"En el evento del grupo marquen si van, hasta el martes 1 a las 3:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Karaoke 🙌\nDónde: Lugar Ficticio Tres (Granada)\nCuándo: martes, 1 de diciembre, 5:00 p. m.\nSalida sugerida: 4:00 p. m.\nAprox. $114.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\nEn el evento del grupo marquen si van, hasta el martes 1 a las 3:00 p. m.",
+   "bloque_json": "[[\"Karaoke\", \"Dónde: Lugar Ficticio Tres (Granada)\"], [\"Cuándo: martes, 1 de diciembre, 5:00 p. m.\", \"Salida sugerida: 4:00 p. m.\", \"Aprox. $114.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\", \"En el evento del grupo marquen si van, hasta el martes 1 a las 3:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Karaoke 🙌\\nDónde: Lugar Ficticio Tres (Granada)\", \"Cuándo: martes, 1 de diciembre, 5:00 p. m.\\nSalida sugerida: 4:00 p. m.\\nAprox. $114.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\\nEn el evento del grupo marquen si van, hasta el martes 1 a las 3:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_2"
+   "req_id": "e15_banco_confirmado_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#3",
@@ -1741,11 +1883,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Cena tranquila\",\"Dónde: Restaurante de Ensayo (Centro)\",\"Cuándo: martes, 1 de diciembre, 10:00 p. m.\",\"Salida sugerida: 9:00 p. m.\",\"Aprox. $45.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\",\"En el evento del grupo marquen si van, hasta el martes 1 a las 8:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Cena tranquila 🙌\nDónde: Restaurante de Ensayo (Centro)\nCuándo: martes, 1 de diciembre, 10:00 p. m.\nSalida sugerida: 9:00 p. m.\nAprox. $45.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\nEn el evento del grupo marquen si van, hasta el martes 1 a las 8:00 p. m.",
+   "bloque_json": "[[\"Cena tranquila\", \"Dónde: Restaurante de Ensayo (Centro)\"], [\"Cuándo: martes, 1 de diciembre, 10:00 p. m.\", \"Salida sugerida: 9:00 p. m.\", \"Aprox. $45.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\", \"En el evento del grupo marquen si van, hasta el martes 1 a las 8:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Cena tranquila 🙌\\nDónde: Restaurante de Ensayo (Centro)\", \"Cuándo: martes, 1 de diciembre, 10:00 p. m.\\nSalida sugerida: 9:00 p. m.\\nAprox. $45.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\\nEn el evento del grupo marquen si van, hasta el martes 1 a las 8:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_3"
+   "req_id": "e15_banco_confirmado_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#4",
@@ -1753,11 +1896,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Atardecer en el mirador\",\"Dónde: Mirador Inventado (Norte)\",\"Cuándo: miércoles, 2 de diciembre, 3:00 a. m.\",\"Salida sugerida: 2:00 a. m.\",\"Aprox. gratis por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\",\"En el evento del grupo marquen si van, hasta el miércoles 2 a las 1:00 a. m.\"]",
-   "plantilla": "¡Hay plan! Atardecer en el mirador 🙌\nDónde: Mirador Inventado (Norte)\nCuándo: miércoles, 2 de diciembre, 3:00 a. m.\nSalida sugerida: 2:00 a. m.\nAprox. gratis por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 1:00 a. m.",
+   "bloque_json": "[[\"Atardecer en el mirador\", \"Dónde: Mirador Inventado (Norte)\"], [\"Cuándo: miércoles, 2 de diciembre, 3:00 a. m.\", \"Salida sugerida: 2:00 a. m.\", \"Aprox. gratis por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\", \"En el evento del grupo marquen si van, hasta el miércoles 2 a las 1:00 a. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Atardecer en el mirador 🙌\\nDónde: Mirador Inventado (Norte)\", \"Cuándo: miércoles, 2 de diciembre, 3:00 a. m.\\nSalida sugerida: 2:00 a. m.\\nAprox. gratis por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 1:00 a. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_4"
+   "req_id": "e15_banco_confirmado_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#5",
@@ -1765,11 +1909,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Bolos\",\"Dónde: Bolera Ficticia (Sur)\",\"Cuándo: miércoles, 2 de diciembre, 8:00 a. m.\",\"Salida sugerida: 7:00 a. m.\",\"Aprox. $50.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\",\"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 a. m.\"]",
-   "plantilla": "¡Hay plan! Bolos 🙌\nDónde: Bolera Ficticia (Sur)\nCuándo: miércoles, 2 de diciembre, 8:00 a. m.\nSalida sugerida: 7:00 a. m.\nAprox. $50.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 a. m.",
+   "bloque_json": "[[\"Bolos\", \"Dónde: Bolera Ficticia (Sur)\"], [\"Cuándo: miércoles, 2 de diciembre, 8:00 a. m.\", \"Salida sugerida: 7:00 a. m.\", \"Aprox. $50.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\", \"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 a. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Bolos 🙌\\nDónde: Bolera Ficticia (Sur)\", \"Cuándo: miércoles, 2 de diciembre, 8:00 a. m.\\nSalida sugerida: 7:00 a. m.\\nAprox. $50.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 a. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_5"
+   "req_id": "e15_banco_confirmado_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#6",
@@ -1777,11 +1922,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Tarde de juegos de mesa y café\",\"Dónde: Café Ficticio Uno (San Antonio)\",\"Cuándo: miércoles, 2 de diciembre, 1:00 p. m.\",\"Salida sugerida: 12:00 p. m.\",\"Aprox. $20.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\",\"En el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Tarde de juegos de mesa y café 🙌\nDónde: Café Ficticio Uno (San Antonio)\nCuándo: miércoles, 2 de diciembre, 1:00 p. m.\nSalida sugerida: 12:00 p. m.\nAprox. $20.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\nEn el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.",
+   "bloque_json": "[[\"Tarde de juegos de mesa y café\", \"Dónde: Café Ficticio Uno (San Antonio)\"], [\"Cuándo: miércoles, 2 de diciembre, 1:00 p. m.\", \"Salida sugerida: 12:00 p. m.\", \"Aprox. $20.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\", \"En el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Tarde de juegos de mesa y café 🙌\\nDónde: Café Ficticio Uno (San Antonio)\", \"Cuándo: miércoles, 2 de diciembre, 1:00 p. m.\\nSalida sugerida: 12:00 p. m.\\nAprox. $20.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\\nEn el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_6"
+   "req_id": "e15_banco_confirmado_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#7",
@@ -1789,11 +1935,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Helado y caminata\",\"Dónde: Heladería Inventada (Ciudad Jardín)\",\"Cuándo: miércoles, 2 de diciembre, 6:00 p. m.\",\"Salida sugerida: 5:00 p. m.\",\"Aprox. $48.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\",\"En el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Helado y caminata 🙌\nDónde: Heladería Inventada (Ciudad Jardín)\nCuándo: miércoles, 2 de diciembre, 6:00 p. m.\nSalida sugerida: 5:00 p. m.\nAprox. $48.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\nEn el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.",
+   "bloque_json": "[[\"Helado y caminata\", \"Dónde: Heladería Inventada (Ciudad Jardín)\"], [\"Cuándo: miércoles, 2 de diciembre, 6:00 p. m.\", \"Salida sugerida: 5:00 p. m.\", \"Aprox. $48.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\", \"En el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Helado y caminata 🙌\\nDónde: Heladería Inventada (Ciudad Jardín)\", \"Cuándo: miércoles, 2 de diciembre, 6:00 p. m.\\nSalida sugerida: 5:00 p. m.\\nAprox. $48.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\\nEn el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_7"
+   "req_id": "e15_banco_confirmado_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#8",
@@ -1801,11 +1948,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Picnic\",\"Dónde: Parque de Prueba (Oeste)\",\"Cuándo: miércoles, 2 de diciembre, 11:00 p. m.\",\"Salida sugerida: 10:00 p. m.\",\"Aprox. $114.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\",\"En el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Picnic 🙌\nDónde: Parque de Prueba (Oeste)\nCuándo: miércoles, 2 de diciembre, 11:00 p. m.\nSalida sugerida: 10:00 p. m.\nAprox. $114.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\nEn el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.",
+   "bloque_json": "[[\"Picnic\", \"Dónde: Parque de Prueba (Oeste)\"], [\"Cuándo: miércoles, 2 de diciembre, 11:00 p. m.\", \"Salida sugerida: 10:00 p. m.\", \"Aprox. $114.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\", \"En el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Picnic 🙌\\nDónde: Parque de Prueba (Oeste)\", \"Cuándo: miércoles, 2 de diciembre, 11:00 p. m.\\nSalida sugerida: 10:00 p. m.\\nAprox. $114.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\\nEn el evento del grupo marquen si van, hasta el martes 1 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_8"
+   "req_id": "e15_banco_confirmado_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#9",
@@ -1813,11 +1961,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Atardecer en el mirador\",\"Dónde: Mirador Inventado (Norte)\",\"Cuándo: jueves, 3 de diciembre, 4:00 a. m.\",\"Salida sugerida: 3:00 a. m.\",\"Aprox. $45.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\",\"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Atardecer en el mirador 🙌\nDónde: Mirador Inventado (Norte)\nCuándo: jueves, 3 de diciembre, 4:00 a. m.\nSalida sugerida: 3:00 a. m.\nAprox. $45.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.",
+   "bloque_json": "[[\"Atardecer en el mirador\", \"Dónde: Mirador Inventado (Norte)\"], [\"Cuándo: jueves, 3 de diciembre, 4:00 a. m.\", \"Salida sugerida: 3:00 a. m.\", \"Aprox. $45.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\", \"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Atardecer en el mirador 🙌\\nDónde: Mirador Inventado (Norte)\", \"Cuándo: jueves, 3 de diciembre, 4:00 a. m.\\nSalida sugerida: 3:00 a. m.\\nAprox. $45.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_9"
+   "req_id": "e15_banco_confirmado_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#10",
@@ -1825,11 +1974,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Karaoke\",\"Dónde: Lugar Ficticio Tres (Granada)\",\"Cuándo: jueves, 3 de diciembre, 9:00 a. m.\",\"Salida sugerida: 8:00 a. m.\",\"Aprox. gratis por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\",\"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Karaoke 🙌\nDónde: Lugar Ficticio Tres (Granada)\nCuándo: jueves, 3 de diciembre, 9:00 a. m.\nSalida sugerida: 8:00 a. m.\nAprox. gratis por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.",
+   "bloque_json": "[[\"Karaoke\", \"Dónde: Lugar Ficticio Tres (Granada)\"], [\"Cuándo: jueves, 3 de diciembre, 9:00 a. m.\", \"Salida sugerida: 8:00 a. m.\", \"Aprox. gratis por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\", \"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Karaoke 🙌\\nDónde: Lugar Ficticio Tres (Granada)\", \"Cuándo: jueves, 3 de diciembre, 9:00 a. m.\\nSalida sugerida: 8:00 a. m.\\nAprox. gratis por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_10"
+   "req_id": "e15_banco_confirmado_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#11",
@@ -1837,11 +1987,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Cena tranquila\",\"Dónde: Restaurante de Ensayo (Centro)\",\"Cuándo: jueves, 3 de diciembre, 2:00 p. m.\",\"Salida sugerida: 1:00 p. m.\",\"Aprox. $50.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\",\"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Cena tranquila 🙌\nDónde: Restaurante de Ensayo (Centro)\nCuándo: jueves, 3 de diciembre, 2:00 p. m.\nSalida sugerida: 1:00 p. m.\nAprox. $50.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.",
+   "bloque_json": "[[\"Cena tranquila\", \"Dónde: Restaurante de Ensayo (Centro)\"], [\"Cuándo: jueves, 3 de diciembre, 2:00 p. m.\", \"Salida sugerida: 1:00 p. m.\", \"Aprox. $50.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\", \"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Cena tranquila 🙌\\nDónde: Restaurante de Ensayo (Centro)\", \"Cuándo: jueves, 3 de diciembre, 2:00 p. m.\\nSalida sugerida: 1:00 p. m.\\nAprox. $50.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_11"
+   "req_id": "e15_banco_confirmado_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#12",
@@ -1849,11 +2000,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Helado y caminata\",\"Dónde: Heladería Inventada (Ciudad Jardín)\",\"Cuándo: jueves, 3 de diciembre, 7:00 p. m.\",\"Salida sugerida: 6:00 p. m.\",\"Aprox. $20.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\",\"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Helado y caminata 🙌\nDónde: Heladería Inventada (Ciudad Jardín)\nCuándo: jueves, 3 de diciembre, 7:00 p. m.\nSalida sugerida: 6:00 p. m.\nAprox. $20.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.",
+   "bloque_json": "[[\"Helado y caminata\", \"Dónde: Heladería Inventada (Ciudad Jardín)\"], [\"Cuándo: jueves, 3 de diciembre, 7:00 p. m.\", \"Salida sugerida: 6:00 p. m.\", \"Aprox. $20.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\", \"En el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Helado y caminata 🙌\\nDónde: Heladería Inventada (Ciudad Jardín)\", \"Cuándo: jueves, 3 de diciembre, 7:00 p. m.\\nSalida sugerida: 6:00 p. m.\\nAprox. $20.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\\nEn el evento del grupo marquen si van, hasta el miércoles 2 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_12"
+   "req_id": "e15_banco_confirmado_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#13",
@@ -1861,11 +2013,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Bolos\",\"Dónde: Bolera Ficticia (Sur)\",\"Cuándo: viernes, 4 de diciembre, 12:00 a. m.\",\"Salida sugerida: 11:00 p. m.\",\"Aprox. $48.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\",\"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Bolos 🙌\nDónde: Bolera Ficticia (Sur)\nCuándo: viernes, 4 de diciembre, 12:00 a. m.\nSalida sugerida: 11:00 p. m.\nAprox. $48.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.",
+   "bloque_json": "[[\"Bolos\", \"Dónde: Bolera Ficticia (Sur)\"], [\"Cuándo: viernes, 4 de diciembre, 12:00 a. m.\", \"Salida sugerida: 11:00 p. m.\", \"Aprox. $48.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\", \"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Bolos 🙌\\nDónde: Bolera Ficticia (Sur)\", \"Cuándo: viernes, 4 de diciembre, 12:00 a. m.\\nSalida sugerida: 11:00 p. m.\\nAprox. $48.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_13"
+   "req_id": "e15_banco_confirmado_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#14",
@@ -1873,11 +2026,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Tarde de juegos de mesa y café\",\"Dónde: Café Ficticio Uno (San Antonio)\",\"Cuándo: viernes, 4 de diciembre, 5:00 a. m.\",\"Salida sugerida: 4:00 a. m.\",\"Aprox. $114.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\",\"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Tarde de juegos de mesa y café 🙌\nDónde: Café Ficticio Uno (San Antonio)\nCuándo: viernes, 4 de diciembre, 5:00 a. m.\nSalida sugerida: 4:00 a. m.\nAprox. $114.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.",
+   "bloque_json": "[[\"Tarde de juegos de mesa y café\", \"Dónde: Café Ficticio Uno (San Antonio)\"], [\"Cuándo: viernes, 4 de diciembre, 5:00 a. m.\", \"Salida sugerida: 4:00 a. m.\", \"Aprox. $114.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\", \"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Tarde de juegos de mesa y café 🙌\\nDónde: Café Ficticio Uno (San Antonio)\", \"Cuándo: viernes, 4 de diciembre, 5:00 a. m.\\nSalida sugerida: 4:00 a. m.\\nAprox. $114.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Ficticio+Uno,Cali\\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_14"
+   "req_id": "e15_banco_confirmado_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#15",
@@ -1885,11 +2039,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Karaoke\",\"Dónde: Lugar Ficticio Tres (Granada)\",\"Cuándo: viernes, 4 de diciembre, 10:00 a. m.\",\"Salida sugerida: 9:00 a. m.\",\"Aprox. $45.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\",\"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Karaoke 🙌\nDónde: Lugar Ficticio Tres (Granada)\nCuándo: viernes, 4 de diciembre, 10:00 a. m.\nSalida sugerida: 9:00 a. m.\nAprox. $45.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.",
+   "bloque_json": "[[\"Karaoke\", \"Dónde: Lugar Ficticio Tres (Granada)\"], [\"Cuándo: viernes, 4 de diciembre, 10:00 a. m.\", \"Salida sugerida: 9:00 a. m.\", \"Aprox. $45.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\", \"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Karaoke 🙌\\nDónde: Lugar Ficticio Tres (Granada)\", \"Cuándo: viernes, 4 de diciembre, 10:00 a. m.\\nSalida sugerida: 9:00 a. m.\\nAprox. $45.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Lugar+Ficticio+Tres,Cali\\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_15"
+   "req_id": "e15_banco_confirmado_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#16",
@@ -1897,11 +2052,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Picnic\",\"Dónde: Parque de Prueba (Oeste)\",\"Cuándo: viernes, 4 de diciembre, 3:00 p. m.\",\"Salida sugerida: 2:00 p. m.\",\"Aprox. gratis por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\",\"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Picnic 🙌\nDónde: Parque de Prueba (Oeste)\nCuándo: viernes, 4 de diciembre, 3:00 p. m.\nSalida sugerida: 2:00 p. m.\nAprox. gratis por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.",
+   "bloque_json": "[[\"Picnic\", \"Dónde: Parque de Prueba (Oeste)\"], [\"Cuándo: viernes, 4 de diciembre, 3:00 p. m.\", \"Salida sugerida: 2:00 p. m.\", \"Aprox. gratis por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\", \"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Picnic 🙌\\nDónde: Parque de Prueba (Oeste)\", \"Cuándo: viernes, 4 de diciembre, 3:00 p. m.\\nSalida sugerida: 2:00 p. m.\\nAprox. gratis por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Parque+de+Prueba,Cali\\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_16"
+   "req_id": "e15_banco_confirmado_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#17",
@@ -1909,11 +2065,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Atardecer en el mirador\",\"Dónde: Mirador Inventado (Norte)\",\"Cuándo: viernes, 4 de diciembre, 8:00 p. m.\",\"Salida sugerida: 7:00 p. m.\",\"Aprox. $50.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\",\"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Atardecer en el mirador 🙌\nDónde: Mirador Inventado (Norte)\nCuándo: viernes, 4 de diciembre, 8:00 p. m.\nSalida sugerida: 7:00 p. m.\nAprox. $50.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.",
+   "bloque_json": "[[\"Atardecer en el mirador\", \"Dónde: Mirador Inventado (Norte)\"], [\"Cuándo: viernes, 4 de diciembre, 8:00 p. m.\", \"Salida sugerida: 7:00 p. m.\", \"Aprox. $50.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\", \"En el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Atardecer en el mirador 🙌\\nDónde: Mirador Inventado (Norte)\", \"Cuándo: viernes, 4 de diciembre, 8:00 p. m.\\nSalida sugerida: 7:00 p. m.\\nAprox. $50.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Mirador+Inventado,Cali\\nEn el evento del grupo marquen si van, hasta el jueves 3 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_17"
+   "req_id": "e15_banco_confirmado_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#18",
@@ -1921,11 +2078,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Bolos\",\"Dónde: Bolera Ficticia (Sur)\",\"Cuándo: sábado, 5 de diciembre, 1:00 a. m.\",\"Salida sugerida: 12:00 a. m.\",\"Aprox. $20.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\",\"En el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Bolos 🙌\nDónde: Bolera Ficticia (Sur)\nCuándo: sábado, 5 de diciembre, 1:00 a. m.\nSalida sugerida: 12:00 a. m.\nAprox. $20.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\nEn el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.",
+   "bloque_json": "[[\"Bolos\", \"Dónde: Bolera Ficticia (Sur)\"], [\"Cuándo: sábado, 5 de diciembre, 1:00 a. m.\", \"Salida sugerida: 12:00 a. m.\", \"Aprox. $20.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\", \"En el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Bolos 🙌\\nDónde: Bolera Ficticia (Sur)\", \"Cuándo: sábado, 5 de diciembre, 1:00 a. m.\\nSalida sugerida: 12:00 a. m.\\nAprox. $20.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Bolera+Ficticia,Cali\\nEn el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_18"
+   "req_id": "e15_banco_confirmado_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#19",
@@ -1933,11 +2091,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Cena tranquila\",\"Dónde: Restaurante de Ensayo (Centro)\",\"Cuándo: sábado, 5 de diciembre, 6:00 a. m.\",\"Salida sugerida: 5:00 a. m.\",\"Aprox. $48.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\",\"En el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Cena tranquila 🙌\nDónde: Restaurante de Ensayo (Centro)\nCuándo: sábado, 5 de diciembre, 6:00 a. m.\nSalida sugerida: 5:00 a. m.\nAprox. $48.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\nEn el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.",
+   "bloque_json": "[[\"Cena tranquila\", \"Dónde: Restaurante de Ensayo (Centro)\"], [\"Cuándo: sábado, 5 de diciembre, 6:00 a. m.\", \"Salida sugerida: 5:00 a. m.\", \"Aprox. $48.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\", \"En el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Cena tranquila 🙌\\nDónde: Restaurante de Ensayo (Centro)\", \"Cuándo: sábado, 5 de diciembre, 6:00 a. m.\\nSalida sugerida: 5:00 a. m.\\nAprox. $48.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Restaurante+de+Ensayo,Cali\\nEn el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_19"
+   "req_id": "e15_banco_confirmado_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/confirmado#20",
@@ -1945,11 +2104,12 @@
    "a_quien": "grupo",
    "momento": "Plan cerrado · tres mensajes cortos",
    "describe": "los datos del mensaje, sin los valores",
-   "bloque_json": "[\"Helado y caminata\",\"Dónde: Heladería Inventada (Ciudad Jardín)\",\"Cuándo: sábado, 5 de diciembre, 11:00 a. m.\",\"Salida sugerida: 10:00 a. m.\",\"Aprox. $114.000 por persona\",\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\",\"En el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]",
-   "plantilla": "¡Hay plan! Helado y caminata 🙌\nDónde: Heladería Inventada (Ciudad Jardín)\nCuándo: sábado, 5 de diciembre, 11:00 a. m.\nSalida sugerida: 10:00 a. m.\nAprox. $114.000 por persona\nCómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\nEn el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.",
+   "bloque_json": "[[\"Helado y caminata\", \"Dónde: Heladería Inventada (Ciudad Jardín)\"], [\"Cuándo: sábado, 5 de diciembre, 11:00 a. m.\", \"Salida sugerida: 10:00 a. m.\", \"Aprox. $114.000 por persona\"], [\"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\", \"En el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]]",
+   "plantilla": "[\"¡Hay plan! Helado y caminata 🙌\\nDónde: Heladería Inventada (Ciudad Jardín)\", \"Cuándo: sábado, 5 de diciembre, 11:00 a. m.\\nSalida sugerida: 10:00 a. m.\\nAprox. $114.000 por persona\", \"Cómo llegar: https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa+Inventada,Cali\\nEn el evento del grupo marquen si van, hasta el viernes 4 a las 6:00 p. m.\"]",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_confirmado_20"
+   "req_id": "e15_banco_confirmado_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#1",
@@ -1961,7 +2121,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 12:00 p. m. en Café Ficticio Uno. Salida sugerida: 11:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_1"
+   "req_id": "e15_banco_hoy_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#2",
@@ -1973,7 +2134,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 5:00 p. m. en Lugar Ficticio Tres. Salida sugerida: 4:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_2"
+   "req_id": "e15_banco_hoy_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#3",
@@ -1985,7 +2147,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 10:00 p. m. en Restaurante de Ensayo. Salida sugerida: 9:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_3"
+   "req_id": "e15_banco_hoy_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#4",
@@ -1997,7 +2160,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 3:00 a. m. en Mirador Inventado. Salida sugerida: 2:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_4"
+   "req_id": "e15_banco_hoy_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#5",
@@ -2009,7 +2173,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 8:00 a. m. en Bolera Ficticia. Salida sugerida: 7:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_5"
+   "req_id": "e15_banco_hoy_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#6",
@@ -2021,7 +2186,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 1:00 p. m. en Café Ficticio Uno. Salida sugerida: 12:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_6"
+   "req_id": "e15_banco_hoy_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#7",
@@ -2033,7 +2199,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 6:00 p. m. en Heladería Inventada. Salida sugerida: 5:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_7"
+   "req_id": "e15_banco_hoy_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#8",
@@ -2045,7 +2212,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 11:00 p. m. en Parque de Prueba. Salida sugerida: 10:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_8"
+   "req_id": "e15_banco_hoy_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#9",
@@ -2057,7 +2225,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 4:00 a. m. en Mirador Inventado. Salida sugerida: 3:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_9"
+   "req_id": "e15_banco_hoy_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#10",
@@ -2069,7 +2238,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 9:00 a. m. en Lugar Ficticio Tres. Salida sugerida: 8:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_10"
+   "req_id": "e15_banco_hoy_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#11",
@@ -2081,7 +2251,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 2:00 p. m. en Restaurante de Ensayo. Salida sugerida: 1:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_11"
+   "req_id": "e15_banco_hoy_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#12",
@@ -2093,7 +2264,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 7:00 p. m. en Heladería Inventada. Salida sugerida: 6:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_12"
+   "req_id": "e15_banco_hoy_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#13",
@@ -2105,7 +2277,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 12:00 a. m. en Bolera Ficticia. Salida sugerida: 11:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_13"
+   "req_id": "e15_banco_hoy_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#14",
@@ -2117,7 +2290,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 5:00 a. m. en Café Ficticio Uno. Salida sugerida: 4:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_14"
+   "req_id": "e15_banco_hoy_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#15",
@@ -2129,7 +2303,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 10:00 a. m. en Lugar Ficticio Tres. Salida sugerida: 9:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_15"
+   "req_id": "e15_banco_hoy_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#16",
@@ -2141,7 +2316,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 3:00 p. m. en Parque de Prueba. Salida sugerida: 2:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_16"
+   "req_id": "e15_banco_hoy_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#17",
@@ -2153,7 +2329,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 8:00 p. m. en Mirador Inventado. Salida sugerida: 7:00 p. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_17"
+   "req_id": "e15_banco_hoy_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#18",
@@ -2165,7 +2342,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 1:00 a. m. en Bolera Ficticia. Salida sugerida: 12:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_18"
+   "req_id": "e15_banco_hoy_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#19",
@@ -2177,7 +2355,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 6:00 a. m. en Restaurante de Ensayo. Salida sugerida: 5:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_19"
+   "req_id": "e15_banco_hoy_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/hoy#20",
@@ -2189,7 +2368,8 @@
    "plantilla": "¡Es hoy! Van 2 confirmados. Nos vemos a las 11:00 a. m. en Heladería Inventada. Salida sugerida: 10:00 a. m. 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_hoy_20"
+   "req_id": "e15_banco_hoy_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#1",
@@ -2201,7 +2381,8 @@
    "plantilla": "Para llegar a Café Ficticio Uno a las 12:00 p. m., salgan a las 11:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_1"
+   "req_id": "e15_banco_salida_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#2",
@@ -2213,7 +2394,8 @@
    "plantilla": "Para llegar a Lugar Ficticio Tres a las 5:00 p. m., salgan a las 4:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_2"
+   "req_id": "e15_banco_salida_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#3",
@@ -2225,7 +2407,8 @@
    "plantilla": "Para llegar a Restaurante de Ensayo a las 10:00 p. m., salgan a las 9:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_3"
+   "req_id": "e15_banco_salida_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#4",
@@ -2237,7 +2420,8 @@
    "plantilla": "Para llegar a Mirador Inventado a las 3:00 a. m., salgan a las 2:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_4"
+   "req_id": "e15_banco_salida_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#5",
@@ -2249,7 +2433,8 @@
    "plantilla": "Para llegar a Bolera Ficticia a las 8:00 a. m., salgan a las 7:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_5"
+   "req_id": "e15_banco_salida_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#6",
@@ -2261,7 +2446,8 @@
    "plantilla": "Para llegar a Café Ficticio Uno a las 1:00 p. m., salgan a las 12:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_6"
+   "req_id": "e15_banco_salida_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#7",
@@ -2273,7 +2459,8 @@
    "plantilla": "Para llegar a Heladería Inventada a las 6:00 p. m., salgan a las 5:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_7"
+   "req_id": "e15_banco_salida_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#8",
@@ -2285,7 +2472,8 @@
    "plantilla": "Para llegar a Parque de Prueba a las 11:00 p. m., salgan a las 10:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_8"
+   "req_id": "e15_banco_salida_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#9",
@@ -2297,7 +2485,8 @@
    "plantilla": "Para llegar a Mirador Inventado a las 4:00 a. m., salgan a las 3:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_9"
+   "req_id": "e15_banco_salida_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#10",
@@ -2309,7 +2498,8 @@
    "plantilla": "Para llegar a Lugar Ficticio Tres a las 9:00 a. m., salgan a las 8:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_10"
+   "req_id": "e15_banco_salida_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#11",
@@ -2321,7 +2511,8 @@
    "plantilla": "Para llegar a Restaurante de Ensayo a las 2:00 p. m., salgan a las 1:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_11"
+   "req_id": "e15_banco_salida_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#12",
@@ -2333,7 +2524,8 @@
    "plantilla": "Para llegar a Heladería Inventada a las 7:00 p. m., salgan a las 6:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_12"
+   "req_id": "e15_banco_salida_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#13",
@@ -2345,7 +2537,8 @@
    "plantilla": "Para llegar a Bolera Ficticia a las 12:00 a. m., salgan a las 11:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_13"
+   "req_id": "e15_banco_salida_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#14",
@@ -2357,7 +2550,8 @@
    "plantilla": "Para llegar a Café Ficticio Uno a las 5:00 a. m., salgan a las 4:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_14"
+   "req_id": "e15_banco_salida_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#15",
@@ -2369,7 +2563,8 @@
    "plantilla": "Para llegar a Lugar Ficticio Tres a las 10:00 a. m., salgan a las 9:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_15"
+   "req_id": "e15_banco_salida_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#16",
@@ -2381,7 +2576,8 @@
    "plantilla": "Para llegar a Parque de Prueba a las 3:00 p. m., salgan a las 2:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_16"
+   "req_id": "e15_banco_salida_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#17",
@@ -2393,7 +2589,8 @@
    "plantilla": "Para llegar a Mirador Inventado a las 8:00 p. m., salgan a las 7:00 p. m. (si llueve o hay trancón, mejor un poco antes) 🚗\nSi van en carro, revisen el pico y placa.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_17"
+   "req_id": "e15_banco_salida_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#18",
@@ -2405,7 +2602,8 @@
    "plantilla": "Para llegar a Bolera Ficticia a las 1:00 a. m., salgan a las 12:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_18"
+   "req_id": "e15_banco_salida_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#19",
@@ -2417,7 +2615,8 @@
    "plantilla": "Para llegar a Restaurante de Ensayo a las 6:00 a. m., salgan a las 5:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_19"
+   "req_id": "e15_banco_salida_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/salida#20",
@@ -2429,7 +2628,8 @@
    "plantilla": "Para llegar a Heladería Inventada a las 11:00 a. m., salgan a las 10:00 a. m. (si llueve o hay trancón, mejor un poco antes) 🚗",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_salida_20"
+   "req_id": "e15_banco_salida_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#1",
@@ -2441,7 +2641,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_1"
+   "req_id": "e15_banco_todos_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#2",
@@ -2453,7 +2654,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_2"
+   "req_id": "e15_banco_todos_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#3",
@@ -2465,7 +2667,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_3"
+   "req_id": "e15_banco_todos_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#4",
@@ -2477,7 +2680,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_4"
+   "req_id": "e15_banco_todos_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#5",
@@ -2489,7 +2693,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_5"
+   "req_id": "e15_banco_todos_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#6",
@@ -2501,7 +2706,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_6"
+   "req_id": "e15_banco_todos_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#7",
@@ -2513,7 +2719,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_7"
+   "req_id": "e15_banco_todos_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#8",
@@ -2525,7 +2732,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_8"
+   "req_id": "e15_banco_todos_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#9",
@@ -2537,7 +2745,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_9"
+   "req_id": "e15_banco_todos_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#10",
@@ -2549,7 +2758,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_10"
+   "req_id": "e15_banco_todos_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#11",
@@ -2561,7 +2771,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_11"
+   "req_id": "e15_banco_todos_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#12",
@@ -2573,7 +2784,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_12"
+   "req_id": "e15_banco_todos_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#13",
@@ -2585,7 +2797,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_13"
+   "req_id": "e15_banco_todos_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#14",
@@ -2597,7 +2810,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_14"
+   "req_id": "e15_banco_todos_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#15",
@@ -2609,7 +2823,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_15"
+   "req_id": "e15_banco_todos_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#16",
@@ -2621,7 +2836,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_16"
+   "req_id": "e15_banco_todos_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#17",
@@ -2633,7 +2849,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_17"
+   "req_id": "e15_banco_todos_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#18",
@@ -2645,7 +2862,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_18"
+   "req_id": "e15_banco_todos_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#19",
@@ -2657,7 +2875,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_19"
+   "req_id": "e15_banco_todos_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/todos#20",
@@ -2669,7 +2888,8 @@
    "plantilla": "Ya estamos todos. ¡Disfruten! 🙌",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_todos_20"
+   "req_id": "e15_banco_todos_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#1",
@@ -2681,7 +2901,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_1"
+   "req_id": "e15_banco_en_casa_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#2",
@@ -2693,7 +2914,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_2"
+   "req_id": "e15_banco_en_casa_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#3",
@@ -2705,7 +2927,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_3"
+   "req_id": "e15_banco_en_casa_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#4",
@@ -2717,7 +2940,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_4"
+   "req_id": "e15_banco_en_casa_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#5",
@@ -2729,7 +2953,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_5"
+   "req_id": "e15_banco_en_casa_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#6",
@@ -2741,7 +2966,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_6"
+   "req_id": "e15_banco_en_casa_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#7",
@@ -2753,7 +2979,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_7"
+   "req_id": "e15_banco_en_casa_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#8",
@@ -2765,7 +2992,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_8"
+   "req_id": "e15_banco_en_casa_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#9",
@@ -2777,7 +3005,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_9"
+   "req_id": "e15_banco_en_casa_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#10",
@@ -2789,7 +3018,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_10"
+   "req_id": "e15_banco_en_casa_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#11",
@@ -2801,7 +3031,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_11"
+   "req_id": "e15_banco_en_casa_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#12",
@@ -2813,7 +3044,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_12"
+   "req_id": "e15_banco_en_casa_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#13",
@@ -2825,7 +3057,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_13"
+   "req_id": "e15_banco_en_casa_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#14",
@@ -2837,7 +3070,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_14"
+   "req_id": "e15_banco_en_casa_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#15",
@@ -2849,7 +3083,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_15"
+   "req_id": "e15_banco_en_casa_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#16",
@@ -2861,7 +3096,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_16"
+   "req_id": "e15_banco_en_casa_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#17",
@@ -2873,7 +3109,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_17"
+   "req_id": "e15_banco_en_casa_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#18",
@@ -2885,7 +3122,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_18"
+   "req_id": "e15_banco_en_casa_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#19",
@@ -2897,7 +3135,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_19"
+   "req_id": "e15_banco_en_casa_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/en_casa#20",
@@ -2909,7 +3148,8 @@
    "plantilla": "Persona Dos, ¿ya en casa? Con un «ya en casa» basta.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_en_casa_20"
+   "req_id": "e15_banco_en_casa_20",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#1",
@@ -2921,7 +3161,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_1"
+   "req_id": "e15_banco_retro_1",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#2",
@@ -2933,7 +3174,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_2"
+   "req_id": "e15_banco_retro_2",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#3",
@@ -2945,7 +3187,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_3"
+   "req_id": "e15_banco_retro_3",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#4",
@@ -2957,7 +3200,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_4"
+   "req_id": "e15_banco_retro_4",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#5",
@@ -2969,7 +3213,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_5"
+   "req_id": "e15_banco_retro_5",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#6",
@@ -2981,7 +3226,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_6"
+   "req_id": "e15_banco_retro_6",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#7",
@@ -2993,7 +3239,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_7"
+   "req_id": "e15_banco_retro_7",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#8",
@@ -3005,7 +3252,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_8"
+   "req_id": "e15_banco_retro_8",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#9",
@@ -3017,7 +3265,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_9"
+   "req_id": "e15_banco_retro_9",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#10",
@@ -3029,7 +3278,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_10"
+   "req_id": "e15_banco_retro_10",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#11",
@@ -3041,7 +3291,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_11"
+   "req_id": "e15_banco_retro_11",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#12",
@@ -3053,7 +3304,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_12"
+   "req_id": "e15_banco_retro_12",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#13",
@@ -3065,7 +3317,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_13"
+   "req_id": "e15_banco_retro_13",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#14",
@@ -3077,7 +3330,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_14"
+   "req_id": "e15_banco_retro_14",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#15",
@@ -3089,7 +3343,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_15"
+   "req_id": "e15_banco_retro_15",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#16",
@@ -3101,7 +3356,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_16"
+   "req_id": "e15_banco_retro_16",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#17",
@@ -3113,7 +3369,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_17"
+   "req_id": "e15_banco_retro_17",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#18",
@@ -3125,7 +3382,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_18"
+   "req_id": "e15_banco_retro_18",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#19",
@@ -3137,7 +3395,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_19"
+   "req_id": "e15_banco_retro_19",
+   "tipo_parche": ""
   },
   {
    "caso": "/retro#20",
@@ -3149,7 +3408,8 @@
    "plantilla": "¿Cómo les fue? A cada uno le llega por privado su enlace para contarnos. Sus respuestas son privadas.",
    "plan_id": "BANCO",
    "flujo": "BANCO",
-   "req_id": "e15_banco_retro_20"
+   "req_id": "e15_banco_retro_20",
+   "tipo_parche": ""
   }
  ],
  "revisor": [

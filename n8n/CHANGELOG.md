@@ -2,6 +2,20 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · Modelo único y pausa decididos (equipo)
+
+- Redactor y Revisor en `gemini-3.8-flash`, sin control con Pro; el banco corre con Flash (Gemini, `2026-11-29-motor-banco-flash`). `pausa.P1–P3` = (a): falta construirla.
+
+## 28 nov 2026 (noche) · ag.F1 aplicado (Gemini por MCP, traspaso 2026-11-29-motor-agf1, n = 0)
+
+- Publicado en n8n, inactivo: `SW · Redactar` (`redactar.js` v0.3; los 6 nodos Code tienen el mismo sha que el repo). `P2 · Banco` en n8n usa un generador compacto en «Casos del Redactor» y «Resumen del Redactor» (sha distinto del repo; manda el repo).
+- Banco parcial: el Revisor agotó las 250 peticiones al día de `gemini-3.1-pro-preview` (error 429). `/confirmado` en tres llamadas: 35,7–59,1 s (n = 5; el p95 reportado, 59,6 s, supera el máximo: por verificar). Decidido: una llamada con tres textos.
+- En el editor (José): W3 sin las tablas `e15_encuestas` y `e15_entrada` enlazadas, «Pausa corta» de W1 sin unidad, MCP visible en 19 de 20 flujos. Ping de Evolution apagado.
+
+## 28 nov 2026 (noche) · PLAN-grupos v0.2: creación automática de grupos (diseño, n = 0)
+
+- `PLAN-grupos.md`: B decidida (el motor crea el grupo y agrega al parche; respaldo con `invitaTxt` por privado), `grp.G2–G4` decididos. Hallazgo: `grupos_permitidos` y `GRUPOS` se llenan hoy a mano. Sin construir: `grp.V1–V4` y backend del pendiente 37.
+
 ## 28 nov 2026 (noche) · d7 en agenda.js v0.2, relay.D1–D2 y pausa por grupo (repo, n = 0)
 
 - `agenda.js` v0.2 con los umbrales d7 (24 h medidas a la primera hora de la franja, piso de 2, plazo de 24 h redondeado a la hora) y `sw-cruce-agendas.json` regenerado; en n8n sigue la v0.1 hasta importar.
