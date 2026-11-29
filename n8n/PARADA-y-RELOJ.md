@@ -21,7 +21,7 @@ Decisiones del equipo de esta noche, antes de los datos. d3 y d4 los sigue valid
 | Votos de las encuestas nativas | ≈ 12–24 por plan (3–6 personas, ≈ 4 encuestas) | Supuesto |
 | Formularios (W1, pausa, escalamientos) | 1 por envío | Calculado |
 | Conversación libre del grupo | `[Dato pendiente]` | El término más grande |
-| Uso ya gastado en el mes, pruebas incluidas | `[Dato pendiente: contador de n8n]` | — |
+| Uso ya gastado en el mes, pruebas incluidas | **1.777 ejecuciones de producción del 27 al 29/11** (Insights de n8n, 29/11, 1:35; +3.454 % frente al periodo anterior). Lo que queda del plan y la fecha de corte se ven en el panel de la cuenta (app.n8n.cloud, sesión de José): `[Dato pendiente]` | Medido; el reparto por flujo no lo da el plan |
 
 Ejemplo: 2 grupos × 2 planes con el reloj prendido 21 días = 1.008 + ≈ 160 fijos; quedan ≈ 1.330 para conversación y pruebas (≈ 330 por plan). Con el reloj todo el mes, ≈ 225 por plan.
 
@@ -85,7 +85,7 @@ Las pruebas de Gemini fueron manuales: en una corrida manual, n8n puede llamar s
 
 | Paso | Qué | Quién | Pasa si |
 |---|---|---|---|
-| 0 | Limpiar las filas de prueba (`p_test_*`, `e15_parada`, `e15_acciones`, `e15_entrada` y `e15_escalamientos`, después de ver de qué flujo salieron las 148) y quitar la pausa de `g_0a1b2c3d4e`. Con `grupos_contados` en el grupo del equipo, esas filas dispararían la parada en el primer ciclo | José (editor) | Tablas sin filas ficticias; grupo sin pausa |
+| 0 ✓ | (Hecho por Claude el 29/11 por el navegador: 146 de 148 filas de escalamientos, 3 planes, 6 de parada, 2 acciones, la fila 70 de `e15_entrada` y la pausa del grupo quitada; quedan las filas 70 y 75 de escalamientos, `LOOP_DETECTED` de W2, sin grupo ni plan, como evidencia del bucle.) Limpiar las filas de prueba (`p_test_*`, `e15_parada`, `e15_acciones`, `e15_entrada` y `e15_escalamientos`, después de ver de qué flujo salieron las 148) y quitar la pausa de `g_0a1b2c3d4e`. Con `grupos_contados` en el grupo del equipo, esas filas dispararían la parada en el primer ciclo | José (editor) | Tablas sin filas ficticias; grupo sin pausa |
 | 1 | Importar `parada.js` v0.2 (nodo «Calcular» de `SW · Parada E1.5`, sha en `n8n/CHANGELOG.md`). Publicar las hojas: `SW · Escalamientos` (con la credencial del formulario y ES2), `SW · Pausa del grupo`, `SW · Parada E1.5`, `SW · Cruce de agendas` | Claude o Gemini | La versión publicada es la del repo; ES2 ✓ |
 | 2 | Importar E15-00 v0.7 encima (con el id `fDYCfXljdEA1lAgh` en los dos «Pausar», `PAUSA-grupo.md` §7.1 paso 4), encender `pausa_por_grupo` y `pausa_grupo`, y correr PZ1–PZ8 | Gemini o José, con Claude | PZ1–PZ8 ✓ |
 | 3 | Publicar W1 y correr `PRUEBA-E2E.md` §6 y CV1 | Equipo, con Claude | W1.1–W1.5, EV.1–EV.5 y CV1 ✓ |
@@ -102,6 +102,7 @@ Las pruebas de Gemini fueron manuales: en una corrida manual, n8n puede llamar s
 | PA1 | Parada con datos ficticios sobre el 40 % | Fila en `e15_parada` con `supera = true`, grupo en pausa (motivo `parada`) y aviso |
 | PA2 | Repetir el reloj | No repite la fila ni la pausa |
 | OP1 | W1 con `opcion_n = inventario` | `/opcion_n` sin el «por qué» y con el precio del inventario |
+| RL3 | Plan que el backend no encuentra, con el reloj publicado | Un solo escalamiento por plan, no uno por ciclo: el 29/11 un plan ficticio dejó 143 avisos «No se pudo leer el plan» en ráfagas de ≈ 30 por minuto (bucle de W2, ya corregido por Gemini) y, aun sin bucle, se repetiría cada 30 min `[Por verificar]` |
 | CV1 | Tres personas votan en una encuesta del motor y una cambia su voto (WhatsApp real) | `n_errores` de la parada no sube; cada fila trae `conteos` y `n_votantes`, y su `hora` es la del voto |
 
 Sin red, ya pasan: `node n8n/motor/prueba-registro.js` (40 ✓), `prueba-parada.js` (18 ✓), `prueba-opciones.js` (52 ✓), `prueba-pausa.js` (34 ✓) y `node n8n/qa/simular-registro.js` (20 ✓).
