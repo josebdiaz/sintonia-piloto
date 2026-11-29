@@ -1,4 +1,5 @@
-// Sintonía · E1.5 · lógica de `SW · Redactar` (v0.5, 28/11/2026, noche: /en_casa solo plantilla, dec. equipo; v0.4: /confirmado en UNA llamada al Redactor con tres textos y UN Revisor;
+// Sintonía · E1.5 · lógica de `SW · Redactar` (v0.6, 29/11/2026: guarda de d4.4, el carril 2 sale siempre con la plantilla de E1;
+// v0.5, 28/11, noche: /en_casa solo plantilla, dec. equipo; v0.4: /confirmado en UNA llamada al Redactor con tres textos y UN Revisor;
 // v0.3: ag.F1-a 30 s, ag.F1-b tres mensajes, ag.F1-c tipo_parche; v0.2: Revisor con referencia_e1)
 // Redactor (IA) → guardas (código) → Revisor (IA) → texto o plantilla de E1. Contrato: n8n/agentes/contrato.md §1–§4, §6 y §7.1.
 // Puro: no llama a ningún modelo. Arma lo que se le manda a Gemini y lee lo que vuelve; el flujo hace las llamadas.
@@ -15,6 +16,10 @@ const REDACTAR = (() => {
   const SOLO_PLANTILLA = { '/encuesta': 'encuesta', '/dia': 'encuesta', '/horario': 'encuesta', '/checkpoint': 'encuesta',
     '/asistencia': 'encuesta', '/evento': 'encuesta', '/reprogramar': 'cambio',
     '/en_casa': 'piso_seguridad' };   // v0.5 (dec. equipo, 28/11, noche): piso de seguridad, sale con la plantilla de E1 sin esperar al Redactor
+  // v0.6 · d4.4 (dec. equipo 29/11, informada a Néstor): el carril 2 (lugar, hora o precio con datos del plan) sale SIEMPRE con la plantilla
+  // de E1, sin llamar a Gemini, aunque el flujo llegue con redactar = true o pida otro carril. No hay interruptor en Config: a propósito.
+  const CARRIL_2 = ['/confirmado', '/hoy', '/salida', '/opcion_1', '/opcion_2', '/opcion_3', '/opcion_n'];
+  for (const k of CARRIL_2) SOLO_PLANTILLA[k] = 'carril_2';
   const DATOS = new Set(['/opciones', '/opcion_1', '/opcion_2', '/opcion_3', '/confirmado', '/salida', '/hoy', '/recordatorio', '/empate']);
   const SOCIAL = new Set(['/ingreso', '/todos', '/retro']);
   const MOTIVOS_REVISOR = ['contradice_datos', 'dato_inventado', 'dos_ideas', 'presion', 'persona', 'fuera_de_voz', 'seguridad'];

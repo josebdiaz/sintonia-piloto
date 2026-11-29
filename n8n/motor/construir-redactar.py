@@ -186,7 +186,7 @@ nodos_b = [
      {"id": nid(B, 'c3'), "name": "solo_tipos", "value": "", "type": "string"},
      {"id": nid(B, 'c4'), "name": "por_tipo", "value": "20", "type": "string"}]}, "options": {}}, "executeOnce": True},
   {"id": nid(B, 'casos'), "name": "Casos del Redactor", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [440, 100],
-   "parameters": {"jsCode": "// Generado desde n8n/qa/banco-redactar.json (ficticio). solo_tipos: '/confirmado,/hoy' para correr una parte\n"
+   "parameters": {"jsCode": "// Generado desde n8n/qa/banco-redactar.json (ficticio). solo_tipos: '/recordatorio,/empate' para correr una parte (d4.4: el carril 2 no entra al banco)\n"
      "const B = " + json.dumps(banco["redactor"], ensure_ascii=False) + ";\n"
      "const c = $('Config').first().json; const solo = String(c.solo_tipos || '').split(',').map(s => s.trim()).filter(Boolean);\n"
      "const n = Number(c.por_tipo || 20); const k = {};\n"
@@ -239,7 +239,7 @@ return [{ json: { parte: 'revisor', malos_rechazados: malos.filter(r => r.veredi
   nota(B, [0, -220], "## P2 · Banco de SW · Redactar (ag.F1)\n"
    "Manual. Arriba: 260 entradas (20 por tipo; `/confirmado` en 3 mensajes) por `SW · Redactar`. Abajo: 15 textos malos sembrados y 3 buenos directo al Revisor.\n"
    "**Listo cuando** (plan §3.2): 0 errores de datos, el Revisor rechaza todos los malos, p95 ≤ 30 s, tasa de respaldo medida.\n"
-   "Para probar barato: `solo_tipos` = `/confirmado` y `por_tipo` = 3. Ficticio, n = 0.", 640, 200),
+   "Para probar barato: `solo_tipos` = `/recordatorio` y `por_tipo` = 3. Ficticio, n = 0.", 640, 200),
 ]
 con_b = con(("Correr banco", "Config"), ("Config", "Casos del Redactor"), ("Config", "Casos del Revisor"),
   ("Casos del Redactor", "SW · Redactar"), ("SW · Redactar", "Resumen del Redactor"),
