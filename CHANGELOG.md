@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Motor E1.5 en n8n (reloj, parada, pausa) y cuadre de votos en la parada
+- Traspaso de Gemini `2026-11-29-motor-reloj-parada` integrado: W1–W5 y los flujos de reloj, parada, pausa y escalamientos en n8n, inactivos; RL1–RL2, ES1, PA1–PA2 y OP1 ✓ (n = 0). Pendientes 55 y 56.
+- `parada.js` v0.2 (dec. equipo, 29/11): cuadre de votos, 31 ✓, sin importar. `claude/nestor-d3-d6.md` con d3.6 y el mínimo de acciones. Pendiente 26.
+- `n8n/PARADA-y-RELOJ.md` v0.2: cupo revisado, `reloj.R2`, `reloj.R3` y orden de activación (§5.1). Pendientes 51, 55 y 56.
+
 ### 2026-11-28 (noche, 23:11) · Conector con s1-c aplicado (CVE-2026-48063)
 - Evolution corre con `sintonia/evolution-api:2.3.8-s1` (Docker Manager de hPanel, `pull_policy: never`); filtro de entrada intacto. Detalle y vuelta atrás: `n8n/CHANGELOG.md`.
 - Pruebas de `n8n/conector/README.md` §3 en el grupo del equipo (n = 1): 4 de 4; el voto, con el flujo de prueba y no con el motor. Pendiente 53.

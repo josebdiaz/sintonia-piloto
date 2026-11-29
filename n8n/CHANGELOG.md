@@ -11,7 +11,7 @@ Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
 - Actualizados en su mismo id, inactivos: W1–W5; publicados `SW · Avisar revisor` (con `form_url`) y `SW · Enviar` (con `pausa_por_grupo = false`). Nuevos e inactivos: `SW · Pausa del grupo` (`fDYCfXljdEA1lAgh`), `SW · Escalamientos` (`2HNROghujNp5NJe0`), `SW · Parada E1.5` (`yE7txgozwpnLa8ef`, `grupos_contados` = grupo del equipo) y `SW · Reloj` (`T815zkFkOOYlHF3w`). Data Tables enlazadas por id. Corregido el bucle que multiplicaba ítems en W2, W4 y W5 (`executeOnce` y `runOnceForEachItem`; `motor/construir-continuidad.py`).
 - Pruebas manuales con datos ficticios: RL1 (`2678`), RL2 (W3 como subflujo `integrated`, `2681`), ES1, PA1 (`2691`: 3 de 6 = 50 %, pausó el grupo del equipo), PA2 (`2699`, idempotente) y OP1 (`2704`). Quedaron filas de prueba en las tablas y el grupo del equipo en pausa (paso 0 de [`PARADA-y-RELOJ.md`](PARADA-y-RELOJ.md) §5.1).
-- Falta: la credencial Basic Auth en `SW · Pausa del grupo` y `SW · Escalamientos`, el campo oculto `esc_id`, publicar Escalamientos y ES2. E15-00 v0.7 no se importó (paso 2 de §5.1).
+- Falta: la credencial Basic Auth en `SW · Pausa del grupo` y `SW · Escalamientos`, el campo oculto `esc_id`, publicar Escalamientos y ES2. E15-00 v0.7 no se importó (paso 2 de §5.1). En el repo, los JSON exportados vienen sin las referencias a credenciales (9 avisos «Validez» de `qa/revisar-flujos.py`): en n8n siguen enlazadas; al reimportar del repo hay que enlazarlas de nuevo.
 
 ## 28 nov 2026 (noche, 23:11) · s1-c aplicado en el conector (Claude por el navegador, con José; verificación técnica, n = 1)
 

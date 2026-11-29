@@ -258,12 +258,12 @@
     },
     "55": {
       "frente": "motor",
-      "nota": "Columnas de e15_planes creadas (29/11, tipos mezclados); importación de W2–W5 en curso (Gemini); después tramo.T3",
+      "nota": "Importados a n8n por Gemini (29/11), inactivos; falta publicarlos y tramo.T3 con el reloj solo mientras dure (reloj.R2)",
       "nivel": "adyacente"
     },
     "56": {
       "frente": "motor",
-      "nota": "Tablas creadas (29/11); importación de reloj, registro y parada en curso (Gemini); después RL, ES, PA y OP",
+      "nota": "Importados a n8n (29/11), RL1–RL2, ES1, PA1–PA2 y OP1 ✓ (n = 0); falta limpiar filas de prueba, parada.js v0.2, credencial del formulario, ES2 y CV1 (PARADA-y-RELOJ §5.1)",
       "nivel": "adyacente"
     },
     "57": {
