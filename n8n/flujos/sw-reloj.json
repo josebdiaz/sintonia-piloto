@@ -71,6 +71,12 @@
               "name": "parada",
               "value": "true",
               "type": "string"
+            },
+            {
+              "id": "16a2392b-880d-57c3-9d31-04857391f21c",
+              "name": "aceptacion",
+              "value": "false",
+              "type": "string"
             }
           ]
         },
@@ -677,6 +683,83 @@
         "height": 330,
         "content": "## SW · Reloj (v0.1 · 28/11, noche) · el único reloj del motor E1.5 (pendiente 55)\nCada 30 min llama, en orden: **W2** → **W3** una vez por plan votando (sin esperar: W3 se queda hasta 2 h antes del encuentro) → **W4** → **W5** → **SW · Pausa del grupo** (`accion = reloj`) → **SW · Parada E1.5** (d3). Solo esta ejecución cuenta en el cupo de n8n: los subflujos no suman.\n\n- ≈ 48 ejecuciones al día; ≈ 1.440 al mes si queda prendido todo el mes (antes, ≈ 12.200 con cuatro relojes de 15 min y la pausa cada hora).\n- Retraso máximo de 30 min por paso: el aviso de `/no_llega` queda entre 30 y 60 min después del checkpoint (decidido por el equipo el 28/11, noche).\n- Un interruptor por paso en Config; un paso que falla sigue al siguiente (y avisa por `SW · Errores del motor`).\n- **Inactivo** hasta E1.5 con planes vivos. Pegar los ids de `SW · Pausa del grupo` y `SW · Parada E1.5` al importarlos.\n\nGenerado por `n8n/motor/construir-reloj.py`. n = 0."
       }
+    },
+    {
+      "id": "788c72ec-65aa-5ba3-afa3-bf878d0a0b27",
+      "name": "¿Aceptación?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2cfe66b4-127e-5858-9f0b-6613c80069b0",
+              "leftValue": "={{ String($('Config').first().json.aceptacion) === 'true' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "90565cc1-1457-563a-82d4-1857a6d6e0b4",
+      "name": "SW · Aceptación",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3520,
+        -100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGAR_ID_SW___ACEPTACIÓN",
+          "cachedResultName": "SW · Aceptación"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origen": "reloj"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -863,6 +946,35 @@
         [
           {
             "node": "SW · Parada E1.5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Aceptación?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW · Parada E1.5": {
+      "main": [
+        [
+          {
+            "node": "¿Aceptación?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aceptación?": {
+      "main": [
+        [
+          {
+            "node": "SW · Aceptación",
             "type": "main",
             "index": 0
           }
