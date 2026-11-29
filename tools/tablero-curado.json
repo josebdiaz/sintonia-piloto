@@ -676,6 +676,11 @@
           "t": "Reloj, escalamientos y parada en n8n",
           "fecha": "2026-11-29",
           "estado": "construido"
+        },
+        {
+          "t": "Backend 2.11.0 desplegado y en main (view=motor, crear_plan, miembros_relay)",
+          "fecha": "2026-11-29",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
@@ -722,6 +727,11 @@
           "t": "Bienvenida de E1.5 con la frase sobre la IA, publicada en W0 (n = 0)",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Resto del motor construido en el repo: Intérprete, pulso d6, aceptación, envío a una persona (n = 0, sin importar)",
+          "fecha": "2026-11-29",
+          "estado": "construido"
         }
       ],
       "pendientes": [
@@ -834,17 +844,10 @@
     "36": {
       "frente": "motor",
       "estado": "espera",
-      "nota": "Después de Cali; sin B1, I4, N6, N25 ni M3 (cancelados con el pivote a agentes)",
+      "nota": "Cobertura al 29/11 en n8n/COBERTURA.md; falta importar (61) y probar en el grupo del equipo",
       "nivel": "adyacente",
       "tipo": "epica",
       "epica": "m3"
-    },
-    "37": {
-      "frente": "motor",
-      "estado": "espera",
-      "nota": "Después de cerrar E1. Backend 2.11.0 construido en rama el 28/11 (sin desplegar)",
-      "nivel": "adyacente",
-      "epica": "m5"
     },
     "38": {
       "frente": "motor",
@@ -888,22 +891,20 @@
     },
     "48": {
       "frente": "motor",
-      "nota": "Ruta A: faltan, sin backend, guion de W1 y eventos, importar W3 (cierre.js en el repo), relojes y verificador",
+      "nota": "Restricciones de la ronda 2, relojes cortos y crear_plan en el repo (29/11); falta importar (61) y correr el guion de W1",
       "nivel": "adyacente",
       "tipo": "epica",
       "epica": "m4"
     },
     "49": {
       "frente": "motor",
-      "estado": "espera",
-      "nota": "Quitar el formulario temporal de W1 al abrir el backend",
+      "nota": "Construido en W1 (29/11, apagado); falta probar las dos entradas y decidir quién dispara",
       "nivel": "adyacente",
       "epica": "m5"
     },
     "50": {
       "frente": "motor",
-      "estado": "espera",
-      "nota": "Recordatorio de aceptación: decidir d-acep.1–5; en E1.5 después del congelamiento",
+      "nota": "SW · Aceptación construido (29/11), apagado; avisa a una persona; falta decidir cómo sale solo",
       "nivel": "adyacente",
       "epica": "m5"
     },
@@ -940,7 +941,7 @@
     },
     "56": {
       "frente": "motor",
-      "nota": "Pasos 0–2 ✓ (29/11); falta CV1, RL3, el contador con el reloj publicado, options.path en el repo, publicar de nuevo la parada y limpiar las filas del paso 2 (PARADA-y-RELOJ §5.1)",
+      "nota": "Pasos 0–3 ✓ (29/11); options.path y generadores resueltos en el repo; falta CV1, RL3, el contador y limpiar filas antes del paso 4",
       "nivel": "adyacente",
       "tipo": "epica",
       "epica": "m4"
@@ -959,7 +960,7 @@
     },
     "59": {
       "frente": "motor",
-      "nota": "Nuevo (29/11): lo que aprobó Néstor, cargado en la Config y en redactar.js",
+      "nota": "Construido en el repo (29/11); faltan d3.3, d4.5 tras Cali, /horario y /asistencia y el SUS del pulso",
       "nivel": "adyacente",
       "epica": "m6"
     },
@@ -968,6 +969,12 @@
       "nota": "Nuevo (29/11): estaba solo en §0",
       "nivel": "base",
       "epica": "m1"
+    },
+    "61": {
+      "frente": "motor",
+      "nota": "Nuevo (29/11): Gemini importa con n8n/IMPORTAR-resto.md; José crea la credencial del relay y publica",
+      "nivel": "adyacente",
+      "epica": "m4"
     }
   },
   "hitos": [
@@ -1034,21 +1041,48 @@
   ],
   "decisiones": [
     {
-      "id": "bk",
-      "decision": "Cuándo se abre el backend 2.11.0 del motor (pendiente 37). El congelamiento no tiene fecha de salida, y sin view=motor no hay continuidad (fase 5) ni grupo real",
-      "decide": "Equipo",
-      "fecha": "",
-      "frente": "motor",
-      "por_que": "Decide si E1.5 alcanza a tener un grupo real antes del pitch del 12/12",
-      "nivel": "adyacente"
-    },
-    {
       "id": "d3.3",
       "decision": "Mínimo de acciones antes de aplicar la parada del 40 %",
       "decide": "Equipo, después de sus pruebas y antes del grupo real",
       "fecha": "",
       "frente": "motor",
       "por_que": "Sin mínimo, 3 errores en las primeras 6 acciones paran E1.5 el primer día",
+      "nivel": "adyacente"
+    },
+    {
+      "id": "resto-acep",
+      "decision": "Cómo sale solo el recordatorio de aceptación (organizador de un grupo que recluta en el backend y relay sin JID de grupo) y con qué textos (consola o acep.M1–M4)",
+      "decide": "Equipo",
+      "fecha": "",
+      "frente": "motor",
+      "por_que": "Hoy lo hace una persona y sus minutos van a «Mago in»",
+      "nivel": "adyacente"
+    },
+    {
+      "id": "resto-relay-id",
+      "decision": "Cómo devuelve el relay el id de cada mensaje (aviso a n8n al entregar o modo que espera a Evolution)",
+      "decide": "Equipo, con Claude",
+      "fecha": "",
+      "frente": "motor",
+      "por_que": "Sin el id, la salida por el relay rompe la pausa por mensaje propio y las encuestas",
+      "nivel": "adyacente"
+    },
+    {
+      "id": "resto-sus",
+      "decision": "Pulso de E1.5 sin SUS: se queda en e15_pulso o el backend acepta pulso_mago sin SUS al descongelar",
+      "decide": "Equipo",
+      "fecha": "",
+      "frente": "motor",
+      "por_que": "d6.4 dice sin SUS y la hoja del backend lo exige",
+      "nivel": "adyacente"
+    },
+    {
+      "id": "resto-crear",
+      "decision": "Quién dispara crear_plan por el motor (W0, cierre del plan 1 o una persona mientras se prueba)",
+      "decide": "Equipo",
+      "fecha": "",
+      "frente": "motor",
+      "por_que": "Sin disparador, el plan lo sigue creando una persona",
       "nivel": "adyacente"
     }
   ],

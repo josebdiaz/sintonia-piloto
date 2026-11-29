@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Motor E1.5: resto construido en el repo y backend 2.11.0 en main
+- Bloques `resto.A1–A8` y `resto.B1–B5` del motor en el repo, inactivos y sin importar (n = 0): Intérprete, pulso d6, guarda de d4.4, Config de la parada con d3, W1 por ronda, aceptación, envío a una persona y relay de salida v0.2. Detalle y sha: `n8n/CHANGELOG.md`.
+- Para importar: `n8n/IMPORTAR-resto.md`; cobertura por código y tipo de mensaje: `n8n/COBERTURA.md`. Pendiente 37 cerrado; 36, 48–50, 56 y 59 actualizados; 61 nuevo (importar).
+- Ámbito `resto` en `docs/convenciones.md`; `tools/revisar-datos.py` ya no toma un sha-256 por teléfono.
+
 ### 2026-11-29 · Néstor aprobó d3–d6 y tablero por épicas del roadmap
 - Néstor aprobó las propuestas del equipo de `claude/nestor-d3-d6.md` (lo informa José, 29/11): d3 = B, d4 (d4.1 = A, d4.2 = B, d4.3, d4.5 = A), d5 (aviso v3) y d6 = A. Ética del aviso v3 = A: la frase sobre la IA va en la bienvenida de E1.5 (José, 29/11; pendiente 46). El deck para Néstor sigue (pendiente 57).
 - W0 publicado en n8n con esa bienvenida (versión `b740d385`, igual al repo; n = 0) y `n8n/agentes/bienvenida.md` con la decisión vigente. Pendiente 46 cerrado. Detalle: `n8n/CHANGELOG.md`. Queda por proponer el mínimo de acciones (d3.3). Pendiente 26 cerrado; nuevos 59 (cargar lo aprobado en el motor) y 60 (ordenar los flujos de n8n, que estaba solo en §0).
@@ -1020,6 +1025,10 @@ Marcadores `[n]` bloqueados, menú «⋯» por persona, cola de mensajes, mapa e
 ## Backend (`backend/Codigo_Piloto.gs`)
 
 Desde la 2.3.3, el detalle de cada versión está en la sección «Repositorio» (arriba). Resumen por versión:
+
+### [2.11.0] · 2026-11-29 · Motor de E1.5: view=motor, crear_plan y miembros_relay
+- `view=motor` (sin nombres ni números), `crear_plan` y `cerrar_reclutamiento` para el motor (solo E1.5; el motor nunca excluye), `view=miembros_relay` con `RELAY_KEY` y eventos `grupo_creado`, `invitacion_enviada` y `recordatorio_org`. QA 147 de 147.
+- Construido el 28/11 en la rama `claude/backend-motor-2.11`; desplegado por José el 29/11 con `RELAY_KEY` y `probarMontaje()`; fusionado a `main` (tag `backend/v2.11.0`). Pendiente 37.
 
 ### [2.10.0] · 2026-11-24 · Disposición a pagar para todo el parche · aprobado por Néstor
 `wtp` con `plan_id`, `rol`, `suscripcion`, `quien_paga` y `parches` (correr `probarMontaje`); una fila por persona y plan; sin precios si responde No; `retro.valor_final` queda vacío; panel con `wtp_parche` por rol. La cabecera del archivo se acortó: el historial vive aquí. QA: 131 de 131.
