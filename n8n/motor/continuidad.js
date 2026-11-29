@@ -226,7 +226,8 @@ const CONTINUIDAD = (() => {
     if (!f.retro_enviado && ahora >= tEnv + c.retro_tras_min * M) {
       const marcas = { retro_enviado: iso(ahora) };
       if (!c.retro_al_grupo) return base(L, { accion: 'avisar', codigo: 'retro_por_persona', marcas,
-        motivo: 'Toca /retro: el aviso al grupo y los enlaces personales (retro.html con pid y plan_id) los manda una persona desde la consola, como en E1. El motor no lo envía hasta tener n8n.N18' });
+        motivo: 'Toca /retro: el aviso al grupo y los enlaces personales (retro.html con pid y plan_id) los manda una persona desde la consola, como en E1. '
+          + 'Con retro_al_grupo = true (y SW · Enviar a una persona encendido), el motor manda los dos (n8n.N18)' });
       return mensaje(L, '/retro', k, marcas, { evento_msg: 'msg_retro', redactar: c.redactar, flujo: 'W5' })
         || error(L, 'retro_sin_texto', '/retro no se pudo armar');
     }
@@ -247,6 +248,25 @@ const CONTINUIDAD = (() => {
     return base(L, { motivo: 'esperando' });
   }
 
-  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, DEF, version: '0.1' };
+  // ── B2 · n8n.N18: enlaces personales de /retro por SW · Enviar a una persona (backend 2.11.0, view=motor) ──
+  // Mismo texto que la consola (txtPulso con el enlace retro.html?pid&plan_id). El nombre no lo ve n8n: va @@NOMBRE@@ y lo pone
+  // el relay (d-acep.3). Solo a quien sigue activo en el grupo y todavía no respondió (retro_pids). Uno por persona, con req_id.
+  function retroPersonal(x) {
+    x = x || {};
+    const m = typeof x.motor === 'string' ? parse(x.motor, {}) : (x.motor && typeof x.motor.data === 'string' ? parse(x.motor.data, {}) : x.motor || {});
+    const pl = ((m && m.planes) || []).find((p) => String(p.plan_id) === String(x.plan_id));
+    if (!pl) return { ok: false, error: 'plan_no_en_view_motor', personas: [] };
+    const g = ((m && m.grupos) || []).find((y) => String(y.grupo_id) === String(pl.grupo_id));
+    if (!g) return { ok: false, error: 'grupo_no_en_view_motor', personas: [] };
+    const ya = new Set((pl.retro_pids || []).map(String));
+    const personas = (g.miembros || []).filter((y) => y && /^p_[0-9a-z]{10}$/.test(String(y.pid)) && !ya.has(String(y.pid))).map((y) => {
+      const r = SINTONIA.texto('/retro', { plan: Object.assign({}, pl, { estado: 'cerrado' }), grupo: { grupo_id: g.grupo_id, miembros: (g.miembros || []).map((z) => ({ pid: z.pid, nombre: '@@NOMBRE@@' })) }, persona_pid: y.pid });
+      const texto = r && r.txts && r.txts[0] ? r.txts[0] : '';
+      return { pid: y.pid, texto, paso: '/retro', plan_id: pl.plan_id, req_id: SINTONIA.reqId(pl.plan_id, 'retro_' + y.pid, pl.ronda || 1) };
+    }).filter((y) => y.texto && !SINTONIA.tieneCorchetes({ txts: [y.texto] }));
+    return { ok: true, personas, ya_respondieron: ya.size };
+  }
+
+  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, retroPersonal, DEF, version: '0.2' };
 })();
 if (typeof module !== 'undefined') module.exports = CONTINUIDAD;

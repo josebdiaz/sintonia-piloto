@@ -230,4 +230,16 @@ caso('W5.9 ningún texto con corchetes ni nombres en todo el recorrido', () => {
   textos.forEach((t) => assert.ok(t && !CORCHETE.test(t)));
 });
 
+caso('B2 /retro personal: un enlace por pid que falta, con @@NOMBRE@@ y sin números', () => {
+  const PA = 'p_' + 'a'.repeat(10), PB = 'p_' + 'b'.repeat(10), PC = 'p_' + 'c'.repeat(10);
+  const motor = { ok: true, grupos: [{ grupo_id: 'g_0000000001', miembros: [{ pid: PA }, { pid: PB }, { pid: PC }] }],
+    planes: [{ plan_id: 'pl_0000000001', grupo_id: 'g_0000000001', ronda: 1, estado: 'cerrado', retro_pids: [PB], opciones: OPS, elegida: 0 }] };
+  const r = C.retroPersonal({ plan_id: 'pl_0000000001', motor: { data: JSON.stringify(motor) } });
+  assert.ok(r.ok); assert.strictEqual(r.personas.length, 2);
+  const a = r.personas[0];
+  assert.ok(a.texto.startsWith('@@NOMBRE@@, ¿cómo te fue en el plan? Cuéntanos aquí: '), a.texto);
+  assert.ok(a.texto.includes('retro.html') && a.texto.includes(PA) && a.texto.includes('pl_0000000001'));
+  assert.ok(!r.personas.some((x) => x.pid === PB)); assert.notStrictEqual(r.personas[0].req_id, r.personas[1].req_id);
+  assert.strictEqual(C.retroPersonal({ plan_id: 'otro', motor }).error, 'plan_no_en_view_motor');
+});
 console.log(process.exitCode ? '✗ falló algún caso' : '✓ ' + ok + ' casos');
