@@ -69,7 +69,7 @@
   }
 
   function load() {
-    if (!pid) return html('<div class="card warn empty"><h2>Abre tu enlace personal</h2><p class="small">Este enlace llega cuando te registras. Si lo perdiste, escríbele a quien organiza o al WhatsApp de Sintonía.</p></div>');
+    if (!pid) return html('<div class="card empty"><h2>Abre tu enlace personal</h2><p class="small">Este enlace llega cuando te registras. Si lo perdiste, escríbele a quien organiza o al WhatsApp de Sintonía.</p></div>');
     var q = { view: 'plan', pid: pid }; if (planId) q.plan_id = planId;
     S.get(q).then(function (r) {
       data = r;
@@ -100,7 +100,7 @@
     if (r.estado === 'preparando') { poll(true); return preparando(); }
     if (r.estado === 'votando') { poll(true); return votando(r); }
     if (r.estado === 'cerrado') { poll(false); return cerrado(r); }
-    if (r.estado === 'caido') { poll(false); return html(luz(r) + '<div class="card warn empty"><h2>Esta vez el plan no se dio</h2><p class="small">Pasa. Cuando haya una nueva propuesta, aparecerá aquí mismo.</p></div>' + recorrido(r)); }
+    if (r.estado === 'caido') { poll(false); return html(luz(r) + '<div class="card empty"><h2>Esta vez el plan no se dio</h2><p class="small">Pasa. Cuando haya una nueva propuesta, aparecerá aquí mismo.</p></div>' + recorrido(r)); }
     html('<div class="card empty"><p class="muted">Estado del plan: ' + S.esc(r.estado) + '</p></div>');
   }
 
@@ -192,7 +192,7 @@
           if (!x || !x.ok) return S.toast(S.errMsg(x), true);
           ['pid', 'grupo', 'rol', 'exp', 'nombre'].forEach(function (k) { S.LS.del('sintonia_' + k); });
           poll(false); extra.innerHTML = ''; extra.dataset.abierto = '';
-          html('<div class="card warn empty"><h2>Listo, te retiraste</h2><p class="small">Borramos tus datos. Gracias por tu tiempo. Si tienes dudas, escríbenos a ' + S.esc(S.CONFIG.CONTACTO_EMAIL) + '.</p></div>');
+          html('<div class="card soft empty"><h2>Listo, te retiraste</h2><p class="small">Borramos tus datos. Gracias por tu tiempo. Si tienes dudas, escríbenos a ' + S.esc(S.CONFIG.CONTACTO_EMAIL) + '.</p></div>');
         });
       };
     };

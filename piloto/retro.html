@@ -263,7 +263,7 @@ fieldset.paso[hidden] { display: none !important; }
     S.$('#heroP').textContent = 'Vista de revisión, como ' + (rol === 'organizador' ? 'quien organiza' : 'miembro del parche') + (ronda === 2 ? ', en el plan 2' : '') + '. Nada de lo que marques se guarda.';
     S.show(estado, false); S.show('#vistaForm', true); aplicarModo();
   }
-  else if (!pid) return msg('warn', 'Abre tu enlace personal', 'Este formulario se abre desde el enlace del plan o desde el mensaje de Sintonía.');
+  else if (!pid) return msg('', 'Abre tu enlace personal', 'Este formulario se abre desde el enlace del plan o desde el mensaje de Sintonía.');
   if (revisar) return listeners_();
   var q = { view: 'plan', pid: pid }; if (planId) q.plan_id = planId;
   var tarda = setTimeout(function () {   // 2.7.0 (F4): nunca un «Cargando…» sin salida
@@ -274,8 +274,8 @@ fieldset.paso[hidden] { display: none !important; }
     clearTimeout(tarda);
     if (!r || !r.ok) return msg(r && r.error === 'revocado' ? 'warn' : 'danger', r && r.error === 'revocado' ? 'Tu participación se cerró' : 'No pudimos abrir el formulario', S.errMsg(r));
     S.saveMe({ rol: r.rol, exp: r.experimento });
-    if (r.estado === 'caido') return msg('warn', 'Este plan no se dio', 'No hay salida que contar. Cuando armen el próximo plan, la encuesta se abre aquí.');
-    if (!r.plan_id || r.estado !== 'cerrado') return msg('warn', 'Todavía es pronto', 'La encuesta se abre cuando el plan ya quedó cerrado.');
+    if (r.estado === 'caido') return msg('', 'Este plan no se dio', 'No hay salida que contar. Cuando armen el próximo plan, la encuesta se abre aquí.');
+    if (!r.plan_id || r.estado !== 'cerrado') return msg('', 'Todavía es pronto', 'La encuesta se abre cuando el plan ya quedó cerrado.');
     conUsab = !!(r.yo && r.yo.usabilidad !== undefined);   // backend 2.2.5 o anterior: sin bloque de usabilidad
     if (r.yo && r.yo.retro && (!conUsab || r.yo.usabilidad)) return msg('soft', '¡Ya nos contaste!', 'Tus respuestas de este plan ya están guardadas. Gracias.');
     soloUsab = !!(r.yo && r.yo.retro);   // 2.0.8: ya respondió el pulso (p. ej. W1) y falta solo la usabilidad
