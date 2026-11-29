@@ -9,6 +9,7 @@ import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').pa
 
 raiz = pathlib.Path(__file__).resolve().parent
 js = (raiz / 'entrada.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = ENTRADA;\n", '')
+js_int = (raiz / 'interprete.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = INTERPRETE;\n", '')   # A8 · ag.F3
 js_ev = (raiz / 'evento-backend.js').read_text(encoding='utf-8').replace("if (typeof module !== 'undefined') module.exports = EVENTO_BACKEND;\n", '')
 # Backend y credencial del motor: los mismos de W1 (construir-w1.py). La clave vive solo en n8n.
 BACKEND = "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec"
@@ -51,7 +52,8 @@ nodos = [
      {"id": "c6", "name": "backend_eventos", "value": "false", "type": "string"},
      {"id": "c7", "name": "relay_pid", "value": "false", "type": "string"},
      {"id": "c7", "name": "backend_url", "value": BACKEND, "type": "string"},
-     {"id": "c8", "name": "pausa_grupo", "value": "false", "type": "string"}]}, "options": {}},
+     {"id": "c8", "name": "pausa_grupo", "value": "false", "type": "string"},
+     {"id": "c9", "name": "interprete", "value": "false", "type": "string"}]}, "options": {}},
    "notes": "pausa_grupo = true (v0.7, PAUSA-grupo.md): HUMANO y un texto escrito a mano desde el teléfono de Sintonía pausan el grupo. Encender solo con SW · Pausa del grupo importado y las columnas de §4."},
   {"id": nid('code'), "name": "Clasificar (entrada.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [440, 200],
    "parameters": {"jsCode": js + pie}},
@@ -201,7 +203,12 @@ for _n, (_k, _pos) in {"Pausar (HUMANO)": ("humano", [1100, 1180]), "Pausar (men
 con = {
   "Evolution (entrada)": {"main": [[{"node": "Config", "type": "main", "index": 0}]]},
   "Config": {"main": [[{"node": "Clasificar (entrada.js)", "type": "main", "index": 0}]]},
-  "Clasificar (entrada.js)": {"main": [[{"node": "¿Se atiende?", "type": "main", "index": 0}, {"node": "¿Mensaje propio?", "type": "main", "index": 0}]]},
+  # A8 · ag.F3: con interprete = true, lo que la entrada no entendió pasa por SW · Intérprete; con false, «Entrada final» deja pasar igual
+  "Clasificar (entrada.js)": {"main": [[{"node": "¿Intérprete?", "type": "main", "index": 0}]]},
+  "¿Intérprete?": {"main": [[{"node": "Texto para el Intérprete", "type": "main", "index": 0}], [{"node": "Entrada final", "type": "main", "index": 0}]]},
+  "Texto para el Intérprete": {"main": [[{"node": "SW · Intérprete", "type": "main", "index": 0}]]},
+  "SW · Intérprete": {"main": [[{"node": "Entrada final", "type": "main", "index": 0}]]},
+  "Entrada final": {"main": [[{"node": "¿Se atiende?", "type": "main", "index": 0}, {"node": "¿Mensaje propio?", "type": "main", "index": 0}]]},
   "¿Pausa por HUMANO?": {"main": [[{"node": "Pausar (HUMANO)", "type": "main", "index": 0}], []]},
   "¿Mensaje propio?": {"main": [[{"node": "Esperar 10 s", "type": "main", "index": 0}], []]},
   "Esperar 10 s": {"main": [[{"node": "¿Lo escribió una persona?", "type": "main", "index": 0}]]},
@@ -219,6 +226,36 @@ con = {
   "¿Avisar a una persona?": {"main": [[{"node": "Avisar a una persona", "type": "main", "index": 0}], []]},
   "¿Responder (prueba)?": {"main": [[{"node": "Responder en el grupo (prueba)", "type": "main", "index": 0}], []]},
 }
+# ── A8 · ag.F3: el Intérprete, apagado (interprete = false). El texto solo viaja en memoria a SW · Intérprete; nunca se guarda ──
+for n in nodos:   # lo que sigue lee la entrada ya interpretada
+    s = json.dumps(n["parameters"], ensure_ascii=False)
+    if n["name"] != "Clasificar (entrada.js)" and "$('Clasificar (entrada.js)')" in s:
+        n["parameters"] = json.loads(s.replace("$('Clasificar (entrada.js)')", "$('Entrada final')"))
+nodos += [
+  {"id": nid('int_if'), "name": "¿Intérprete?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [550, 60],
+   "parameters": {"conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2},
+     "conditions": [{"id": "i1", "leftValue": "={{ String($('Config').first().json.interprete) === 'true' && $json.accion === 'escalar' && $json.motivo === 'no_entendido' }}",
+       "rightValue": True, "operator": {"type": "boolean", "operation": "true", "singleValue": True}}], "combinator": "and"}, "options": {}}},
+  {"id": nid('int_txt'), "name": "Texto para el Intérprete", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [660, -80],
+   "parameters": {"jsCode": js_int + "\n// ── Uso en n8n: solo el texto, sin menciones, teléfonos ni correos. No sale de esta ejecución (sin datos guardados) ──\n"
+     "const i = $('Evolution (entrada)').first().json || {};\nconst b = i.body && !i.event ? i.body : i;\nconst m = (b.data && b.data.message) || {};\n"
+     "const texto = m.conversation || (m.extendedTextMessage && m.extendedTextMessage.text) || '';\n"
+     "return [{ json: { texto: INTERPRETE.limpiar(texto), estado_plan: 'sin_dato', n_opciones: '3' } }];"}},
+  {"id": nid('int_sw'), "name": "SW · Intérprete", "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [880, -80],
+   "parameters": {"source": "database", "workflowId": instancia.flujo_ref("SW · Intérprete"), "mode": "once",
+     "workflowInputs": {"mappingMode": "defineBelow", "value": {k: "={{ $json." + k + " }}" for k in ["texto", "estado_plan", "n_opciones"]}, "matchingColumns": [],
+       "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in ["texto", "estado_plan", "n_opciones"]]},
+     "options": {"waitForSubWorkflow": True}}, "onError": "continueRegularOutput", "alwaysOutputData": True},
+  {"id": nid('int_fin'), "name": "Entrada final", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [990, 200],
+   "parameters": {"jsCode": js + "\n" + js_int + "\n// ── Uso en n8n: sin Intérprete, pasa igual; con él, su salida cerrada reemplaza «no_entendido» ──\n"
+     "const c = $('Clasificar (entrada.js)').first().json;\n"
+     "if (!$('SW · Intérprete').isExecuted) return [{ json: c }];\n"
+     "const s = $input.first().json || {};\n"
+     "if (!['voto', 'evento', 'escalar'].includes(s.accion)) return [{ json: c }];   // falló la llamada: sigue como no_entendido\n"
+     "const r = INTERPRETE.fusionar(c, s);\n"
+     "r.eco_texto = c.eco_texto ? ENTRADA.eco(r) : ''; r.aviso = ENTRADA.aviso(r);\n"
+     "return [{ json: r }];"}},
+]
 wf = {"name": "E15-00 · Entrada (modo prueba)", "nodes": nodos, "connections": con, "pinData": {},
       "settings": {"executionOrder": "v1", "timezone": "America/Bogota", "saveDataSuccessExecution": "none",
                    "saveDataErrorExecution": "none", "saveManualExecutions": False, "errorWorkflow": ERRORES},
