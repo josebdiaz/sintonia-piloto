@@ -7,15 +7,14 @@
 <title>Sintonía</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* Landing pública (QR del material POP): portada con el glifo que cae al agua, qué es, cómo funciona y crear el grupo o anotarse en la lista de espera.
+/* Landing pública (QR del material POP · comercial desde el 29/11): portada con el glifo, los 3 pasos para participar, lo que conviene saber y crear el grupo o anotarse en la lista de espera.
    El menú del equipo sigue oculto detrás de ↑↑↓↓←→←→ (teclado) o de esos deslizamientos sobre el glifo (celular). */
 :root{
   --papel-0:#ffffff; --papel-50:#faf9f6; --papel-100:#efede7; --papel-300:#dad6cc; --papel-700:#47494d;
   --noche:#0e1116; --naranja:#ff4f00; --naranja-700:#c23a00;
   --mostaza:#ebc46a; --crema:#f3e9b8; --vitral:#2c6a86;
-  --f-s:'Climate Crisis','Arial Black',sans-serif;
   --f-txt:'Graphik','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --ease-enter:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
@@ -47,34 +46,32 @@ h1{font-weight:800;font-size:clamp(44px,8.4vw,132px);letter-spacing:-.035em;line
 .btn:hover{background:#262a31}
 .btn-link{background:none;border:0;padding:12px 2px;min-height:44px;font:600 16px var(--f-txt);color:var(--noche);cursor:pointer;
   text-decoration:underline;text-decoration-color:var(--naranja-700);text-decoration-thickness:2px;text-underline-offset:5px}
-.pasos:focus-visible,.btn:focus-visible,.btn-link:focus-visible,.land a:focus-visible,.land input:focus-visible,.land select:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
-.nota{margin:14px 0 0;font-size:15px;line-height:1.45;color:#1f2226;max-width:40ch}
+.btn:focus-visible,.btn-link:focus-visible,.land a:focus-visible,.land input:focus-visible,.land select:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
+.nota{margin:14px 0 0;font-size:15px;line-height:1.45;color:#1f2226;max-width:52ch}
 
 /* secciones */
 .land{max-width:1280px;margin:0 auto}
 .sec{padding:clamp(56px,9vw,112px) 0;border-top:1px solid #d9cf9c}
 .sec h2{font-weight:800;font-size:clamp(30px,4.4vw,56px);letter-spacing:-.03em;line-height:1;margin:0 0 14px;max-width:18ch;text-wrap:balance}
 .sec .bajada{font-size:clamp(17px,1.6vw,21px);line-height:1.45;margin:0;max-width:46ch;color:#1f2226}
-.pasos{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,2.4vw,32px);counter-reset:paso}
-.pasos li{counter-increment:paso;margin:0}
-.pasos img{display:block;width:100%;height:auto;aspect-ratio:1200/896;border-radius:14px;background:var(--papel-50)}
-.pasos p{margin:12px 0 0;font-size:16px;line-height:1.4}
-.pasos p::before{content:counter(paso);display:inline-grid;place-items:center;width:26px;height:26px;margin-right:8px;border-radius:50%;
-  background:var(--noche);color:var(--papel-50);font:700 13px/1 var(--f-txt);vertical-align:1px}
-.promesas{list-style:none;margin:clamp(40px,6vw,72px) 0 0;padding:clamp(28px,4.5vw,56px);display:grid;grid-template-columns:repeat(3,1fr);
-  gap:clamp(28px,4vw,56px);background:var(--noche);color:var(--papel-50);border-radius:20px}
-.promesas li{margin:0;padding-top:18px;border-top:3px solid var(--naranja)}
-.promesas h3{font-size:clamp(22px,2.2vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0 0 10px;text-wrap:balance}
-.promesas p{margin:0;font-size:17px;line-height:1.45;color:var(--papel-300)}
+.pasos{list-style:none;margin:clamp(36px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,3.4vw,48px);counter-reset:paso}
+.pasos li{counter-increment:paso;margin:0;display:grid;align-content:start;gap:18px}
+.pasos img{display:block;width:100%;height:auto;aspect-ratio:1200/896;object-fit:cover;border-radius:14px;background:var(--papel-50)}
+.pasos h3{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:14px;margin:0;font-size:clamp(22px,2.1vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+.pasos h3::before{content:counter(paso);font-size:clamp(44px,4.6vw,64px);line-height:.8;letter-spacing:-.05em;color:var(--naranja-700)}
+.pasos p{margin:0;font-size:17px;line-height:1.5;color:#1f2226;max-width:36ch}
+.saber{margin:clamp(48px,7vw,88px) 0 0;padding:clamp(28px,4.5vw,56px);background:var(--noche);color:var(--papel-50);border-radius:20px}
+.saber h2{color:var(--papel-50);margin-bottom:clamp(20px,3vw,32px)}
+.saber dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);column-gap:clamp(24px,5vw,72px)}
+.saber dt,.saber dd{margin:0;padding:18px 0;border-top:1px solid var(--papel-700)}
+.saber dt{font-size:clamp(18px,1.7vw,21px);font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.saber dd{font-size:17px;line-height:1.5;color:var(--papel-300)}
+.saber a{color:var(--papel-50);text-decoration-color:var(--naranja);text-decoration-thickness:2px;text-underline-offset:4px}
+.saber a:focus-visible{outline:3px solid var(--naranja);outline-offset:3px}
 .letra-chica{margin:18px 0 0;font-size:15px;line-height:1.45;color:#47494d}
 
 /* lista de espera */
 .espera{max-width:560px}
-/* 2.10.0: los 3 pasos del registro, contados como estaciones */
-.registro{list-style:none;margin:28px 0 0;padding:0;counter-reset:reg}
-.registro li{counter-increment:reg;position:relative;padding:0 0 18px 44px;font-size:17px;line-height:1.45}
-.registro li::before{content:counter(reg);position:absolute;left:0;top:-1px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0e1116;color:#faf9f6;font-weight:700;font-size:14px}
-.registro li:not(:last-child)::after{content:"";position:absolute;left:13.5px;top:30px;bottom:2px;width:1px;background:#dad6cc}
 .campo{display:grid;gap:6px;margin:0 0 18px}
 .campo label{font-weight:600;font-size:16px}
 .campo input,.campo select{font:500 17px var(--f-txt);min-height:50px;padding:0 14px;border:1.5px solid #47494d;border-radius:12px;background:var(--papel-0);color:var(--noche);width:100%}
@@ -164,12 +161,9 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   h1{font-size:clamp(40px,11.5vw,64px)}
   .lede{margin:24px 0 0;font-size:clamp(17px,4.6vw,20px);max-width:28ch}
   .acciones{margin-top:26px} .acciones .btn{width:100%}
-  .pasos{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;
-    margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
-    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-    scroll-padding-left:max(16px,env(safe-area-inset-left,0px));padding-bottom:8px;-webkit-overflow-scrolling:touch}
-  .pasos li{scroll-snap-align:start}
-  .promesas{grid-template-columns:1fr}
+  .pasos{grid-template-columns:1fr;gap:40px}
+  .saber dl{grid-template-columns:1fr}
+  .saber dd{border-top:0;padding-top:0}
   .pie{flex-direction:column;align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){
@@ -201,34 +195,47 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   </div>
   <div>
     <h1 id="claim" class="in" style="--i:0">Menos vueltas, <span class="u">más plan.<svg viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path class="trazo" d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#c23a00" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
-    <p class="lede in" style="--i:1">Para cuando el parche dice «hay que vernos» y nadie concreta. Sintonía es su +1 de confianza en el WhatsApp del grupo: propone el plan, concilia la votación y lo cierra con día y hora.</p>
+    <p class="lede in" style="--i:1">Para cuando el parche dice «hay que vernos» y nadie concreta. Sintonía es su +1 de confianza en el WhatsApp del grupo: propone el plan, cuadra la votación y lo deja con día, hora y lugar.</p>
     <div class="acciones in" style="--i:2">
       <a class="btn" id="cta" href="#espera">Anotarme en la lista de espera</a>
       <button type="button" class="btn-link" id="miGrupo">Ver el estado de mi grupo</button>
     </div>
+    <p class="nota in" style="--i:3">Piloto en Cali · Para parches de 3 a 6 personas · Mayores de 18</p>
     <p class="nota hidden" id="miGrupoNota" role="status">Tu enlace personal está en el mensaje que te mandó Sintonía por WhatsApp. Ábrelo desde ahí.</p>
   </div>
 </section>
 
 <section class="sec" id="como" aria-labelledby="comoT">
-  <h2 id="comoT">Cómo funciona</h2>
-  <p class="bajada">Para parches que ya existen: amigos, familia o pareja, de 3 a 6 personas. Ustedes ponen las ganas; Sintonía pone el plan.</p>
-  <ol class="pasos" tabindex="0" aria-label="Los 8 pasos de un plan con Sintonía">
-    <li><img src="piloto/assets/storyboard/vineta-01.webp" alt="Cuatro personas, cada una en su casa o su trabajo, miran el chat del grupo sin decidir nada" width="720" height="538" loading="lazy" decoding="async"><p>En el chat todos dicen «hay que vernos» y nadie concreta.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-02.webp" alt="Una mujer en el sofá completa un formulario corto en el celular" width="720" height="538" loading="lazy" decoding="async"><p>Quien organiza inscribe al parche en un par de minutos.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-03.webp" alt="Tres personas aceptan una invitación en su celular" width="720" height="538" loading="lazy" decoding="async"><p>Cada persona acepta su invitación con un enlace.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-04.webp" alt="Un hombre en su escritorio arma opciones de planes con el computador" width="720" height="538" loading="lazy" decoding="async"><p>Sintonía arma 3 planes con lugares verificados de Cali.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-05.webp" alt="El grupo mira en el celular tres opciones: un museo, un cerro y un paseo en bicicleta" width="720" height="538" loading="lazy" decoding="async"><p>El parche vota en una encuesta del grupo de WhatsApp.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-06.webp" alt="Un mapa de la ciudad con la ruta al lugar, la hora y el clima" width="720" height="538" loading="lazy" decoding="async"><p>Queda cerrado el día, la hora y hasta cuándo confirmar.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-07.webp" alt="Los amigos se abrazan al llegar mientras una persona marca que ya llegó" width="720" height="538" loading="lazy" decoding="async"><p>Se encuentran, y con un toque avisan que ya llegaron.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-08.webp" alt="De noche, cada uno en su casa responde una encuesta corta en el celular" width="720" height="538" loading="lazy" decoding="async"><p>«Ya en casa», y una encuesta corta para el próximo plan.</p></li>
+  <h2 id="comoT">Así participas</h2>
+  <p class="bajada">Para parches que ya existen: amigos, familia o pareja. Tú das el primer paso; del resto se encarga Sintonía, en el WhatsApp que ya usan.</p>
+  <ol class="pasos" aria-label="Los 3 pasos para participar en el piloto">
+    <li><img src="piloto/assets/storyboard/vineta-02.webp" alt="Una mujer en el sofá completa un formulario corto en el celular" width="720" height="538" loading="lazy" decoding="async">
+      <h3>Inscríbete y pasa la invitación</h3>
+      <p>Llenas un formulario corto y compartes el enlace con las personas con quienes de verdad quieres salir. Cada una acepta desde su celular.</p></li>
+    <li><img src="piloto/assets/storyboard/vineta-05.webp" alt="El grupo mira en el celular tres opciones: un museo, un cerro y un paseo en bicicleta" width="720" height="538" loading="lazy" decoding="async">
+      <h3>Cuadren el plan en WhatsApp</h3>
+      <p>Cuando todos aceptan, Sintonía arma un grupo con ustedes, propone planes en Cali y lleva la votación hasta dejar día, hora y lugar.</p></li>
+    <li><img src="piloto/assets/storyboard/vineta-08.webp" alt="De noche, cada uno en su casa responde una encuesta corta en el celular" width="720" height="538" loading="lazy" decoding="async">
+      <h3>Vayan, y después cuéntennos</h3>
+      <p>Al terminar el plan te llega una encuesta corta: qué funcionó, qué no y si lo repetirían. Con eso mejoramos el piloto.</p></li>
   </ol>
-  <ul class="promesas">
-    <li><h3>El parche que ya tienen</h3><p>Sintonía no presenta gente nueva ni es una app de citas. Es para ustedes.</p></li>
-    <li><h3>Lugares de Cali, revisados uno por uno</h3><p>Cada lugar que propone Sintonía lo revisó antes el equipo.</p></li>
-    <li><h3>Cero apps nuevas</h3><p>Todo pasa en el WhatsApp del grupo, el que ya usan.</p></li>
-  </ul>
-  <p class="letra-chica">Piloto académico de la Universidad Icesi, en Cali. Solo para mayores de 18.</p>
+
+  <div class="saber" aria-labelledby="saberT">
+    <h2 id="saberT">Antes de empezar</h2>
+    <dl>
+      <dt>¿Tengo que instalar algo?</dt>
+      <dd>No. La inscripción se abre en el navegador del celular y el resto pasa en WhatsApp.</dd>
+      <dt>¿Sintonía me presenta gente nueva?</dt>
+      <dd>No. Es para el parche que ya tienes, de 3 a 6 personas. No es una app de citas.</dd>
+      <dt>¿De dónde salen los planes?</dt>
+      <dd>De lugares de Cali que el equipo revisó uno por uno antes de proponerlos.</dd>
+      <dt>¿Cuánto cuesta?</dt>
+      <dd>Durante el piloto, Sintonía no cobra. Lo que cueste el plan lo paga cada quien.</dd>
+      <dt>¿Qué hacen con mis datos?</dt>
+      <dd>Usamos tu nombre de pila y tu WhatsApp para coordinar el plan. Puedes salir cuando quieras escribiendo SALIR. Todo el detalle está en el <a href="piloto/aviso.html">aviso de privacidad</a>.</dd>
+    </dl>
+  </div>
+  <p class="letra-chica">Piloto académico de la Maestría en Gestión de la Innovación, Universidad Icesi, Cali.</p>
 </section>
 
 <section class="sec" id="espera" aria-labelledby="esperaT">
@@ -247,14 +254,9 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
     <p class="listo hidden" id="eListo" role="status" tabindex="-1"></p>
   </div>
   <div class="espera hidden" id="vistaCrear">
-    <h2>Regístrate aquí</h2>
-    <p class="bajada">Quien organiza inscribe al parche. Son tres pasos y el primero toma un par de minutos.</p>
-    <ol class="registro">
-      <li><b>Inscribe a tu parche.</b> Cuántos son, tu disponibilidad y las autorizaciones.</li>
-      <li><b>Comparte la invitación</b> en el chat del parche. Sintonía no tiene los números de los demás.</li>
-      <li><b>Cada quien acepta</b> desde su enlace y marca su disponibilidad. Después les escribimos por WhatsApp.</li>
-    </ol>
-    <div class="acciones"><a class="btn" id="ctaCrear" href="piloto/index.html?exp=E1">Inscribir a mi parche</a></div>
+    <h2>Inscribe a tu parche</h2>
+    <p class="bajada">Lo hace quien organiza y toma un par de minutos. Al final te damos el enlace para compartir en el chat del parche: Sintonía no tiene los números de los demás.</p>
+    <div class="acciones"><a class="btn" id="ctaCrear" href="piloto/index.html?exp=E1">Empezar la inscripción</a></div>
   </div>
 </section>
 
@@ -458,7 +460,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
 
   function cupo(abierto){
     $('vistaEspera').classList.toggle('hidden', abierto); $('vistaCrear').classList.toggle('hidden', !abierto);
-    $('cta').textContent = abierto ? 'Regístrate aquí' : 'Anotarme en la lista de espera';   // 2.10.0 (sync P8d): «Regístrate aquí» lleva a los 3 pasos
+    $('cta').textContent = abierto ? 'Quiero participar' : 'Anotarme en la lista de espera';   // landing 29/11: con cupo lleva a «Inscribe a tu parche»
     $('cta').href = '#espera';
   }
   cupo(false);   // mientras responde el backend (o si no responde), lo seguro es la lista de espera
