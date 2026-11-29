@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Motor E1.5: paso 1 de la activación en n8n (hojas publicadas y ES2)
+- `parada.js` v0.2 en n8n; cruce, pausa, escalamientos y parada publicados como «claude · paso1», sha igual al repo; ES2 ✓ (n = 0). Pendiente 56.
+- Ruta de los formularios v2.2 en `options.path`: corregida en n8n, falta en el repo. Detalle: `n8n/CHANGELOG.md`. Pendientes 51 y 56.
+
 ### 2026-11-29 · Motor E1.5 en n8n (reloj, parada, pausa) y cuadre de votos en la parada
 - Traspaso de Gemini `2026-11-29-motor-reloj-parada` integrado: W1–W5 y los flujos de reloj, parada, pausa y escalamientos en n8n, inactivos; RL1–RL2, ES1, PA1–PA2 y OP1 ✓ (n = 0). Pendientes 55 y 56.
 - `parada.js` v0.2 (dec. equipo, 29/11): cuadre de votos, 31 ✓, sin importar. `claude/nestor-d3-d6.md` con d3.6 y el mínimo de acciones. Pendiente 26.

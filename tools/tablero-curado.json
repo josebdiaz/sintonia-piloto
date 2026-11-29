@@ -263,7 +263,7 @@
     },
     "56": {
       "frente": "motor",
-      "nota": "Importados a n8n (29/11), RL1–RL2, ES1, PA1–PA2 y OP1 ✓ (n = 0); falta limpiar filas de prueba, parada.js v0.2, credencial del formulario, ES2 y CV1 (PARADA-y-RELOJ §5.1)",
+      "nota": "Pasos 0 y 1 ✓ (29/11): hojas publicadas y ES2 (n = 0); falta CV1, RL3, el contador con el reloj publicado y options.path en el repo (PARADA-y-RELOJ §5.1)",
       "nivel": "adyacente"
     },
     "57": {

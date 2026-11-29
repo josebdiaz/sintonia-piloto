@@ -2,6 +2,11 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 29 nov 2026 · Paso 1 de la activación: hojas publicadas y ES2 (Claude por el navegador, n = 0)
+
+- `parada.js` v0.2 importado en «Calcular» de `SW · Parada E1.5` (sha `7560b3c9…` igual al repo). Publicados como «claude · paso1»: `SW · Cruce de agendas`, `SW · Pausa del grupo`, `SW · Escalamientos` y `SW · Parada E1.5`; sha de los nodos Code igual al repo en los cuatro. Credencial Basic Auth «Sintonia formulario pausa (basic)» (José) enlazada en los dos formularios.
+- n8n no publica un flujo cuyos subflujos no están publicados (confirma el «[Por verificar]» de §5.1). ES2 ✓: la fila de prueba quedó con causa, minutos y minutos de reloj, con `esc_id` desde la URL; la fila se borró.
+- El formulario v2.2 lee la ruta en `options.path`; los JSON del repo la traen arriba (`sw-escalamientos`, `sw-cruce-agendas`, W1 y W3) y n8n la ignora, así que `form_url` daba 404. Corregido en n8n para escalamientos; falta en el repo. Uso: 1.827 ejecuciones de producción en Insights (29/11), plan de 2.500 al mes.
 ## 29 nov 2026 · Cuadre de votos en la parada, cupo revisado y orden de activación (Claude, repo, n = 0)
 
 - [`motor/parada.js`](motor/parada.js) v0.2 (31 ✓, `qa/simular-registro.js` 20 ✓; dec. equipo, 29/11): **cuadre de votos**. Los votos siguen en la base y el que no cuadra con el conteo de WhatsApp, o trae una opción que no está en la encuesta, suma error sin abrir escalamiento. `voto_sin_descifrar` entra a la base; los votos de encuestas que no mandó el motor, no. `cuadre_votos = false` lo apaga. Sin cambios en E15-00, W3 ni las tablas.
