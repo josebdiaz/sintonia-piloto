@@ -59,19 +59,25 @@
             {
               "id": "c1",
               "name": "evolution_url",
-              "value": "={{ $('Entrada').item.json.evo_url || 'https://EVOLUTION_HOST' }}",
+              "value": "={{ $('Entrada').first().json.evo_url || 'https://EVOLUTION_HOST' }}",
               "type": "string"
             },
             {
               "id": "c2",
               "name": "instancia",
-              "value": "={{ $('Entrada').item.json.evo_instancia || 'INSTANCIA' }}",
+              "value": "={{ $('Entrada').first().json.evo_instancia || 'INSTANCIA' }}",
               "type": "string"
             },
             {
               "id": "c3",
               "name": "revisor_wa",
               "value": "57XXXXXXXXXX",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "form_url",
+              "value": "",
               "type": "string"
             }
           ]
@@ -85,8 +91,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        448,
-        96
+        1100,
+        0
       ],
       "parameters": {
         "mode": "manual",
@@ -96,7 +102,7 @@
             {
               "id": "t1",
               "name": "texto",
-              "value": "={{ '⚠️ Sintonía E1.5' + ($('Entrada').item.json.plan_id ? ' · plan ' + $('Entrada').item.json.plan_id : '') + ': ' + ($('Entrada').item.json.motivo || 'error desconocido') + ($('Entrada').item.json.codigo ? ' (código: ' + $('Entrada').item.json.codigo + ')' : '') + '.' + ($('Entrada').item.json.plan_id ? ' Usa «Pasar al mago» en la consola. No se envió nada al grupo.' : '') }}",
+              "value": "={{ '⚠️ Sintonía E1.5' + ($('Entrada').first().json.plan_id ? ' · plan ' + $('Entrada').first().json.plan_id : '') + ': ' + ($('Entrada').first().json.motivo || 'error desconocido') + ($('Entrada').first().json.codigo ? ' (código: ' + $('Entrada').first().json.codigo + ')' : '') + '.' + ($('Entrada').first().json.plan_id ? ' Usa «Pasar al mago» en la consola. No se envió nada al grupo.' : '') + ($('Abrir escalamiento (registro.js)').isExecuted ? ($('Abrir escalamiento (registro.js)').first().json.sufijo || '') : '') }}",
               "type": "string"
             }
           ]
@@ -110,18 +116,18 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        672,
-        96
+        1320,
+        0
       ],
       "parameters": {
         "method": "POST",
-        "url": "={{ $('Config').item.json.evolution_url }}/message/sendText/{{ $('Config').item.json.instancia }}",
+        "url": "={{ $('Config').first().json.evolution_url }}/message/sendText/{{ $('Config').first().json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ number: $('Entrada').item.json.destino || $('Config').item.json.revisor_wa, text: $json.texto }) }}",
+        "jsonBody": "={{ JSON.stringify({ number: $('Entrada').first().json.destino || $('Config').first().json.revisor_wa, text: $json.texto }) }}",
         "options": {
           "redirect": {
             "redirect": {
@@ -144,8 +150,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        896,
-        192
+        1540,
+        120
       ],
       "parameters": {
         "mode": "manual",
@@ -169,8 +175,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        896,
-        0
+        1540,
+        -80
       ],
       "parameters": {
         "mode": "manual",
@@ -198,10 +204,209 @@
         -96
       ],
       "parameters": {
-        "content": "## SW · Avisar revisor\nSub-flujo que usan todos los flujos del motor para avisar a la persona revisora por WhatsApp individual (Evolution API), nunca al grupo.\n\n**Entrada:** plan_id, motivo (texto en español), codigo (opcional, error del backend).\n**Salida:** { ok: true | false }. Si el envío falla, devuelve ok:false sin romper el flujo que lo llamó.\n\nConfigura en **Config**: URL de Evolution, instancia y número del revisor. La clave va en la credencial «Evolution API key», nunca en el flujo. No se guardan datos de ejecución.",
+        "content": "## SW · Avisar revisor\nSub-flujo que usan todos los flujos del motor para avisar a la persona revisora por WhatsApp individual (Evolution API), nunca al grupo.\n\n**Entrada:** plan_id, motivo (texto en español), codigo (opcional, error del backend).\n**Salida:** { ok: true | false }. Si el envío falla, devuelve ok:false sin romper el flujo que lo llamó.\n\nConfigura en **Config**: URL de Evolution, instancia y número del revisor. La clave va en la credencial «Evolution API key», nunca en el flujo. No se guardan datos de ejecución.\n\n**Escalamientos (d3)** (`n8n/motor/construir-registro.py`): cada aviso abre una fila en `e15_escalamientos` (menos `pausa_*`, `grupo_pausado*` y `parada_*`) y lleva su código y, con `form_url` en Config, el enlace de «Cerrar escalamiento».",
         "width": 1056,
         "height": 416
       }
+    },
+    {
+      "id": "cdf66a2f-a879-5671-bac7-395e12a5a6b3",
+      "name": "Abrir escalamiento (registro.js)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Sintonía · E1.5 · registro de acciones y escalamientos (v0.1, 28/11/2026, noche). Para d3 (qué es error, propuesta B)\n// y para los minutos de «Mago in» (d6 los mide Néstor). Puro: no lee tablas ni envía nada.\n// Lo usan `SW · Avisar revisor` (abre un escalamiento por aviso), `SW · Escalamientos` (formulario al cerrar) y\n// `SW · Parada E1.5` (motor/parada.js). Lo pega n8n/motor/construir-registro.py. Prueba: node n8n/motor/prueba-registro.js\n// Sin texto del grupo, nombres ni números: los avisos ya van con conteos; el alias de quien atiende va sin dígitos.\nconst REGISTRO = (() => {\n  // Etapa de cada paso (d3: se calcula al cierre de cada etapa con el acumulado)\n  const ETAPAS = [\n    [/^\\/(opciones|opcion_\\d|dia|encuesta|recordatorio|empate)/, 'votacion'],\n    [/^\\/(confirmado|salida|reprogramar)/, 'confirmacion'],\n    [/^\\/(hoy|checkpoint|todos|llegaron|no_llega)/, 'dia'],\n    [/^\\/(en_casa|retro|pulso)/, 'cierre'],\n    [/^\\/(ingreso|bienvenida)/, 'entrada'],\n  ];\n  const etapaDe = (tipo) => { const t = String(tipo || '').trim(); const e = ETAPAS.find(([re]) => re.test(t)); return e ? e[1] : 'otra'; };\n\n  // Causa provisional mientras nadie llena el formulario. Néstor puede mover códigos con Config (codigos_error, codigos_diseno).\n  // error = el motor falló (d3 B: no entendió, se trabó, Gemini devolvió algo inválido, quedó bloqueado por n8n.N3)\n  const ERROR = ['envio_fallido', 'marca_fallida', 'sin_grupo', 'evento_no_registrado', 'voto_sin_descifrar', 'empate_texto_invalido',\n    'falta_hora_encuentro', 'cierre_invalido', 'sin_opciones', 'sin_encuesta', 'respuesta_no_json', 'error'];\n  const ERROR_PREFIJO = ['redactar_', 'corchetes', 'estado_', 'proponer_ia_fallo', 'error_'];\n  // humano = alguien escribió HUMANO por su cuenta; diseño = el carril pasa por una persona (d4) o la regla lo pide\n  const HUMANO = ['pidio_humano'];\n  const DISENO = ['faltan_por_llegar', 'faltan_en_casa', 'retro_por_persona', 'salir', 'sensible', 'ninguna_sin_rondas', 'empate_persistente',\n    'faltan_votos', 'sin_votos', 'sin_ganadora', 'plan_ya_cerrado', 'plan_ya_caido', 'sticker', 'encuesta_de_participante', 'envios_pausados',\n    'ronda_2', 'plan_caido'];\n  const DISENO_PREFIJO = ['agenda_nivel_', 'empate_ronda_', 'aceptacion_'];\n  // Estos avisos no abren escalamiento: son consecuencia de uno ya abierto (pausa) o del cálculo de la parada\n  const SIN_ESCALAMIENTO = ['pausa_', 'grupo_pausado', 'parada_'];\n\n  const lista = (s) => String(s || '').split(/[\\s,]+/).map((x) => x.trim()).filter(Boolean);\n  const empieza = (c, ps) => ps.some((p) => c.startsWith(p));\n  function causaProvisional(codigo, cfg) {\n    const c = String(codigo || '').trim().toLowerCase();\n    const extraE = lista(cfg && cfg.codigos_error), extraD = lista(cfg && cfg.codigos_diseno);\n    if (extraD.includes(c)) return 'diseno';\n    if (extraE.includes(c)) return 'error';\n    if (HUMANO.includes(c)) return 'humano';\n    if (DISENO.includes(c) || empieza(c, DISENO_PREFIJO)) return 'diseno';\n    if (ERROR.includes(c) || empieza(c, ERROR_PREFIJO)) return 'error';\n    return 'por_clasificar';   // no_entendido, medio_no_soportado, vacio…: lo decide quien atendió\n  }\n\n  // Causas del formulario «Cerrar escalamiento» → clave. motor_fallo y corregi_mensaje son error en d3 (B)\n  const CAUSAS = [\n    [/^el motor/i, 'motor_fallo'],\n    [/^correg/i, 'corregi_mensaje'],\n    [/humano|por su cuenta/i, 'por_su_cuenta'],\n    [/dise/i, 'por_diseno'],\n  ];\n  const causaDe = (s) => { const t = String(s || '').trim(); if (['motor_fallo', 'corregi_mensaje', 'por_su_cuenta', 'por_diseno'].includes(t)) return t;\n    const c = CAUSAS.find(([re]) => re.test(t)); return c ? c[1] : ''; };\n  const ES_ERROR = new Set(['motor_fallo', 'corregi_mensaje']);\n\n  const alias = (s) => String(s || '').replace(/[^\\p{L} ._-]/gu, '').trim().slice(0, 20) || 'sin_alias';\n  const codigoGrupo = (s) => { const c = String(s || '').trim().toLowerCase(); return /^g_[0-9a-f]{10}$/.test(c) ? c : ''; };\n  const idEsc = (ahora, azar) => 'e_' + Number(new Date(ahora || Date.now())).toString(36) + String(azar === undefined ? Math.random().toString(36).slice(2, 6) : azar);\n  const ES_ID = /^e_[0-9a-z]{6,14}$/;\n  const iso = (t) => new Date(t || Date.now()).toISOString();\n  const minutosEntre = (a, b) => { const x = Date.parse(a), y = Date.parse(b); return isNaN(x) || isNaN(y) ? '' : String(Math.max(0, Math.round((y - x) / 6e4))); };\n\n  /**\n   * SW · Avisar revisor: ¿este aviso abre un escalamiento? x = { plan_id, motivo, codigo }, cfg = { form_url }.\n   * Devuelve { abre, fila (para e15_escalamientos), sufijo (se agrega al aviso: el código y, si hay, el enlace del formulario) }.\n   */\n  function abrir(x, cfg, ahora, azar) {\n    x = x || {}; cfg = cfg || {};\n    const codigo = String(x.codigo || '').trim().toLowerCase();\n    if (empieza(codigo, SIN_ESCALAMIENTO)) return { abre: false, fila: null, sufijo: '' };\n    const esc_id = idEsc(ahora, azar);\n    const prov = causaProvisional(codigo, cfg);\n    const fila = { esc_id, t_abre: iso(ahora), grupo_id: codigoGrupo(x.grupo_id), plan_id: String(x.plan_id || ''), flujo: String(x.flujo || ''),\n      motivo: String(x.motivo || '').slice(0, 300), codigo, t_cierre: '', causa: '', minutos: '', minutos_reloj: '', quien: '' };\n    const url = String(cfg.form_url || '').trim();\n    const sufijo = '\\nAviso ' + esc_id + (prov === 'error' ? ' (posible falla del motor)' : '') + '. Al terminar, ciérralo'\n      + (url ? ': ' + url + (url.includes('?') ? '&' : '?') + 'esc_id=' + esc_id : ' en «Cerrar escalamiento»') + ' con la causa y tus minutos.';\n    return { abre: true, fila, sufijo, causa_provisional: prov };\n  }\n\n  /**\n   * Formulario «Cerrar escalamiento» → pedido. Con código de aviso, cierra ese escalamiento. Sin código pero con el código\n   * del grupo, abre y cierra uno nuevo (p. ej., «corregí un mensaje del motor» que nadie avisó: error visible de d3).\n   */\n  function leerFormulario(f) {\n    f = f || {};\n    const esc_id = String(f.esc_id || f['Código del aviso'] || '').trim().toLowerCase();\n    const grupo_id = codigoGrupo(f['Código del grupo'] || f.grupo_id);\n    const causa = causaDe(f['Causa'] || f.causa);\n    const m = Number(String(f['Minutos que le dedicaste'] !== undefined ? f['Minutos que le dedicaste'] : f.minutos).replace(',', '.'));\n    if (esc_id && !ES_ID.test(esc_id)) return { ok: false, error: 'codigo_invalido', mensaje: 'El código del aviso empieza por e_ (viene en el aviso).' };\n    if (!esc_id && !grupo_id) return { ok: false, error: 'sin_codigo', mensaje: 'Pon el código del aviso o, si no hubo aviso, el código del grupo (g_…).' };\n    if (!causa) return { ok: false, error: 'sin_causa', mensaje: 'Elige la causa.' };\n    if (!isFinite(m) || m < 0 || m > 600) return { ok: false, error: 'minutos_invalidos', mensaje: 'Los minutos van de 0 a 600.' };\n    return { ok: true, esc_id, grupo_id, causa, minutos: String(Math.round(m)), quien: alias(f['Tu alias'] || f.quien), nueva: !esc_id };\n  }\n\n  /** Cierra (o crea y cierra) la fila. fila = la de e15_escalamientos o null. Volver a cerrar corrige la causa y los minutos. */\n  function cerrar(fila, p, ahora) {\n    const t = iso(ahora);\n    if (!p || !p.ok) return { ok: false, mensaje: (p && p.mensaje) || 'Pedido inválido.' };\n    if (!p.nueva && (!fila || !fila.esc_id)) return { ok: false, error: 'no_existe', mensaje: 'No encontré ese aviso. Revisa el código o usa el código del grupo.' };\n    const base = p.nueva ? { esc_id: idEsc(ahora), t_abre: t, grupo_id: p.grupo_id, plan_id: '', flujo: 'formulario', motivo: '', codigo: 'formulario' } : fila;\n    const out = Object.assign({}, base, { t_cierre: t, causa: p.causa, minutos: p.minutos, minutos_reloj: minutosEntre(base.t_abre, t), quien: p.quien });\n    const ya = !p.nueva && fila.t_cierre ? ' (corregido)' : '';\n    return { ok: true, nueva: !!p.nueva, fila: out, error_d3: ES_ERROR.has(p.causa),\n      mensaje: 'Listo' + ya + ': aviso ' + out.esc_id + ' cerrado como «' + p.causa.replace(/_/g, ' ') + '», ' + p.minutos + ' min.' };\n  }\n\n  /** ¿Este escalamiento cuenta como error de d3? Con causa, manda la causa; sin causa, el código (provisional). */\n  function esError(e, cfg) {\n    const c = String((e && e.causa) || '');\n    if (c) return { error: ES_ERROR.has(c), provisional: false, causa: c };\n    const p = causaProvisional(e && e.codigo, cfg);\n    return { error: p === 'error', provisional: true, causa: p };\n  }\n\n  return { etapaDe, causaProvisional, abrir, leerFormulario, cerrar, esError, causaDe, alias, codigoGrupo, ES_ERROR, SIN_ESCALAMIENTO, version: '0.1' };\n})();\n\n\n// ── Uso en n8n: ¿este aviso abre un escalamiento? (d3 y minutos de «Mago in»). Sin texto del grupo ni nombres ──\nconst e = $('Entrada').first().json, c = $('Config').first().json;\nreturn [{ json: REGISTRO.abrir({ plan_id: e.plan_id, motivo: e.motivo, codigo: e.codigo }, { form_url: c.form_url }) }];\n"
+      }
+    },
+    {
+      "id": "2770add2-d4fc-5a6d-8a3e-d918597a8cb8",
+      "name": "¿Abre escalamiento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b19c28a2-ddee-5835-9562-673730ca5034",
+              "leftValue": "={{ $json.abre === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "84d01d95-cf1b-5508-af06-5155cdae0127",
+      "name": "Guardar escalamiento",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        120
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "e15_escalamientos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "esc_id": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.esc_id }}",
+            "t_abre": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.t_abre }}",
+            "grupo_id": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.grupo_id }}",
+            "plan_id": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.plan_id }}",
+            "flujo": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.flujo }}",
+            "motivo": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.motivo }}",
+            "codigo": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.codigo }}",
+            "t_cierre": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.t_cierre }}",
+            "causa": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.causa }}",
+            "minutos": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.minutos }}",
+            "minutos_reloj": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.minutos_reloj }}",
+            "quien": "={{ $('Abrir escalamiento (registro.js)').first().json.fila.quien }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "esc_id",
+              "displayName": "esc_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "t_abre",
+              "displayName": "t_abre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "grupo_id",
+              "displayName": "grupo_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "plan_id",
+              "displayName": "plan_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "flujo",
+              "displayName": "flujo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "t_cierre",
+              "displayName": "t_cierre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "causa",
+              "displayName": "causa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "minutos",
+              "displayName": "minutos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "minutos_reloj",
+              "displayName": "minutos_reloj",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quien",
+              "displayName": "quien",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "notes": "Si la tabla no está enlazada, el aviso sale igual (con su código)."
     }
   ],
   "connections": {
@@ -217,6 +422,46 @@
       ]
     },
     "Config": {
+      "main": [
+        [
+          {
+            "node": "Abrir escalamiento (registro.js)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abrir escalamiento (registro.js)": {
+      "main": [
+        [
+          {
+            "node": "¿Abre escalamiento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Abre escalamiento?": {
+      "main": [
+        [
+          {
+            "node": "Guardar escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Componer aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar escalamiento": {
       "main": [
         [
           {
@@ -262,7 +507,8 @@
     "timezone": "America/Bogota",
     "saveDataSuccessExecution": "none",
     "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+    "saveManualExecutions": false,
+    "errorWorkflow": "ZtjMHX8opJzakkm0"
   },
   "id": "vH5Q2DxwhLl7rP4p"
 }

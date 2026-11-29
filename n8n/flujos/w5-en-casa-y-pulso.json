@@ -2,20 +2,21 @@
  "name": "W5 · En casa y pulso",
  "nodes": [
   {
-   "id": "bd55474c-5299-59d8-8850-f5875803889c",
-   "name": "Cada 15 minutos",
-   "type": "n8n-nodes-base.scheduleTrigger",
-   "typeVersion": 1.2,
+   "id": "fcc456be-84e5-58f9-9007-8bde943876a2",
+   "name": "Desde SW · Reloj",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
    "position": [
     0,
     200
    ],
    "parameters": {
-    "rule": {
-     "interval": [
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
       {
-       "field": "minutes",
-       "minutesInterval": 15
+       "name": "origen",
+       "type": "string"
       }
      ]
     }
@@ -1134,12 +1135,12 @@
    "parameters": {
     "width": 1100,
     "height": 240,
-    "content": "## W5 v2 · en casa y pulso (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n`/en_casa` como encuesta nativa `casa_h` después del encuentro, o al otro día a las `casa_manana_h` si empezó desde las `noche_desde` (N5). `/retro` en la vuelta siguiente: con `retro_al_grupo = false` avisa a una persona para que mande el aviso y los enlaces personales desde la consola (n8n.N18 sin construir). A los `casa_revisar_min`, si faltan «Ya en casa», avisa a una persona con conteos (piso de seguridad).\nColumnas en `e15_planes`: `en_casa_enviado`, `retro_enviado`, `aviso_casa_enviado`. Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos)."
+    "content": "## W5 v2 · en casa y pulso (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n`/en_casa` como encuesta nativa `casa_h` después del encuentro, o al otro día a las `casa_manana_h` si empezó desde las `noche_desde` (N5). `/retro` en la vuelta siguiente: con `retro_al_grupo = false` avisa a una persona para que mande el aviso y los enlaces personales desde la consola (n8n.N18 sin construir). A los `casa_revisar_min`, si faltan «Ya en casa», avisa a una persona con conteos (piso de seguridad).\nColumnas en `e15_planes`: `en_casa_enviado`, `retro_enviado`, `aviso_casa_enviado`. Sin reloj propio: lo llama `SW · Reloj` cada 30 min (con 15 min, los cuatro flujos sumaban ≈ 11.500 ejecuciones al mes). Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos)."
    }
   }
  ],
  "connections": {
-  "Cada 15 minutos": {
+  "Desde SW · Reloj": {
    "main": [
     [
      {

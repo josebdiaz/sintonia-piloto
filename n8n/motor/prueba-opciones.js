@@ -31,9 +31,9 @@ for (const fechas of ['', futuro(5)]) {
   caso('/dia con 2 fechas', dia.ops.length === 2 && dia.multi === true, dia);
   caso('fechas normalizadas', /^\d{4}\/\d{2}\/\d{2}, \d{4}\/\d{2}\/\d{2}$/.test(r.fechas), r.fechas);
 }
-// 3 · Textos idénticos a la consola (snippet) y encuesta nativa
+// 3 · Con opcion_n = 'consola': textos idénticos a la consola (snippet) y encuesta nativa
 {
-  const r = O.armar({ plan_id: 'PRUEBA-W1', respuesta: resp });
+  const r = O.armar({ plan_id: 'PRUEBA-W1', respuesta: resp, opcion_n: 'consola' });
   const ctx = { plan: { plan_id: 'PRUEBA-W1', grupo_id: 'G', estado: 'votando', opciones: ops }, grupo: { grupo_id: 'G', disponibilidad: '', miembros: [] } };
   for (const m of r.mensajes) {
     const t = SINTONIA.texto(m.paso, ctx);
@@ -51,9 +51,9 @@ for (const fechas of ['', futuro(5)]) {
   caso('opción con 2 paradas', /Lugar Ficticio Tres → Heladería Ficticia \(Granada\)/.test(r.mensajes[3].texto), r.mensajes[3].texto);
   caso('sin redactar por defecto (Ruta A)', r.mensajes.every((m) => m.redactar === null));
 }
-// 4 · Con Redactor (Ruta B): solo los textos, con bloque y sin los valores fuera del bloque
+// 4 · Con Redactor (Ruta B) y opcion_n = 'consola': solo los textos, con bloque y sin los valores fuera del bloque
 {
-  const r = O.armar({ plan_id: 'PRUEBA-W1', respuesta: resp, redactar: true });
+  const r = O.armar({ plan_id: 'PRUEBA-W1', respuesta: resp, redactar: true, opcion_n: 'consola' });
   const conRed = r.mensajes.filter((m) => m.redactar);
   caso('redacta los 4 textos', conRed.map((m) => m.paso).join(' ') === '/opciones /opcion_1 /opcion_2 /opcion_3', conRed.map((m) => m.paso));
   caso('la encuesta no se redacta', r.mensajes.find((m) => m.paso === '/encuesta').redactar === null);
@@ -75,6 +75,26 @@ for (const fechas of ['', futuro(5)]) {
   const r2 = O.armar({ plan_id: 'P', respuesta: { ok: true, opciones: [ops[0], ops[1]] } });
   caso('encuesta con 2 + 2', JSON.parse(r2.mensajes[r2.mensajes.length - 1].encuesta).ops.length === 4);
   caso('fallo sin mensajes', O.armar({ plan_id: 'P', respuesta: null }).mensajes.length === 0);
+}
+// 7 · d4 = B (por defecto): /opcion_n solo con el inventario, sin el «por qué» y sin Redactor
+{
+  const conCosto = ops.map((o, i) => Object.assign({}, o, { paradas: o.paradas.map((q, k) => Object.assign({}, q, { costo_aprox: i === 0 ? '$20.000 - $30.000' : i === 2 ? (k === 0 ? '35000' : '') : '15 mil' })) }));
+  const r = O.armar({ plan_id: 'PRUEBA-W1', respuesta: { ok: true, opciones: conCosto }, redactar: true });
+  const op = (n) => r.mensajes.find((m) => m.paso === '/opcion_' + n);
+  caso('d4 B: modo inventario por defecto', r.opcion_n === 'inventario');
+  caso('d4 B: sin el por qué', !/Para conversar|aire libre|cantar/.test(r.mensajes.map((m) => m.texto).join('\n')), op(1).texto);
+  caso('d4 B: título de la encuesta se queda', /^Opción 1 · Tarde de juegos de mesa y café\nDónde:/.test(op(1).texto), op(1).texto);
+  caso('d4 B: precio del inventario, un valor', /aprox\. \$25\.000 por persona/.test(op(1).texto) && /aprox\. \$15\.000 por persona/.test(op(2).texto), [op(1).texto, op(2).texto]);
+  caso('d4 B: una parada sin costo = sin precio', !/aprox\./.test(op(3).texto), op(3).texto);
+  caso('d4 B: no usa presupuesto_aprox de Gemini', !/48\.000|45\.000/.test(r.mensajes.map((m) => m.texto).join('\n')));
+  caso('d4 B: /opcion_n nunca pasa por el Redactor', [1, 2, 3].every((n) => op(n).redactar === null));
+  caso('d4 B: /opciones sí puede redactarse', r.mensajes.find((m) => m.paso === '/opciones').redactar !== null);
+  const enc = JSON.parse(r.mensajes.find((m) => m.paso === '/encuesta').encuesta);
+  caso('d4 B: encuesta igual a la consola', enc.ops[0] === SINTONIA.corto(ops[0].titulo) && enc.ops.length === 5, enc.ops);
+  caso('d4 B: sin corchetes', r.mensajes.every((m) => !SINTONIA.tieneCorchetes({ txts: [m.texto] })));
+  caso('precioInventario suma dos paradas', O.precioInventario([{ costo_aprox: '$10.000' }, { costo_aprox: '$8.000' }]) === '$18.000');
+  caso('precioInventario sin paradas', O.precioInventario([]) === '');
+  caso('precioInventario «Gratis» = sin precio', O.precioInventario([{ costo_aprox: 'Gratis' }]) === '');
 }
 // 6 · Fechas
 caso('fechas pasadas no cuentan', O.armar({ plan_id: 'P', respuesta: resp, fechas: '2020-01-04, 2020-01-05' }).mensajes.every((m) => m.paso !== '/dia'));

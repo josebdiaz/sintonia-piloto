@@ -1,0 +1,971 @@
+{
+ "name": "SW · Parada E1.5",
+ "nodes": [
+  {
+   "id": "83ed5a90-a7f3-54df-853f-93acf82bb7d7",
+   "name": "Desde SW · Reloj",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "origen",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "3329d4c7-690a-559f-a23e-571a7f20edc1",
+   "name": "Config",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    0
+   ],
+   "executeOnce": true,
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": false,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "3bf823e3-06b1-563f-ba9f-b01172e96845",
+       "name": "activo",
+       "value": "true",
+       "type": "string"
+      },
+      {
+       "id": "896c8cbc-5277-5ba8-9e3f-6a39e3058c03",
+       "name": "umbral",
+       "value": "0.4",
+       "type": "string"
+      },
+      {
+       "id": "bc7f94aa-91f6-553e-92a5-8479d50ef1a6",
+       "name": "alcance",
+       "value": "global",
+       "type": "string"
+      },
+      {
+       "id": "a5f21723-fd7f-5948-9ff0-e35221166050",
+       "name": "grupos_contados",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "157826d9-6fad-5025-bdf2-718b59ed9bd6",
+       "name": "pausar",
+       "value": "true",
+       "type": "string"
+      },
+      {
+       "id": "6f2c9a70-bd02-5228-afaf-ea0e00f95e55",
+       "name": "codigos_error",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "5626a904-20b1-573c-b8ac-ccda19a40c18",
+       "name": "codigos_diseno",
+       "value": "",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "grupos_contados: códigos g_… de los grupos que cuentan (vacío = no calcula; los grupos en modo prueba no cuentan). En pruebas, el del grupo del equipo. umbral, alcance y códigos: d3, los valida Néstor antes del grupo de E1.5."
+  },
+  {
+   "id": "af25ef30-ddd4-52ed-8021-b66d1b9723c5",
+   "name": "¿Activo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "f70c5419-670b-5a78-9f03-d5a67b3d73a0",
+       "leftValue": "={{ String($('Config').first().json.activo) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4355de50-2450-571f-8d33-25759e3bbf88",
+   "name": "Leer planes",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    660,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "c65b8a9f-5e0c-5b55-ba12-0da68e38f243",
+   "name": "Leer grupos",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    880,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_grupos"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "a5083623-7cd3-5405-98f8-7b706685c872",
+   "name": "Leer acciones",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1100,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_acciones"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "003d0ffc-196d-5e83-97c4-7e61a25a481c",
+   "name": "Leer escalamientos",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1320,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_escalamientos"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "54756640-869f-5bd2-8cd7-6e1f3adc0b26",
+   "name": "Leer entrada",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1540,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_entrada"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "29c71c99-2e68-51b6-ba1c-971a791b3cd3",
+   "name": "Leer encuestas",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1760,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_encuestas"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "55a8b6dc-9d06-5ad1-b20e-913c1d390224",
+   "name": "Leer paradas",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1980,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_parada"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "f9858d3f-e146-5b44-9e5d-1298b6ac9b47",
+   "name": "Calcular (parada.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2200,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · registro de acciones y escalamientos (v0.1, 28/11/2026, noche). Para d3 (qué es error, propuesta B)\n// y para los minutos de «Mago in» (d6 los mide Néstor). Puro: no lee tablas ni envía nada.\n// Lo usan `SW · Avisar revisor` (abre un escalamiento por aviso), `SW · Escalamientos` (formulario al cerrar) y\n// `SW · Parada E1.5` (motor/parada.js). Lo pega n8n/motor/construir-registro.py. Prueba: node n8n/motor/prueba-registro.js\n// Sin texto del grupo, nombres ni números: los avisos ya van con conteos; el alias de quien atiende va sin dígitos.\nconst REGISTRO = (() => {\n  // Etapa de cada paso (d3: se calcula al cierre de cada etapa con el acumulado)\n  const ETAPAS = [\n    [/^\\/(opciones|opcion_\\d|dia|encuesta|recordatorio|empate)/, 'votacion'],\n    [/^\\/(confirmado|salida|reprogramar)/, 'confirmacion'],\n    [/^\\/(hoy|checkpoint|todos|llegaron|no_llega)/, 'dia'],\n    [/^\\/(en_casa|retro|pulso)/, 'cierre'],\n    [/^\\/(ingreso|bienvenida)/, 'entrada'],\n  ];\n  const etapaDe = (tipo) => { const t = String(tipo || '').trim(); const e = ETAPAS.find(([re]) => re.test(t)); return e ? e[1] : 'otra'; };\n\n  // Causa provisional mientras nadie llena el formulario. Néstor puede mover códigos con Config (codigos_error, codigos_diseno).\n  // error = el motor falló (d3 B: no entendió, se trabó, Gemini devolvió algo inválido, quedó bloqueado por n8n.N3)\n  const ERROR = ['envio_fallido', 'marca_fallida', 'sin_grupo', 'evento_no_registrado', 'voto_sin_descifrar', 'empate_texto_invalido',\n    'falta_hora_encuentro', 'cierre_invalido', 'sin_opciones', 'sin_encuesta', 'respuesta_no_json', 'error'];\n  const ERROR_PREFIJO = ['redactar_', 'corchetes', 'estado_', 'proponer_ia_fallo', 'error_'];\n  // humano = alguien escribió HUMANO por su cuenta; diseño = el carril pasa por una persona (d4) o la regla lo pide\n  const HUMANO = ['pidio_humano'];\n  const DISENO = ['faltan_por_llegar', 'faltan_en_casa', 'retro_por_persona', 'salir', 'sensible', 'ninguna_sin_rondas', 'empate_persistente',\n    'faltan_votos', 'sin_votos', 'sin_ganadora', 'plan_ya_cerrado', 'plan_ya_caido', 'sticker', 'encuesta_de_participante', 'envios_pausados',\n    'ronda_2', 'plan_caido'];\n  const DISENO_PREFIJO = ['agenda_nivel_', 'empate_ronda_', 'aceptacion_'];\n  // Estos avisos no abren escalamiento: son consecuencia de uno ya abierto (pausa) o del cálculo de la parada\n  const SIN_ESCALAMIENTO = ['pausa_', 'grupo_pausado', 'parada_'];\n\n  const lista = (s) => String(s || '').split(/[\\s,]+/).map((x) => x.trim()).filter(Boolean);\n  const empieza = (c, ps) => ps.some((p) => c.startsWith(p));\n  function causaProvisional(codigo, cfg) {\n    const c = String(codigo || '').trim().toLowerCase();\n    const extraE = lista(cfg && cfg.codigos_error), extraD = lista(cfg && cfg.codigos_diseno);\n    if (extraD.includes(c)) return 'diseno';\n    if (extraE.includes(c)) return 'error';\n    if (HUMANO.includes(c)) return 'humano';\n    if (DISENO.includes(c) || empieza(c, DISENO_PREFIJO)) return 'diseno';\n    if (ERROR.includes(c) || empieza(c, ERROR_PREFIJO)) return 'error';\n    return 'por_clasificar';   // no_entendido, medio_no_soportado, vacio…: lo decide quien atendió\n  }\n\n  // Causas del formulario «Cerrar escalamiento» → clave. motor_fallo y corregi_mensaje son error en d3 (B)\n  const CAUSAS = [\n    [/^el motor/i, 'motor_fallo'],\n    [/^correg/i, 'corregi_mensaje'],\n    [/humano|por su cuenta/i, 'por_su_cuenta'],\n    [/dise/i, 'por_diseno'],\n  ];\n  const causaDe = (s) => { const t = String(s || '').trim(); if (['motor_fallo', 'corregi_mensaje', 'por_su_cuenta', 'por_diseno'].includes(t)) return t;\n    const c = CAUSAS.find(([re]) => re.test(t)); return c ? c[1] : ''; };\n  const ES_ERROR = new Set(['motor_fallo', 'corregi_mensaje']);\n\n  const alias = (s) => String(s || '').replace(/[^\\p{L} ._-]/gu, '').trim().slice(0, 20) || 'sin_alias';\n  const codigoGrupo = (s) => { const c = String(s || '').trim().toLowerCase(); return /^g_[0-9a-f]{10}$/.test(c) ? c : ''; };\n  const idEsc = (ahora, azar) => 'e_' + Number(new Date(ahora || Date.now())).toString(36) + String(azar === undefined ? Math.random().toString(36).slice(2, 6) : azar);\n  const ES_ID = /^e_[0-9a-z]{6,14}$/;\n  const iso = (t) => new Date(t || Date.now()).toISOString();\n  const minutosEntre = (a, b) => { const x = Date.parse(a), y = Date.parse(b); return isNaN(x) || isNaN(y) ? '' : String(Math.max(0, Math.round((y - x) / 6e4))); };\n\n  /**\n   * SW · Avisar revisor: ¿este aviso abre un escalamiento? x = { plan_id, motivo, codigo }, cfg = { form_url }.\n   * Devuelve { abre, fila (para e15_escalamientos), sufijo (se agrega al aviso: el código y, si hay, el enlace del formulario) }.\n   */\n  function abrir(x, cfg, ahora, azar) {\n    x = x || {}; cfg = cfg || {};\n    const codigo = String(x.codigo || '').trim().toLowerCase();\n    if (empieza(codigo, SIN_ESCALAMIENTO)) return { abre: false, fila: null, sufijo: '' };\n    const esc_id = idEsc(ahora, azar);\n    const prov = causaProvisional(codigo, cfg);\n    const fila = { esc_id, t_abre: iso(ahora), grupo_id: codigoGrupo(x.grupo_id), plan_id: String(x.plan_id || ''), flujo: String(x.flujo || ''),\n      motivo: String(x.motivo || '').slice(0, 300), codigo, t_cierre: '', causa: '', minutos: '', minutos_reloj: '', quien: '' };\n    const url = String(cfg.form_url || '').trim();\n    const sufijo = '\\nAviso ' + esc_id + (prov === 'error' ? ' (posible falla del motor)' : '') + '. Al terminar, ciérralo'\n      + (url ? ': ' + url + (url.includes('?') ? '&' : '?') + 'esc_id=' + esc_id : ' en «Cerrar escalamiento»') + ' con la causa y tus minutos.';\n    return { abre: true, fila, sufijo, causa_provisional: prov };\n  }\n\n  /**\n   * Formulario «Cerrar escalamiento» → pedido. Con código de aviso, cierra ese escalamiento. Sin código pero con el código\n   * del grupo, abre y cierra uno nuevo (p. ej., «corregí un mensaje del motor» que nadie avisó: error visible de d3).\n   */\n  function leerFormulario(f) {\n    f = f || {};\n    const esc_id = String(f.esc_id || f['Código del aviso'] || '').trim().toLowerCase();\n    const grupo_id = codigoGrupo(f['Código del grupo'] || f.grupo_id);\n    const causa = causaDe(f['Causa'] || f.causa);\n    const m = Number(String(f['Minutos que le dedicaste'] !== undefined ? f['Minutos que le dedicaste'] : f.minutos).replace(',', '.'));\n    if (esc_id && !ES_ID.test(esc_id)) return { ok: false, error: 'codigo_invalido', mensaje: 'El código del aviso empieza por e_ (viene en el aviso).' };\n    if (!esc_id && !grupo_id) return { ok: false, error: 'sin_codigo', mensaje: 'Pon el código del aviso o, si no hubo aviso, el código del grupo (g_…).' };\n    if (!causa) return { ok: false, error: 'sin_causa', mensaje: 'Elige la causa.' };\n    if (!isFinite(m) || m < 0 || m > 600) return { ok: false, error: 'minutos_invalidos', mensaje: 'Los minutos van de 0 a 600.' };\n    return { ok: true, esc_id, grupo_id, causa, minutos: String(Math.round(m)), quien: alias(f['Tu alias'] || f.quien), nueva: !esc_id };\n  }\n\n  /** Cierra (o crea y cierra) la fila. fila = la de e15_escalamientos o null. Volver a cerrar corrige la causa y los minutos. */\n  function cerrar(fila, p, ahora) {\n    const t = iso(ahora);\n    if (!p || !p.ok) return { ok: false, mensaje: (p && p.mensaje) || 'Pedido inválido.' };\n    if (!p.nueva && (!fila || !fila.esc_id)) return { ok: false, error: 'no_existe', mensaje: 'No encontré ese aviso. Revisa el código o usa el código del grupo.' };\n    const base = p.nueva ? { esc_id: idEsc(ahora), t_abre: t, grupo_id: p.grupo_id, plan_id: '', flujo: 'formulario', motivo: '', codigo: 'formulario' } : fila;\n    const out = Object.assign({}, base, { t_cierre: t, causa: p.causa, minutos: p.minutos, minutos_reloj: minutosEntre(base.t_abre, t), quien: p.quien });\n    const ya = !p.nueva && fila.t_cierre ? ' (corregido)' : '';\n    return { ok: true, nueva: !!p.nueva, fila: out, error_d3: ES_ERROR.has(p.causa),\n      mensaje: 'Listo' + ya + ': aviso ' + out.esc_id + ' cerrado como «' + p.causa.replace(/_/g, ' ') + '», ' + p.minutos + ' min.' };\n  }\n\n  /** ¿Este escalamiento cuenta como error de d3? Con causa, manda la causa; sin causa, el código (provisional). */\n  function esError(e, cfg) {\n    const c = String((e && e.causa) || '');\n    if (c) return { error: ES_ERROR.has(c), provisional: false, causa: c };\n    const p = causaProvisional(e && e.codigo, cfg);\n    return { error: p === 'error', provisional: true, causa: p };\n  }\n\n  return { etapaDe, causaProvisional, abrir, leerFormulario, cerrar, esError, causaDe, alias, codigoGrupo, ES_ERROR, SIN_ESCALAMIENTO, version: '0.1' };\n})();\n\n// Sintonía · E1.5 · parada al 40 % (v0.1, 28/11/2026, noche). Regla del equipo: E1.5 se para si el error supera el 40 %\n// frente a lo ejecutado. Definición que se construye (d3 = B, propuesta del equipo del 28/11; la valida Néstor antes del grupo):\n//   error = escalamiento forzado (el motor falló) + mensaje que una persona tuvo que corregir o retirar (causa del formulario;\n//           sin formulario, el código del aviso, como provisional). HUMANO escrito por su cuenta y los carriles por diseño no cuentan.\n//   base  = acciones del motor: mensajes enviados + bloqueados + envíos fallidos (e15_acciones) + votos registrados de las\n//           encuestas nativas (e15_entrada). Lo frenado por una pausa no cuenta.\n//   cuándo = al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado desde el inicio; sin mínimo de acciones.\n// Al superarlo (dec. equipo 28/11, noche): pausa los grupos contados con pausa.js y avisa; solo una persona la quita.\n// Solo cuentan los grupos de Config `grupos_contados` (códigos g_…): los grupos en modo prueba no cuentan (vacío = no calcula).\n// Puro: no lee tablas ni envía nada. Usa REGISTRO (motor/registro.js). Prueba: node n8n/motor/prueba-parada.js\nconst PARADA = (() => {\n  const CUENTAN = new Set(['enviado', 'bloqueado', 'fallo_envio']);\n  const si = (v) => v === true || String(v).trim().toLowerCase() === 'true';\n  const lista = (s) => String(s || '').split(/[\\s,]+/).map((x) => x.trim().toLowerCase()).filter((x) => /^g_[0-9a-f]{10}$/.test(x));\n  const lleno = (v) => v !== undefined && v !== null && String(v).trim() !== '';\n  const pct = (t) => Math.round(t * 1000) / 10;\n\n  // Etapas cerradas de un plan según sus marcas en e15_planes\n  function etapas(p) {\n    const caido = String(p.estado || '').toLowerCase() === 'caido';\n    const r = [];\n    if (lleno(p.t_confirmado) || caido) r.push('votacion');\n    if (lleno(p.salida_enviada)) r.push('confirmacion');\n    if (lleno(p.w4_fin)) r.push('dia');\n    if (lleno(p.aviso_casa_enviado) || caido) r.push('cierre');\n    return r;\n  }\n\n  /**\n   * x = { planes, grupos, acciones, escalamientos, entradas, encuestas, previas (e15_parada), cfg, ahora }\n   * Devuelve { calcula, motivo, filas (para e15_parada), pausar: [{ grupo_wa, grupo_id }], aviso, codigo_aviso, resumen }\n   */\n  function evaluar(x) {\n    x = x || {};\n    const cfg = x.cfg || {};\n    const umbral = isFinite(Number(cfg.umbral)) && cfg.umbral !== '' ? Number(cfg.umbral) : 0.4;\n    const alcance = String(cfg.alcance || 'global') === 'grupo' ? 'grupo' : 'global';\n    const contados = new Set(lista(cfg.grupos_contados));\n    const t = new Date(x.ahora || Date.now()).toISOString();\n    const vacio = { calcula: false, filas: [], pausar: [], aviso: '', codigo_aviso: '', resumen: null };\n    if (!contados.size) return Object.assign(vacio, { motivo: 'sin_grupos_contados' });\n\n    const arr = (a) => (Array.isArray(a) ? a : []).filter(Boolean);\n    const grupos = arr(x.grupos), planes = arr(x.planes);\n    const idDeWa = {}; grupos.forEach((g) => { if (g.grupo_wa) idDeWa[g.grupo_wa] = String(g.grupo_id || '').toLowerCase(); });\n    const grupoDePlan = {}; planes.forEach((p) => { if (p.plan_id) grupoDePlan[p.plan_id] = idDeWa[p.grupo_wa] || ''; });\n    const grupoDeEnc = {}; arr(x.encuestas).forEach((e) => { if (e.encuesta_id) grupoDeEnc[e.encuesta_id] = idDeWa[e.grupo_wa] || grupoDePlan[e.plan_id] || ''; });\n    const grupoDe = (r) => REGISTRO.codigoGrupo(r.grupo_id) || grupoDePlan[r.plan_id] || '';\n\n    // Conteos por grupo contado\n    const c = {}; contados.forEach((g) => { c[g] = { acciones: 0, registros: 0, errores: 0, provisionales: 0, por_clasificar: 0, sin_cerrar: 0 }; });\n    arr(x.acciones).forEach((a) => { const g = grupoDe(a); if (c[g] && CUENTAN.has(String(a.resultado))) c[g].acciones++; });\n    arr(x.entradas).forEach((e) => { if (e.accion !== 'voto_encuesta') return; const g = grupoDeEnc[e.encuesta_id]; if (c[g]) c[g].registros++; });\n    arr(x.escalamientos).forEach((e) => {\n      const g = grupoDe(e); if (!c[g]) return;\n      const r = REGISTRO.esError(e, cfg);\n      if (!lleno(e.t_cierre)) c[g].sin_cerrar++;\n      if (r.error) { c[g].errores++; if (r.provisional) c[g].provisionales++; }\n      else if (r.causa === 'por_clasificar') c[g].por_clasificar++;\n    });\n    const suma = (gs) => gs.reduce((s, g) => { Object.keys(s).forEach((k) => { s[k] += c[g][k]; }); return s; },\n      { acciones: 0, registros: 0, errores: 0, provisionales: 0, por_clasificar: 0, sin_cerrar: 0 });\n\n    // Etapas recién cerradas (una fila por plan y etapa; las que ya están en e15_parada no se repiten)\n    const hechas = new Set(arr(x.previas).map((r) => r.plan_id + '|' + r.etapa));\n    const nuevas = [];\n    planes.forEach((p) => { const g = grupoDePlan[p.plan_id]; if (!c[g]) return; etapas(p).forEach((e) => { if (!hechas.has(p.plan_id + '|' + e)) nuevas.push({ p, g, e }); }); });\n    const global = suma([...contados]);\n    if (!nuevas.length) return Object.assign(vacio, { calcula: true, motivo: 'sin_etapas_nuevas', resumen: global });\n\n    const filas = [], superan = [];\n    nuevas.forEach(({ p, g, e }) => {\n      const s = alcance === 'grupo' ? suma([g]) : global;\n      const base = s.acciones + s.registros;\n      const tasa = base > 0 ? s.errores / base : 0;\n      const supera = base > 0 && tasa > umbral;\n      const pausa = supera && si(cfg.pausar === undefined ? 'true' : cfg.pausar);\n      filas.push({ t, alcance: alcance === 'grupo' ? g : 'global', etapa: e, plan_id: p.plan_id, n_acciones: String(base), n_errores: String(s.errores),\n        tasa: String(Math.round(tasa * 1000) / 1000), umbral: String(umbral), supera: String(supera), accion: supera ? (pausa ? 'pausar' : 'avisar') : 'seguir' });\n      if (supera) superan.push({ g, e, p, s, base, tasa, pausa });\n    });\n    if (!superan.length) return { calcula: true, motivo: 'bajo_umbral', filas, pausar: [], aviso: '', codigo_aviso: '', resumen: global };\n\n    const u = superan[0];\n    const objetivo = alcance === 'grupo' ? [...new Set(superan.map((s) => s.g))] : [...contados];\n    const pausar = u.pausa ? grupos.filter((g) => objetivo.includes(String(g.grupo_id || '').toLowerCase()))\n      .filter((g) => !(si(g.pausa) && String(g.pausa_motivo) === 'parada')).map((g) => ({ grupo_wa: g.grupo_wa, grupo_id: String(g.grupo_id).toLowerCase() })) : [];\n    const aviso = 'Parada de E1.5: el error acumulado va en ' + u.s.errores + ' de ' + u.base + ' acciones (' + pct(u.tasa).toString().replace('.', ',') + ' %), '\n      + 'sobre el umbral del ' + pct(umbral).toString().replace('.', ',') + ' %, al cierre de la etapa «' + u.e + '» del plan ' + u.p.plan_id\n      + (u.s.provisionales ? ' (' + u.s.provisionales + ' sin causa del formulario)' : '') + '. '\n      + (u.pausa ? (pausar.length ? 'El motor pausó ' + pausar.length + (pausar.length === 1 ? ' grupo' : ' grupos') + ': nada sale solo hasta que una persona lo reanude en «Pausa del grupo».'\n        : 'Los grupos ya estaban en pausa.') : 'El motor sigue enviando: decide con el equipo si se para.')\n      + ' La regla no se mueve después de ver los datos (d3).';\n    return { calcula: true, motivo: 'supera', filas, pausar, aviso, codigo_aviso: 'parada_supera', resumen: global };\n  }\n\n  return { evaluar, etapas, version: '0.1' };\n})();\n\n\n// ── Uso en n8n: d3 = B. Al cierre de cada etapa, acumulado desde el inicio; sin texto del grupo ni nombres ──\nconst filas = (n) => $(n).all().map(i => i.json).filter(r => r && Object.keys(r).length);\nconst r = PARADA.evaluar({ planes: filas('Leer planes'), grupos: filas('Leer grupos'), acciones: filas('Leer acciones'),\n  escalamientos: filas('Leer escalamientos'), entradas: filas('Leer entrada'), encuestas: filas('Leer encuestas'),\n  previas: filas('Leer paradas'), cfg: $('Config').first().json });\nreturn [{ json: r }];\n"
+   }
+  },
+  {
+   "id": "2ab40907-ffe4-5755-8855-bd8961cecaa1",
+   "name": "¿Etapas nuevas?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2420,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "a6c382bf-f6f0-5e8a-847b-2f257f29b926",
+       "leftValue": "={{ ($json.filas || []).length > 0 }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "2bdfdd3b-e72b-59c8-beb2-2a7f20fd0ec4",
+   "name": "Filas a guardar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2640,
+    -80
+   ],
+   "parameters": {
+    "jsCode": "return $('Calcular (parada.js)').first().json.filas.map(f => ({ json: f }));"
+   }
+  },
+  {
+   "id": "1d2bd852-a15c-5545-b038-fc61341f3d91",
+   "name": "Guardar en e15_parada",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2860,
+    -80
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "",
+     "cachedResultName": "e15_parada"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "t": "={{ $json.t }}",
+      "alcance": "={{ $json.alcance }}",
+      "etapa": "={{ $json.etapa }}",
+      "plan_id": "={{ $json.plan_id }}",
+      "n_acciones": "={{ $json.n_acciones }}",
+      "n_errores": "={{ $json.n_errores }}",
+      "tasa": "={{ $json.tasa }}",
+      "umbral": "={{ $json.umbral }}",
+      "supera": "={{ $json.supera }}",
+      "accion": "={{ $json.accion }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "t",
+       "displayName": "t",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "alcance",
+       "displayName": "alcance",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "etapa",
+       "displayName": "etapa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "n_acciones",
+       "displayName": "n_acciones",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "n_errores",
+       "displayName": "n_errores",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "tasa",
+       "displayName": "tasa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "umbral",
+       "displayName": "umbral",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "supera",
+       "displayName": "supera",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "accion",
+       "displayName": "accion",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "d28f8140-5fd3-574c-b00f-2abdb0121251",
+   "name": "¿Supera?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3080,
+    -80
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "b579063f-4ee7-5797-9b86-e9b7febaeb2e",
+       "leftValue": "={{ $('Calcular (parada.js)').first().json.motivo === 'supera' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "executeOnce": true
+  },
+  {
+   "id": "458814f7-a0d0-5bc1-a3e1-b906071ee722",
+   "name": "Grupos a pausar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3300,
+    -160
+   ],
+   "parameters": {
+    "jsCode": "const g = $('Calcular (parada.js)').first().json.pausar || [];\nreturn g.length ? g.map(x => ({ json: x })) : [{ json: { saltar: true } }];"
+   }
+  },
+  {
+   "id": "396334ef-8eef-5114-b209-53c398678044",
+   "name": "¿Pausar este?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3520,
+    -160
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "06aaa515-91d9-537d-a05e-593aa9f646f9",
+       "leftValue": "={{ $json.saltar !== true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "58aa05ca-10e1-5da7-aeeb-f95ada3d74c2",
+   "name": "Pausar (SW · Pausa del grupo)",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    3740,
+    -240
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "PEGAR_ID_SW_PAUSA",
+     "cachedResultName": "SW · Pausa del grupo"
+    },
+    "mode": "each",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "accion": "pausar",
+      "motivo": "parada",
+      "por": "motor",
+      "grupo_wa": "={{ $json.grupo_wa }}",
+      "grupo_id": "={{ $json.grupo_id }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "accion",
+       "displayName": "accion",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "por",
+       "displayName": "por",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_id",
+       "displayName": "grupo_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "9b82d5e1-cd10-5412-ae43-e1787b9ec9fb",
+   "name": "Avisar: parada",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    3960,
+    -120
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "",
+      "motivo": "={{ $('Calcular (parada.js)').first().json.aviso }}",
+      "codigo": "={{ $('Calcular (parada.js)').first().json.codigo_aviso }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "f6841231-49fb-5b1d-abed-11cd6e3694cf",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -480
+   ],
+   "parameters": {
+    "width": 1200,
+    "height": 330,
+    "content": "## SW · Parada E1.5 (v0.1 · 28/11, noche) · regla: se para si el error supera el 40 % frente a lo ejecutado\nDefinición construida con la propuesta del equipo (d3 = B; **la valida Néstor antes del grupo de E1.5** y no se mueve después de ver datos):\n- **Error:** escalamiento forzado (el motor falló) o mensaje que hubo que corregir, según la causa del formulario «Cerrar escalamiento»; sin causa, el código del aviso (provisional). HUMANO por su cuenta y los pasos por diseño no cuentan.\n- **Base:** mensajes enviados + bloqueados + envíos fallidos (`e15_acciones`) + votos de las encuestas nativas (`e15_entrada`). Lo frenado por una pausa no cuenta.\n- **Cuándo:** al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado; sin mínimo de acciones. Una fila por plan y etapa en `e15_parada`.\n- **Al superarlo** (dec. equipo 28/11, noche): pausa los grupos contados (`SW · Pausa del grupo`, motivo `parada`) y avisa. Solo una persona la quita.\n\nSolo cuentan los grupos de `grupos_contados` (vacío = no calcula). La llama `SW · Reloj`. Generado por `n8n/motor/construir-registro.py` (lógica en `n8n/motor/parada.js`). Pegar el id de `SW · Pausa del grupo` en «Pausar». n = 0."
+   }
+  }
+ ],
+ "connections": {
+  "Desde SW · Reloj": {
+   "main": [
+    [
+     {
+      "node": "Config",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Config": {
+   "main": [
+    [
+     {
+      "node": "¿Activo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Activo?": {
+   "main": [
+    [
+     {
+      "node": "Leer planes",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer planes": {
+   "main": [
+    [
+     {
+      "node": "Leer grupos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer grupos": {
+   "main": [
+    [
+     {
+      "node": "Leer acciones",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer acciones": {
+   "main": [
+    [
+     {
+      "node": "Leer escalamientos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer escalamientos": {
+   "main": [
+    [
+     {
+      "node": "Leer entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer entrada": {
+   "main": [
+    [
+     {
+      "node": "Leer encuestas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer encuestas": {
+   "main": [
+    [
+     {
+      "node": "Leer paradas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer paradas": {
+   "main": [
+    [
+     {
+      "node": "Calcular (parada.js)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Calcular (parada.js)": {
+   "main": [
+    [
+     {
+      "node": "¿Etapas nuevas?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Etapas nuevas?": {
+   "main": [
+    [
+     {
+      "node": "Filas a guardar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Filas a guardar": {
+   "main": [
+    [
+     {
+      "node": "Guardar en e15_parada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar en e15_parada": {
+   "main": [
+    [
+     {
+      "node": "¿Supera?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Supera?": {
+   "main": [
+    [
+     {
+      "node": "Grupos a pausar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Grupos a pausar": {
+   "main": [
+    [
+     {
+      "node": "¿Pausar este?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Pausar este?": {
+   "main": [
+    [
+     {
+      "node": "Pausar (SW · Pausa del grupo)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: parada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pausar (SW · Pausa del grupo)": {
+   "main": [
+    [
+     {
+      "node": "Avisar: parada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ },
+ "active": false,
+ "pinData": {}
+}

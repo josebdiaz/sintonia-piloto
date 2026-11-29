@@ -1,0 +1,883 @@
+{
+ "name": "SW · Reloj",
+ "nodes": [
+  {
+   "id": "c7d4d374-c591-5c95-9b67-81d8ea1cf463",
+   "name": "Cada 30 minutos",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dc353d9b-7231-505a-8161-05623d292050",
+   "name": "Config",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    0
+   ],
+   "executeOnce": true,
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": false,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "9ea92b94-fd81-5f3d-b5f2-455964be59fd",
+       "name": "w2",
+       "value": "true",
+       "type": "string"
+      },
+      {
+       "id": "123abb3f-c2ad-5007-9a5d-ff28517ec76b",
+       "name": "w3",
+       "value": "true",
+       "type": "string"
+      },
+      {
+       "id": "9a27d980-6522-50dc-b944-beb44ae0ee0a",
+       "name": "w4",
+       "value": "true",
+       "type": "string"
+      },
+      {
+       "id": "b561affd-ba23-58d7-a627-edea85a4237a",
+       "name": "w5",
+       "value": "true",
+       "type": "string"
+      },
+      {
+       "id": "04935abb-0055-5b92-a045-eab509746bbe",
+       "name": "pausa",
+       "value": "true",
+       "type": "string"
+      },
+      {
+       "id": "6e3451f7-a7c2-5788-8fde-fd5269f7a12b",
+       "name": "parada",
+       "value": "true",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "Un interruptor por paso (true/false). Para pruebas con relojes cortos se cambia el intervalo del disparador, no los flujos."
+  },
+  {
+   "id": "66a83545-3de5-5e35-8aef-0d9cb792bca9",
+   "name": "¿W2?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "91592f16-af1d-5923-ad60-1c76e18890b7",
+       "leftValue": "={{ String($('Config').first().json.w2) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "executeOnce": true
+  },
+  {
+   "id": "32ae807d-ac09-57b2-b864-be0e7cd6751b",
+   "name": "W2 · Recordatorio de voto",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    660,
+    -100
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "7jbtq83MWI5hpjEH",
+     "cachedResultName": "W2 · Recordatorio de voto"
+    },
+    "mode": "once",
+    "options": {
+     "waitForSubWorkflow": true
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "origen": "reloj"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "origen",
+       "displayName": "origen",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "f04687d1-5740-57bd-be7a-7d9e439c16fe",
+   "name": "Planes votando",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    880,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "estado",
+       "condition": "eq",
+       "keyValue": "votando"
+      },
+      {
+       "keyName": "t_confirmado",
+       "condition": "isEmpty"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "7e7b7212-d617-5c1f-876a-c3cb83506934",
+   "name": "¿W3?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1100,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "2992870c-4cf2-56a0-9b02-95ecf7987a6b",
+       "leftValue": "={{ String($('Config').first().json.w3) === 'true' && !!$json.plan_id }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "f899bc98-dd44-5853-8659-d4a7ecf42e23",
+   "name": "W3 · Cierre (un plan por llamada)",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    1320,
+    -100
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "FJWe5nW8N3D29QUi",
+     "cachedResultName": "W3 · Cierre y salida"
+    },
+    "mode": "each",
+    "options": {
+     "waitForSubWorkflow": false
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ String($json.plan_id || '') }}",
+      "pid_organizador": "={{ String($json.pid_organizador || '') }}",
+      "grupo_wa": "={{ String($json.grupo_wa || '') }}",
+      "t_publicado": "={{ String($json.t_publicado || '') }}",
+      "fechas": "={{ String($json.fechas || '') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "pid_organizador",
+       "displayName": "pid_organizador",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "t_publicado",
+       "displayName": "t_publicado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "fechas",
+       "displayName": "fechas",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "fc65288c-89df-5210-897c-8b5c0cc597b2",
+   "name": "¿W4?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1540,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "4e1df43b-af0e-5b91-b303-d1f6e87d6960",
+       "leftValue": "={{ String($('Config').first().json.w4) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "executeOnce": true
+  },
+  {
+   "id": "776e9d08-4b6a-5254-a262-5b1c5213ad1f",
+   "name": "W4 · Día del plan",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    1760,
+    -100
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "9t0tnr9joYVHyuk7",
+     "cachedResultName": "W4 · Día del plan"
+    },
+    "mode": "once",
+    "options": {
+     "waitForSubWorkflow": true
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "origen": "reloj"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "origen",
+       "displayName": "origen",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "1dffd280-c911-5f59-b058-9e0961a4f88e",
+   "name": "¿W5?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1980,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "fe63e103-7220-530d-bd99-b7c17b68f43e",
+       "leftValue": "={{ String($('Config').first().json.w5) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "executeOnce": true
+  },
+  {
+   "id": "d967300a-4ab9-5233-8dce-175e30f19ad2",
+   "name": "W5 · En casa y pulso",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2200,
+    -100
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Zbw7kUrEgrIZjAMJ",
+     "cachedResultName": "W5 · En casa y pulso"
+    },
+    "mode": "once",
+    "options": {
+     "waitForSubWorkflow": true
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "origen": "reloj"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "origen",
+       "displayName": "origen",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "46e7497d-97f0-5028-aaad-063e3bb496ff",
+   "name": "¿Pausa?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2420,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "ae2d027c-e7db-5e0d-9de8-9e5cbf556395",
+       "leftValue": "={{ String($('Config').first().json.pausa) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "executeOnce": true
+  },
+  {
+   "id": "abdc138b-b538-5e0c-81cb-f1728f9746ef",
+   "name": "SW · Pausa del grupo (reloj)",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2640,
+    -100
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "PEGAR_ID_SW_PAUSA",
+     "cachedResultName": "SW · Pausa del grupo"
+    },
+    "mode": "once",
+    "options": {
+     "waitForSubWorkflow": true
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "accion": "reloj",
+      "motivo": "",
+      "por": "",
+      "grupo_wa": "",
+      "grupo_id": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "accion",
+       "displayName": "accion",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "por",
+       "displayName": "por",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_id",
+       "displayName": "grupo_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "f9753db6-e158-5ec0-9221-2ced261ba7e8",
+   "name": "¿Parada?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2860,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "79389c18-19e9-5a89-9085-46612e0d4e7a",
+       "leftValue": "={{ String($('Config').first().json.parada) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "executeOnce": true
+  },
+  {
+   "id": "51223fa7-3090-5dc7-8ec7-1bb85f1290de",
+   "name": "SW · Parada E1.5",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    3080,
+    -100
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "PEGAR_ID_SW_PARADA",
+     "cachedResultName": "SW · Parada E1.5"
+    },
+    "mode": "once",
+    "options": {
+     "waitForSubWorkflow": true
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "origen": "reloj"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "origen",
+       "displayName": "origen",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "cec90c1f-a558-5e48-aa33-0e58b4b1f42b",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -480
+   ],
+   "parameters": {
+    "width": 1260,
+    "height": 330,
+    "content": "## SW · Reloj (v0.1 · 28/11, noche) · el único reloj del motor E1.5 (pendiente 55)\nCada 30 min llama, en orden: **W2** → **W3** una vez por plan votando (sin esperar: W3 se queda hasta 2 h antes del encuentro) → **W4** → **W5** → **SW · Pausa del grupo** (`accion = reloj`) → **SW · Parada E1.5** (d3). Solo esta ejecución cuenta en el cupo de n8n: los subflujos no suman.\n\n- ≈ 48 ejecuciones al día; ≈ 1.440 al mes si queda prendido todo el mes (antes, ≈ 12.200 con cuatro relojes de 15 min y la pausa cada hora).\n- Retraso máximo de 30 min por paso: el aviso de `/no_llega` queda entre 30 y 60 min después del checkpoint (decidido por el equipo el 28/11, noche).\n- Un interruptor por paso en Config; un paso que falla sigue al siguiente (y avisa por `SW · Errores del motor`).\n- **Inactivo** hasta E1.5 con planes vivos. Pegar los ids de `SW · Pausa del grupo` y `SW · Parada E1.5` al importarlos.\n\nGenerado por `n8n/motor/construir-reloj.py`. n = 0."
+   }
+  }
+ ],
+ "connections": {
+  "Cada 30 minutos": {
+   "main": [
+    [
+     {
+      "node": "Config",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Config": {
+   "main": [
+    [
+     {
+      "node": "¿W2?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿W2?": {
+   "main": [
+    [
+     {
+      "node": "W2 · Recordatorio de voto",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Planes votando",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "W2 · Recordatorio de voto": {
+   "main": [
+    [
+     {
+      "node": "Planes votando",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Planes votando": {
+   "main": [
+    [
+     {
+      "node": "¿W3?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿W3?": {
+   "main": [
+    [
+     {
+      "node": "W3 · Cierre (un plan por llamada)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿W4?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "W3 · Cierre (un plan por llamada)": {
+   "main": [
+    [
+     {
+      "node": "¿W4?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿W4?": {
+   "main": [
+    [
+     {
+      "node": "W4 · Día del plan",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿W5?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "W4 · Día del plan": {
+   "main": [
+    [
+     {
+      "node": "¿W5?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿W5?": {
+   "main": [
+    [
+     {
+      "node": "W5 · En casa y pulso",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿Pausa?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "W5 · En casa y pulso": {
+   "main": [
+    [
+     {
+      "node": "¿Pausa?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Pausa?": {
+   "main": [
+    [
+     {
+      "node": "SW · Pausa del grupo (reloj)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "¿Parada?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "SW · Pausa del grupo (reloj)": {
+   "main": [
+    [
+     {
+      "node": "¿Parada?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Parada?": {
+   "main": [
+    [
+     {
+      "node": "SW · Parada E1.5",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "pinData": {},
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ }
+}

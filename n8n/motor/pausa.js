@@ -3,7 +3,7 @@
 // (formulario, aviso al reanudar y aviso cada 2 h). Lo pega n8n/motor/construir-pausa.py. Prueba: node n8n/motor/prueba-pausa.js
 // Nada de esto guarda texto, nombres ni números: el grupo va por su código (g_…), los pasos por su nombre (/recordatorio).
 const PAUSA = (() => {
-  const MOTIVOS = ['mano', 'humano', 'propio'];
+  const MOTIVOS = ['mano', 'humano', 'propio', 'parada'];   // parada: SW · Parada E1.5 (d3, dec. equipo 28/11, noche)
   // Piso de seguridad (métricas por fase, dec. equipo 28/11): estos pasos tampoco salen solos en pausa, pero el aviso va urgente
   const URGENTES = new Set(['/en_casa', '/checkpoint', '/llegaron', '/no_llega', '/guardrail', '/humano']);
   const CADA_MS = 2 * 60 * 60 * 1000;   // pausa.P3 = (a): aviso cada 2 h mientras siga
@@ -41,7 +41,7 @@ const PAUSA = (() => {
   }
 
   /**
-   * Poner o quitar la pausa. g = fila de e15_grupos, p = { accion: 'pausar' | 'reanudar', motivo: 'mano' | 'humano' | 'propio', por }.
+   * Poner o quitar la pausa. g = fila de e15_grupos, p = { accion: 'pausar' | 'reanudar', motivo: 'mano' | 'humano' | 'propio' | 'parada', por }.
    * Idempotente: pausar un grupo ya pausado no cambia nada (se queda la hora y el motivo de la primera).
    * pausa.P3 = (a): reanudar solo a mano.
    */
@@ -59,7 +59,8 @@ const PAUSA = (() => {
     if (accion === 'reanudar' && !ya) return { cambia: false, ya: true, mensaje: 'El grupo ' + codigo(g) + ' no estaba en pausa.' };
     const fila_entrada = { hora: t, id_mensaje: '', accion: 'pausa', tipo: 'pausa', motivo: accion + ':' + motivo, grupo_id: codigo(g) };
     if (accion === 'pausar') {
-      const por_que = { mano: 'la puso ' + por, humano: 'alguien escribió HUMANO', propio: 'salió un mensaje escrito a mano desde el teléfono de Sintonía' }[motivo];
+      const por_que = { mano: 'la puso ' + por, humano: 'alguien escribió HUMANO', propio: 'salió un mensaje escrito a mano desde el teléfono de Sintonía',
+        parada: 'el error del motor superó el umbral de la parada de E1.5' }[motivo];
       return { cambia: true, accion, motivo,
         fila_grupo: { grupo_wa: g.grupo_wa, pausa: true, pausa_desde: t, pausa_motivo: motivo, pausa_por: por, pausa_aviso: t, pausa_frenados: '[]' },
         fila_entrada, codigo_aviso: 'pausa_' + motivo,

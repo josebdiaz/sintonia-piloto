@@ -64,15 +64,12 @@ nodos = [
      "responseMode": "lastNode", "options": {}},
    "credentials": {"httpBasicAuth": {"name": "Sintonia formulario pausa (basic)"}},
    "notes": "Con usuario y clave (credencial Basic Auth, se crea en n8n): sin ella cualquiera con el enlace podría pausar o reanudar un grupo."},
-  {"id": nid(F, 'reloj'), "name": "Cada hora", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 560],
-   "parameters": {"rule": {"interval": [{"field": "hours", "hoursInterval": 1}]}},
-   "notes": "Aviso cada 2 h mientras siga la pausa (pausa.P3 = a) y borrado de e15_enviados a los 7 días. Cuesta ≈ 720 ejecuciones al mes: va inactivo hasta E1.5 con un grupo real."},
   {"id": nid(F, 'cfg'), "name": "Config", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [220, 560],
    "parameters": {"mode": "manual", "includeOtherFields": True, "assignments": {"assignments": [
      {"id": nid(F, 'c1'), "name": "avisos_al_grupo", "value": "true", "type": "string"}]}, "options": {}},
    "notes": "avisos_al_grupo = true: en pruebas el aviso va al grupo del equipo (como E15-00, decisión de José 27/11). En el piloto real, false: va a revisor_wa."},
   code(F, "Pedido (E15-00)", [220, 0], """
-// ── Uso en n8n: pedido que llega de E15-00 (HUMANO o mensaje propio) ──
+// ── Uso en n8n: pedido de E15-00 (HUMANO o mensaje propio), de SW · Parada E1.5 (motivo parada) o el reloj (accion reloj) ──
 const x = $input.first().json;
 return [{ json: { ok: !!x.grupo_wa && ['pausar', 'reanudar'].includes(x.accion), accion: x.accion, motivo: x.motivo || 'mano', por: x.por || '',
   grupo_wa: x.grupo_wa || '', grupo_id: x.grupo_id || '', mensaje: '' } }];
@@ -127,16 +124,17 @@ return PAUSA.recordatorios($input.all().map(i => i.json).filter(f => f && f.grup
    "onError": "continueRegularOutput", "notes": "[Por verificar en el editor] nombre exacto de la operación y del filtro «menor que» en Data Tables."},
   {"id": nid(F, 'nota'), "name": "Nota", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -320],
    "parameters": {"width": 900, "height": 280, "content":
-     "## SW · Pausa del grupo (v0.1 · 28/11) · `n8n/PAUSA-grupo.md`\n"
+     "## SW · Pausa del grupo (v0.2 · 28/11, noche) · `n8n/PAUSA-grupo.md`\n"
      "Con la pausa puesta (`e15_grupos.pausa`), **nada automático sale a ese grupo**; lo que el grupo escribe se sigue leyendo. Decidido: `pausa.P1–P3` = (a).\n\n"
      "- **Entrada (E15-00):** HUMANO (P1) o un texto escrito a mano desde el teléfono de Sintonía (P2) → pausa.\n"
      "- **Formulario:** pausar o reanudar con el código `g_…`. Reanudar es solo a mano (P3) y **no reenvía nada**: lista los pasos frenados.\n"
-     "- **Cada hora:** aviso si un grupo lleva 2 h o más en pausa sin aviso; borra `e15_enviados` de más de 7 días.\n\n"
+     "- **SW · Reloj** (cada 30 min, `accion = reloj` por la misma entrada): aviso si un grupo lleva 2 h o más en pausa sin aviso; borra `e15_enviados` de más de 7 días.\n"
+     "- **SW · Parada E1.5** pausa con `motivo = parada` cuando el error supera el umbral (d3).\n\n"
      "Generado por `n8n/motor/construir-pausa.py` (lógica en `n8n/motor/pausa.js`). Sin texto, nombres ni números en tablas ni avisos. n = 0."}},
 ]
 conexiones = con(
   ("Entrada (E15-00)", "Pedido (E15-00)"), ("Formulario «Pausa del grupo»", "Pedido (formulario)"),
-  ("Pedido (E15-00)", "Config"), ("Pedido (formulario)", "Config"), ("Cada hora", "Config"),
+  ("Pedido (E15-00)", "Config"), ("Pedido (formulario)", "Config"),
   ("Grupos", "Recordatorios (pausa.js)"), ("Recordatorios (pausa.js)", "Correr hora del aviso"), ("Correr hora del aviso", "Avisar (sigue en pausa)"),
   ("¿Pedido válido?", "Buscar grupo", 0), ("¿Pedido válido?", "Respuesta", 1),
   ("Buscar grupo", "Decidir (pausa.js)"), ("Decidir (pausa.js)", "¿Cambia?"),
@@ -144,7 +142,8 @@ conexiones = con(
   ("Guardar pausa", "Anotar en e15_entrada"), ("Anotar en e15_entrada", "Avisar (cambio)"), ("Avisar (cambio)", "Respuesta"))
 # Config es común a los tres disparadores; después se separa: el reloj va a Grupos y al borrado, el pedido a la validación
 conexiones["Config"] = {"main": [[{"node": "¿Es el reloj?", "type": "main", "index": 0}]]}
-nodos.append(si(F, "¿Es el reloj?", [440, 360], "$('Cada hora').isExecuted"))
+# Reloj único (dec. equipo 28/11, noche): SW · Reloj llama por la misma entrada con accion = reloj, cada 30 min
+nodos.append(si(F, "¿Es el reloj?", [440, 360], "$('Pedido (E15-00)').isExecuted && $('Pedido (E15-00)').first().json.accion === 'reloj'"))
 conexiones["¿Es el reloj?"] = {"main": [[{"node": "Grupos", "type": "main", "index": 0}, {"node": "Borrar e15_enviados de más de 7 días", "type": "main", "index": 0}],
                                          [{"node": "¿Pedido válido?", "type": "main", "index": 0}]]}
 sw = {"name": "SW · Pausa del grupo", "nodes": nodos, "connections": conexiones, "settings": AJUSTES, "active": False, "pinData": {}}

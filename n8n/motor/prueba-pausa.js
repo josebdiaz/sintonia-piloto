@@ -22,6 +22,8 @@ const casos = [
   ['un precio con 1234 no es urgente', () => P.frenar(pausado(), { paso: '/opciones', texto: 'Aprox. $1234' }, ON), (r) => !r.urgente],
   ['frenados se acumulan y se quedan en 20', () => { let g = pausado(); for (let i = 0; i < 25; i++) g = Object.assign(g, P.frenar(g, { paso: '/p' + i }, ON).fila_grupo); return P.frenados(g); },
     (fr) => fr.length === 20 && fr[19].paso === '/p24'],
+  ['parada pausa con motivo parada y por motor', () => P.cambio(Object.assign({}, G, { pausa: '' }), { accion: 'pausar', motivo: 'parada', por: 'x' }, T0),
+    (r) => r.cambia && r.fila_grupo.pausa_motivo === 'parada' && r.fila_grupo.pausa_por === 'motor' && r.codigo_aviso === 'pausa_parada' && /umbral de la parada/.test(r.aviso || '')],
   ['frenados ilegibles = lista vacía', () => P.frenados(pausado({ pausa_frenados: 'no-json' })), (fr) => Array.isArray(fr) && fr.length === 0],
   // ── cambio ──
   ['PZ3 HUMANO pausa (pausa.P1 = a)', () => P.cambio(Object.assign({}, G), { accion: 'pausar', motivo: 'humano' }, T0),

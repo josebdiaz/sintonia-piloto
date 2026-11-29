@@ -2,58 +2,40 @@
  "name": "W3 · Cierre y salida",
  "nodes": [
   {
-   "id": "89654439-03b2-53cb-9c28-5ca34b7a4841",
-   "name": "Cada 15 minutos",
-   "type": "n8n-nodes-base.scheduleTrigger",
-   "typeVersion": 1.2,
+   "id": "9949dcb4-a752-5ee4-8505-f25e94e07951",
+   "name": "Desde SW · Reloj",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
    "position": [
     0,
     120
    ],
    "parameters": {
-    "rule": {
-     "interval": [
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
       {
-       "field": "minutes",
-       "minutesInterval": 15
+       "name": "plan_id",
+       "type": "string"
+      },
+      {
+       "name": "pid_organizador",
+       "type": "string"
+      },
+      {
+       "name": "grupo_wa",
+       "type": "string"
+      },
+      {
+       "name": "t_publicado",
+       "type": "string"
+      },
+      {
+       "name": "fechas",
+       "type": "string"
       }
      ]
     }
-   }
-  },
-  {
-   "id": "4e092228-280c-5acb-a2af-7e4cfb493981",
-   "name": "Planes votando",
-   "type": "n8n-nodes-base.dataTable",
-   "typeVersion": 1.1,
-   "position": [
-    220,
-    120
-   ],
-   "parameters": {
-    "resource": "row",
-    "operation": "get",
-    "dataTableId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "Y4jUSn8qX988jY2A",
-     "cachedResultName": "e15_planes"
-    },
-    "matchType": "allConditions",
-    "filters": {
-     "conditions": [
-      {
-       "keyName": "estado",
-       "condition": "eq",
-       "keyValue": "votando"
-      },
-      {
-       "keyName": "t_confirmado",
-       "condition": "isEmpty"
-      }
-     ]
-    },
-    "returnAll": true
    }
   },
   {
@@ -173,7 +155,7 @@
     260
    ],
    "parameters": {
-    "jsCode": "// Las dos entradas (reloj o formulario temporal) dejan los mismos campos.\nconst s = (v) => String(v === undefined || v === null ? '' : v).trim();\nreturn $input.all().map((item) => {\n  const i = item.json || {};\n  const esForm = i.formMode !== undefined || i.submittedAt !== undefined || i.resultado !== undefined;\n  return { json: {\n    plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa),\n    t_publicado: s(i.t_publicado), fechas: s(i.fechas),\n    modo_entrada: esForm ? 'formulario' : 'reloj',\n    resultado_manual: s(i.resultado), opcion_ganadora_manual: s(i.opcion_ganadora),\n    fecha_hora_encuentro: s(i.fecha_hora_encuentro), hora_salida_manual: s(i.hora_salida),\n    causa_caida: s(i.causa_caida || 'otro')\n  } };\n}).filter((x) => x.json.plan_id);"
+    "jsCode": "// Las dos entradas (reloj o formulario temporal) dejan los mismos campos.\nconst s = (v) => String(v === undefined || v === null ? '' : v).trim();\nreturn $input.all().map((item) => {\n  const i = item.json || {};\n  const esForm = $('Cerrar plan').isExecuted;\n  return { json: {\n    plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa),\n    t_publicado: s(i.t_publicado), fechas: s(i.fechas),\n    modo_entrada: esForm ? 'formulario' : 'reloj',\n    resultado_manual: s(i.resultado), opcion_ganadora_manual: s(i.opcion_ganadora),\n    fecha_hora_encuentro: s(i.fecha_hora_encuentro), hora_salida_manual: s(i.hora_salida),\n    causa_caida: s(i.causa_caida || 'otro')\n  } };\n}).filter((x) => x.json.plan_id);"
    }
   },
   {
@@ -2195,23 +2177,12 @@
    "parameters": {
     "width": 980,
     "height": 210,
-    "content": "## W3 v2 · cierre automático y salida (generado por `n8n/motor/construir-w3.py`; no editar a mano)\nDos entradas (reloj cada 15 min y formulario temporal «Cerrar plan») → «Normalizar entrada».\nLee votos de `e15_entrada` y encuestas de `e15_encuestas` (los votos NO van a `votar`, n8n/PRUEBA-E2E.md §1.2).\nEmpate → `/empate` (encuesta nativa, una vez por ronda) · Ninguna → ronda 2 (`reabrir_opciones`) · Ganadora → `cerrar_plan` con conteos en `decision`, 3 mensajes `/confirmado` (consola 2.16.0, sin corchetes) y `/salida` 2 h antes.\nAl importar en n8n: elegir las tablas `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`."
+    "content": "## W3 v2 · cierre automático y salida (generado por `n8n/motor/construir-w3.py`; no editar a mano)\nDos entradas (SW · Reloj, cada 30 min y un plan por llamada; y el formulario temporal «Cerrar plan») → «Normalizar entrada».\nLee votos de `e15_entrada` y encuestas de `e15_encuestas` (los votos NO van a `votar`, n8n/PRUEBA-E2E.md §1.2).\nEmpate → `/empate` (encuesta nativa, una vez por ronda) · Ninguna → ronda 2 (`reabrir_opciones`) · Ganadora → `cerrar_plan` con conteos en `decision`, 3 mensajes `/confirmado` (consola 2.16.0, sin corchetes) y `/salida` 2 h antes.\nAl importar en n8n: elegir las tablas `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`."
    }
   }
  ],
  "connections": {
-  "Cada 15 minutos": {
-   "main": [
-    [
-     {
-      "node": "Planes votando",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Planes votando": {
+  "Desde SW · Reloj": {
    "main": [
     [
      {

@@ -2,20 +2,21 @@
  "name": "W2 · Recordatorio de voto",
  "nodes": [
   {
-   "id": "4e490433-c0d3-505e-af23-9fde3d10eb9b",
-   "name": "Cada 15 minutos",
-   "type": "n8n-nodes-base.scheduleTrigger",
-   "typeVersion": 1.2,
+   "id": "85b5da92-3c55-5377-b0db-771c69a3a2e7",
+   "name": "Desde SW · Reloj",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
    "position": [
     0,
     200
    ],
    "parameters": {
-    "rule": {
-     "interval": [
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
       {
-       "field": "minutes",
-       "minutesInterval": 15
+       "name": "origen",
+       "type": "string"
       }
      ]
     }
@@ -1104,12 +1105,12 @@
    "parameters": {
     "width": 1100,
     "height": 240,
-    "content": "## W2 v2 · recordatorio de voto (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\nA los `recordatorio_min` de publicar (N5: 2 h), si faltan votos, `/recordatorio` de la consola 2.16.0 al grupo, una vez por plan. Cuenta los votos de la encuesta nativa en `e15_entrada` (mismo conteo que W3, n8n.N15), no `n_votos` de `view=plan`. Si ya votaron todos, solo marca. El recordatorio a una persona a las 24 h no sale: a esa hora W3 cierra la ronda.\nColumnas en `e15_planes`: `recordatorio_enviado`. Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos)."
+    "content": "## W2 v2 · recordatorio de voto (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\nA los `recordatorio_min` de publicar (N5: 2 h), si faltan votos, `/recordatorio` de la consola 2.16.0 al grupo, una vez por plan. Cuenta los votos de la encuesta nativa en `e15_entrada` (mismo conteo que W3, n8n.N15), no `n_votos` de `view=plan`. Si ya votaron todos, solo marca. El recordatorio a una persona a las 24 h no sale: a esa hora W3 cierra la ronda.\nColumnas en `e15_planes`: `recordatorio_enviado`. Sin reloj propio: lo llama `SW · Reloj` cada 30 min (con 15 min, los cuatro flujos sumaban ≈ 11.500 ejecuciones al mes). Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos)."
    }
   }
  ],
  "connections": {
-  "Cada 15 minutos": {
+  "Desde SW · Reloj": {
    "main": [
     [
      {

@@ -2,20 +2,21 @@
  "name": "W4 · Día del plan",
  "nodes": [
   {
-   "id": "81183094-f421-5b8f-9dfe-bdfb25ad984e",
-   "name": "Cada 15 minutos",
-   "type": "n8n-nodes-base.scheduleTrigger",
-   "typeVersion": 1.2,
+   "id": "e2456d1e-64d3-5b49-bfb0-8ef1ad03e80e",
+   "name": "Desde SW · Reloj",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
    "position": [
     0,
     200
    ],
    "parameters": {
-    "rule": {
-     "interval": [
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
       {
-       "field": "minutes",
-       "minutesInterval": 15
+       "name": "origen",
+       "type": "string"
       }
      ]
     }
@@ -1116,12 +1117,12 @@
    "parameters": {
     "width": 1100,
     "height": 240,
-    "content": "## W4 v2 · día del plan (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n`/hoy` a las `hoy_hora` del día (solo con el plazo para confirmar cumplido, n8n.N13, y si cabe antes de `/salida`) → `/checkpoint` como encuesta nativa a la hora del encuentro → `/todos` cuando «Ya llegué» alcanza a quienes siguen (n_invitados − «No voy a poder»). A los `no_llega_min`, si faltan, avisa a una persona con conteos: `/no_llega` va por una persona (d4). `/salida` la manda W3.\nColumnas en `e15_planes`: `hoy_enviado`, `checkpoint_enviado`, `llegaron_enviado`, `aviso_llegada_enviado`, `w4_fin` (fuera de la ventana o después de `/todos`, W4 deja de mirar el plan). Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos)."
+    "content": "## W4 v2 · día del plan (generado por `n8n/motor/construir-continuidad.py`; no editar a mano)\n`/hoy` a las `hoy_hora` del día (solo con el plazo para confirmar cumplido, n8n.N13, y si cabe antes de `/salida`) → `/checkpoint` como encuesta nativa a la hora del encuentro → `/todos` cuando «Ya llegué» alcanza a quienes siguen (n_invitados − «No voy a poder»). A los `no_llega_min`, si faltan, avisa a una persona con conteos: `/no_llega` va por una persona (d4). `/salida` la manda W3.\nColumnas en `e15_planes`: `hoy_enviado`, `checkpoint_enviado`, `llegaron_enviado`, `aviso_llegada_enviado`, `w4_fin` (fuera de la ventana o después de `/todos`, W4 deja de mirar el plan). Sin reloj propio: lo llama `SW · Reloj` cada 30 min (con 15 min, los cuatro flujos sumaban ≈ 11.500 ejecuciones al mes). Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos)."
    }
   }
  ],
  "connections": {
-  "Cada 15 minutos": {
+  "Desde SW · Reloj": {
    "main": [
     [
      {

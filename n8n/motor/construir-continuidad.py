@@ -3,7 +3,7 @@
 snippets/sintonia-e1.js. Se genera, no se edita a mano. Uso: python3 n8n/motor/construir-continuidad.py
 
 Los tres comparten la misma forma (29/11, n = 0):
-  reloj cada 15 min → Config → leer e15_encuestas y e15_entrada (una vez) → planes de e15_planes → view=plan por plan
+  SW · Reloj (cada 30 min, dec. equipo 28/11, noche) → Config → leer e15_encuestas y e15_entrada (una vez) → planes de e15_planes → view=plan por plan
   → «Decidir» (continuidad.js; una salida por plan que tiene algo que hacer) → «Uno por plan»:
      marca en e15_planes PRIMERO (si la marca falla, no envía: nunca un mensaje repetido al grupo)
      → enviar (Redactor opcional, SW · Enviar) · avisar a una persona (SW · Avisar revisor) · solo marcar.
@@ -59,7 +59,8 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
 
     cfg = [("backend_url", BACKEND), ("redactar", "false")] + cfg_extra
     nodos = [
-        nodo("Cada 15 minutos", "n8n-nodes-base.scheduleTrigger", 1.2, [0, 200], {"rule": {"interval": [{"field": "minutes", "minutesInterval": 15}]}}),
+        # Reloj único (dec. equipo 28/11, noche): lo llama SW · Reloj cada 30 min; solo esa ejecución cuenta en el cupo de n8n
+        nodo("Desde SW · Reloj", "n8n-nodes-base.executeWorkflowTrigger", 1.1, [0, 200], {"inputSource": "workflowInputs", "workflowInputs": {"values": [{"name": "origen", "type": "string"}]}}),
         nodo("Config", "n8n-nodes-base.set", 3.4, [220, 200], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
             {"id": nid('c/' + k), "name": k, "value": v, "type": "string"} for k, v in cfg]}, "options": {}}, executeOnce=True),
         leer("Leer encuestas", [440, 200], "e15_encuestas"),
@@ -126,7 +127,7 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
         C.setdefault(a, {"main": []}); m = C[a]["main"]
         while len(m) <= salida: m.append([])
         m[salida].append({"node": b, "type": "main", "index": 0})
-    for a, b in [("Cada 15 minutos", "Config"), ("Config", "Leer encuestas"), ("Leer encuestas", "Leer entrada"),
+    for a, b in [("Desde SW · Reloj", "Config"), ("Config", "Leer encuestas"), ("Leer encuestas", "Leer entrada"),
                  ("Leer entrada", "Planes por revisar"), ("Planes por revisar", "Ver plan"), ("Ver plan", "Decidir"),
                  ("Decidir", "Uno por plan"), ("Marcas a guardar", "Guardar marcas"), ("SW · Redactar", "Mensaje a enviar"),
                  ("Mensaje a enviar", "¿Sale?"), ("Enviar al grupo", "¿Enviado?")]:
@@ -154,7 +155,8 @@ def construir(F, nombre, wid, archivo, funcion, filtros, cfg_extra, nota):
 
 def f_eq(k, v): return {"keyName": k, "condition": "eq", "keyValue": v}
 def f_vacio(k): return {"keyName": k, "condition": "isEmpty"}
-COMUN = ("Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. "
+COMUN = ("Sin reloj propio: lo llama `SW · Reloj` cada 30 min (con 15 min, los cuatro flujos sumaban ≈ 11.500 ejecuciones al mes). "
+         "Al importar: elegir `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`. "
          "La marca se guarda **antes** de enviar: si falla, no sale nada y avisa. Relojes en Config (para pruebas, relojes cortos).")
 
 construir('w2', "W2 · Recordatorio de voto", "7jbtq83MWI5hpjEH", 'w2-recordatorio-de-voto.json', 'recordatorio',

@@ -2,7 +2,7 @@
 """Genera n8n/flujos/w3-cierre-y-salida.json (W3 v2) desde motor/cierre.js y snippets/sintonia-e1.js.
 Se genera, no se edita a mano. Uso: python3 n8n/motor/construir-w3.py
 
-W3 v2 (28/11 · pendiente 48): cierre automático por reloj (votos de e15_entrada + e15_encuestas) y formulario temporal
+W3 v2 (28/11 · pendiente 48; reloj único desde el 28/11, noche): cierre automático por reloj (votos de e15_entrada + e15_encuestas) y formulario temporal
 «Cerrar plan» convergiendo en «Normalizar entrada» (n8n/PRUEBA-E2E.md §5).
 - Cuenta votos desde `e15_entrada` (encuesta nativa y texto). Los votos NO van a `votar` del backend (§1.2).
 - Decide la ronda: empate → `/empate` (encuesta nativa); ninguna → ronda 2 (`reabrir_opciones`);
@@ -81,16 +81,10 @@ E = "$('Normalizar entrada').first().json"
 A = "$('Decidir ronda').first().json"
 
 nodos = [
-    nodo("Cada 15 minutos", "n8n-nodes-base.scheduleTrigger", 1.2, [0, 120], {
-        "rule": {"interval": [{"field": "minutes", "minutesInterval": 15}]}}),
-    nodo("Planes votando", "n8n-nodes-base.dataTable", 1.1, [220, 120], {
-        "resource": "row", "operation": "get",
-        "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
-        "matchType": "allConditions",
-        "filters": {"conditions": [
-            {"keyName": "estado", "condition": "eq", "keyValue": "votando"},
-            {"keyName": "t_confirmado", "condition": "isEmpty"}]},
-        "returnAll": True}),
+    # Reloj único (dec. equipo 28/11, noche): SW · Reloj cada 30 min lee los planes votando y llama W3 una vez por plan
+    # (sin esperar: W3 se queda en «Esperar hasta 2 h antes»). Solo cuenta la ejecución de SW · Reloj en el cupo de n8n.
+    nodo("Desde SW · Reloj", "n8n-nodes-base.executeWorkflowTrigger", 1.1, [0, 120], {"inputSource": "workflowInputs", "workflowInputs": {"values": [
+        {"name": k, "type": "string"} for k in ["plan_id", "pid_organizador", "grupo_wa", "t_publicado", "fechas"]]}}),
     nodo("Cerrar plan", "n8n-nodes-base.formTrigger", 2.2, [0, 380], {
         "formTitle": "Cerrar plan",
         "formDescription": "Sintonía E1.5 · Cierra la votación (automático desde e15_entrada, opción manual o plan caído).",
@@ -113,7 +107,7 @@ nodos = [
          "const s = (v) => String(v === undefined || v === null ? '' : v).trim();\n"
          "return $input.all().map((item) => {\n"
          "  const i = item.json || {};\n"
-         "  const esForm = i.formMode !== undefined || i.submittedAt !== undefined || i.resultado !== undefined;\n"
+         "  const esForm = $('Cerrar plan').isExecuted;\n"
          "  return { json: {\n"
          "    plan_id: s(i.plan_id), pid_organizador: s(i.pid_organizador), grupo_wa: s(i.grupo_wa),\n"
          "    t_publicado: s(i.t_publicado), fechas: s(i.fechas),\n"
@@ -297,7 +291,7 @@ nodos = [
 
     nodo("Nota", "n8n-nodes-base.stickyNote", 1, [0, -140], {"width": 980, "height": 210, "content":
         "## W3 v2 · cierre automático y salida (generado por `n8n/motor/construir-w3.py`; no editar a mano)\n"
-        "Dos entradas (reloj cada 15 min y formulario temporal «Cerrar plan») → «Normalizar entrada».\n"
+        "Dos entradas (SW · Reloj, cada 30 min y un plan por llamada; y el formulario temporal «Cerrar plan») → «Normalizar entrada».\n"
         "Lee votos de `e15_entrada` y encuestas de `e15_encuestas` (los votos NO van a `votar`, n8n/PRUEBA-E2E.md §1.2).\n"
         "Empate → `/empate` (encuesta nativa, una vez por ronda) · Ninguna → ronda 2 (`reabrir_opciones`) · Ganadora → `cerrar_plan` con conteos en `decision`, 3 mensajes `/confirmado` (consola 2.16.0, sin corchetes) y `/salida` 2 h antes.\n"
         "Al importar en n8n: elegir las tablas `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`."}),
@@ -310,7 +304,7 @@ def con(a, b, salida=0):
     m[salida].append({"node": b, "type": "main", "index": 0})
 
 for a, b in [
-    ("Cada 15 minutos", "Planes votando"), ("Planes votando", "Normalizar entrada"),
+    ("Desde SW · Reloj", "Normalizar entrada"),
     ("Cerrar plan", "Normalizar entrada"), ("Normalizar entrada", "Config"),
     ("Config", "Buscar plan en tabla"), ("Buscar plan en tabla", "Leer encuestas"),
     ("Leer encuestas", "Leer votos (e15_entrada)"), ("Leer votos (e15_entrada)", "Ver plan"),

@@ -2,6 +2,14 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 28 nov 2026 (noche) · Reloj único, registro, parada al 40 % y /opcion_n con d4 = B (Claude, repo, n = 0)
+
+- Decidido (equipo, 28/11, noche): un reloj cada 30 min, la parada pausa y avisa, `/opcion_n` sale sola sin el «por qué» (d4 = B, cambia la propuesta del equipo) y formulario al cerrar cada escalamiento. Detalle e importación: [`PARADA-y-RELOJ.md`](PARADA-y-RELOJ.md).
+- `SW · Reloj` nuevo ([`motor/construir-reloj.py`](motor/construir-reloj.py)): W2 → W3 una vez por plan votando, sin esperar → W4 → W5 → pausa (`accion = reloj`) → parada. W2–W5 y `SW · Pausa del grupo` sin reloj propio. ≈ 1.440 ejecuciones al mes si queda prendido todo el mes (antes ≈ 12.200).
+- [`motor/registro.js`](motor/registro.js) v0.1 (40 ✓) y [`motor/parada.js`](motor/parada.js) v0.1 (18 ✓); [`motor/construir-registro.py`](motor/construir-registro.py): `SW · Enviar` deja una fila en `e15_acciones` por resultado, `SW · Avisar revisor` abre un escalamiento por aviso (con su código y el enlace del formulario), `SW · Escalamientos` (formulario) y `SW · Parada E1.5` nuevos. `pausa.js` acepta el motivo `parada` (34 ✓).
+- [`motor/opciones.js`](motor/opciones.js) v0.2 (52 ✓) y W1 con `opcion_n = inventario`: `/opcion_n` sin el «por qué», con el precio de `costo_aprox` y sin Redactor. Diferencia de texto frente a E1: se declara.
+- `revisar-flujos.py`: 0 bloqueos; `qa/simular-registro.js` 20 ✓. Todo inactivo y sin importar.
+
 ## 29 nov 2026 · W2, W4 y W5 v2 (Claude, repo, n = 0)
 
 - [`motor/continuidad.js`](motor/continuidad.js) v0.1 sobre los snippets y `cierre.js`: W2 `/recordatorio` a los 120 min de publicar si faltan votos (cuenta la encuesta nativa como W3); W4 `/hoy` a las 9:00 con el plazo cumplido (n8n.N13) y si cabe antes de `/salida`, `/checkpoint` como encuesta a la hora, `/todos` cuando «Ya llegué» alcanza a n_invitados − «No voy a poder», aviso a una persona a los 30 min si faltan (`/no_llega` va por una persona, d4); W5 `/en_casa` como encuesta 3 h después o a las 10:00 del día siguiente si el encuentro es desde las 8:00 p. m. (N5), `/retro` a una persona mientras no haya enlaces personales (`retro_al_grupo = false`, n8n.N18) y aviso a las 2 h si faltan «Ya en casa». `prueba-continuidad.js` 38 ✓.

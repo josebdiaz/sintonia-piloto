@@ -77,7 +77,8 @@ nodos = [
     nodo("Config", "n8n-nodes-base.set", 3.4, [440, 300], {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
         {"id": "c1", "name": "backend_url", "value": BACKEND, "type": "string"},
         {"id": "c2", "name": "redactar", "value": "false", "type": "string"},
-        {"id": "c3", "name": "pausa_s", "value": "3", "type": "string"}]}, "options": {}}),
+        {"id": "c3", "name": "pausa_s", "value": "3", "type": "string"},
+        {"id": "c4", "name": "opcion_n", "value": "inventario", "type": "string"}]}, "options": {}}),
     nodo("Buscar plan", "n8n-nodes-base.dataTable", 1.1, [660, 300], {
         "resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
         "matchType": "allConditions", "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + E + ".plan_id }}"}]},
@@ -91,13 +92,14 @@ nodos = [
     si("¿Seguir a opciones?", [1210, 100], "={{ $json.seguir_w1 === true }}"),
     http("proponer_ia", [1100, 280], "={{ JSON.stringify({ action: 'proponer_ia', plan_id: " + E + ".plan_id, fechas: (" + E + ".conteos ? $('SW · Cruce de agendas').first().json.fechas : " + E + ".fechas) || undefined, req_id: SINTONIA_REQ }) }}".replace('SINTONIA_REQ', "'e15_' + " + E + ".plan_id.replace(/[^\\w-]+/g, '-') + '_proponer_ia'")),
     code("Armar mensajes", [1320, 280],
-         "// opciones.js v0.1 sobre los snippets de la consola 2.16.0. Un solo ítem con la secuencia completa.\n"
+         "// opciones.js v0.2 sobre los snippets de la consola 2.16.0. Un solo ítem con la secuencia completa.\n"
+         "// d4 = B (28/11, noche): con opcion_n = inventario, /opcion_n sale sin el «por qué» y con el precio del inventario, sin Redactor.\n"
          "const e = " + E + ";\n"
          "const cruce = e.conteos ? $('SW · Cruce de agendas').first().json : null;\n"
          "const fechas = cruce ? cruce.fechas : e.fechas;\n"
          "const incluir_dia = cruce ? cruce.dia_w1 !== false : true;\n"
          "const r = OPCIONES.armar({ plan_id: e.plan_id, respuesta: $input.first().json, fechas, incluir_dia,\n"
-         "  redactar: String($('Config').first().json.redactar) === 'true' });\n"
+         "  redactar: String($('Config').first().json.redactar) === 'true', opcion_n: String($('Config').first().json.opcion_n || 'inventario') });\n"
          "return [{ json: Object.assign(r, { req_publicar: SINTONIA.reqId(e.plan_id, 'publicar_plan', 1) }) }];", lib=True),
     si("¿Hay mensajes?", [1540, 280], "={{ $json.ok === true && $json.mensajes.length > 0 }}"),
     avisar("Avisar revisor: sin opciones", [1760, 460],
@@ -135,11 +137,12 @@ nodos = [
     avisar("Avisar revisor: secuencia cortada", [3960, 440],
            "={{ 'W1 paró en ' + $('Mensaje a enviar').first().json.paso + ' (' + ($('Mensaje a enviar').first().json.orden) + ' de ' + $('Armar mensajes').first().json.mensajes.length + '): lo que sigue no salió. Termina desde la consola' }}",
            "={{ String($json.error || 'envio_fallido') }}"),
-    nodo("Nota", "n8n-nodes-base.stickyNote", 1, [0, -60], {"width": 900, "height": 200, "content":
+    nodo("Nota", "n8n-nodes-base.stickyNote", 1, [0, -100], {"width": 900, "height": 240, "content":
         "## W1 v2 · opciones (generado por `n8n/motor/construir-w1.py`; no editar a mano)\n"
         "Secuencia de la consola 2.16.0: /opciones → /opcion_1..3 → /dia (2+ fechas) → /encuesta nativa (con `msg_opciones`).\n"
         "`publicar_plan` antes de enviar (n8n.B5). Si un mensaje falla, la secuencia para y avisa (no salen opciones sueltas).\n"
-        "Config `redactar`: false = Ruta A (plantillas de E1); true = Ruta B (SW · Redactar). Votos: los lee E15-00; el backend solo recibe la decisión en W3, como en E1."}),
+        "Config `redactar`: false = Ruta A (plantillas de E1); true = Ruta B (SW · Redactar). Votos: los lee E15-00; el backend solo recibe la decisión en W3, como en E1.\n"
+        "Config `opcion_n`: `inventario` (d4 = B, 28/11) = /opcion_n sale sola sin el «por qué» y con el precio del inventario, nunca por el Redactor; `consola` = como E1."}),
 ]
 C = {}
 def con(a, b, salida=0):
