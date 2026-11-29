@@ -5,10 +5,23 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 · Marca: titulares en Kanit
+- Los titulares de cartel del home y de las páginas de participantes (`--f-cartel`) pasan de Archivo condensada (75–88 % de ancho, peso 850) a Kanit (Google Fonts, pesos 700–800). Interlineado de 0,9 a 1 y tamaño de portada en el celular algo menor, para que Kanit (más ancha) quepa sin cortes.
+- Archivos: `index.html`, `piloto/assets/marca.css` y el enlace de fuentes de `piloto/aviso`, `index`, `plan`, `retro` y `unirse`. El DS 3.0 (Archivo) y la consola del equipo no cambian. Solo cambia cómo se ven: sin cambios de texto ni de comportamiento.
+
 ### 2026-11-29 (tarde) · Motor E1.5: aviso de entrega del relay, crear grupo y backend 2.12.0 en el repo
 - Decisiones del equipo ola.D1–ola.D8 (`ESTADO.md` §0). Todo en el repo, inactivo, sin importar ni instalar (n = 0). Detalle: `n8n/CHANGELOG.md`.
 - **Backend 2.12.0** (sin desplegar): `view=miembros_relay` también responde en `reclutando`, solo con quien organiza (aceptación sola, ola.D8). QA 148 ✓.
 - Relay de salida v0.3 (aviso de entrega, crear grupo, a quien organiza sin grupo) y filtro v0.4 (`GRUPOS_ARCHIVO`). Guion `n8n/PRUEBA-grupos.md`. `/horario` sin acuerdo en W3 (`n8n/motor/horario.js`). Contexto temporal con señales sin texto (`n8n/motor/senales.js`), apagado. Pendientes 62, 63, 65 y 66 nuevos.
+### 2026-11-29 · Home: el saludo del glifo pasa por Interstate
+- En la pose cruzada, los brazos toman la posición de `Brand assets/Interstate.svg` (su forma visible, con el trazo que la adelgaza): el hombro derecho baja y el izquierdo sube; a mitad de camino forman una sola línea.
+- Solo se mueven los brazos: el cuerpo de la S queda fijo y las esquinas superior derecha e inferior izquierda no cambian nunca. Cuando un hombro se corre, la punta de la S se alarga recta y la base del brazo entra limpia a la silueta.
+- Los roces se ubican donde las formas se tocan de verdad: palmas al 27 % del camino de ida y dorsos al 73 % del de vuelta. Mismo uso en la portada: una vez, sin loop. Revisión en `/marca/logo-animado/`.
+
+### 2026-11-29 · Home: el glifo saluda una vez
+- Nuevo movimiento del isotipo: los contraformas de la S son brazos que se rozan palma con palma al cruzarse y dorso con dorso al volver, en un solo movimiento continuo; en reposo la S es idéntica a `piloto/assets/glifo.svg`.
+- El movimiento vive en `piloto/assets/marca/saludo.js`. La portada lo reproduce una sola vez, sin loop, unos 3,3 s después de cargar (cuando la entrada del glifo terminó) y solo si el glifo está a la vista; con movimiento reducido no se mueve.
+- Página de revisión con línea de tiempo, cámara lenta y prueba de tamaños: `/marca/logo-animado/`, enlazada en «Documentación» del menú del equipo.
 
 ### 2026-11-29 · Motor E1.5: resto importado a n8n (Gemini), bloque B apagado
 - Gemini importó por MCP `n8n/IMPORTAR-resto.md`: bloque A publicado, bloque B en borrador y apagado, tablas `e15_pulso` y `e15_aceptacion`; ids en `n8n/motor/instancia.py` y JSONs regenerados (traspaso `2026-11-29-motor-e15-importar-resto`, verificación técnica, n = 0).
