@@ -7,77 +7,141 @@
 <title>Sintonía</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* Landing pública (QR del material POP): portada con el glifo que cae al agua, qué es, cómo funciona y crear el grupo o anotarse en la lista de espera.
+/* Landing pública (QR del material POP · comercial desde el 29/11): portada con el glifo, los 3 pasos para participar, lo que conviene saber y crear el grupo o anotarse en la lista de espera.
    El menú del equipo sigue oculto detrás de ↑↑↓↓←→←→ (teclado) o de esos deslizamientos sobre el glifo (celular). */
 :root{
   --papel-0:#ffffff; --papel-50:#faf9f6; --papel-100:#efede7; --papel-300:#dad6cc; --papel-700:#47494d;
   --noche:#0e1116; --naranja:#ff4f00; --naranja-700:#c23a00;
   --mostaza:#ebc46a; --crema:#f3e9b8; --vitral:#2c6a86;
-  --f-s:'Climate Crisis','Arial Black',sans-serif;
   --f-txt:'Graphik','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-cartel:'Archivo','Inter',system-ui,sans-serif;   /* evolución 29/11: titulares de cartel, condensados */
+  --gutter:max(16px,env(safe-area-inset-left,0px));
   --ease-enter:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--crema);color:var(--noche);font-family:var(--f-txt);-webkit-font-smoothing:antialiased;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body{margin:0;background:var(--papel-50);color:var(--noche);font-family:var(--f-txt);-webkit-font-smoothing:antialiased}
+::selection{background:var(--noche);color:var(--mostaza)}
+html{scrollbar-color:var(--noche) var(--papel-100);caret-color:var(--naranja-700)}
+
+/* Evolución del sistema (29/11): el plan como cartel de barrio. Campos de color de borde a borde que se turnan por sección
+   (naranja, papel, mostaza, noche); titulares condensados; píldora negra para la acción; boleto para el plan. */
+.zona{padding:clamp(64px,10vw,128px) var(--gutter)}
+.zona > .ancho{max-width:1280px;margin:0 auto}
+.z-mostaza{background:var(--mostaza);color:var(--noche)}
+.z-noche{background:var(--noche);color:var(--papel-50)}
+.z-papel{background:var(--papel-50);color:var(--noche)}
+.z-crema{background:var(--crema);color:var(--noche)}
+/* portada en noche: la acción en mostaza, el naranja solo en el trazo */
+.cover.z-noche .btn{background:var(--mostaza);color:var(--noche)}
+.cover.z-noche .btn:hover{background:#f2d389}
+.cover.z-noche .lede,.cover.z-noche .nota{color:#e4e1da}
+.cover.z-noche .btn:focus-visible,.cover.z-noche .btn-link:focus-visible{outline-color:var(--mostaza)}
+.z-vitral{background:var(--vitral);color:var(--papel-50)}
+.cierre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,6vw,96px);align-items:center}
+.sello-grande{width:clamp(220px,26vw,360px);aspect-ratio:1;transform:rotate(-8deg)}
+.sello-grande svg{width:100%;height:100%;display:block}
+.z-vitral .bajada,.z-vitral .campo small{color:#e6eef1}
+.z-vitral .campo input,.z-vitral .campo select{border-color:transparent}
+.z-vitral .check a{text-decoration-color:var(--mostaza)}
+.z-vitral .error{color:#ffd9cf}
+.z-vitral .btn{background:var(--noche)}
+.z-vitral .btn:focus-visible,.z-vitral a:focus-visible,.z-vitral input:focus-visible,.z-vitral select:focus-visible{outline-color:var(--mostaza)}
+
+.cartel{font-family:var(--f-cartel);font-stretch:75%;font-weight:850;letter-spacing:-.02em;line-height:.9;text-wrap:balance}
 
 /* portada */
-.cover{min-height:min(100svh,980px);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(28px,6vw,96px);
-  max-width:1280px;margin:0 auto;padding-block:clamp(32px,8vh,96px)}
-.glyph{width:clamp(180px,30vw,420px);aspect-ratio:1;position:relative;touch-action:none}   /* en celular los deslizamientos sobre el glifo son del código */
+.cover{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:clamp(32px,5vh,64px)}
+.cover > .ancho{width:100%;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:clamp(24px,5vw,72px)}
+.barra{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:clamp(24px,4vh,48px)}
+.barra .tag{font:600 14px/1.2 var(--f-txt);border:1.5px solid currentColor;border-radius:999px;padding:7px 14px}
+.cover .texto{grid-column:1;grid-row:2;align-self:end}
+.cover .glyph{grid-column:2;grid-row:2}
+.glyph{align-self:center;width:clamp(200px,28vw,400px);aspect-ratio:1;position:relative;touch-action:none}   /* en celular los deslizamientos sobre el glifo son del código */
 .glyph svg{width:100%;height:100%;overflow:visible;display:block}
-h1{font-weight:800;font-size:clamp(44px,8.4vw,132px);letter-spacing:-.035em;line-height:.95;margin:0;text-wrap:balance}
+h1{font-size:clamp(64px,min(12vw,17vh),184px);margin:0;max-width:9ch}
 .u{position:relative;display:inline-block;white-space:nowrap}
-.u svg{position:absolute;left:0;bottom:-.14em;width:100%;height:.2em;overflow:visible}
-.lede{font-size:clamp(18px,2vw,26px);line-height:1.4;max-width:30ch;margin:28px 0 0;color:#1f2226}
+.u svg{position:absolute;left:0;bottom:-.08em;width:100%;height:.16em;overflow:visible}
+.lede{font-size:clamp(18px,1.9vw,24px);line-height:1.4;max-width:34ch;margin:clamp(24px,3vw,36px) 0 0}
 .wm{font-weight:800;letter-spacing:-.045em;display:inline-block;line-height:1}
 .wm .i{position:relative;display:inline-block}
 .wm .i::after{content:"";position:absolute;width:.30em;height:.10em;border-radius:.05em;left:.02em;top:.2em;transform:rotate(-40deg);transform-origin:left center;background:var(--naranja-700)}
-.logo{font-size:clamp(24px,2.4vw,32px)}
+.logo{display:block;width:clamp(120px,11vw,160px);height:auto}
+.logo-pie{display:inline-block;width:88px;height:auto;vertical-align:-3px}
+.logo-menu{display:block;width:150px;height:auto}
 
-/* acciones de la portada */
-.acciones{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:32px 0 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:0;
-  font:700 17px/1 var(--f-txt);text-decoration:none;cursor:pointer;background:var(--noche);color:var(--papel-50)}
+/* acciones */
+.acciones{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:32px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;border:0;
+  font:700 17px/1 var(--f-txt);text-decoration:none;cursor:pointer;background:var(--noche);color:var(--papel-50);transition:transform .2s cubic-bezier(.16,1,.3,1),background-color .2s}
 .btn:hover{background:#262a31}
-.btn-link{background:none;border:0;padding:12px 2px;min-height:44px;font:600 16px var(--f-txt);color:var(--noche);cursor:pointer;
-  text-decoration:underline;text-decoration-color:var(--naranja-700);text-decoration-thickness:2px;text-underline-offset:5px}
-.pasos:focus-visible,.btn:focus-visible,.btn-link:focus-visible,.land a:focus-visible,.land input:focus-visible,.land select:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
-.nota{margin:14px 0 0;font-size:15px;line-height:1.45;color:#1f2226;max-width:40ch}
+.btn:active{transform:scale(.97)}
+.btn .flecha{width:18px;height:18px;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.btn:hover .flecha{transform:translateX(3px)}
+.btn-link{background:none;border:0;padding:12px 2px;min-height:44px;font:600 16px var(--f-txt);color:inherit;cursor:pointer;
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.btn:focus-visible,.btn-link:focus-visible,.land a:focus-visible,.land input:focus-visible,.land select:focus-visible{outline:3px solid var(--noche);outline-offset:3px}
+.z-noche a:focus-visible{outline-color:var(--mostaza)}
+.nota{margin:16px 0 0;font-size:15px;line-height:1.45;max-width:52ch}
 
 /* secciones */
-.land{max-width:1280px;margin:0 auto}
-.sec{padding:clamp(56px,9vw,112px) 0;border-top:1px solid #d9cf9c}
-.sec h2{font-weight:800;font-size:clamp(30px,4.4vw,56px);letter-spacing:-.03em;line-height:1;margin:0 0 14px;max-width:18ch;text-wrap:balance}
-.sec .bajada{font-size:clamp(17px,1.6vw,21px);line-height:1.45;margin:0;max-width:46ch;color:#1f2226}
-.pasos{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,2.4vw,32px);counter-reset:paso}
-.pasos li{counter-increment:paso;margin:0}
-.pasos img{display:block;width:100%;height:auto;aspect-ratio:1200/896;border-radius:14px;background:var(--papel-50)}
-.pasos p{margin:12px 0 0;font-size:16px;line-height:1.4}
-.pasos p::before{content:counter(paso);display:inline-grid;place-items:center;width:26px;height:26px;margin-right:8px;border-radius:50%;
-  background:var(--noche);color:var(--papel-50);font:700 13px/1 var(--f-txt);vertical-align:1px}
-.promesas{list-style:none;margin:clamp(40px,6vw,72px) 0 0;padding:clamp(28px,4.5vw,56px);display:grid;grid-template-columns:repeat(3,1fr);
-  gap:clamp(28px,4vw,56px);background:var(--noche);color:var(--papel-50);border-radius:20px}
-.promesas li{margin:0;padding-top:18px;border-top:3px solid var(--naranja)}
-.promesas h3{font-size:clamp(22px,2.2vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0 0 10px;text-wrap:balance}
-.promesas p{margin:0;font-size:17px;line-height:1.45;color:var(--papel-300)}
-.letra-chica{margin:18px 0 0;font-size:15px;line-height:1.45;color:#47494d}
+.land h2{font-size:clamp(44px,7vw,104px);margin:0 0 18px;max-width:12ch}
+.bajada{font-size:clamp(17px,1.6vw,21px);line-height:1.45;margin:0;max-width:44ch}
 
-/* lista de espera */
-.espera{max-width:560px}
-/* 2.10.0: los 3 pasos del registro, contados como estaciones */
-.registro{list-style:none;margin:28px 0 0;padding:0;counter-reset:reg}
-.registro li{counter-increment:reg;position:relative;padding:0 0 18px 44px;font-size:17px;line-height:1.45}
-.registro li::before{content:counter(reg);position:absolute;left:0;top:-1px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0e1116;color:#faf9f6;font-weight:700;font-size:14px}
-.registro li:not(:last-child)::after{content:"";position:absolute;left:13.5px;top:30px;bottom:2px;width:1px;background:#dad6cc}
+/* el plan cerrado (ejemplo): un boleto */
+.dupla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(40px,6vw,96px);align-items:center}
+.boleto{position:relative;margin:0;background:var(--crema);border-radius:24px;padding:clamp(24px,3vw,36px);
+  box-shadow:0 1px 0 rgba(14,17,22,.06),0 24px 48px -28px rgba(14,17,22,.45);
+  -webkit-mask:radial-gradient(circle 14px at 0 calc(100% - var(--corte,30%)),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - var(--corte,30%)),#0000 98%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 14px at 0 calc(100% - var(--corte,30%)),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - var(--corte,30%)),#0000 98%,#000) right/51% 100% no-repeat}
+.b-ej{display:inline-block;margin:0 0 18px;font:700 13px/1 var(--f-txt);padding:7px 12px;border-radius:999px;background:var(--noche);color:var(--papel-50)}
+.b-que{margin:0;font-size:clamp(36px,4.4vw,60px)}
+.b-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:26px 0 0}
+.b-datos div{margin:0}
+.b-datos dt{font-size:14px;color:#47494d;margin:0 0 4px}
+.b-datos dd{margin:0;font-size:19px;font-weight:700;line-height:1.25}
+.b-talon{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:28px 0 0;padding:22px 0 0;border-top:2px dashed rgba(14,17,22,.28)}
+.b-cuenta{margin:0;font-size:17px;font-weight:700}
+.b-puntos{display:flex;gap:6px;margin:10px 0 0}
+.b-puntos i{width:22px;height:22px;border-radius:50%;border:2px solid var(--noche);background:var(--noche);transition:background-color .3s,transform .35s cubic-bezier(.16,1,.3,1)}
+.b-puntos i.no{background:transparent}
+.b-sello{flex:none;width:92px;height:92px;position:relative;transform:rotate(-8deg)}
+.b-sello svg{width:100%;height:100%;display:block;overflow:visible}
+.b-sello span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 13px/1.05 var(--f-cartel);font-stretch:112%;color:var(--noche)}
+.boleto-pie{margin:16px 0 0;font-size:14px;color:#47494d;max-width:46ch}
+/* la firma: el plan se cierra al llegar a la vista (si no hay JS o con movimiento reducido, se ve cerrado de una vez) */
+.boleto.armando .b-puntos i{background:transparent;transform:scale(.85)}
+.boleto.armando .b-sello{opacity:0;transform:rotate(-8deg) scale(1.5)}
+.boleto.cerrando .b-sello{transition:opacity .25s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+.boleto .onda{fill:none;stroke:var(--noche);stroke-width:2;opacity:0;transform-origin:50% 50%;transform-box:fill-box}
+.boleto.cerrado .onda{animation:onda 1.1s cubic-bezier(.16,1,.3,1) .15s}
+@keyframes onda{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(1.7)}}
+
+/* pasos */
+.pasos{list-style:none;margin:clamp(40px,5vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,3.4vw,48px);counter-reset:paso}
+.pasos li{counter-increment:paso;margin:0;display:grid;align-content:start;gap:18px}
+.pasos img{display:block;width:100%;height:auto;aspect-ratio:1200/896;object-fit:cover;border-radius:18px;background:var(--papel-50);border:2px solid var(--noche)}
+.pasos h3{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:14px;margin:0;font-size:clamp(24px,2.3vw,30px);font-family:var(--f-cartel);font-stretch:88%;font-weight:800;letter-spacing:-.015em;line-height:1.05;text-wrap:balance}
+.pasos h3::before{content:counter(paso);font-size:clamp(56px,5.6vw,80px);font-stretch:75%;font-weight:900;line-height:.8}
+.pasos p{margin:0;font-size:17px;line-height:1.5;max-width:36ch}
+
+/* antes de empezar */
+.saber dl{margin:clamp(32px,4vw,56px) 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);column-gap:clamp(24px,5vw,72px)}
+.saber dt,.saber dd{margin:0;padding:20px 0;border-top:1px solid rgba(14,17,22,.2)}
+.saber dt{font-size:clamp(19px,1.8vw,23px);font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.saber dd{font-size:17px;line-height:1.55;color:#2a2b2e}
+.saber a{color:var(--noche);text-decoration-color:var(--naranja-700);text-decoration-thickness:2px;text-underline-offset:4px}
+.letra-chica{margin:28px 0 0;font-size:15px;line-height:1.45;color:#47494d}
+
+/* participar: lista de espera o inscripción */
+.espera{max-width:620px}
 .campo{display:grid;gap:6px;margin:0 0 18px}
 .campo label{font-weight:600;font-size:16px}
-.campo input,.campo select{font:500 17px var(--f-txt);min-height:50px;padding:0 14px;border:1.5px solid #47494d;border-radius:12px;background:var(--papel-0);color:var(--noche);width:100%}
+.campo input,.campo select{font:500 17px var(--f-txt);min-height:52px;padding:0 16px;border:1.5px solid #47494d;border-radius:14px;background:var(--papel-0);color:var(--noche);width:100%}
 .campo small{font-size:14px;color:#47494d}
 .check{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin:0 0 14px;font-size:16px;line-height:1.4}
 .check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--noche)}
@@ -86,10 +150,10 @@ h1{font-weight:800;font-size:clamp(44px,8.4vw,132px);letter-spacing:-.035em;line
 .listo{font-size:clamp(20px,2vw,24px);font-weight:700;line-height:1.35;margin:0;max-width:30ch}
 
 /* pie */
-.pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding:36px 0 calc(48px + env(safe-area-inset-bottom,0px));border-top:1px solid #d9cf9c;font-size:14px;color:#47494d}
+.pie{padding:40px var(--gutter) calc(48px + env(safe-area-inset-bottom,0px));background:var(--noche);color:#d9d6cf;font-size:14px}
+.pie > .ancho{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
 .pie a{color:inherit;text-underline-offset:3px;display:inline-block;padding:4px 0}
-.pie .uni{display:flex;align-items:center;gap:14px}
-.pie .uni img{height:40px;width:auto}
+.pie .wm{color:var(--papel-50)}
 .hidden{display:none!important}
 
 /* animación: piedra en el agua */
@@ -156,26 +220,32 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
 .keys i.on{opacity:1;transform:scale(1)}
 
 @media (max-width:720px){
-  /* celular: el glifo arriba al centro; el texto alineado a la izquierda, con más aire a los lados */
-  .cover{grid-template-columns:1fr;justify-items:center;align-content:start;
-    gap:clamp(24px,4vh,40px);padding:calc(clamp(28px,5vh,56px) + env(safe-area-inset-top,0px)) 12px clamp(40px,8vh,72px)}
-  .glyph{width:min(40vw,170px)}
-  .cover > div:last-child{justify-self:stretch;max-width:34ch}
-  h1{font-size:clamp(40px,11.5vw,64px)}
-  .lede{margin:24px 0 0;font-size:clamp(17px,4.6vw,20px);max-width:28ch}
-  .acciones{margin-top:26px} .acciones .btn{width:100%}
-  .pasos{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;
-    margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
-    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-    scroll-padding-left:max(16px,env(safe-area-inset-left,0px));padding-bottom:8px;-webkit-overflow-scrolling:touch}
-  .pasos li{scroll-snap-align:start}
-  .promesas{grid-template-columns:1fr}
-  .pie{flex-direction:column;align-items:flex-start}
+  /* celular: el glifo arriba a la derecha, más chico; el titular a todo el ancho */
+  .cover{min-height:auto}
+  .cover > .ancho{grid-template-columns:1fr auto;grid-template-rows:auto auto auto}
+  .barra{padding-bottom:20px}
+  .glyph{grid-column:2;grid-row:2;width:min(30vw,128px);align-self:start}
+  .cover .texto{grid-column:1 / -1;grid-row:3;margin-top:8px}
+  h1{font-size:clamp(60px,19vw,96px)}
+  .lede{font-size:clamp(17px,4.6vw,20px)}
+  .acciones .btn{width:100%}
+  .dupla{grid-template-columns:1fr}
+  .b-datos{grid-template-columns:1fr 1fr}
+  .b-sello{width:78px;height:78px}
+  .b-datos dd{font-size:17px}
+  .pasos{grid-template-columns:1fr;gap:44px}
+  .saber dl{grid-template-columns:1fr}
+  .saber dd{border-top:0;padding-top:0}
+  .pie > .ancho{flex-direction:column;align-items:flex-start}
+  .cierre{grid-template-columns:1fr}
+  .sello-grande{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .zl,.stone,.ring,.in{animation:none;opacity:1;transform:none}
   .wave{animation:none;opacity:0}
   .trazo{animation:none;stroke-dashoffset:0}
+  .boleto .onda{animation:none}
+  .btn,.btn .flecha{transition:none}
   .menu{transition:none}
   .menu .stagger > *{transition:none}
 }
@@ -188,52 +258,100 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
 <body>
 
 <main class="land">
-<section class="cover" aria-labelledby="claim">
+<section class="zona z-noche cover" aria-labelledby="claim">
+ <div class="ancho">
+  <div class="barra"><img class="logo" src="piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="160" height="35"><span class="tag">Piloto en Cali</span></div>
   <div class="glyph" id="glifo" role="img" aria-label="Glifo de Sintonía">
     <svg viewBox="-40 -40 280 280" aria-hidden="true">
       <circle class="zl" cx="100" cy="100" r="99" fill="#ebc46a"/>
       <circle class="ring r1" cx="100" cy="100" r="87.65" fill="none" stroke="#ff2500" stroke-width="7.05"/>
       <circle class="ring r2" cx="100" cy="100" r="95.55" fill="none" stroke="#0e1116" stroke-width="8.9"/>
-      <circle class="wave" cx="100" cy="100" r="100" fill="none" stroke="#ff4f00" stroke-width="3.5" vector-effect="non-scaling-stroke"/>
-      <circle class="wave loop" cx="100" cy="100" r="100" fill="none" stroke="#ff4f00" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      <circle class="wave" cx="100" cy="100" r="100" fill="none" stroke="#ebc46a" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      <circle class="wave loop" cx="100" cy="100" r="100" fill="none" stroke="#ebc46a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
       <g class="stone"><path d="M 507.0 774.5 C 678.5 768.2 791.2 715.9 813.0 632.5 C 819.1 609.2 819.1 578.5 813.0 554.4 C 799.4 500.7 747.8 467.5 662.8 457.5 C 644.5 455.4 630.9 454.3 608.1 453.2 C 604.7 453.1 581.4 452.9 549.9 452.8 C 495.7 452.6 495.1 452.5 487.5 451.5 C 469.6 449.0 459.4 439.9 458.0 425.2 C 456.7 411.7 464.6 399.4 479.4 391.8 C 534.5 363.7 689.3 377.4 788.2 421.6 L 788.2 256.9 C 685.6 221.3 581.2 206.1 478.1 212.0 C 325.4 220.8 213.0 277.1 190.3 356.4 C 180.9 388.9 184.8 429.3 199.6 453.9 C 227.4 500.2 287.4 523.0 395.0 528.1 C 419.0 529.2 432.5 529.5 472.2 529.5 C 511.4 529.5 514.8 529.6 522.4 531.4 C 536.2 534.7 543.5 542.9 543.9 555.8 C 545.0 588.1 506.9 604.2 429.4 604.2 C 348.9 604.2 262.7 586.2 203.2 554.6 L 203.2 724.6 C 291.9 760.9 403.6 778.3 507.0 774.5 Z" fill="#0e1116" transform="translate(-0.221 -0.221) scale(0.20145)"/></g>
     </svg>
   </div>
-  <div>
-    <h1 id="claim" class="in" style="--i:0">Menos vueltas, <span class="u">más plan.<svg viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path class="trazo" d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#c23a00" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
-    <p class="lede in" style="--i:1">Para cuando el parche dice «hay que vernos» y nadie concreta. Sintonía es su +1 de confianza en el WhatsApp del grupo: propone el plan, concilia la votación y lo cierra con día y hora.</p>
+  <div class="texto">
+    <h1 id="claim" class="cartel in" style="--i:0">Menos vueltas, <span class="u">más plan.<svg viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path class="trazo" d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#ff4f00" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
+    <p class="lede in" style="--i:1">Para cuando el parche dice «hay que vernos» y nadie concreta. Sintonía es su +1 de confianza en el WhatsApp del grupo: propone el plan, cuadra la votación y lo deja con día, hora y lugar.</p>
     <div class="acciones in" style="--i:2">
       <a class="btn" id="cta" href="#espera">Anotarme en la lista de espera</a>
       <button type="button" class="btn-link" id="miGrupo">Ver el estado de mi grupo</button>
     </div>
+    <p class="nota in" style="--i:3">Para parches de 3 a 6 personas · Mayores de 18</p>
     <p class="nota hidden" id="miGrupoNota" role="status">Tu enlace personal está en el mensaje que te mandó Sintonía por WhatsApp. Ábrelo desde ahí.</p>
   </div>
+ </div>
 </section>
 
-<section class="sec" id="como" aria-labelledby="comoT">
-  <h2 id="comoT">Cómo funciona</h2>
-  <p class="bajada">Para parches que ya existen: amigos, familia o pareja, de 3 a 6 personas. Ustedes ponen las ganas; Sintonía pone el plan.</p>
-  <ol class="pasos" tabindex="0" aria-label="Los 8 pasos de un plan con Sintonía">
-    <li><img src="piloto/assets/storyboard/vineta-01.webp" alt="Cuatro personas, cada una en su casa o su trabajo, miran el chat del grupo sin decidir nada" width="720" height="538" loading="lazy" decoding="async"><p>En el chat todos dicen «hay que vernos» y nadie concreta.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-02.webp" alt="Una mujer en el sofá completa un formulario corto en el celular" width="720" height="538" loading="lazy" decoding="async"><p>Quien organiza inscribe al parche en un par de minutos.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-03.webp" alt="Tres personas aceptan una invitación en su celular" width="720" height="538" loading="lazy" decoding="async"><p>Cada persona acepta su invitación con un enlace.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-04.webp" alt="Un hombre en su escritorio arma opciones de planes con el computador" width="720" height="538" loading="lazy" decoding="async"><p>Sintonía arma 3 planes con lugares verificados de Cali.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-05.webp" alt="El grupo mira en el celular tres opciones: un museo, un cerro y un paseo en bicicleta" width="720" height="538" loading="lazy" decoding="async"><p>El parche vota en una encuesta del grupo de WhatsApp.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-06.webp" alt="Un mapa de la ciudad con la ruta al lugar, la hora y el clima" width="720" height="538" loading="lazy" decoding="async"><p>Queda cerrado el día, la hora y hasta cuándo confirmar.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-07.webp" alt="Los amigos se abrazan al llegar mientras una persona marca que ya llegó" width="720" height="538" loading="lazy" decoding="async"><p>Se encuentran, y con un toque avisan que ya llegaron.</p></li>
-    <li><img src="piloto/assets/storyboard/vineta-08.webp" alt="De noche, cada uno en su casa responde una encuesta corta en el celular" width="720" height="538" loading="lazy" decoding="async"><p>«Ya en casa», y una encuesta corta para el próximo plan.</p></li>
+<section class="zona z-papel" id="plan" aria-labelledby="planT">
+ <div class="ancho dupla">
+  <div>
+    <h2 id="planT" class="cartel">Así queda un plan cerrado</h2>
+    <p class="bajada">Cuando el parche vota, Sintonía deja en el grupo lo que importa: qué, cuándo, dónde y cuántos van. Sin vueltas y sin nombres de quien no ha respondido.</p>
+  </div>
+  <div>
+    <figure class="boleto" id="boleto" aria-labelledby="bQue">
+      <span class="b-ej">Ejemplo</span>
+      <p class="b-que cartel" id="bQue">Caminata al cerro de las Tres Cruces</p>
+      <dl class="b-datos">
+        <div><dt>Cuándo</dt><dd>Sábado, 7:00&nbsp;a.&nbsp;m.</dd></div>
+        <div><dt>Dónde</dt><dd>Cerro de las Tres Cruces, Cali</dd></div>
+        <div><dt>Confirmar hasta</dt><dd>Viernes, 8:00&nbsp;p.&nbsp;m.</dd></div>
+        <div><dt>Votación</dt><dd>Ganó con 4 de 5</dd></div>
+      </dl>
+      <div class="b-talon">
+        <div><p class="b-cuenta">4 de 5 van</p><div class="b-puntos" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="no"></i></div></div>
+        <div class="b-sello" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ebc46a"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#ff2500" stroke-width="3.5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#0e1116" stroke-width="4"/><circle class="onda" cx="50" cy="50" r="46"/></svg><span>Plan<br>cerrado</span></div>
+      </div>
+    </figure>
+    <p class="boleto-pie">Plan de ejemplo para mostrar el formato. Los lugares de verdad salen de una lista de Cali que el equipo revisa.</p>
+  </div>
+ </div>
+</section>
+
+<section class="zona z-mostaza" id="como" aria-labelledby="comoT">
+ <div class="ancho">
+  <h2 id="comoT" class="cartel">Así participas</h2>
+  <p class="bajada">Para parches que ya existen: amigos, familia o pareja. Tú das el primer paso; del resto se encarga Sintonía, en el WhatsApp que ya usan.</p>
+  <ol class="pasos" aria-label="Los 3 pasos para participar en el piloto">
+    <li><img src="piloto/assets/storyboard/vineta-02.webp" alt="Una mujer en el sofá completa un formulario corto en el celular" width="720" height="538" loading="lazy" decoding="async">
+      <h3>Inscríbete y pasa la invitación</h3>
+      <p>Llenas un formulario corto y compartes el enlace con las personas con quienes de verdad quieres salir. Cada una acepta desde su celular.</p></li>
+    <li><img src="piloto/assets/storyboard/vineta-05.webp" alt="El grupo mira en el celular tres opciones: un museo, un cerro y un paseo en bicicleta" width="720" height="538" loading="lazy" decoding="async">
+      <h3>Cuadren el plan en WhatsApp</h3>
+      <p>Cuando todos aceptan, Sintonía arma un grupo con ustedes, propone planes en Cali y lleva la votación hasta dejar día, hora y lugar.</p></li>
+    <li><img src="piloto/assets/storyboard/vineta-08.webp" alt="De noche, cada uno en su casa responde una encuesta corta en el celular" width="720" height="538" loading="lazy" decoding="async">
+      <h3>Vayan, y después cuéntennos</h3>
+      <p>Al terminar el plan te llega una encuesta corta: qué funcionó, qué no y si lo repetirían. Con eso mejoramos el piloto.</p></li>
   </ol>
-  <ul class="promesas">
-    <li><h3>El parche que ya tienen</h3><p>Sintonía no presenta gente nueva ni es una app de citas. Es para ustedes.</p></li>
-    <li><h3>Lugares de Cali, revisados uno por uno</h3><p>Cada lugar que propone Sintonía lo revisó antes el equipo.</p></li>
-    <li><h3>Cero apps nuevas</h3><p>Todo pasa en el WhatsApp del grupo, el que ya usan.</p></li>
-  </ul>
-  <p class="letra-chica">Piloto académico de la Universidad Icesi, en Cali. Solo para mayores de 18.</p>
+ </div>
 </section>
 
-<section class="sec" id="espera" aria-labelledby="esperaT">
+<section class="zona z-crema saber" aria-labelledby="saberT">
+ <div class="ancho">
+  <h2 id="saberT" class="cartel">Antes de empezar</h2>
+  <dl>
+    <dt>¿Tengo que instalar algo?</dt>
+    <dd>No. La inscripción se abre en el navegador del celular y el resto pasa en WhatsApp.</dd>
+    <dt>¿Sintonía me presenta gente nueva?</dt>
+    <dd>No. Es para el parche que ya tienes, de 3 a 6 personas. No es una app de citas.</dd>
+    <dt>¿De dónde salen los planes?</dt>
+    <dd>De lugares de Cali que el equipo revisó uno por uno antes de proponerlos.</dd>
+    <dt>¿Cuánto cuesta?</dt>
+    <dd>Durante el piloto, Sintonía no cobra. Lo que cueste el plan lo paga cada quien.</dd>
+    <dt>¿Qué hacen con mis datos?</dt>
+    <dd>Usamos tu nombre de pila y tu WhatsApp para coordinar el plan. Puedes salir cuando quieras escribiendo SALIR. Todo el detalle está en el <a href="piloto/aviso.html">aviso de privacidad</a>.</dd>
+  </dl>
+  <p class="letra-chica">Piloto académico de la Maestría en Gestión de la Innovación, Universidad Icesi, Cali.</p>
+ </div>
+</section>
+
+<section class="zona z-vitral" id="espera" aria-labelledby="esperaT">
+ <div class="ancho cierre">
+  <div>
   <div class="espera" id="vistaEspera">
-    <h2 id="esperaT">Anótate en la lista de espera</h2>
+    <h2 id="esperaT" class="cartel">Anótate en la lista de espera</h2>
     <p class="bajada">El piloto atiende pocos parches a la vez. Cuando haya cupo, te escribimos por WhatsApp.</p>
     <form id="formEspera" novalidate style="margin-top:28px">
       <div class="campo"><label for="eNombre">Tu nombre</label><input id="eNombre" name="nombre" autocomplete="given-name" maxlength="40" required></div>
@@ -247,31 +365,29 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
     <p class="listo hidden" id="eListo" role="status" tabindex="-1"></p>
   </div>
   <div class="espera hidden" id="vistaCrear">
-    <h2>Regístrate aquí</h2>
-    <p class="bajada">Quien organiza inscribe al parche. Son tres pasos y el primero toma un par de minutos.</p>
-    <ol class="registro">
-      <li><b>Inscribe a tu parche.</b> Cuántos son, tu disponibilidad y las autorizaciones.</li>
-      <li><b>Comparte la invitación</b> en el chat del parche. Sintonía no tiene los números de los demás.</li>
-      <li><b>Cada quien acepta</b> desde su enlace y marca su disponibilidad. Después les escribimos por WhatsApp.</li>
-    </ol>
-    <div class="acciones"><a class="btn" id="ctaCrear" href="piloto/index.html?exp=E1">Inscribir a mi parche</a></div>
+    <h2 class="cartel">Inscribe a tu parche</h2>
+    <p class="bajada">Lo hace quien organiza y toma un par de minutos. Al final te damos el enlace para compartir en el chat del parche: Sintonía no tiene los números de los demás.</p>
+    <div class="acciones"><a class="btn" id="ctaCrear" href="piloto/index.html?exp=E1">Empezar la inscripción <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
+
+  </div>
+  <div class="sello-grande" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#ebc46a"/><circle cx="100" cy="100" r="85" fill="none" stroke="#ff2500" stroke-width="7"/><circle cx="100" cy="100" r="94" fill="none" stroke="#0e1116" stroke-width="8"/><g transform="translate(-0.221 -0.221) scale(0.20145)"><path d="M 507.0 774.5 C 678.5 768.2 791.2 715.9 813.0 632.5 C 819.1 609.2 819.1 578.5 813.0 554.4 C 799.4 500.7 747.8 467.5 662.8 457.5 C 644.5 455.4 630.9 454.3 608.1 453.2 C 604.7 453.1 581.4 452.9 549.9 452.8 C 495.7 452.6 495.1 452.5 487.5 451.5 C 469.6 449.0 459.4 439.9 458.0 425.2 C 456.7 411.7 464.6 399.4 479.4 391.8 C 534.5 363.7 689.3 377.4 788.2 421.6 L 788.2 256.9 C 685.6 221.3 581.2 206.1 478.1 212.0 C 325.4 220.8 213.0 277.1 190.3 356.4 C 180.9 388.9 184.8 429.3 199.6 453.9 C 227.4 500.2 287.4 523.0 395.0 528.1 C 419.0 529.2 432.5 529.5 472.2 529.5 C 511.4 529.5 514.8 529.6 522.4 531.4 C 536.2 534.7 543.5 542.9 543.9 555.8 C 545.0 588.1 506.9 604.2 429.4 604.2 C 348.9 604.2 262.7 586.2 203.2 554.6 L 203.2 724.6 C 291.9 760.9 403.6 778.3 507.0 774.5 Z" fill="#0e1116"/></g></svg></div>
+ </div>
 </section>
+</main>
 
 <footer class="pie">
-  <div class="uni">
-    <!-- logo de la Universidad Icesi: piloto/assets/icesi.svg (por cargar) -->
-    <span>Piloto de la Maestría en Gestión de la Innovación · Universidad Icesi</span>
-  </div>
-  <span><a href="piloto/aviso.html">Aviso de privacidad</a> · Solo mayores de 18 · <span class="wm" aria-label="Sintonía">sinton<span class="i">ı</span>a</span></span>
+ <div class="ancho">
+  <span>Piloto de la Maestría en Gestión de la Innovación · Universidad Icesi</span>
+  <span><a href="piloto/aviso.html">Aviso de privacidad</a> · Solo mayores de 18 · <img class="logo-pie" src="piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="88" height="19"></span>
+ </div>
 </footer>
-</main>
 
 <div class="keys" id="keys" aria-hidden="true"></div>
 
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
   <div class="wrap">
-    <div class="top"><span class="wm">sinton<span class="i">ı</span>a</span><button class="close" id="close" type="button">Cerrar · Esc</button></div>
+    <div class="top"><img class="logo-menu" src="piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="150" height="33"><button class="close" id="close" type="button">Cerrar · Esc</button></div>
     <h2 id="menuTitle">Detrás de escena.</h2>
     <p class="sub">Piloto académico de la Maestría en Gestión de la Innovación de la Universidad Icesi. Grupos de amigos que ya existen, del «deberíamos vernos» a un plan que sí pasa.</p>
 <!-- home:inicio · generado por tools/home.py desde home.json; no editar a mano -->
@@ -456,9 +572,27 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   const $ = id => document.getElementById(id);
   $('ctaCrear').href = 'piloto/index.html?exp=E1&origen=' + encodeURIComponent(origen);
 
+  // Evolución 29/11 · la firma: el boleto de ejemplo se cierra al llegar a la vista (los puntos se llenan y cae el sello con su onda).
+  // Sin JS, sin IntersectionObserver o con movimiento reducido, el boleto ya se ve cerrado.
+  (function(){   // las muescas del boleto caen sobre la línea del talón
+    const b = $('boleto'); if (!b) return; const t = b.querySelector('.b-talon');
+    const fija = () => b.style.setProperty('--corte', (b.offsetHeight - t.offsetTop) + 'px');
+    fija(); addEventListener('resize', fija); if (document.fonts) document.fonts.ready.then(fija);
+  })();
+  (function(){
+    const b = $('boleto'); if (!b || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pts = [...b.querySelectorAll('.b-puntos i:not(.no)')];
+    b.classList.add('armando');
+    const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+      pts.forEach((p, k) => setTimeout(() => { p.style.background = 'var(--noche)'; p.style.transform = 'none'; }, 180 + k * 160));
+      setTimeout(() => { b.classList.add('cerrando'); b.classList.remove('armando'); b.classList.add('cerrado'); }, 180 + pts.length * 160 + 120);
+    }, { threshold: .55 });
+    io.observe(b);
+  })();
+  const FLECHA = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   function cupo(abierto){
     $('vistaEspera').classList.toggle('hidden', abierto); $('vistaCrear').classList.toggle('hidden', !abierto);
-    $('cta').textContent = abierto ? 'Regístrate aquí' : 'Anotarme en la lista de espera';   // 2.10.0 (sync P8d): «Regístrate aquí» lleva a los 3 pasos
+    $('cta').innerHTML = (abierto ? 'Quiero participar' : 'Anotarme en la lista de espera') + ' ' + FLECHA;   // landing 29/11: con cupo lleva a «Inscribe a tu parche»
     $('cta').href = '#espera';
   }
   cupo(false);   // mientras responde el backend (o si no responde), lo seguro es la lista de espera

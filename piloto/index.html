@@ -6,9 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Sintonía · Arma el plan de tu parche</title>
 <meta name="description" content="Menos vueltas, más plan. Sintonía es su +1 de confianza en el WhatsApp del parche.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="assets/sintonia.css">
 <link rel="stylesheet" href="assets/ds3.css">
+<link rel="stylesheet" href="assets/marca.css">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -17,7 +18,7 @@
 <body class="publico">
 <main class="wrap">
   <header class="top">
-    <a class="brand" href="./" data-quedarse><span class="brand-mark" aria-hidden="true"></span><span class="wm" aria-label="Sintonía">sinton<span class="i">ı</span>a</span></a>
+    <a class="brand" href="./" data-quedarse><img class="brand-iso" src="assets/marca/isotipo.svg" alt="" width="32" height="32"><img class="brand-logo" src="assets/marca/logo-noche.svg" alt="Sintonía" width="110" height="24"></a>
     <span class="tag" id="tagExp">Piloto · Cali</span>
   </header>
 
@@ -40,8 +41,7 @@
 
   <section id="vistaForm">
     <div class="hero portada">
-      <p class="eyebrow">Piloto en Cali</p>
-      <h1>Menos vueltas, <span class="hl">más plan.</span></h1>
+      <h1>Inscribe a <span class="hl">tu parche.</span></h1>
       <p>Tú nos cuentas cómo es tu parche; Sintonía les propone opciones reales en Cali y ayuda a que el plan sí pase.</p>
     </div>
 
@@ -93,8 +93,8 @@
   <section id="vistaOk" class="hidden">
     <!-- 2.8.0 (ola A, prompt 1): no es un «¡Listo!»: falta que quien organiza mande la invitación -->
     <div class="card soft c-falta-paso">
-      <p class="eyebrow" style="margin:0">Tu grupo quedó creado</p>
       <h2 id="okTitulo">Falta un paso: invita a tu parche</h2>
+      <p style="margin:0 0 8px"><b>Tu grupo quedó creado.</b></p>
       <p>Sintonía no tiene los números de tu parche. Cada persona acepta desde su propio enlace.</p>
       <a class="btn btn-primary btn-block" id="okWa" target="_blank" rel="noopener">Enviar la invitación por WhatsApp</a>
       <p class="small" style="margin:12px 0 0" id="okAvance"><b>Ya cuentas tú: faltan <span id="okN"></span>.</b> Si alguien no acepta, el grupo no puede participar en la prueba.</p>
@@ -142,6 +142,7 @@
 
   var labels = { 1: 'Paso 1 de 3 · Tu grupo', 2: 'Paso 2 de 3 · Gustos', 3: 'Paso 3 de 3 · Autorizaciones' };
   function go(n) {
+    if (T) return T.irA(S.$('[data-step="' + n + '"] .field'));   // 2.17.0: en tarjetas, a la primera tarjeta de ese paso
     S.$$('[data-step]').forEach(function (f) { S.show(f, f.dataset.step === String(n)); });
     S.$$('.steps span').forEach(function (s, i) { s.classList.toggle('on', i < n); });
     S.$('#stepLabel').textContent = labels[n]; window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -170,10 +171,30 @@
     });
   });
 
+  // 2.17.0 (propuesta, apagada): en el celular, de a una tarjeta (S.tarjetas). Mismas preguntas, mismo orden, mismo envío.
+  var P1 = S.$$('[data-step="1"] > *'), P2 = S.$$('[data-step="2"] > *'), P3 = S.$$('[data-step="3"] > *');
+  function campo(id) { return S.$(id).closest('.field'); }
+  var T = S.tarjetas([
+    { nombre: 'Tu parche', els: [P1[0], P1[1], campo('#tipo')], tono: 'mostaza', img: 'assets/storyboard/vineta-02.webp',
+      falta: function () { return !tipo.value() ? 'Elige qué tipo de grupo es.' : ''; } },
+    { nombre: 'Tu parche', els: [campo('#nomGrupo'), campo('#ninv')], tono: 'mostaza',
+      falta: function () { var n = int('#ninv'); return n === '' || n < 2 || n > 8 ? 'Al plan van entre 2 y 8 personas, contándote.' : ''; } },
+    { nombre: 'Cuándo', els: [campo('#agenda'), campo('#franjas')],
+      falta: function () { return !agenda.fechas().length ? 'Marca en el calendario al menos un día en que el parche podría salir.' : !marcados('franjas').length ? 'Marca al menos una franja: mañana, tarde o noche.' : ''; } },
+    { nombre: 'Cómo les va', els: [campo('#realizados'), campo('#quien'), campo('#fatiga')], tono: 'naranja',
+      falta: function () { return int('#realizados') === '' ? 'Cuéntanos cuántos de los últimos 5 planes se hicieron (puede ser ninguno).' : !fatiga.value() ? 'Marca qué tan desgastante es cuadrar un plan (1 a 5).' : ''; } },
+    { nombre: 'Gustos', els: [P2[0], P2[1], campo('#prefs')], falta: function () { return S.revisarSensible(S.$('#prefs')) ? '' : true; } },
+    { nombre: 'Tus datos', els: [campo('#nombre'), campo('#wa')], tono: 'vitral',
+      falta: function () { var w = S.$('#wa').value.replace(/\D/g, ''); return !S.$('#nombre').value.trim() ? 'Escribe tu nombre de pila.' : w.length !== 10 || w.charAt(0) !== '3' ? 'Escribe tu celular de 10 dígitos (empieza por 3).' : ''; } },
+    { nombre: 'Autorizaciones', els: [S.$('#consent')] }
+  ], { form: S.$('#form'), enviar: S.$('#enviar'), alCambiar: function () { S.$('#vistaForm .hero').classList.add('t-off'); } });
+  if (T) { P3[0].classList.add('t-off'); }   // «Tus datos y autorizaciones»: en tarjetas, cada parte tiene la suya
+  if (T) { S.show('.steps', false); S.show('#stepLabel', false); }
+
   S.$('#form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var e1 = valida1(); if (e1) { go(1); return S.toast(e1, true); }   // Enter en el paso 1 también dispara el envío
-    if (S.$('[data-step="3"]').classList.contains('hidden')) return go(Number(S.$('[data-step]:not(.hidden)').dataset.step) + 1);
+    if (!T && S.$('[data-step="3"]').classList.contains('hidden')) return go(Number(S.$('[data-step]:not(.hidden)').dataset.step) + 1);
     var nombre = S.$('#nombre').value.trim(), wa = S.$('#wa').value.replace(/\D/g, '');
     if (!nombre) return S.toast('Escribe tu nombre de pila.', true);
     if (wa.length !== 10 || wa.charAt(0) !== '3') return S.toast('Escribe tu celular de 10 dígitos (empieza por 3).', true);

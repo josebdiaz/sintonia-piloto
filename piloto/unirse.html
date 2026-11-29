@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sintonía · Únete al plan de tu parche</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="assets/sintonia.css">
 <link rel="stylesheet" href="assets/ds3.css">
+<link rel="stylesheet" href="assets/marca.css">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +17,7 @@
 <body class="publico">
 <main class="wrap">
   <header class="top">
-    <a class="brand" href="./" data-quedarse><span class="brand-mark" aria-hidden="true"></span><span class="wm" aria-label="Sintonía">sinton<span class="i">ı</span>a</span></a>
+    <a class="brand" href="./" data-quedarse><img class="brand-iso" src="assets/marca/isotipo.svg" alt="" width="32" height="32"><img class="brand-logo" src="assets/marca/logo-noche.svg" alt="Sintonía" width="110" height="24"></a>
     <span class="tag" id="tagModo">Piloto · Cali</span>
   </header>
 
@@ -97,6 +98,19 @@
   var fatiga = S.scale(S.$('#fatiga'), ['Nada', 'Muchísimo']);
   var cons = S.consent(S.$('#consent'));
   S.counter(S.$('#prefs'), S.$('#prefsN'));
+
+  // 2.17.0 (propuesta, apagada): en el celular, de a una tarjeta (S.tarjetas). Mismas preguntas, mismo orden, mismo envío.
+  var F = S.$$('#form > .field');
+  function waOk() { var w = S.$('#wa').value.replace(/\D/g, ''); return w.length === 10 && w.charAt(0) === '3'; }
+  S.tarjetas([
+    { nombre: 'Tú', els: [F[0], F[1]], tono: 'mostaza', img: 'assets/storyboard/vineta-03.webp', titulo: [S.$('#vistaForm .hero h1').textContent, S.$('#vistaForm .hero p').textContent],
+      falta: function () { return !S.$('#nombre').value.trim() ? 'Escribe tu nombre de pila.' : !waOk() ? 'Escribe tu celular de 10 dígitos (empieza por 3).' : ''; } },
+    { nombre: 'Cuándo puedes', els: [F[2], F[3]],
+      falta: function () { return !agenda.fechas().length ? 'Marca en el calendario al menos un día en que podrías salir.' : !franjas().length ? 'Marca al menos una franja: mañana, tarde o noche.' : ''; } },
+    { nombre: 'Lo que te sirve', els: [F[4]], tono: 'naranja', falta: function () { return S.revisarSensible(S.$('#prefs')) ? '' : true; } },
+    { nombre: 'Cómo llegas', els: [F[5]], falta: function () { return fatiga.value() ? '' : 'Marca qué tan desgastante es cuadrar un plan (1 a 5).'; } },
+    { nombre: 'Autorizaciones', els: [S.$('#consent')], tono: 'vitral' }
+  ], { form: S.$('#form'), enviar: S.$('#enviar'), alCambiar: function () { S.$('#vistaForm .hero').classList.add('t-off'); } });   // la bienvenida va dentro de la primera tarjeta
 
   S.$('#form').addEventListener('submit', function (ev) {
     ev.preventDefault();

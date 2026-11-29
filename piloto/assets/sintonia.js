@@ -23,6 +23,7 @@
     FRONTEND_VERSION: '2.16.0',     // SemVer; debe coincidir con el tag piloto/vX.Y.Z y con CHANGELOG.md
     CONTACTO_EMAIL: 'jbolanos.dmi@gmail.com',   // canal de consultas y reclamos (Ley 1581); aviso.html lo muestra
     AVISO_VERSION: 'v2-2026-11',
+    TARJETAS_MOVIL: false,        // 2.17.0 (propuesta): inscripción, unirse y encuesta de cierre en tarjetas en el celular. Se enciende solo con decisión del equipo: cambia cómo se presentan los instrumentos (línea base, SEQ, SUS)
     TIMEOUT_MS: 30000
   };
 
@@ -313,6 +314,61 @@
   window.S = { CONFIG: CONFIG, sensible: sensible, revisarSensible: revisarSensible, precioUno: precioUno, LS: LS, SS: SS, post: post, get: get, errMsg: errMsg, $: $, $$: $$, esc: esc, param: param, show: show, toast: toast, busy: busy,
     link: link, wa: wa, waShare: waShare, phone: phone, copy: copy, scale: scale, chips: chips, agenda: agenda, dispoTexto: dispoTexto, consent: consent, counter: counter,
     pct: pct, num: num, cop: cop, usd: usd, fecha: fecha, me: me, saveMe: saveMe, adoptPid: adoptPid, inicio: inicio, adminKey: adminKey, forgetKey: forgetKey, configBackend: configBackend, dosPasos: dosPasos };
+  /** 2.17.0 (propuesta, apagada) · Tarjetas: un formulario largo, de a una tarjeta en el celular (≤ 720 px), con avance por segmentos.
+   *  Se enciende con CONFIG.TARJETAS_MOVIL o con ?tarjetas=1 para revisarlo. No cambia preguntas, textos, orden ni lo que se guarda.
+   *  grupos: [{ nombre, els: [Element], tono: 'mostaza'|'naranja'|'vitral'|'', img: url, falta: fn → '' | mensaje | true (ya avisó) }]
+   *  opts: { form, enviar (botón submit), alCambiar(i) }. Devuelve null si está apagado; si no, { irA(el), indice() }. */
+  function tarjetasActivas() { return param('tarjetas') === '1' || (CONFIG.TARJETAS_MOVIL === true && window.matchMedia('(max-width: 720px)').matches); }
+  function tarjetas(grupos, opts) {
+    if (!tarjetasActivas()) return null;
+    var form = opts.form, i = 0, todos = [];
+    document.body.classList.add('tarjetas');
+    grupos.forEach(function (g) { g.els.forEach(function (e) { todos.push(e); }); });
+    $$('fieldset', form).forEach(function (f) { f.classList.remove('hidden'); });
+    var nav = document.createElement('div'); nav.className = 't-nav';
+    nav.innerHTML = '<p class="t-cuenta" aria-live="polite"></p><div class="t-segs" aria-hidden="true">' + grupos.map(function () { return '<span><i></i></span>'; }).join('') + '</div>';
+    form.parentNode.insertBefore(nav, form);
+    var bar = document.createElement('div'); bar.className = 'actions split t-botones';
+    bar.innerHTML = '<button class="btn btn-ghost" type="button">Atrás</button><button class="btn btn-primary" type="button">Seguir</button>';
+    var atras = bar.children[0], seguir = bar.children[1], env = opts.enviar;
+    env.classList.remove('btn-block'); bar.appendChild(env); form.appendChild(bar);
+    grupos.forEach(function (g) {
+      if (g.titulo) { var h = document.createElement('div'); h.className = 't-titulo'; h.innerHTML = '<h2>' + esc(g.titulo[0]) + '</h2>' + (g.titulo[1] ? '<p>' + esc(g.titulo[1]) + '</p>' : ''); g.els[0].parentNode.insertBefore(h, g.els[0]); g.els.unshift(h); todos.push(h); }
+      if (!g.img) return;
+      var im = document.createElement('img'); im.className = 't-fig'; im.src = g.img; im.alt = ''; im.width = 720; im.height = 538; im.decoding = 'async';
+      g.els[0].parentNode.insertBefore(im, g.els[0]); g.els.unshift(im); todos.push(im);
+    });
+    function pintar(dir) {
+      var g = grupos[i], ult = i === grupos.length - 1;
+      todos.forEach(function (e) { e.classList.add('t-off'); });
+      g.els.forEach(function (e) { e.classList.remove('t-off'); });
+      var cards = $$('.card', form.parentNode).filter(function (c) { return c === form || form.contains(c); });
+      cards.forEach(function (c) { var mia = g.els.some(function (e) { return c.contains(e); }); if (c !== form) c.classList.toggle('t-off', !mia); });
+      var card = g.els[0].closest('.card') || form;
+      cards.forEach(function (c) { c.classList.remove('t-card', 't-uno', 't-in', 't-back'); c.removeAttribute('data-tono'); });
+      card.classList.add('t-card'); if (g.els.filter(function (e) { return e.classList.contains('field'); }).length === 1) card.classList.add('t-uno');
+      if (g.tono) card.setAttribute('data-tono', g.tono);
+      if (dir) { void card.offsetWidth; card.classList.add(dir < 0 ? 't-back' : 't-in'); }
+      $('.t-cuenta', nav).innerHTML = '<b>' + esc(g.nombre) + '</b> · ' + (i + 1) + ' de ' + grupos.length;
+      $$('.t-segs i', nav).forEach(function (x, k) { x.style.width = k <= i ? '100%' : '0'; });
+      atras.hidden = i === 0; seguir.hidden = ult; env.hidden = !ult;
+      if (opts.alCambiar) opts.alCambiar(i);
+    }
+    function mover(d) { i = Math.max(0, Math.min(grupos.length - 1, i + d)); pintar(d); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    seguir.addEventListener('click', function () {
+      var m = grupos[i].falta ? grupos[i].falta() : '';
+      if (m) { if (typeof m === 'string') toast(m, true); return; }
+      $('#toast') && show('#toast', false); mover(1);
+    });
+    atras.addEventListener('click', function () { mover(-1); });
+    form.addEventListener('submit', function (ev) { if (i < grupos.length - 1) { ev.preventDefault(); ev.stopImmediatePropagation(); seguir.click(); } }, true);   // Enter en un campo: sigue a la próxima tarjeta
+    pintar(0);
+    return {
+      indice: function () { return i; },
+      irA: function (el) { for (var k = 0; k < grupos.length; k++) if (grupos[k].els.some(function (e) { return e === el || e.contains(el) || el.contains(e); })) { var d = k - i; i = k; pintar(d); return; } }
+    };
+  }
+  window.S.tarjetas = tarjetas; window.S.tarjetasActivas = tarjetasActivas;
   window.CONFIG = CONFIG;
 
   /* ---------- Versión visible en el pie (trazabilidad: qué versión vio cada quien) ---------- */

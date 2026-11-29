@@ -231,3 +231,51 @@ h1, h2, .brand { font-weight: 800; letter-spacing: -.03em; }
 .c-sensible { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: #fdf0e6; color: #7a3410; font-size: .85rem; }
 .c-sensible[hidden] { display: none; }
 textarea[aria-invalid] { box-shadow: inset 0 0 0 2px #c2410c; }
+
+/* 2.17.0 (propuesta, apagada por defecto) · formularios en tarjetas en el celular (S.tarjetas): una cosa a la vez, un color por momento
+   y el avance por segmentos. El color nombra el momento, no premia: sin puntos, sin conteos de «ganancia». */
+body.tarjetas { --t-fondo: #f3e9b8; }
+.t-off { display: none !important; }
+.t-nav { position: sticky; top: 0; z-index: 3; margin: 0 0 12px; padding: 10px 0 12px; background: var(--t-fondo, var(--bg)); }
+.t-cuenta { margin: 0 0 8px; font-size: .85rem; color: #47494d; }
+.t-cuenta b { color: #0e1116; font-weight: 700; }
+.t-segs { display: flex; gap: 6px; }
+.t-segs span { flex: 1; height: 6px; border-radius: 999px; background: rgba(14,17,22,.12); overflow: hidden; }
+.t-segs i { display: block; height: 100%; width: 0; border-radius: inherit; background: #0e1116; transition: width .4s cubic-bezier(.16,1,.3,1); }
+body.tarjetas .t-card { min-height: min(56svh, 520px); color: #0e1116; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 26px 22px; transition: background-color .3s ease; }
+/* el momento se nombra con un campo completo de la familia: mostaza, naranja o vitral (papel en lo demás) */
+body.tarjetas .t-card[data-tono="mostaza"] { background: #ebc46a; border-color: transparent; }
+body.tarjetas .t-card[data-tono="naranja"] { background: #f3e9b8; border-color: transparent; }   /* «naranja» = el momento cálido; desde el 29/11 en crema, para no saturar de naranja */
+body.tarjetas .t-card[data-tono="vitral"] { background: #2c6a86; border-color: transparent; color: #faf9f6; }
+body.tarjetas .t-card[data-tono="mostaza"] .hint, body.tarjetas .t-card[data-tono="mostaza"] .muted, body.tarjetas .t-card[data-tono="mostaza"] .scale-ends, body.tarjetas .t-card[data-tono="mostaza"] .enc-bajada, body.tarjetas .t-card[data-tono="mostaza"] .t-titulo p { color: #2a2b2e; }
+body.tarjetas .t-card[data-tono="naranja"] .hint, body.tarjetas .t-card[data-tono="naranja"] .muted, body.tarjetas .t-card[data-tono="naranja"] .scale-ends, body.tarjetas .t-card[data-tono="naranja"] .enc-bajada, body.tarjetas .t-card[data-tono="naranja"] .t-titulo p { color: #0e1116; }
+body.tarjetas .t-card[data-tono="vitral"] h2, body.tarjetas .t-card[data-tono="vitral"] .label, body.tarjetas .t-card[data-tono="vitral"] label, body.tarjetas .t-card[data-tono="vitral"] .hint, body.tarjetas .t-card[data-tono="vitral"] .muted, body.tarjetas .t-card[data-tono="vitral"] .scale-ends, body.tarjetas .t-card[data-tono="vitral"] .enc-bajada, body.tarjetas .t-card[data-tono="vitral"] .t-titulo p, body.tarjetas .t-card[data-tono="vitral"] .counter { color: #faf9f6; }
+body.tarjetas .t-card[data-tono="vitral"] a { color: #faf9f6; text-decoration-color: #ebc46a; }
+body.tarjetas .t-card[data-tono="vitral"] .btn-ghost { color: #faf9f6; border-color: #faf9f6; background: transparent; }
+body.tarjetas .t-card[data-tono="vitral"] .btn:focus-visible { outline-color: #ebc46a; }
+body.tarjetas .t-card[data-tono="vitral"] .consent .check, body.tarjetas .t-card[data-tono="vitral"] .chip span, body.tarjetas .t-card[data-tono="vitral"] .prefix span { color: #0e1116; }
+body.tarjetas .t-card[data-tono="vitral"] .consent .check a { color: #0e1116; text-decoration-color: #c23a00; }
+body.tarjetas .t-card[data-tono="vitral"] .field.falta > .label, body.tarjetas .t-card[data-tono="vitral"] .field.falta > label { color: #ffd9cf; }
+body.tarjetas .t-card[data-tono] input, body.tarjetas .t-card[data-tono] select, body.tarjetas .t-card[data-tono] textarea, body.tarjetas .t-card[data-tono] .scale button, body.tarjetas .t-card[data-tono] .chip span { border-color: transparent; }
+body.tarjetas .t-card[data-tono] .t-fig { border: 2px solid #0e1116; }
+/* 7 opciones en el celular: el borde se acorta para que cada botón mida 44 px */
+body.tarjetas .t-card { padding-left: 14px; padding-right: 14px; }
+body.tarjetas .t-card .scale { gap: 3px; }
+body.tarjetas .t-card > h2 { margin: 0 0 6px; font-size: clamp(1.45rem, 6.4vw, 1.8rem); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+body.tarjetas .t-titulo { margin: 0 0 18px; }
+body.tarjetas .t-titulo h2 { margin: 0 0 6px; font-size: clamp(1.45rem, 6.4vw, 1.8rem); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+body.tarjetas .t-titulo p { margin: 0; color: #3d3f43; }
+body.tarjetas .t-card .field > .label, body.tarjetas .t-card .field > label { font-size: 1.08rem; line-height: 1.3; }
+body.tarjetas .t-card.t-uno .field > .label, body.tarjetas .t-card.t-uno .field > label { display: block; margin: 0 0 18px; font-family: var(--font-family-display, inherit); font-size: clamp(1.3rem, 5.6vw, 1.6rem); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.t-fig { display: block; width: auto; max-width: 100%; max-height: 24svh; margin: 0 auto 18px; border-radius: 14px; object-fit: contain; }
+body.tarjetas .scale button { min-height: 56px; font-size: 1.1rem; }
+body.tarjetas .chips { gap: 10px; }
+body.tarjetas form .actions:not(.t-botones):not(.enc-botones) { display: none; }
+.t-botones { position: sticky; bottom: 0; z-index: 3; margin: 12px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--t-fondo, var(--bg)); }
+.t-botones [hidden] { display: none !important; }
+.t-card > .t-botones { margin: 18px -14px -26px; padding-left: 14px; padding-right: 14px; border-radius: 0 0 18px 18px; background: inherit; }   /* cuando el formulario es la tarjeta, la barra toma su color */
+.t-in { animation: tIn .34s cubic-bezier(.16,1,.3,1); }
+.t-back { animation: tBack .34s cubic-bezier(.16,1,.3,1); }
+@keyframes tIn { from { opacity: .35; transform: translateX(18px); } }
+@keyframes tBack { from { opacity: .35; transform: translateX(-18px); } }
+@media (prefers-reduced-motion: reduce) { .t-in, .t-back { animation: none; } .t-segs i, body.tarjetas .t-card { transition: none; } }
