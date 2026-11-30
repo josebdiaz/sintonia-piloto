@@ -217,6 +217,63 @@ td .sub{display:block;font-size:12px;color:var(--soft);margin-top:4px}
 
 footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:4px}
 
+
+/* \2500 \2500  29/11, noche \b7  mundo cartel (DESIGN.md \ab El cartel del parche\bb ): campos s\f3 lidos de borde a borde,
+   n\fa meros grandes en Graphik, tarjetas suaves, sin rayas laterales ni etiquetas en may\fa sculas \2500 \2500  */
+:root{--campo-noche:#0e1116;--campo-noche-fg:#faf9f6;--campo-noche-soft:#c9c6bf;--campo-mostaza:#ebc46a;--campo-crema:#f3e9b8;--campo-fg:#0e1116;--campo-soft:#3a3b3e;
+  --sombra:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);--r-card:20px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--campo-noche:#05070a;--campo-mostaza:#3a2f12;--campo-crema:#24211a;--campo-fg:#faf9f6;--campo-soft:#eadfb8;--sombra:0 1px 0 rgba(0,0,0,.3),0 14px 30px -22px rgba(0,0,0,.8)}}
+:root[data-theme="dark"]{--campo-noche:#05070a;--campo-mostaza:#3a2f12;--campo-crema:#24211a;--campo-fg:#faf9f6;--campo-soft:#eadfb8;--sombra:0 1px 0 rgba(0,0,0,.3),0 14px 30px -22px rgba(0,0,0,.8)}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{gap:0}
+.wrap > section,.wrap > .two{padding-block:clamp(40px,6vw,72px)}
+.campo{position:relative;background:var(--cf);color:var(--cfg);box-shadow:0 0 0 100vmax var(--cf);clip-path:inset(0 -100vmax)}
+.campo{--cf:var(--campo-noche);--cfg:var(--campo-noche-fg)}
+.campo.c-mostaza{--cf:var(--campo-mostaza);--cfg:var(--campo-fg)}
+.campo.c-crema{--cf:var(--campo-crema);--cfg:var(--campo-fg)}
+.barra{margin-bottom:0}
+/* portada noche */
+.portada{display:flex;flex-direction:column;gap:clamp(28px,4vw,44px);padding-block:clamp(40px,6vw,72px)}
+.portada h1{font-size:clamp(36px,6.4vw,72px);line-height:.98;letter-spacing:-.045em;max-width:14ch;color:var(--campo-noche-fg)}
+.portada .meta{color:var(--campo-noche-soft)} .portada .meta b{color:var(--campo-noche-fg)}
+.portada .note{color:var(--campo-noche-soft)} .portada code{color:var(--campo-noche-fg)}
+.portada section{gap:0}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0;border-top:1px solid rgba(250,249,246,.16)}
+.kpi{background:none;border:0;border-radius:0;padding:18px 18px 4px 0;gap:6px;color:var(--campo-noche-fg)}
+.kpi b{font-size:clamp(40px,5vw,60px);letter-spacing:-.05em;line-height:.9}
+.kpi span{color:var(--campo-noche-soft);font-size:14px;max-width:14ch}
+.kpi.bad b{color:#ff8a5c} .kpi.warn b{color:var(--campo-mostaza)}
+.kpi.hot{background:none;color:var(--campo-noche-fg)} .kpi.hot b{color:var(--campo-noche);background:#ebc46a;border-radius:999px;padding:4px 16px 8px;align-self:flex-start}
+.kpi.hot span{color:var(--campo-noche-soft);opacity:1}
+/* encabezados de secci\f3 n: el titular habla solo */
+.sec-head{border-bottom:0;padding-bottom:4px;gap:6px 16px}
+.sec-head h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.04em;line-height:1}
+.sec-head p{font-size:14px;color:var(--soft)}
+.campo:not(.portada) .sec-head p,.campo:not(.portada) .note,.campo:not(.portada) .legend{color:var(--campo-soft)}
+.campo .sec-head h2{color:var(--cfg)}
+/* tarjetas */
+.road li,.fh,.dc,.nv,.plan li,.tbl-wrap{border-radius:var(--r-card);box-shadow:var(--sombra)}
+.road{gap:14px}
+.road li{border:0;padding:18px 18px 16px;gap:8px;background:var(--surface)}
+.road li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--st,var(--line))}
+.road .rn{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--muted)}
+.road h3{font-size:19px;letter-spacing:-.025em}
+.fh{border:1px solid var(--line);padding:22px 22px 18px}
+.fh .top h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--st);margin-right:10px;vertical-align:1px}
+.fh .big{font-size:34px}
+details.ep{border-radius:14px}
+.crit{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700}
+.prog{height:8px;border-radius:999px}
+th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--muted);background:var(--surface);border-bottom:2px solid var(--fg)}
+.tbl-wrap{border:0}
+.chip{min-height:44px;padding:8px 16px;font-size:14px}
+.dc,.nv{border:0;padding:18px 20px}
+.plan li{border:0;padding:16px 18px}
+.plan li.done{box-shadow:none;border:1px dashed var(--line)}
+.timeline .dot{box-shadow:0 0 0 3px var(--cf,var(--bg))}
+.timeline .d{font-family:var(--f-head);font-weight:600}
+footer{border-top:0;padding-block:32px 0}
+
 @media (max-width:560px){
   .timeline li{grid-template-columns:70px 14px 1fr}
   .bar{grid-template-columns:86px 1fr 30px}
@@ -238,6 +295,7 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
 </header>
 
 <div class="wrap">
+  <div class="portada campo">
   <header>
     <h1 id="titular">Cu&#xe1;nto llevamos, qu&#xe9; falta y qui&#xe9;n decide</h1>
     <div class="meta" id="meta"></div>
@@ -245,11 +303,12 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
   </header>
 
   <section aria-labelledby="h-resumen">
-    <h2 id="h-resumen" class="eyebrow" style="color:var(--soft)">Resumen</h2>
+    <h2 id="h-resumen" class="sr-only">Resumen</h2>
     <div class="kpis" id="kpis"></div>
   </section>
+  </div>
 
-  <section aria-labelledby="h-road">
+  <section class="campo c-mostaza" aria-labelledby="h-road">
     <div class="sec-head"><h2 id="h-road">Roadmap</h2><p id="road-count"></p></div>
     <ol class="road" id="roadmap"></ol>
     <div class="legend" id="legend"></div>
@@ -278,7 +337,7 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
     </table></div>
   </section>
 
-  <section aria-labelledby="h-hitos">
+  <section class="campo c-crema" aria-labelledby="h-hitos">
     <div class="sec-head"><h2 id="h-hitos">Hitos hasta el pitch</h2><p id="dias"></p></div>
     <ol class="timeline" id="hitos"></ol>
   </section>
