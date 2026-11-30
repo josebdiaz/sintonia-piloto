@@ -7,19 +7,26 @@
 <title>Sintonía</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
+/* 29/11 · titulares en Graphik Semibold (Brand assets/); el texto sigue en Inter */
+@font-face{font-family:'Graphik';font-style:normal;font-weight:600;font-display:swap;
+  src:url('Brand%20assets/Graphik-Semibold.woff2') format('woff2'),url('Brand%20assets/Graphik-Semibold.ttf') format('truetype')}
 /* Landing pública (QR del material POP · comercial desde el 29/11): portada con el glifo, los 3 pasos para participar, lo que conviene saber y crear el grupo o anotarse en la lista de espera.
    El menú del equipo sigue oculto detrás de ↑↑↓↓←→←→ (teclado) o de esos deslizamientos sobre el glifo (celular). */
 :root{
   --papel-0:#ffffff; --papel-50:#faf9f6; --papel-100:#efede7; --papel-300:#dad6cc; --papel-700:#47494d;
   --noche:#0e1116; --naranja:#ff4f00; --naranja-700:#c23a00;
   --mostaza:#ebc46a; --crema:#f3e9b8; --vitral:#2c6a86;
-  --f-txt:'Graphik','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-cartel:'Kanit','Inter',system-ui,sans-serif;   /* 29/11: titulares en Kanit (antes Archivo condensada) */
+  --f-txt:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-cartel:'Graphik','Inter',system-ui,sans-serif;   /* 29/11, noche: titulares en Graphik Semibold (antes Kanit; antes Archivo condensada) */
+  --nav-h:64px;
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grano-claro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --gutter:max(16px,env(safe-area-inset-left,0px));
   --ease-enter:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
+  font-synthesis-weight:none;   /* Graphik solo trae 600: nada de negritas falsas */
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -52,10 +59,38 @@ html{scrollbar-color:var(--noche) var(--papel-100);caret-color:var(--naranja-700
 .z-vitral .btn{background:var(--noche)}
 .z-vitral .btn:focus-visible,.z-vitral a:focus-visible,.z-vitral input:focus-visible,.z-vitral select:focus-visible{outline-color:var(--mostaza)}
 
-.cartel{font-family:var(--f-cartel);font-weight:800;letter-spacing:-.015em;line-height:1;text-wrap:balance}
+.cartel{font-family:var(--f-cartel);font-weight:600;letter-spacing:-.04em;line-height:.98;text-wrap:balance}
+
+/* textura (29/11, noche): grano fino en cada campo de color; claro sobre noche y vitral */
+.zona{background-image:var(--grano);background-size:240px 240px}
+.z-noche,.z-vitral,.pie{background-image:var(--grano-claro);background-size:240px 240px}
+
+/* barra superior fija: noche como la portada, el logo papel y la acción en mostaza */
+.nav{position:sticky;top:0;z-index:10;padding:env(safe-area-inset-top,0px) var(--gutter) 0;background:rgba(14,17,22,.88);background-image:var(--grano-claro);background-size:240px 240px;
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);color:var(--papel-50);border-bottom:1px solid rgba(250,249,246,.08)}
+.nav-in{max-width:1280px;margin:0 auto;height:var(--nav-h);display:flex;align-items:center;gap:clamp(16px,3vw,40px)}
+.nav .marca{display:inline-flex;align-items:center;min-height:44px}
+.nav .marca img{display:block;width:clamp(112px,10vw,140px);height:auto}
+.nav .tag{font:600 13px/1.2 var(--f-txt);border:1.5px solid rgba(250,249,246,.5);border-radius:999px;padding:6px 12px;color:var(--papel-50)}
+.nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:clamp(8px,2vw,28px)}
+.nav ul a,.nav ul button{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;background:none;border:0;cursor:pointer;
+  font:500 15px/1 var(--f-txt);color:#e4e1da;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:6px;transition:text-decoration-color .15s,color .15s}
+.nav ul a:hover,.nav ul button:hover{color:var(--papel-50);text-decoration-color:var(--mostaza)}
+.nav .btn{min-height:44px;padding:0 20px;font-size:15px;background:var(--mostaza);color:var(--noche)}
+.nav .btn:hover{background:#f2d389}
+.nav a:focus-visible,.nav button:focus-visible{outline:3px solid var(--mostaza);outline-offset:3px;border-radius:6px}
+.zona{scroll-margin-top:var(--nav-h)}
+@media (max-width:860px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+@media (max-width:420px){.nav .tag{display:none}}
+/* las ondas del glifo siguen, quietas, en la portada */
+.cover .glyph::before{content:"";position:absolute;inset:-70%;z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-radial-gradient(circle,transparent 0 calc(8.5% - 1.5px),rgba(235,196,106,.16) calc(8.5% - 1.5px) 8.5%);
+  -webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent)}
+.cover > .ancho{position:relative;isolation:isolate}
+html,body{overflow-x:clip}
 
 /* portada */
-.cover{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:clamp(32px,5vh,64px)}
+.cover{min-height:min(calc(100svh - var(--nav-h)),900px);display:flex;flex-direction:column;padding-top:clamp(24px,4vh,48px);padding-bottom:clamp(32px,5vh,64px)}
 .cover > .ancho{width:100%;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:clamp(24px,5vw,72px)}
 .barra{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:clamp(24px,4vh,48px)}
 .barra .tag{font:600 14px/1.2 var(--f-txt);border:1.5px solid currentColor;border-radius:999px;padding:7px 14px}
@@ -111,7 +146,7 @@ h1{font-size:clamp(64px,min(12vw,17vh),184px);margin:0;max-width:9ch}
 .b-puntos i.no{background:transparent}
 .b-sello{flex:none;width:92px;height:92px;position:relative;transform:rotate(-8deg)}
 .b-sello svg{width:100%;height:100%;display:block;overflow:visible}
-.b-sello span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 13px/1.05 var(--f-cartel);color:var(--noche)}
+.b-sello span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 13px/1.05 var(--f-cartel);color:var(--noche)}
 .boleto-pie{margin:16px 0 0;font-size:14px;color:#47494d;max-width:46ch}
 /* la firma: el plan se cierra al llegar a la vista (si no hay JS o con movimiento reducido, se ve cerrado de una vez) */
 .boleto.armando .b-puntos i{background:transparent;transform:scale(.85)}
@@ -125,8 +160,8 @@ h1{font-size:clamp(64px,min(12vw,17vh),184px);margin:0;max-width:9ch}
 .pasos{list-style:none;margin:clamp(40px,5vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,3.4vw,48px);counter-reset:paso}
 .pasos li{counter-increment:paso;margin:0;display:grid;align-content:start;gap:18px}
 .pasos img{display:block;width:100%;height:auto;aspect-ratio:1200/896;object-fit:cover;border-radius:18px;background:var(--papel-50);border:2px solid var(--noche)}
-.pasos h3{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:14px;margin:0;font-size:clamp(24px,2.3vw,30px);font-family:var(--f-cartel);font-weight:700;letter-spacing:-.01em;line-height:1.1;text-wrap:balance}
-.pasos h3::before{content:counter(paso);font-size:clamp(56px,5.6vw,80px);font-weight:800;line-height:.85}
+.pasos h3{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:14px;margin:0;font-size:clamp(24px,2.3vw,30px);font-family:var(--f-cartel);font-weight:600;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.pasos h3::before{content:counter(paso);font-size:clamp(56px,5.6vw,80px);font-weight:600;line-height:.85}
 .pasos p{margin:0;font-size:17px;line-height:1.5;max-width:36ch}
 
 /* antes de empezar */
@@ -256,11 +291,22 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
 <link rel="manifest" href="/site.webmanifest">
 </head>
 <body>
+<header class="nav" id="nav">
+  <nav class="nav-in" aria-label="Principal">
+    <a class="marca" href="#claim"><img src="piloto/assets/marca/logo-papel.svg" alt="Sintonía, inicio" width="160" height="35"></a>
+    <span class="tag">Piloto en Cali</span>
+    <ul>
+      <li><a href="#plan">Así queda un plan</a></li>
+      <li><a href="#como">Así participas</a></li>
+      <li><button type="button" id="navMiGrupo">Mi grupo</button></li>
+    </ul>
+    <a class="btn" id="navCta" href="#espera">Anotarme</a>
+  </nav>
+</header>
 
 <main class="land">
 <section class="zona z-noche cover" aria-labelledby="claim">
  <div class="ancho">
-  <div class="barra"><img class="logo" src="piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="160" height="35"><span class="tag">Piloto en Cali</span></div>
   <div class="glyph" id="glifo" role="img" aria-label="Glifo de Sintonía">
     <svg viewBox="-40 -40 280 280" aria-hidden="true">
       <!-- 29 nov · saludo: los contraformas de la S son brazos que se rozan una vez y la S pasa por su reflejo (Brand assets/Interstate.svg) · piloto/assets/marca/saludo.js; revisión en /marca/logo-animado/ -->
@@ -427,8 +473,8 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
       <section class="card team estado">
         <span class="tag">Estado del repo · 29 nov 2026</span>
         <h3>En qué va</h3>
-        <p class="versiones"><b>Frontend 2.16.0</b> · <b>Backend 2.12.0</b></p>
-        <p class="muted">Último cambio: 2026-11-29 (noche) · Integra el traspaso de Gemini `2026-11-29-motor-ola-tarde`</p>
+        <p class="versiones"><b>Frontend 2.17.0</b> · <b>Backend 2.12.0</b></p>
+        <p class="muted">Último cambio: 2026-11-29 (noche) · Frontend 2.17.0: capa de marca publicada, titulares en Graphik, barra superior y textura</p>
         <p class="muted" style="margin-top:6px">Pendientes que siguen:</p>
         <ol class="pend"><li>Ensayo con WhatsApp real, 28–29/11 (guion en el Proyecto). Antes, en iPhone y Android: Maps, «Falta un paso», 5 toques en el glifo, /decks y /equipo (si algo falla, anotar modelo y navegador). Después: «Empezar piloto real»</li><li>Grupo de Cali confirmado (28/11). Falta la fecha del encuentro (a más tardar el 30/11; se confirma el 29/11) y quién activa el modo piloto. Encuesta actual</li><li>Regla de seguir o parar. Definiciones decididas (§0); falta la regla de salida (opciones en claude/reglas-antes-de-los-datos.md)</li></ol>
         <ul><li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/ESTADO.md" target="_blank" rel="noopener">Estado del proyecto</a> <span class="muted">· todo el detalle</span></li></ul>
@@ -464,7 +510,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
           <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/docs/guias/onboarding-monitor.md" target="_blank" rel="noopener">Onboarding del monitor (Markdown)</a></li>
           <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/n8n/GUIA-CONTINUACION.md" target="_blank" rel="noopener">Motor n8n · guía de continuación</a></li>
           <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/n8n/CHANGELOG.md" target="_blank" rel="noopener">Motor n8n · cambios</a></li>
-          <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Versiones (CHANGELOG)</a> <span class="muted" id="ver">· frontend v2.16.0 · backend v2.12.0</span></li>
+          <li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Versiones (CHANGELOG)</a> <span class="muted" id="ver">· frontend v2.17.0 · backend v2.12.0</span></li>
         </ul>
       </section>
       <section class="card arch">
@@ -619,6 +665,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
     $('vistaEspera').classList.toggle('hidden', abierto); $('vistaCrear').classList.toggle('hidden', !abierto);
     $('cta').innerHTML = (abierto ? 'Quiero participar' : 'Anotarme en la lista de espera') + ' ' + FLECHA;   // landing 29/11: con cupo lleva a «Inscribe a tu parche»
     $('cta').href = '#espera';
+    $('navCta').textContent = abierto ? 'Quiero participar' : 'Anotarme';
   }
   cupo(false);   // mientras responde el backend (o si no responde), lo seguro es la lista de espera
   if (window.S) S.get({ view: 'cupo' }).then(r => { if (r && r.ok) cupo(r.abierto === true); }).catch(() => {});
@@ -646,6 +693,14 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
     });
   });
 })();
+</script>
+<script>
+  // 29/11, noche · barra superior: «Mi grupo» abre la nota de la portada
+  document.getElementById('navMiGrupo').addEventListener('click', () => {
+    document.getElementById('miGrupo').click();
+    const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('miGrupoNota').scrollIntoView({block:'center', behavior: suave ? 'smooth' : 'auto'});
+  });
 </script>
 </body>
 </html>

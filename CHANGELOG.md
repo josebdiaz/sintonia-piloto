@@ -5,6 +5,16 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 (noche) · Frontend 2.17.0: capa de marca publicada, titulares en Graphik, barra superior y textura
+- **Se rompe el congelamiento del 26/11 por decisión del equipo (José, 29/11, noche):** cambio solo visual. Mismos textos, pasos, campos y lógica; el modo tarjetas sigue apagado.
+- Se publica la capa de marca del 29/11 (`piloto/assets/marca.css`, antes propuesta) y se extiende a la consola del mago, el panel y el mapa de investigadores.
+- Titulares en Graphik Semibold (`Brand assets/`, woff2 con el TTF de respaldo) en lugar de Kanit, en la landing y en las 8 páginas del piloto; el texto sigue en Inter. Solo hay peso 600, sin negritas falsas.
+- Barra superior fija: en la landing, noche con el logo papel, «Así queda un plan», «Así participas», «Mi grupo» y la acción en mostaza (reemplaza la barra de la portada); en el piloto, esmerilada sobre el papel.
+- Textura: grano fino en cada campo de color (claro sobre noche y vitral), ondas quietas alrededor del glifo de la portada y grano en la barra de la consola.
+- Logos actualizados en `piloto/assets/marca/logo-noche.svg` y `logo-papel.svg` desde `Brand assets/`.
+- Verificación técnica (n = 0): landing y 8 páginas en 1280 y 390 px, sin desborde horizontal ni errores de consola, sin datos del backend.
+- Validez: las mediciones de E1 con 2.16.0 y con 2.17.0 se separan por `consola_version` (riesgo O3).
+
 ### 2026-11-29 (noche) · Integra el traspaso de Gemini `2026-11-29-motor-ola-tarde`
 - La ola del 29/11, tarde, quedó en n8n en borrador (10 flujos, tabla `e15_senales` y columnas nuevas), con el código igual al repo; ids en `n8n/motor/instancia.py`. Segunda vuelta: `SW · Aceptación` y `SW · Enviar a una persona` también en borrador. Faltan publicar desde el editor, el relay en el servidor y el backend 2.12.0. Detalle: `n8n/CHANGELOG.md`; pendiente 62.
 

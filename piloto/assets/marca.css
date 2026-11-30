@@ -1,10 +1,25 @@
+/* 2.17.0 (29/11, noche) · Graphik Semibold para los títulos de todo el piloto (participantes y equipo). Solo trae 600. */
+@font-face { font-family: 'Graphik'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('../../Brand%20assets/Graphik-Semibold.woff2') format('woff2'), url('../../Brand%20assets/Graphik-Semibold.ttf') format('truetype'); }
+:root {
+  --f-head: 'Graphik', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-display: var(--f-head);
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grano-claro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  font-synthesis-weight: none;
+}
+h1, h2, h3, .brand, body.consola h1, body.consola h2, body.consola h3, body.consola .brand { font-family: var(--f-head); font-weight: 600; }
+h1, h2 { letter-spacing: -.035em; }
+.s-sheet h2, .s-panel-head h1, .s-next h3, .mago-ctl .mago-titulo, .modo-ctl .modo-txt b, .mago-tira b, .c-bar h1 { font-weight: 600; }
+html, body { overflow-x: clip; }
+
 /* Sintonía · capa de marca (evolución del 29/11, propuesta para frontend 2.17.0).
    Se carga después de sintonia.css y ds3.css en las páginas de participantes. Mismo mundo que la landing:
-   papel para leer y llenar, campos de color sólidos que nombran el momento, titulares de cartel en Kanit y la píldora negra.
+   papel para leer y llenar, campos de color sólidos que nombran el momento, titulares de cartel en Graphik Semibold (29/11, noche; antes Kanit) y la píldora negra.
    No cambia estructura, textos ni comportamiento: solo cómo se ven. */
 body.publico {
   --marca-noche: #0e1116; --marca-naranja: #ff4f00; --marca-naranja-700: #c23a00; --marca-mostaza: #ebc46a; --marca-crema: #f3e9b8; --marca-vitral: #2c6a86; --marca-papel: #faf9f6;
-  --f-cartel: 'Kanit', 'Inter', system-ui, sans-serif;
+  --f-cartel: var(--f-head);
   --t-fondo: var(--marca-papel);
   --bg: var(--marca-papel); --line: rgba(14,17,22,.14);
   background: var(--marca-papel);
@@ -21,12 +36,12 @@ body.publico .top .tag { background: transparent; border: 1.5px solid var(--marc
 
 /* portada: un campo mostaza con el titular de cartel (antes, caja noche); el naranja queda para el subrayado */
 body.publico .hero.portada { background: var(--marca-mostaza); color: var(--marca-noche); border-radius: 24px; padding: 26px 22px 24px; }
-body.publico .hero.portada h1 { color: var(--marca-noche); font-family: var(--f-cartel); font-weight: 800; font-size: clamp(2.3rem, 10.5vw, 3.2rem); line-height: 1; letter-spacing: -.015em; max-width: 11ch; text-wrap: balance; }
+body.publico .hero.portada h1 { color: var(--marca-noche); font-family: var(--f-cartel); font-weight: 600; font-size: clamp(2.3rem, 10.5vw, 3.2rem); line-height: 1; letter-spacing: -.04em; max-width: 11ch; text-wrap: balance; }
 body.publico .hero.portada p:not(.eyebrow) { color: var(--marca-noche); font-size: 1.02rem; line-height: 1.45; }
 body.publico .hero.portada .hl { background: none; text-decoration: underline; text-decoration-color: var(--marca-naranja-700); text-decoration-thickness: .09em; text-underline-offset: .1em; }
 
 /* títulos de tarjeta y estados: cartel, más compacto */
-body.publico .card > h2, body.publico .card.empty h2, body.publico #vistaOk h2 { font-family: var(--f-cartel); font-weight: 700; font-size: clamp(1.35rem, 5.6vw, 1.6rem); line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
+body.publico .card > h2, body.publico .card.empty h2, body.publico #vistaOk h2 { font-family: var(--f-cartel); font-weight: 600; font-size: clamp(1.35rem, 5.6vw, 1.6rem); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
 
 /* tarjetas: borde fino, sombra con desplazamiento, radio de la landing */
 body.publico .card { border-radius: 22px; border: 1px solid rgba(14,17,22,.1); box-shadow: 0 1px 0 rgba(14,17,22,.04), 0 14px 30px -22px rgba(14,17,22,.35); }
@@ -52,3 +67,25 @@ body.publico .steps span.on { background: var(--marca-noche); }
 body.publico .step-label { color: #47494d; text-transform: none; letter-spacing: 0; font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) { body.publico .btn { transition: none; } body.publico .btn:active { transform: none; } }
+
+
+/* 2.17.0 · barra superior fija y esmerilada en todas las páginas con encabezado .top */
+main.wrap > header.top { position: sticky; top: 0; z-index: 12; min-height: 64px;
+  margin: 0 calc(50% - 50vw) 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) calc(50vw - 50%) 10px;
+  background: rgba(250,249,246,.8); -webkit-backdrop-filter: saturate(1.5) blur(16px); backdrop-filter: saturate(1.5) blur(16px);
+  border-bottom: 1px solid transparent; }
+@supports (animation-timeline: scroll()) {
+  main.wrap > header.top { animation: barraSobre linear both; animation-timeline: scroll(); animation-range: 0 48px; }
+  @keyframes barraSobre { to { border-bottom-color: rgba(14,17,22,.1); box-shadow: 0 8px 28px -18px rgba(14,17,22,.35); } }
+}
+.brand { min-height: 44px; }
+body:not(.publico) .top .brand-logo { display: block; width: 104px; height: auto; flex: none; }
+body:not(.publico) .top .brand .brand-logo + * { padding-left: 12px; border-left: 1px solid rgba(14,17,22,.18); }
+body:not(.publico) main.wrap > header.top { flex-wrap: wrap; row-gap: 8px; }
+body:not(.publico) .top .brand, body:not(.publico) .top .brand > * { white-space: nowrap; }
+
+/* 2.17.0 · textura: grano fino detrás del contenido; en la portada mostaza y en la barra noche de la consola, también */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--grano); background-size: 240px 240px; }
+body.publico .hero.portada { background-image: var(--grano); background-size: 240px 240px; }
+.c-bar { background-image: var(--grano-claro); background-size: 240px 240px; }
+.c-bar .brand-logo { display: block; width: 110px; height: auto; }
