@@ -4,6 +4,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
+/* frontend 2.17.0 (29/11, noche): titulares en Graphik Semibold, barra superior fija y grano, como el piloto */
+@font-face{font-family:'Graphik';font-style:normal;font-weight:600;font-display:swap;
+  src:url('../Brand%20assets/Graphik-Semibold.woff2') format('woff2'),url('../Brand%20assets/Graphik-Semibold.ttf') format('truetype')}
 /* Layout: una columna de lectura; resumen arriba, frentes en rejilla, luego pendientes filtrables, hitos, decisiones, plan, carga y casa. Capa de marca de Sintonía (papel, noche, naranja, mostaza, vitral, salvia). */
 :root{
   --bg:#faf9f6; --surface:#ffffff; --sunk:#efede7; --line:#dad6cc;
@@ -12,27 +15,53 @@
   --ok:#2f7d5b; --ok-bg:#e3f1ea; --warn:#9a6a00; --warn-bg:#f8edd2; --bad:#9b2d30; --bad-bg:#f6e1e1; --wait:#2c6a86; --wait-bg:#e2eef3;
   --f-txt:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --f-head:'Graphik','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --lado:clamp(20px,5.5vw,40px); --barra-h:60px;
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --barra-bg:rgba(250,249,246,.82);
+  font-synthesis-weight:none;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1116; --surface:#171b21; --sunk:#1f2329; --line:#2c3138;
   --fg:#faf9f6; --muted:#c3c1bb; --soft:#9a9893;
   --accent:#ff6a2b; --accent-ink:#0e1116; --mostaza:#ebc46a; --vitral:#6fb0cc; --salvia:#a9c9b8;
   --ok:#7fcfa6; --ok-bg:#16302a; --warn:#ebc46a; --warn-bg:#352b14; --bad:#f09a9c; --bad-bg:#3a1b1d; --wait:#8cc4dc; --wait-bg:#16303b;
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); --barra-bg:rgba(14,17,22,.82);
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1116; --surface:#171b21; --sunk:#1f2329; --line:#2c3138;
   --fg:#faf9f6; --muted:#c3c1bb; --soft:#9a9893;
   --accent:#ff6a2b; --accent-ink:#0e1116; --mostaza:#ebc46a; --vitral:#6fb0cc; --salvia:#a9c9b8;
   --ok:#7fcfa6; --ok-bg:#16302a; --warn:#ebc46a; --warn-bg:#352b14; --bad:#f09a9c; --bad-bg:#3a1b1d; --wait:#8cc4dc; --wait-bg:#16303b;
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); --barra-bg:rgba(14,17,22,.82);
   color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-txt);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+  padding-left:max(var(--lado),env(safe-area-inset-left,0px));padding-right:max(var(--lado),env(safe-area-inset-right,0px));padding-block:0 56px;margin:0}
+html,body{overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grano);background-size:240px 240px}
+[id]{scroll-margin-top:calc(var(--barra-h) + 16px)}
+/* barra superior */
+.barra{position:sticky;top:0;z-index:10;margin:0 calc(-1 * max(var(--lado),env(safe-area-inset-right,0px))) 28px calc(-1 * max(var(--lado),env(safe-area-inset-left,0px)));
+  padding:env(safe-area-inset-top,0px) max(var(--lado),env(safe-area-inset-right,0px)) 0 max(var(--lado),env(safe-area-inset-left,0px));
+  background:var(--barra-bg);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid var(--line)}
+.barra-in{width:100%;max-width:1120px;margin:0 auto;min-height:var(--barra-h);display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.barra .marca{display:inline-flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;color:var(--fg)}
+.barra .marca img{display:block;width:104px;height:auto}
+.barra .marca span{font:600 15px/1 var(--f-head);padding-left:12px;border-left:1px solid var(--line);white-space:nowrap}
+.logo-oscuro{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-claro{display:none!important}:root:not([data-theme="light"]) .logo-oscuro{display:block!important}}
+:root[data-theme="dark"] .logo-claro{display:none!important} :root[data-theme="dark"] .logo-oscuro{display:block!important}
+.barra ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:4px 20px;flex-wrap:wrap}
+.barra ul a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:6px}
+.barra ul a:hover{color:var(--fg);text-decoration-color:var(--accent)}
+.barra a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+@media (max-width:760px){.barra ul{display:none}}
 .wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
-h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.02em}
-h1{font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.02;letter-spacing:-.035em}
-h2{font-size:22px;font-weight:800}
-h3{font-size:16px;font-weight:700}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.02em;font-family:var(--f-head);font-weight:600}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.02;letter-spacing:-.04em}
+h2{font-size:23px;letter-spacing:-.03em}
+h3{font-size:16px}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
 .muted{color:var(--muted)} .soft{color:var(--soft)}
 .num{font-variant-numeric:tabular-nums}
@@ -55,7 +84,7 @@ header{display:flex;flex-direction:column;gap:14px}
 /* resumen */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.kpi b{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.kpi b{font-family:var(--f-head);font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1.05}
 .kpi span{font-size:13px;color:var(--muted)}
 .kpi.hot{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .kpi.hot span{color:var(--accent-ink);opacity:.85}
@@ -98,7 +127,7 @@ header{display:flex;flex-direction:column;gap:14px}
 .fx{display:flex;flex-direction:column;gap:14px}
 .fh{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--st);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .fh .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
-.fh .big{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.fh .big{font-family:var(--f-head);font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .fh .big small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:6px}
 .eps{display:flex;flex-direction:column;gap:8px}
 details.ep{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
@@ -189,9 +218,21 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+<header class="barra">
+  <nav class="barra-in" aria-label="Secciones del tablero">
+    <a class="marca" href="/"><img class="logo-claro" src="../piloto/assets/marca/logo-noche.svg" alt="Sintonía" width="104" height="23"><img class="logo-oscuro" src="../piloto/assets/marca/logo-papel.svg" alt="Sintonía" width="104" height="23"><span>Tablero de frentes</span></a>
+    <ul>
+      <li><a href="#h-road">Roadmap</a></li>
+      <li><a href="#h-frentes">Frentes</a></li>
+      <li><a href="#h-pend">Pendientes</a></li>
+      <li><a href="#h-hitos">Hitos</a></li>
+      <li><a href="#h-dec">Decisiones</a></li>
+    </ul>
+  </nav>
+</header>
+
 <div class="wrap">
   <header>
-    <div class="brand"><div class="wm" aria-label="Sintonía">sinton<span class="i">ı</span>a</div><span>Tablero de frentes</span></div>
     <h1 id="titular">Cuánto llevamos, qué falta y quién decide</h1>
     <div class="meta" id="meta"></div>
     <p class="note">Es una vista de <code>ESTADO.md</code> §0, §1 y §4 más la capa curada <code>tools/tablero-curado.json</code>. Si algo no coincide, manda ESTADO. No hay resultados del piloto en esta página: solo gestión del trabajo.</p>
