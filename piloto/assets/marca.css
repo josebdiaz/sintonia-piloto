@@ -1,6 +1,6 @@
 /* 2.17.0 (29/11, noche) · Graphik Semibold para los títulos de todo el piloto (participantes y equipo). Solo trae 600. */
 @font-face { font-family: 'Graphik'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('../../Brand%20assets/Graphik-Semibold.woff2') format('woff2'), url('../../Brand%20assets/Graphik-Semibold.ttf') format('truetype'); }
+  src: url('../../Brand%20assets/Graphik-Semibold.woff2') format('woff2'); }
 :root {
   --f-head: 'Graphik', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-family-display: var(--f-head);

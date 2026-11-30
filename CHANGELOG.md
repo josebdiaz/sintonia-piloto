@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-29 (noche) · Tablero y guía de prueba con la capa 2.17.0; solo woff2 de Graphik
+- Tablero (`tools/tablero-plantilla.html`) en el mundo cartel y solo en modo claro; guía `docs/prueba-entrada.html` con Graphik, barra superior y tarjetas suaves.
+- Licencia web de Graphik Semibold (Commercial Type, 1 dominio: sintonia.my; detalle en el Proyecto, `claude/licencia-graphik.md`). Se quita el TTF de escritorio del repo; las páginas cargan solo el woff2.
+
 ### 2026-11-29 (noche) · Frontend 2.17.0: capa de marca publicada, titulares en Graphik, barra superior y textura
 - **Se rompe el congelamiento del 26/11 por decisión del equipo (José, 29/11, noche):** cambio solo visual. Mismos textos, pasos, campos y lógica; el modo tarjetas sigue apagado.
 - Se publica la capa de marca del 29/11 (`piloto/assets/marca.css`, antes propuesta) y se extiende a la consola del mago, el panel y el mapa de investigadores.
