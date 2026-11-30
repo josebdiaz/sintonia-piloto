@@ -12,6 +12,8 @@ Las fechas son de 2026 (hora de Colombia).
 - Barra superior fija: en la landing, noche con el logo papel, «Así queda un plan», «Así participas», «Mi grupo» y la acción en mostaza (reemplaza la barra de la portada); en el piloto, esmerilada sobre el papel.
 - Textura: grano fino en cada campo de color (claro sobre noche y vitral), ondas quietas alrededor del glifo de la portada y grano en la barra de la consola.
 - Logos actualizados en `piloto/assets/marca/logo-noche.svg` y `logo-papel.svg` desde `Brand assets/`.
+- Aviso de privacidad con el estilo de la inscripción y la encuesta: portada mostaza y una tarjeta por sección (mismo texto, versión `v2-2026-11`).
+- Más aire a los lados: 20–32 px en el piloto y 20–64 px en la landing (antes 16 px).
 - Verificación técnica (n = 0): landing y 8 páginas en 1280 y 390 px, sin desborde horizontal ni errores de consola, sin datos del backend.
 - Validez: las mediciones de E1 con 2.16.0 y con 2.17.0 se separan por `consola_version` (riesgo O3).
 

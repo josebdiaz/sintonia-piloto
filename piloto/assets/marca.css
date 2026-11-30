@@ -89,3 +89,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 body.publico .hero.portada { background-image: var(--grano); background-size: 240px 240px; }
 .c-bar { background-image: var(--grano-claro); background-size: 240px 240px; }
 .c-bar .brand-logo { display: block; width: 110px; height: auto; }
+
+/* 2.17.0 · más aire a los lados en todas las páginas del piloto (antes 16 px) */
+:root { --lado: clamp(20px, 5.5vw, 32px); }
+main.wrap { padding-left: max(var(--lado), env(safe-area-inset-left, 0px)); padding-right: max(var(--lado), env(safe-area-inset-right, 0px)); }
+main.wrap.wide { max-width: calc(1140px + 2 * var(--lado)); }
+.c-bar { margin-left: calc(-1 * var(--lado)); margin-right: calc(-1 * var(--lado)); padding-left: var(--lado); padding-right: var(--lado); }
+main.wrap:not(.wide) { max-width: calc(528px + 2 * var(--lado)); }
