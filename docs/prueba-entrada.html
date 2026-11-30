@@ -13,7 +13,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
+/* 29/11, noche · capa de frontend 2.17.0: titulares en Graphik Semibold, barra superior fija y grano */
+@font-face{font-family:'Graphik';font-style:normal;font-weight:600;font-display:swap;
+  src:url('../Brand%20assets/Graphik-Semibold.woff2') format('woff2'),url('../Brand%20assets/Graphik-Semibold.ttf') format('truetype')}
 :root{
+  --f-head:'Graphik','Inter',system-ui,sans-serif; --lado:clamp(20px,5.5vw,32px); --barra-h:60px;
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:light; font-synthesis-weight:none;
   --papel-0:#ffffff; --papel-50:#faf9f6; --papel-100:#efede7; --papel-300:#dad6cc; --papel-700:#47494d; --papel-900:#1f2226;
   --noche:#0e1116; --naranja:#ff4f00; --naranja-700:#c23a00; --mostaza:#ebc46a; --crema:#f3e9b8; --vitral:#2c6a86;
   --f:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
@@ -22,29 +28,36 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--crema);color:var(--noche);font-family:var(--f);-webkit-font-smoothing:antialiased;line-height:1.5}
-.wrap{max-width:640px;margin:0 auto;padding:24px 16px 96px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.wrap{max-width:calc(640px + 2 * var(--lado));margin:0 auto;padding-block:0 96px;padding-left:max(var(--lado),env(safe-area-inset-left,0px));padding-right:max(var(--lado),env(safe-area-inset-right,0px))}
+html,body{overflow-x:clip}
+body{background-image:var(--grano);background-size:240px 240px}
+h1,h2,h3{font-family:var(--f-head);font-weight:600}
+.top{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--barra-h);
+  margin:0 calc(50% - 50vw) 28px;padding:env(safe-area-inset-top,0px) calc(50vw - 50%) 0;
+  background:rgba(243,233,184,.84);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid rgba(14,17,22,.1)}
+.top .marca{display:inline-flex;align-items:center;min-height:44px}
+.top .marca img{display:block;width:104px;height:auto}
 .wm{font-weight:800;letter-spacing:-.045em;display:inline-block;line-height:1;font-size:26px;color:var(--noche);text-decoration:none}
 .wm .i{position:relative;display:inline-block}
 .wm .i::after{content:"";position:absolute;width:.30em;height:.10em;border-radius:.05em;left:.02em;top:.2em;transform:rotate(-40deg);transform-origin:left center;background:var(--naranja-700)}
 .n0{font:700 13px/1 var(--f);background:var(--noche);color:var(--papel-50);padding:8px 12px;border-radius:999px;white-space:nowrap}
-h1{font-weight:800;font-size:clamp(34px,9vw,52px);letter-spacing:-.035em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-weight:600;font-size:clamp(36px,9.5vw,56px);letter-spacing:-.045em;line-height:1;margin:0;text-wrap:balance}
 .lede{font-size:18px;line-height:1.5;margin:14px 0 0;color:var(--papel-900);max-width:36ch}
-.antes{margin:28px 0 0;background:var(--papel-50);border:2px solid var(--noche);border-radius:16px;padding:18px 18px 8px}
+.antes{margin:28px 0 0;background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:18px 18px 8px}
 .antes h2{font-size:17px;margin:0 0 10px}
 .antes ol{margin:0;padding-left:22px}
 .antes li{margin:0 0 10px;font-size:16px}
-.progreso{position:sticky;top:0;z-index:5;margin:28px -16px 0;padding:12px 16px;background:var(--crema);border-bottom:2px solid var(--noche);display:flex;align-items:center;gap:12px}
+.progreso{position:sticky;top:var(--barra-h);z-index:5;margin:28px calc(-1 * var(--lado)) 0;padding:12px var(--lado);background:var(--crema);border-bottom:2px solid var(--noche);display:flex;align-items:center;gap:12px}
 .barra{flex:1;height:10px;background:var(--papel-50);border:2px solid var(--noche);border-radius:999px;overflow:hidden}
 .barra i{display:block;height:100%;width:0;background:var(--naranja-700);transition:width .3s cubic-bezier(.2,.8,.2,1)}
 .cuenta{font:700 15px/1 var(--f);min-width:56px;text-align:right}
 section{margin-top:32px}
-section > h2{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+section > h2{font-size:26px;letter-spacing:-.035em;line-height:1.05;margin:0 0 6px}
 section > p.ayuda{margin:0 0 14px;color:var(--papel-900);font-size:15px}
 code{font-family:var(--mono);font-size:.92em;background:var(--papel-100);padding:1px 6px;border-radius:6px}
-.paso{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--papel-50);border:2px solid var(--noche);border-radius:16px;padding:14px;margin:0 0 12px}
-.paso.hecho{background:var(--papel-100);border-color:var(--papel-700)}
-.num{width:40px;height:40px;border-radius:50%;background:var(--noche);color:var(--papel-50);display:grid;place-items:center;font:800 16px/1 var(--f)}
+.paso{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:18px;margin:0 0 12px}
+.paso.hecho{background:var(--papel-100);box-shadow:none}
+.num{width:40px;height:40px;border-radius:50%;background:var(--noche);color:var(--papel-50);display:grid;place-items:center;font:600 17px/1 var(--f-head)}
 .paso.hecho .num{background:var(--ok)}
 .ya{display:inline-block;margin:6px 0 0;font:700 14px/1.2 var(--f);color:var(--ok)}
 .paso[data-hecho] .btns{display:none}
@@ -59,7 +72,7 @@ button{font:700 16px/1 var(--f);min-height:44px;padding:12px 18px;border-radius:
 .listo{background:var(--papel-0);color:var(--noche)}
 .paso.hecho .listo{background:var(--noche);color:var(--papel-50)}
 button:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
-.fuera{background:var(--papel-0);border:2px dashed var(--noche);border-radius:16px;padding:16px;margin:0 0 12px}
+.fuera{background:var(--papel-0);border:1.5px dashed rgba(14,17,22,.4);border-radius:20px;padding:16px;margin:0 0 12px}
 .fin{margin-top:36px;background:var(--noche);color:var(--papel-50);border-radius:20px;padding:22px 20px}
 .fin h2{margin:0 0 8px;font-size:22px}
 .fin p{margin:0;font-size:16px;color:var(--papel-100)}
@@ -72,7 +85,7 @@ footer a{color:var(--noche)}
 <body>
 <main class="wrap">
   <div class="top">
-    <a class="wm" href="../#equipo" aria-label="Sintonía · menú del equipo">sinton<span class="i">ı</span>a</a>
+    <a class="marca" href="../#equipo" aria-label="Sintonía · menú del equipo"><img src="../piloto/assets/marca/logo-noche.svg" alt="" width="104" height="23"></a>
     <span class="n0">Prueba · n = 0</span>
   </div>
 

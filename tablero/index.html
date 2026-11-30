@@ -26,21 +26,8 @@
   --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --barra-bg:rgba(250,249,246,.82);
   font-synthesis-weight:none;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1116; --surface:#171b21; --sunk:#1f2329; --line:#2c3138;
-  --fg:#faf9f6; --muted:#c3c1bb; --soft:#9a9893;
-  --accent:#ff6a2b; --accent-ink:#0e1116; --mostaza:#ebc46a; --vitral:#6fb0cc; --salvia:#a9c9b8;
-  --ok:#7fcfa6; --ok-bg:#16302a; --warn:#ebc46a; --warn-bg:#352b14; --bad:#f09a9c; --bad-bg:#3a1b1d; --wait:#8cc4dc; --wait-bg:#16303b;
-  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); --barra-bg:rgba(14,17,22,.82);
-  color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0e1116; --surface:#171b21; --sunk:#1f2329; --line:#2c3138;
-  --fg:#faf9f6; --muted:#c3c1bb; --soft:#9a9893;
-  --accent:#ff6a2b; --accent-ink:#0e1116; --mostaza:#ebc46a; --vitral:#6fb0cc; --salvia:#a9c9b8;
-  --ok:#7fcfa6; --ok-bg:#16302a; --warn:#ebc46a; --warn-bg:#352b14; --bad:#f09a9c; --bad-bg:#3a1b1d; --wait:#8cc4dc; --wait-bg:#16303b;
-  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); --barra-bg:rgba(14,17,22,.82);
-  color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-txt);font-size:15px;line-height:1.5;
   padding-left:max(var(--lado),env(safe-area-inset-left,0px));padding-right:max(var(--lado),env(safe-area-inset-right,0px));padding-block:0 56px;margin:0}
@@ -55,10 +42,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .barra .marca{display:inline-flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;color:var(--fg)}
 .barra .marca img{display:block;width:104px;height:auto}
 .barra .marca span{font:600 15px/1 var(--f-head);padding-left:12px;border-left:1px solid var(--line);white-space:nowrap}
-.logo-oscuro{display:none!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-claro{display:none!important}:root:not([data-theme="light"]) .logo-oscuro{display:block!important}}
-:root[data-theme="dark"] .logo-claro{display:none!important} :root[data-theme="dark"] .logo-oscuro{display:block!important}
-.barra ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:4px 20px;flex-wrap:wrap}
+ .barra ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:4px 20px;flex-wrap:wrap}
 .barra ul a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:6px}
 .barra ul a:hover{color:var(--fg);text-decoration-color:var(--accent)}
 .barra a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
@@ -222,8 +206,6 @@ footer{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding
    n\fa meros grandes en Graphik, tarjetas suaves, sin rayas laterales ni etiquetas en may\fa sculas \2500 \2500  */
 :root{--campo-noche:#0e1116;--campo-noche-fg:#faf9f6;--campo-noche-soft:#c9c6bf;--campo-mostaza:#ebc46a;--campo-crema:#f3e9b8;--campo-fg:#0e1116;--campo-soft:#3a3b3e;
   --sombra:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);--r-card:20px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--campo-noche:#05070a;--campo-mostaza:#3a2f12;--campo-crema:#24211a;--campo-fg:#faf9f6;--campo-soft:#eadfb8;--sombra:0 1px 0 rgba(0,0,0,.3),0 14px 30px -22px rgba(0,0,0,.8)}}
-:root[data-theme="dark"]{--campo-noche:#05070a;--campo-mostaza:#3a2f12;--campo-crema:#24211a;--campo-fg:#faf9f6;--campo-soft:#eadfb8;--sombra:0 1px 0 rgba(0,0,0,.3),0 14px 30px -22px rgba(0,0,0,.8)}
 .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .wrap{gap:0}
 .wrap > section,.wrap > .two{padding-block:clamp(40px,6vw,72px)}
@@ -283,7 +265,7 @@ footer{border-top:0;padding-block:32px 0}
 
 <header class="barra">
   <nav class="barra-in" aria-label="Secciones del tablero">
-    <a class="marca" href="/"><img class="logo-claro" src="../piloto/assets/marca/logo-noche.svg" alt="Sinton&#xed;a" width="104" height="23"><img class="logo-oscuro" src="../piloto/assets/marca/logo-papel.svg" alt="Sinton&#xed;a" width="104" height="23"><span>Tablero de frentes</span></a>
+    <a class="marca" href="/"><img class="logo-claro" src="../piloto/assets/marca/logo-noche.svg" alt="Sinton&#xed;a" width="104" height="23"><span>Tablero de frentes</span></a>
     <ul>
       <li><a href="#h-road">Roadmap</a></li>
       <li><a href="#h-frentes">Frentes</a></li>
