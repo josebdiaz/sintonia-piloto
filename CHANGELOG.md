@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 (noche, 23:40) · Piloto: página de arranque para inscritos (E1.5)
+- `piloto/arranque.html` nueva, en el mundo del POP v3 (Resonancia) sobre la capa de frontend 2.17.0: «Tu parche prueba a Sintonía en automático», 3 pasos, palabras que entiende el motor y datos en una línea. Textos de la bienvenida opción A y del aviso v3.
+- Sin enlazar y con `noindex`; no toca encuestas ni instrumentos. El botón del aviso apunta a `aviso.html` (v2 hasta publicar v3, pendiente 40).
+
 ### 2026-11-30 (noche, 22:50) · POP y home: artes de cartón v3, QR con origen y copy sin «3 a 6»
 - Artes de cartón (tótem triangular 40×185, cubo 40×40 y panel 30×100) armados en Affinity sobre las plantillas de Universo de Cartón; viven fuera del repo (`Escritorio/Sintonia POP/Carton 1-12`, v3). QR nuevos `qr-cubo` y `qr-panel` en `tools/qr-pop.py` y `docs/pop/`.
 - Home: «tu +1 de confianza en el WhatsApp de tu parche», nota «Solo mayores de 18» y la pregunta frecuente sin el rango 3 a 6. `.gitignore` deja fuera los .ai, .af, .pdf y .jpg de `Brand assets`.

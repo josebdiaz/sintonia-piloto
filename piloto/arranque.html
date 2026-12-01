@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sintonía · Arranque del piloto</title>
+<meta name="description" content="Tu parche prueba a Sintonía en automático: una IA escribe los mensajes y otra los revisa. Tú solo respondes en el grupo.">
+<meta name="theme-color" content="#f3e9b8">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Arranque del piloto E1.5 · mundo «Resonancia» (POP v3, 1/12) sobre la capa de frontend 2.17.0.
+   Página nueva, sin enlazar: no toca encuestas ni instrumentos. Se publica con el aviso v3. */
+@font-face{font-family:'Graphik';font-style:normal;font-weight:600;font-display:swap;
+  src:url('../Brand%20assets/Graphik-Semibold.woff2') format('woff2')}
+:root{
+  --noche:#0e1116; --noche-hover:#262a31; --papel:#faf9f6; --blanco:#fff; --papel-100:#efede7;
+  --tinta-suave:#47494d; --mostaza:#ebc46a; --mostaza-hover:#f2d389; --crema:#f3e9b8;
+  --vitral:#2c6a86; --naranja:#ff4f00; --naranja-700:#c23a00;
+  --anillo:rgba(14,17,22,.085); --anillo-claro:rgba(250,249,246,.075);
+  --f-head:'Graphik','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --lado:clamp(20px,5.5vw,40px); --ancho:1120px; --zona:clamp(64px,9vw,112px);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:light; font-synthesis-weight:none;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--noche) var(--papel-100);caret-color:var(--naranja-700)}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--crema);color:var(--noche);font:400 17px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:var(--grano);background-size:240px 240px;opacity:.55;mix-blend-mode:multiply}
+::selection{background:var(--noche);color:var(--mostaza)}
+h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--naranja-700)}
+:focus-visible{outline:3px solid var(--noche);outline-offset:3px;border-radius:6px}
+.oscuro :focus-visible,.vitral :focus-visible{outline-color:var(--mostaza)}
+.in{max-width:var(--ancho);margin:0 auto;padding-left:max(var(--lado),env(safe-area-inset-left,0px));padding-right:max(var(--lado),env(safe-area-inset-right,0px))}
+.zona{padding-block:var(--zona);position:relative}
+.saltar{position:absolute;left:-999px;top:8px;z-index:60;background:var(--noche);color:var(--papel);padding:12px 18px;border-radius:999px;font-weight:700;text-decoration:none}
+.saltar:focus{left:12px}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:rgba(243,233,184,.82);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
+@supports (animation-timeline: scroll()){
+  .top{animation:barra linear both;animation-timeline:scroll();animation-range:0 48px}
+  @keyframes barra{to{border-bottom-color:rgba(14,17,22,.1);box-shadow:0 8px 28px -18px rgba(14,17,22,.35)}}
+}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.marca{display:inline-flex;align-items:center;min-height:44px}
+.marca img{display:block;width:104px;height:auto}
+.tag{display:inline-flex;align-items:center;min-height:32px;padding:5px 13px;border:1.5px solid currentColor;border-radius:999px;font:600 14px/1 var(--f);white-space:nowrap}
+
+/* portada: el campo es el agua, el glifo es la piedra */
+.portada{overflow:hidden;padding-block:clamp(48px,9vw,112px) clamp(72px,11vw,136px);margin-top:-1px}
+.ondas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ondas circle{fill:none;stroke:var(--anillo);stroke-width:1.25;vector-effect:non-scaling-stroke}
+.portada .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:start}
+.glifo{width:clamp(96px,22vw,260px);aspect-ratio:1;grid-column:2;grid-row:1;margin-top:clamp(4px,1vw,12px)}
+.glifo img{display:block;width:100%;height:100%}
+.portada h1{grid-column:1;grid-row:1;font-size:clamp(46px,9.6vw,100px);line-height:.98;letter-spacing:-.04em;max-width:11ch}
+.onda{position:relative;white-space:nowrap;display:inline-block}
+.onda svg{position:absolute;left:-.02em;right:-.02em;bottom:-.2em;width:calc(100% + .04em);height:.24em;overflow:visible}
+.onda path{fill:none;stroke:var(--naranja);stroke-width:4.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.bajada{grid-column:1;grid-row:2;font-size:clamp(19px,2vw,23px);line-height:1.42;max-width:34ch;margin-top:clamp(28px,4vw,40px)}
+.datos{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;gap:10px 28px;margin:clamp(36px,5vw,56px) 0 0;padding:0;list-style:none;font:600 16px/1.3 var(--f)}
+.datos li{display:flex;align-items:center;gap:10px}
+.datos li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--noche);flex:none}
+
+/* secciones */
+.cab{max-width:40ch;margin-bottom:clamp(28px,4vw,44px)}
+.vitral .cab{margin-bottom:0}
+.cab h2{font-size:clamp(36px,6vw,64px);line-height:1;letter-spacing:-.04em}
+.cab p{font-size:clamp(17px,1.6vw,20px);margin-top:16px;max-width:44ch}
+
+/* 1 · noche: cómo sale un mensaje */
+.oscuro{background:var(--noche);color:var(--papel)}
+.oscuro .cab p{color:#d9d6cd}
+.ruta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none;position:relative}
+.ruta li{position:relative;padding:0 clamp(16px,2.4vw,32px) 0 0}
+.ruta .pt{display:block;width:18px;height:18px;border-radius:50%;background:var(--mostaza);margin-bottom:22px;position:relative;z-index:1}
+.ruta li:last-child .pt{background:var(--papel);box-shadow:0 0 0 6px rgba(250,249,246,.14)}
+.ruta::before{content:"";position:absolute;left:9px;right:calc(33.33% - 9px);top:8px;height:2px;background:rgba(235,196,106,.55)}
+.ruta h3{font-size:clamp(24px,2.5vw,30px);line-height:1.05;letter-spacing:-.03em;color:var(--mostaza)}
+.ruta li:last-child h3{color:var(--papel)}
+.ruta p{margin-top:10px;color:#d9d6cd;max-width:28ch}
+.desvio b{color:var(--mostaza);font-weight:700}
+.desvio{font-size:18px;margin-top:clamp(40px,5vw,56px);display:flex;gap:14px;align-items:flex-start;max-width:58ch;padding:18px 20px;border:1.5px dashed rgba(235,196,106,.5);border-radius:18px;color:#e9e6de}
+.desvio svg{flex:none;width:26px;height:26px;margin-top:1px}
+.persona{margin-top:clamp(56px,8vw,96px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:start;border-top:1px solid rgba(250,249,246,.16);padding-top:clamp(32px,4vw,48px)}
+.persona h3{font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.035em}
+.persona ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.persona li{display:flex;gap:14px;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(250,249,246,.12);font-size:18px}
+.persona li:last-child{border-bottom:0}
+.persona li b{font-weight:600;color:var(--mostaza)}
+.persona .parada{margin-top:22px;color:#d9d6cd;max-width:48ch}
+
+/* 2 · papel: el recorrido */
+.papel{background:var(--papel)}
+.recorrido{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,6vw,88px);align-items:start}
+.estaciones{margin:0;padding:0;list-style:none;position:relative}
+.estaciones::before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:2px;background:var(--noche)}
+.estaciones li{position:relative;display:grid;grid-template-columns:18px 34px minmax(0,1fr);column-gap:16px;padding-bottom:clamp(26px,3vw,34px)}
+.estaciones li:last-child{padding-bottom:0}
+.estaciones .pt{width:18px;height:18px;border-radius:50%;background:var(--noche);margin-top:5px;position:relative;z-index:1}
+.estaciones li.repite .pt{background:var(--papel);border:2px solid var(--noche)}
+.estaciones .n{font:600 13px/1 var(--f);color:var(--tinta-suave);letter-spacing:.06em;font-variant-numeric:tabular-nums;margin-top:9px}
+.estaciones h3{font-size:clamp(23px,2.3vw,28px);line-height:1.1;letter-spacing:-.03em}
+.estaciones p{grid-column:3;margin-top:6px;color:var(--tinta-suave);max-width:42ch}
+.estaciones p b{color:var(--noche);font-weight:700}
+.estaciones li.repite h3{font-size:clamp(20px,2vw,24px)}
+
+/* el chat de ejemplo: una hoja que se puede tomar con la mano */
+.chat{margin:0;position:sticky;top:96px;background:var(--crema);border-radius:24px;padding:18px 16px 20px;box-shadow:0 1px 0 rgba(14,17,22,.06),0 24px 48px -28px rgba(14,17,22,.45)}
+.chat-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 14px;border-bottom:1px solid rgba(14,17,22,.12);margin-bottom:14px}
+.chat-cab .quien{display:flex;align-items:center;gap:10px;font:600 15px/1.2 var(--f)}
+.chat-cab .quien img{width:34px;height:34px;display:block}
+.chat-cab .quien small{display:block;font-weight:400;font-size:13px;color:var(--tinta-suave)}
+.ejemplo{display:inline-flex;align-items:center;min-height:26px;padding:5px 11px;border-radius:999px;background:var(--noche);color:var(--papel);font:700 13px/1 var(--f)}
+.burbuja{max-width:88%;padding:11px 14px 9px;border-radius:18px;font-size:15.5px;line-height:1.42;margin:0 0 8px}
+.burbuja.s{background:var(--blanco);border-top-left-radius:6px}
+.burbuja.s + .burbuja.s{border-top-left-radius:18px}
+.burbuja.p{background:var(--noche);color:var(--papel);margin-left:auto;border-top-right-radius:6px;font-weight:600}
+.burbuja .de{display:block;font:600 13px/1.2 var(--f);color:var(--naranja-700);margin-bottom:3px}
+.burbuja.p .de{color:var(--mostaza)}
+.burbuja time{display:block;text-align:right;font-size:12px;color:var(--tinta-suave);margin-top:3px;font-variant-numeric:tabular-nums}
+.burbuja.p time{color:#b9b6ad}
+.chat-pie{margin-top:12px;font-size:14px;color:var(--tinta-suave);padding:0 4px}
+
+/* 3 · mostaza: lo que te pedimos */
+.mostaza{background:var(--mostaza)}
+.pedidos{margin:0;padding:0;list-style:none;border-top:2px solid var(--noche)}
+.pedidos li{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:12px clamp(24px,5vw,72px);align-items:baseline;padding:clamp(22px,3vw,30px) 0;border-bottom:1px solid rgba(14,17,22,.22)}
+.pedidos li:last-child{border-bottom:2px solid var(--noche)}
+.pedidos h3{font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.035em}
+.pedidos p{font-size:17px;max-width:40ch}
+.clave{font:700 .92em/1 var(--f);letter-spacing:.01em;background:var(--noche);color:var(--papel);padding:.22em .5em .26em;border-radius:7px;white-space:nowrap}
+.mostaza .clave,.papel .clave{background:var(--noche);color:var(--papel)}
+
+/* 4 · crema: las palabras */
+.crema{background:var(--crema);overflow:hidden}
+.crema .ondas circle{stroke:rgba(14,17,22,.07)}
+.crema .in{position:relative}
+.palabras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,5vw,72px);margin:0;padding:0;list-style:none}
+.palabras li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:16px 0;border-bottom:1px solid rgba(14,17,22,.16);min-height:84px}
+.palabras .pal{font:600 clamp(22px,2.4vw,28px)/1.05 var(--f-head);letter-spacing:-.02em}
+.palabras .que{grid-column:1;font-size:16px;color:var(--tinta-suave)}
+.copiar{grid-column:2;grid-row:1/3;min-height:44px;min-width:92px;padding:0 16px;border-radius:999px;border:1.5px solid var(--noche);background:transparent;color:var(--noche);font:700 15px/1 var(--f);cursor:pointer;transition:background-color .2s,color .2s,transform .2s var(--ease)}
+.copiar:hover{background:var(--noche);color:var(--papel)}
+.copiar:active{transform:scale(.96)}
+.copiar.ok{background:var(--noche);color:var(--mostaza)}
+.nota{margin-top:20px;font-size:15px;color:var(--tinta-suave)}
+.urgencia{margin-top:clamp(36px,5vw,52px);display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px 22px;background:var(--blanco);border-radius:22px;border:1px solid rgba(14,17,22,.1);box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35)}
+.urgencia strong{font:600 clamp(22px,2.4vw,28px)/1.1 var(--f-head);letter-spacing:-.025em}
+.urgencia p{flex:1 1 280px;max-width:52ch}
+
+/* 5 · vitral: tus datos */
+.vitral{background:var(--vitral);color:var(--papel)}
+.vitral .cab p{color:#e3eef3}
+.datosp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,5vw,72px);margin:0;padding:0;list-style:none;border-top:1px solid rgba(250,249,246,.28)}
+.datosp li{padding:22px 0;border-bottom:1px solid rgba(250,249,246,.18)}
+.datosp h3{font-size:clamp(21px,2.2vw,25px);line-height:1.12;letter-spacing:-.025em}
+.datosp p{margin-top:8px;color:#e3eef3;max-width:44ch}
+.acciones{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:clamp(36px,5vw,52px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;font:700 17px/1 var(--f);text-decoration:none;transition:background-color .2s,transform .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-noche{background:var(--noche);color:var(--papel)}
+.btn-noche:hover{background:var(--noche-hover)}
+.btn svg{width:18px;height:18px;transition:transform .2s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.acciones .aparte{font-size:15px;color:#e3eef3;max-width:40ch}
+
+/* pie */
+.pie{background:var(--noche);color:#c9c6bd;padding-block:clamp(56px,8vw,96px) calc(40px + env(safe-area-inset-bottom,0px));overflow:hidden;position:relative}
+.pie .ondas circle{stroke:var(--anillo-claro)}
+.pie .in{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.pie .sello{width:clamp(72px,10vw,112px);transform:rotate(-8deg)}
+.pie .sello img{display:block;width:100%}
+.lema{font:600 clamp(34px,5.4vw,60px)/1 var(--f-head);letter-spacing:-.04em;color:var(--papel)}
+.pie small{display:block;margin-top:18px;font-size:14px;line-height:1.5}
+
+/* movimiento: un solo momento — la piedra cae y el agua se abre */
+@media (prefers-reduced-motion:no-preference){
+  .js .glifo img{animation:cae .9s var(--ease) .1s both}
+  .js .portada .ondas circle{transform-box:view-box;transform-origin:var(--ox) var(--oy);animation:abre 1.6s var(--ease) both;animation-delay:calc(.35s + var(--i) * 70ms)}
+  .js .onda path{stroke-dasharray:1;stroke-dashoffset:1;animation:traza .9s var(--ease) .9s forwards}
+  @keyframes cae{from{opacity:0;transform:translateY(-28px) scale(.86)}to{opacity:1;transform:none}}
+  @keyframes abre{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+  @keyframes traza{to{stroke-dashoffset:0}}
+}
+
+/* celular */
+@media (max-width:760px){
+  .portada .in{grid-template-columns:minmax(0,1fr) auto}
+  .portada h1{grid-column:1/-1;grid-row:2;margin-top:4px}
+  .glifo{grid-column:2;grid-row:1;width:clamp(88px,26vw,128px)}
+  .bajada{grid-row:3;grid-column:1/-1}
+  .datos{grid-row:4;flex-direction:column;gap:12px}
+  .ruta{grid-template-columns:1fr;gap:28px}
+  .ruta::before{left:8px;right:auto;top:10px;bottom:10px;width:2px;height:auto}
+  .ruta li{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:18px;padding:0}
+  .ruta .pt{margin:5px 0 0;grid-row:1/3}
+  .ruta p{grid-column:2}
+  .persona{grid-template-columns:1fr}
+  .recorrido{grid-template-columns:1fr}
+  .chat{position:relative;top:auto}
+  .pedidos li{grid-template-columns:1fr}
+  .palabras,.datosp{grid-template-columns:1fr}
+  .btn{width:100%}
+  .pie .in{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="top">
+  <div class="in">
+    <a class="marca" href="./" aria-label="Sintonía, inicio"><img src="assets/marca/logo-noche.svg" alt="" width="104" height="23"></a>
+    <span class="tag">Piloto con IA</span>
+  </div>
+</header>
+
+<main id="contenido">
+
+  <section class="portada zona" aria-labelledby="t-portada">
+    <svg class="ondas" data-ondas="portada" aria-hidden="true"></svg>
+    <div class="in">
+      <h1 id="t-portada">Tu parche prueba a Sintonía <span class="onda">en automático.<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1 5 C 7 0, 13 0, 19 5 S 31 10, 37 5 S 49 0, 55 5 S 67 10, 73 5 S 85 0, 91 5 S 97 8, 99 6"/></svg></span></h1>
+      <div class="glifo" data-origen><img src="assets/glifo.svg" alt="" width="260" height="260"></div>
+      <p class="bajada">Una IA escribe los mensajes y otra los revisa. Tú solo respondes en el grupo.</p>
+    </div>
+  </section>
+
+  <section class="oscuro zona" aria-labelledby="t-pasos">
+    <div class="in">
+      <div class="cab"><h2 id="t-pasos">En 3 pasos</h2></div>
+      <ol class="ruta">
+        <li><span class="pt" aria-hidden="true"></span><h3>Aceptas el aviso</h3><p>Antes de entrar al grupo.</p></li>
+        <li><span class="pt" aria-hidden="true"></span><h3>Votan el plan</h3><p>Sintonía propone 3 opciones y cuenta los votos.</p></li>
+        <li><span class="pt" aria-hidden="true"></span><h3>Van y nos cuentan</h3><p>Avisas al llegar y respondes la encuesta.</p></li>
+      </ol>
+      <p class="desvio"><svg viewBox="0 0 24 24" fill="none" stroke="#ebc46a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v6a4 4 0 0 0 4 4h10"/><path d="m15 10 4 4-4 4"/></svg><span>Son dos planes. ¿Algo raro? Escribe <b>HUMANO</b> y te responde una persona.</span></p>
+    </div>
+  </section>
+
+  <section class="crema zona" aria-labelledby="t-palabras">
+    <svg class="ondas" data-ondas="palabras" aria-hidden="true"></svg>
+    <div class="in">
+      <div class="cab">
+        <h2 id="t-palabras">Lo que entiende</h2>
+        <p>Para votar, el número de tu opción.</p>
+      </div>
+      <ul class="palabras">
+        <li><span class="pal">ME APUNTO</span><span class="que">Vas al plan</span><button class="copiar" type="button" data-copiar="ME APUNTO" aria-label="Copiar ME APUNTO">Copiar</button></li>
+        <li><span class="pal">LLEGUÉ</span><span class="que">Ya estás allá</span><button class="copiar" type="button" data-copiar="LLEGUÉ" aria-label="Copiar LLEGUÉ">Copiar</button></li>
+        <li><span class="pal">YA EN CASA</span><span class="que">Volviste bien</span><button class="copiar" type="button" data-copiar="YA EN CASA" aria-label="Copiar YA EN CASA">Copiar</button></li>
+        <li><span class="pal">HUMANO</span><span class="que">Te responde una persona</span><button class="copiar" type="button" data-copiar="HUMANO" aria-label="Copiar HUMANO">Copiar</button></li>
+        <li><span class="pal">SALIR</span><span class="que">Te retiras del piloto</span><button class="copiar" type="button" data-copiar="SALIR" aria-label="Copiar SALIR">Copiar</button></li>
+      </ul>
+      <p class="nota" role="status" aria-live="polite" id="copiado"></p>
+      <p class="urgencia"><strong>¿Emergencia? Llama al 123.</strong></p>
+    </div>
+  </section>
+
+  <section class="vitral zona" aria-labelledby="t-datos">
+    <div class="in">
+      <div class="cab">
+        <h2 id="t-datos">Tus datos</h2>
+        <p>Solo leemos el grupo del plan. La IA (Gemini, de Google) no ve nombres ni números.</p>
+      </div>
+      <div class="acciones">
+        <a class="btn btn-noche" href="aviso.html">Leer el aviso<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pie">
+  <svg class="ondas" data-ondas="pie" aria-hidden="true"></svg>
+  <div class="in">
+    <div class="sello"><img src="assets/glifo.svg" alt="" width="112" height="112"></div>
+    <div>
+      <p class="lema">Menos vueltas, más plan.</p>
+      <small>Piloto · Maestría en Gestión de la Innovación · Universidad Icesi · Cali</small>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var NS = 'http://www.w3.org/2000/svg';
+  /* Anillos con espaciado en progresión geométrica desde un origen fuera del centro (filosofía «Resonancia»). */
+  function ondas(svg) {
+    var zona = svg.parentNode, w = zona.clientWidth, h = zona.clientHeight;
+    if (!w || !h) return;
+    var ox, oy, tipo = svg.getAttribute('data-ondas');
+    if (tipo === 'portada') {
+      var g = zona.querySelector('[data-origen]').getBoundingClientRect(), z = zona.getBoundingClientRect();
+      ox = g.left - z.left + g.width / 2; oy = g.top - z.top + g.height / 2;
+    } else if (tipo === 'palabras') { ox = w * 1.02; oy = h * .9; }
+    else { ox = w * .08; oy = h * .5; }
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.style.setProperty('--ox', ox + 'px'); svg.style.setProperty('--oy', oy + 'px');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var max = Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)), r = tipo === 'portada' ? 34 : 22, i = 0;
+    while (r < max * 1.05 && i < 24) {
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', ox); c.setAttribute('cy', oy); c.setAttribute('r', r.toFixed(1));
+      c.style.setProperty('--i', i);
+      svg.appendChild(c); r *= 1.24; i++;
+    }
+  }
+  var todas = document.querySelectorAll('[data-ondas]');
+  function pintar() { for (var k = 0; k < todas.length; k++) ondas(todas[k]); }
+  pintar();
+  var t, ancho = innerWidth;
+  addEventListener('resize', function () { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(t); t = setTimeout(pintar, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pintar);
+
+  var aviso = document.getElementById('copiado');
+  function respaldo(txt) {
+    var a = document.createElement('textarea'); a.value = txt; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(a);
+  }
+  [].forEach.call(document.querySelectorAll('.copiar'), function (b) {
+    b.addEventListener('click', function () {
+      var txt = b.getAttribute('data-copiar');
+      var ok = function () {
+        b.textContent = 'Copiado'; b.classList.add('ok');
+        aviso.textContent = '«' + txt + '» quedó copiado. Pégalo en el grupo.';
+        setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { respaldo(txt); ok(); });
+      else { respaldo(txt); ok(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
