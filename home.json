@@ -3,7 +3,7 @@
   "tarjetas": [
     {
       "clase": "now",
-      "etiqueta": "Piloto en curso",
+      "etiqueta": "",
       "titulo": "¿Te invitaron?",
       "texto": "Abre el enlace que te envió quien organiza tu parche o el equipo de Sintonía. Desde ahí aceptas, votas y nos cuentas cómo les fue.",
       "enlaces": [

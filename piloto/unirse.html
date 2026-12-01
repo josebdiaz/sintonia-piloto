@@ -18,7 +18,7 @@
 <main class="wrap">
   <header class="top">
     <a class="brand" href="./" data-quedarse><img class="brand-iso" src="assets/marca/isotipo.svg" alt="" width="32" height="32"><img class="brand-logo" src="assets/marca/logo-noche.svg" alt="Sintonía" width="110" height="24"></a>
-    <span class="tag" id="tagModo">Piloto · Cali</span>
+    <span class="tag" id="tagModo" hidden></span>
   </header>
 
   <section id="sinInv" class="hidden">
@@ -84,7 +84,7 @@
     '<div class="actions"><a class="btn btn-primary btn-block" href="' + S.esc(S.link('plan.html', { pid: yaPid })) + '">Abrir mi plan</a></div>');
   S.get({ view: 'invitacion', inv: inv }).then(function (r) {
     if (r && r.ok) {
-      if (r.modo === 'prueba') S.$('#tagModo').textContent = 'Ensayo';   // 2.12.0 (auditoría P4)
+      if (r.modo === 'prueba') { S.$('#tagModo').textContent = 'Ensayo'; S.$('#tagModo').hidden = false; }   // 2.12.0 (auditoría P4)
       if (r.estado === 'excluido') return aviso('Este grupo ya no participa', 'El grupo quedó por fuera de la prueba. Gracias por tu interés.');
       if (r.estado !== 'reclutando') return aviso('Este grupo ya cerró las inscripciones', 'Si crees que es un error, escríbele a quien organiza tu parche.');
       if (r.lleno) return aviso('Este grupo ya está completo', 'Ya aceptaron todas las personas invitadas.');

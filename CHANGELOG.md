@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-01 (00:00) · Marca: sin etiquetas «Piloto»
+- Fuera las etiquetas «Piloto en Cali» (barra del home), «Piloto en curso» (tarjeta del menú del equipo, vía `home.json`), «Piloto · Cali» (inscripción y unirse) y «Piloto con IA» (arranque). En inscripción y unirse la etiqueta solo aparece como «Ensayo» en modo prueba. `tools/home.py` omite la etiqueta de una tarjeta si viene vacía. Decisión de José (30/11): no se vuelven a poner.
+
 ### 2026-11-30 (noche, 23:58) · Piloto: arranque con el saludo del isotipo
 - `piloto/arranque.html`: el glifo de la portada pasa a SVG en línea con cuerpo y brazos, y corre `piloto/assets/marca/saludo.js` una vez después de la caída (como el home), solo si se ve y sin movimiento reducido.
 

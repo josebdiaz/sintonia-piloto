@@ -96,3 +96,6 @@ main.wrap { padding-left: max(var(--lado), env(safe-area-inset-left, 0px)); padd
 main.wrap.wide { max-width: calc(1140px + 2 * var(--lado)); }
 .c-bar { margin-left: calc(-1 * var(--lado)); margin-right: calc(-1 * var(--lado)); padding-left: var(--lado); padding-right: var(--lado); }
 main.wrap:not(.wide) { max-width: calc(528px + 2 * var(--lado)); }
+
+/* 30/11 · sin etiquetas «Piloto»: la etiqueta del encabezado solo aparece como «Ensayo» para el equipo */
+.top .tag[hidden] { display: none !important; }
