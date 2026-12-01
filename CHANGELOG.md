@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 (noche, 23:45) · Marca: favicons con el isotipo nuevo
+- `favicon.svg`, `favicon.ico` (16, 32 y 48), `apple-touch-icon.png` y `icon-192/512.png` salen de `piloto/assets/marca/isotipo.svg` (antes, el glifo viejo). Los íconos de pantalla de inicio van sobre campo mostaza, con el isotipo al 80 % (zona segura de los íconos adaptables); el manifiesto los marca `any maskable` y pasa a mostaza.
+
 ### 2026-11-30 (noche, 23:40) · Piloto: página de arranque para inscritos (E1.5)
 - `piloto/arranque.html` nueva, en el mundo del POP v3 (Resonancia) sobre la capa de frontend 2.17.0: «Tu parche prueba a Sintonía en automático», 3 pasos, palabras que entiende el motor y datos en una línea. Textos de la bienvenida opción A y del aviso v3.
 - Sin enlazar y con `noindex`; no toca encuestas ni instrumentos. El botón del aviso apunta a `aviso.html` (v2 hasta publicar v3, pendiente 40).
