@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 · Casa: filas del §4 cortas y Proyecto sin duplicados
+- 14 filas del §4 de más de 60 palabras quedan en 40 a 50; el texto completo pasa a `estado/motor.md` §4. Ningún pendiente cambia de estado ni de frente en el tablero.
+- Proyecto: 9 documentos archivados con copia en el repo, en git o en el Mac salen del Proyecto; `claude/archivo.md` v5 dice dónde queda cada copia.
+
 ### 2026-11-30 · Casa: estado liviano y cierre en un comando (forma de trabajo 3.0)
 - `ESTADO.md` de unas 8.600 a 3.700 palabras: §0 con tope de 250 palabras y 10 viñetas, §4 en tres tramos (Ahora, Siguiente, Estacionado). El detalle se movió sin cambios a `estado/motor.md`, `estado/decisiones.md` y `estado/detalle.md`; filas 62 y 63 con lo de la copia del Proyecto (29/11, noche).
 - `tools/revisar-estado.py` (también en «Home al día»), `tools/cierre.sh` con chequeo de base contra `gh/main` y `estado/plantillas/cierre.md`. `CLAUDE.md`: el remoto es `gh` y la base es `gh/main`.
