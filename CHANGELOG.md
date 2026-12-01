@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 (noche, 21:15) · Motor E1.5: ola del 29/11 publicada en n8n e igual al repo
+- n8n: José publicó la ola en el orden del traspaso `2026-11-29-motor-ola-tarde` con el asistente de n8n; `SW · Reloj` sigue sin publicar. Claude comparó lo publicado con `gh/main` en el navegador (24 flujos, nodos Code iguales salvo las diferencias aceptadas; verificación técnica, n = 0). Pendiente 62.
+- Falta: confirmar backend 2.12.0, apagar «Available in MCP» a mano (pendiente 60) y sacar el grupo del equipo de la pausa. Recorrido de pruebas y paso a paso del Config del relay para la migración: `claude/prueba-e15-recorrido.md` (Proyecto).
+
 ### 2026-11-30 (noche) · Motor E1.5: repo y n8n en la misma versión, banco del Intérprete y Revisor del 2235
 - Comparados los nodos Code de los borradores de n8n con `gh/main`: 57 iguales byte a byte y 9 en lógica. Herramienta nueva `n8n/qa/huella.js` (huella exacta y huella de lógica, sin comentarios ni espacios), para no depender del sha exacto.
 - n8n: W3 · «Normalizar entrada» (estaba en la versión del 28/11) corregido en el borrador; lo publicado no cambió.

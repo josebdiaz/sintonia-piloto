@@ -996,7 +996,7 @@
     },
     "62": {
       "frente": "motor",
-      "nota": "Nuevo (29/11): instalar relay salida v0.3 y filtro v0.4, importar SW · Entregado y SW · Crear grupo, columnas nuevas y desplegar backend 2.12.0",
+      "nota": "30/11, noche: ola publicada en n8n e igual al repo; falta backend 2.12.0, apagar MCP y sacar el grupo del equipo de la pausa",
       "nivel": "adyacente",
       "epica": "m4"
     },
