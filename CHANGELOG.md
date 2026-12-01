@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 (noche, 23:50) · Piloto: arranque más corto, ola continua y «Crear mi grupo» fijo
+- `piloto/arranque.html`: titular «Sintonía, en automático.» en dos líneas y más chico; la ola naranja es una pista que se repite (antes se partía); barra fija abajo con «Crear mi grupo» hacia la inscripción de E1.5 (`index.html?exp=E2&origen=arranque`).
+
 ### 2026-11-30 (noche, 23:45) · Marca: favicons con el isotipo nuevo
 - `favicon.svg`, `favicon.ico` (16, 32 y 48), `apple-touch-icon.png` y `icon-192/512.png` salen de `piloto/assets/marca/isotipo.svg` (antes, el glifo viejo). Los íconos de pantalla de inicio van sobre campo mostaza, con el isotipo al 80 % (zona segura de los íconos adaptables); el manifiesto los marca `any maskable` y pasa a mostaza.
 
