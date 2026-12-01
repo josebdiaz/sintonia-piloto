@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 · Casa: estado liviano y cierre en un comando (forma de trabajo 3.0)
+- `ESTADO.md` de unas 8.600 a 3.700 palabras: §0 con tope de 250 palabras y 10 viñetas, §4 en tres tramos (Ahora, Siguiente, Estacionado). El detalle se movió sin cambios a `estado/motor.md`, `estado/decisiones.md` y `estado/detalle.md`; filas 62 y 63 con lo de la copia del Proyecto (29/11, noche).
+- `tools/revisar-estado.py` (también en «Home al día»), `tools/cierre.sh` con chequeo de base contra `gh/main` y `estado/plantillas/cierre.md`. `CLAUDE.md`: el remoto es `gh` y la base es `gh/main`.
+- Decisión del equipo (30/11): el grupo real de E1.5 entra esta semana, apenas se cierre E1. Pendientes reordenados, ninguno nuevo ni cerrado.
+
 ### 2026-11-29 (noche) · Tablero y guía de prueba con la capa 2.17.0; solo woff2 de Graphik
 - Tablero (`tools/tablero-plantilla.html`) en el mundo cartel y solo en modo claro; guía `docs/prueba-entrada.html` con Graphik, barra superior y tarjetas suaves.
 - Licencia web de Graphik Semibold (Commercial Type, 1 dominio: sintonia.my; detalle en el Proyecto, `claude/licencia-graphik.md`). Se quita el TTF de escritorio del repo; las páginas cargan solo el woff2.

@@ -1,8 +1,9 @@
 # Sintonía · notas para trabajar en este repositorio
 
-- **Empieza por `ESTADO.md` §0 «En corto»** (una pantalla). Lee el resto solo si la tarea lo necesita. Historial en `CHANGELOG.md`. Forma de trabajo: `claude/wow-sintonia.md` en el Proyecto.
-- **Al cerrar una tarea que cambie versión, decisión o pendiente:** actualiza §0, §1 y §4 de `ESTADO.md`, `CHANGELOG.md`, el home y la copia en el Proyecto.
-- **El home se genera.** Las tarjetas del menú «Detrás de escena» de `index.html` salen de `home.json` y del estado del repo con `tools/home.py`. Antes de cada push a `main`, corre `python3 tools/home.py` y luego `python3 tools/home.py --check`; tiene que terminar en ✓. Protocolo: `docs/protocolo-home.md`.
+- **Empieza por `ESTADO.md` §0 «En corto»** (máx. 250 palabras, una lectura: `sed -n '/^## 0\./,/^## 1\./p' ESTADO.md`). El detalle vive en `estado/` (`motor.md`, `decisiones.md`, `detalle.md`): léelo solo si la tarea lo nombra. Historial en `CHANGELOG.md`. Forma de trabajo: `claude/wow-sintonia.md` en el Proyecto; plantillas en `estado/plantillas/cierre.md`.
+- **Al cerrar una tarea que cambie versión, decisión o pendiente:** edita solo lo que cambió (fila del §4, línea en `estado/decisiones.md`, §1 si hay versión, §0 solo si cambia el norte o el camino crítico), agrega la entrada de `CHANGELOG.md` y corre `bash tools/cierre.sh` (regenera home y tablero y corre los chequeos; tiene que terminar en ✓). Después sube la copia al Proyecto. «Ahora» del §4: máximo 10 filas.
+- **Remoto y base:** el remoto se llama `gh` (no `origin`). La base de todo trabajo es `gh/main`, no el árbol local: al abrir, `git fetch gh` y `git status -sb`; si el `main` local no contiene `gh/main`, se alinea antes de editar. Un archivo «sin commitear» se compara con `gh/main` antes de darlo por perdido. `tools/cierre.sh` revisa la base y no deja seguir si está separada.
+- **El home se genera.** Las tarjetas del menú «Detrás de escena» de `index.html` salen de `home.json` y del estado del repo con `tools/home.py`. Antes de cada push a `main`, corre `bash tools/cierre.sh` (incluye `tools/home.py` y `--check`); tiene que terminar en ✓. Protocolo: `docs/protocolo-home.md`.
 - **Al subir una versión:**
   1. `FRONTEND_VERSION` en `piloto/assets/sintonia.js` o el encabezado de `backend/Codigo_Piloto.gs`.
   2. La entrada en `CHANGELOG.md` (sección «Repositorio», arriba).

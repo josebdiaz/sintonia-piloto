@@ -28,3 +28,5 @@ jobs:
           git push
       - name: Verificar enlaces, decks y versiones
         run: python3 tools/home.py --check
+      - name: Verificar que ESTADO.md siga liviano (§0 y «Ahora» con tope)
+        run: python3 tools/revisar-estado.py
