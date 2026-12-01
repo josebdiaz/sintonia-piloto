@@ -204,7 +204,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pie .in{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
 .pie .sello{width:clamp(72px,10vw,112px);transform:rotate(-8deg)}
 .pie .sello img{display:block;width:100%}
-.lema{font:600 clamp(34px,5.4vw,60px)/1 var(--f-head);letter-spacing:-.04em;color:var(--papel)}
+.lema{font:600 clamp(30px,8.6vw,60px)/1.02 var(--f-head);letter-spacing:-.04em;color:var(--papel)}
+.lema span{display:block;white-space:nowrap}
 .pie small{display:block;margin-top:18px;font-size:14px;line-height:1.5}
 
 /* movimiento: un solo momento — la piedra cae y el agua se abre */
@@ -340,7 +341,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="in">
     <div class="sello"><img src="assets/glifo.svg" alt="" width="112" height="112"></div>
     <div>
-      <p class="lema">Menos vueltas, más plan.</p>
+      <p class="lema"><span>Menos vueltas,</span> <span>más plan.</span></p>
       <small>Piloto · Maestría en Gestión de la Innovación · Universidad Icesi · Cali</small>
     </div>
   </div>
