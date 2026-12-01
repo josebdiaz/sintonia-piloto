@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 (noche, 23:55) · Piloto: arranque con «Qué entiende y qué no»
+- `piloto/arranque.html`: la sección de palabras suma «Sí hace» (cuenta votos y confirmaciones, manda recordatorios, llama a una persona con HUMANO) y «No hace» (preguntas o charla libre, notas de voz ni fotos, chats privados ni otros grupos, decidir por el parche). El Intérprete sigue apagado (estado/motor.md).
+
 ### 2026-11-30 (noche, 23:50) · Piloto: arranque más corto, ola continua y «Crear mi grupo» fijo
 - `piloto/arranque.html`: titular «Sintonía, en automático.» en dos líneas y más chico; la ola naranja es una pista que se repite (antes se partía); barra fija abajo con «Crear mi grupo» hacia la inscripción de E1.5 (`index.html?exp=E2&origen=arranque`).
 
