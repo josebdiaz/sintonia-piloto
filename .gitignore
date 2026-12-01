@@ -14,3 +14,9 @@ Claude outputs/
 .gemini/trabajo/
 .gemini/n8n-en-uso.md
 !.gemini/traspasos/PLANTILLA.md
+
+# Archivos de imprenta (pesados, .ai/.af/.pdf del proveedor y artes): viven en el Drive, no en el repo público
+Brand assets/*.ai
+Brand assets/*.af
+Brand assets/*.pdf
+Brand assets/*.jpg

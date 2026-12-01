@@ -81,7 +81,7 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 | 30 | Cuadro estratégico y ERIC en lugar de la tabla de soluciones parciales. Borrador en `claude/pitch-lecturas-29-30-32.md`; falta aprobarlo | Pitch | José y Katherine | pitch |
 | 32 | «No hacer nada» en la matriz de oportunidades (hito del 4/12, no entrega). Borrador en `claude/pitch-lecturas-29-30-32.md`; falta aprobarlo | Pitch | Katherine y José | investigacion |
 | 57 | Deck HTML para la sentada con Néstor (backlog, dec. equipo 28/11, noche; sigue aunque Néstor ya aprobó d3–d6, José, 29/11): hallazgos hasta el momento y las presentaciones (d3–d6 de `claude/nestor-d3-d6.md` y el aviso v3). Se construye antes de la reunión, en `decks/` con DS 3.0 y la capa de marca, sin datos de participantes | Reunión con Néstor | Claude, con el equipo | investigacion |
-| 4 | Imprimir la oleada 1 del POP (pines, stickers, tarjetas, volante). El equipo ya tiene la plantilla del tótem y el logo vectorial de Icesi (28/11); se cargan al abrir el frente | POP | Equipo | pop |
+| 4 | Imprimir la oleada 1 del POP (pines, stickers, tarjetas, volante). Artes de cartón v3 (tótem triangular, cubo y panel) listos en `Escritorio/Sintonia POP/Carton 1-12`: falta pasarlos a `Brand assets`, confirmar la licencia de escritorio de Graphik y enviarlos a Universo de Cartón | POP | Equipo | pop |
 
 ### Estacionado · no bloquea esta semana
 

@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 (noche, 22:50) · POP y home: artes de cartón v3, QR con origen y copy sin «3 a 6»
+- Artes de cartón (tótem triangular 40×185, cubo 40×40 y panel 30×100) armados en Affinity sobre las plantillas de Universo de Cartón; viven fuera del repo (`Escritorio/Sintonia POP/Carton 1-12`, v3). QR nuevos `qr-cubo` y `qr-panel` en `tools/qr-pop.py` y `docs/pop/`.
+- Home: «tu +1 de confianza en el WhatsApp de tu parche», nota «Solo mayores de 18» y la pregunta frecuente sin el rango 3 a 6. `.gitignore` deja fuera los .ai, .af, .pdf y .jpg de `Brand assets`.
+- Pendiente 4 al día. Decisión del equipo (30/11): las piezas no dicen el tamaño del parche.
+
 ### 2026-11-30 (noche, 21:15) · Motor E1.5: ola del 29/11 publicada en n8n e igual al repo
 - n8n: José publicó la ola en el orden del traspaso `2026-11-29-motor-ola-tarde` con el asistente de n8n; `SW · Reloj` sigue sin publicar. Claude comparó lo publicado con `gh/main` en el navegador (24 flujos, nodos Code iguales salvo las diferencias aceptadas; verificación técnica, n = 0). Pendiente 62.
 - Falta: confirmar backend 2.12.0, apagar «Available in MCP» a mano (pendiente 60) y sacar el grupo del equipo de la pausa. Recorrido de pruebas y paso a paso del Config del relay para la migración: `claude/prueba-e15-recorrido.md` (Proyecto).

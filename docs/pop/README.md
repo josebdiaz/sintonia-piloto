@@ -12,6 +12,8 @@ Cada pieza lleva su propio `origen`, que llega a la inscripción y a la lista de
 | `qr-volante.svg` | https://sintonia.my/?o=qr-volante | Volante |
 | `qr-tarjeta.svg` | https://sintonia.my/?o=qr-tarjeta | Tarjeta |
 | `qr-sticker.svg` | https://sintonia.my/?o=qr-sticker | Sticker «¿Hay que vernos?» |
+| `qr-cubo.svg` | https://sintonia.my/?o=qr-cubo | Cubo de cartón 40 × 40 (1/12, Universo de Cartón) |
+| `qr-panel.svg` | https://sintonia.my/?o=qr-panel | Panel de cartón 30 × 100 (1/12) |
 
 - Se regeneran con `python3 tools/qr-pop.py`.
 - Usan corrección de errores Q y una zona tranquila de 4 módulos.
