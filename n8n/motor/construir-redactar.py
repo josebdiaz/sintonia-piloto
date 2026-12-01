@@ -113,15 +113,20 @@ return $input.all().map((i, k) => {
 """),
   code(F, "Cerrar", [1980, 200], """
 // ── Uso en n8n: un ítem por entrada. Un lote (/confirmado) sale en sus 3 partes, todo o nada (v0.4) ──
+// Cierra cada estado que llega (desde Leer Revisor, Guardas o ¿Redactar?) con REDACTAR.cerrar. Un lote sale en N ítems con la misma clave `grupo`.
 const c = $('Config').first().json;
 const out = [];
-$input.all().forEach((i, grupo) => {
-  const est = Object.assign({}, i.json); delete est.cuerpo;
-  const r = REDACTAR.cerrar(est, est.resp_revisor || null, c);
-  const base = { grupo, req_id: est.req_id, tipo: est.tipo, total_partes: Number(est.total_partes || 1) };
-  if (r.lote) r.resultados.forEach((x) => out.push({ json: Object.assign({}, base, x, { parte_revisor: r.parte_revisor }) }));
-  else out.push({ json: Object.assign({}, base, { parte: 1 }, r) });
-});
+for (const i of $input.all()) {
+  const est = Object.assign({}, i.json);
+  const resp = est.resp_revisor; delete est.resp_revisor; delete est.cuerpo;
+  const r = REDACTAR.cerrar(est, resp, c);
+  const base = { req_id: est.req_id, tipo: est.tipo, plan_id: est.plan_id, grupo: est.lote_id || est.req_id };
+  if (r.lote) {
+    for (const x of r.resultados) out.push({ json: Object.assign({}, base, x, { parte_revisor: r.parte_revisor }) });
+  } else {
+    out.push({ json: Object.assign({}, base, r, { parte: 1 }) });
+  }
+}
 return out;
 """),
   {"id": nid(F, 'dt'), "name": "Registrar en e15_mensajes", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [2200, 200],

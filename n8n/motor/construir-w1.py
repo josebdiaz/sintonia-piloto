@@ -17,7 +17,8 @@ n8n = raiz.parent
 def js(p):
     t = p.read_text(encoding='utf-8')
     return re.sub(r"^if \(typeof module !== 'undefined'\) module\.exports = \w+;\n?", '', t, flags=re.M)
-LIB = js(n8n / 'snippets' / 'sintonia-e1.js') + '\n' + js(raiz / 'opciones.js')
+SNIP = js(n8n / 'snippets' / 'sintonia-e1.js')
+LIB = SNIP + '\n' + js(raiz / 'opciones.js')
 LIB_W1 = js(raiz / 'w1.js')
 
 BACKEND = "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec"
@@ -35,7 +36,9 @@ def nodo(nombre, tipo, ver, pos, params, **extra):
     d = {"id": nid(nombre), "name": nombre, "type": tipo, "typeVersion": ver, "position": pos, "parameters": params}
     d.update(extra); return d
 def code(nombre, pos, cuerpo, lib=False):
-    pre = LIB + '\n' + LIB_W1 + '\n' if lib == 'todo' else (LIB_W1 + '\n' if lib == 'w1' else (LIB + '\n' if lib else ''))
+    # 'snip_w1' (30/11): snippets de la consola + w1.js, sin opciones.js (Pedir plan no usa OPCIONES; así quedó en n8n)
+    pre = (LIB + '\n' + LIB_W1 + '\n' if lib == 'todo' else SNIP + '\n' + LIB_W1 + '\n' if lib == 'snip_w1'
+           else (LIB_W1 + '\n' if lib == 'w1' else (LIB + '\n' if lib else '')))
     return nodo(nombre, "n8n-nodes-base.code", 2, pos, {"jsCode": pre + cuerpo})
 def si(nombre, pos, expr):
     return nodo(nombre, "n8n-nodes-base.if", 2.2, pos, {"conditions": {
@@ -99,7 +102,7 @@ nodos = [
         credentials=CRED_MOTOR_QS, onError="continueRegularOutput", alwaysOutputData=True),
     code("Pedir plan (w1.js)", [660, 120], "// B4: grupo E1.5 activo, sin plan en curso; fechas como la consola (n8n.N12)\n"
          "const e = $('Normalizar entrada').first().json;\nconst r = W1.pedirPlan({ motor: $input.first().json, grupo_id: e.grupo_id });\n"
-         "if (r.ok) r.fechas = SINTONIA.fechasPlan(r.grupo).join(', ');\ndelete r.grupo;\nreturn [{ json: r }];", lib="todo"),
+         "if (r.ok) r.fechas = SINTONIA.fechasPlan(r.grupo).join(', ');\ndelete r.grupo;\nreturn [{ json: r }];", lib="snip_w1"),
     si("¿Se puede crear?", [770, 120], "={{ $json.ok === true }}"),
     http("crear_plan", [880, 40], "={{ JSON.stringify({ action: 'crear_plan', grupo_id: $('Normalizar entrada').first().json.grupo_id, req_id: $json.req_id }) }}"),
     code("Plan del motor (w1.js)", [990, 40], "const r = W1.leerCrearPlan($input.first().json);\nreturn [{ json: r }];", lib="w1"),

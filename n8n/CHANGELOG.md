@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 30 nov 2026, noche · Repo y n8n alineados (Claude por el navegador, n = 0)
+
+- Huella de cada nodo Code del borrador frente a `gh/main` con `qa/huella.js`: 57 iguales byte a byte, 9 iguales en lógica (difieren comentarios o formato). En n8n solo cambió W3 · «Normalizar entrada» (borrador, ahora igual al repo; versión del 28/11 antes). Al repo: Cerrar de `SW · Redactar` (agrupa por `lote_id`/`req_id` y no por posición), «Pedir plan» de W1 sin `opciones.js`, `c && c.factor_corto` en `continuidad.js` y `[\d]` en `persona.js`.
+- Diferencias aceptadas: `SW · Intérprete` (2 nodos, mismo regex escrito con escape), E15-00 · «Armar evento» (copia vieja de `entrada.js`; se alinea al encender `backend_eventos`) y E1.5-01 (prueba). W2–W5 publicados el 29/11 sin el arreglo de `link()`: no corren con `SW · Reloj` apagado.
+- `P3 · Banco del Intérprete` (ficticio): `listo = false` por el caso sensible 28; `interprete = false`. «Resumen del Revisor» de `2235`: 15/15 malos, 1/3 buenos.
+
 ## 29 nov 2026, noche · Ola del 29/11, tarde, importada a n8n en borrador (Gemini por MCP; integrado por Claude, n = 0)
 
 - Traspaso `2026-11-29-motor-ola-tarde` (rama `gemini/2026-11-29-motor-ola-tarde`, `73db9b9`). Tabla `e15_senales` (`bsJzZk1dcGBZSjX9`) y columnas nuevas en `e15_encuestas`, `e15_grupos` y `e15_planes`. Flujos nuevos `SW · Entregado` (`gkIpmBh0IBEvOpFG`) y `SW · Crear grupo` (`3O8r95BYEGlnLrlG`); actualizados en borrador `SW · Enviar mensaje`, E15-00, `SW · Reloj`, `SW · Pausa del grupo`, W2–W5. Sha-256 de cada nodo Code igual al repo; sin ejecuciones; Config de n8n conservada e interruptores en false.

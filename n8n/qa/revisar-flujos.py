@@ -15,6 +15,9 @@ Termina con código 1 si hay algo que bloquea.
 import json, re, sys, pathlib
 
 TRIGGERS = ('Trigger', 'webhook', 'formTrigger', 'scheduleTrigger', 'manualTrigger')
+# Nodos Code que cargan los snippets de la consola solo como librería y no arman textos para el grupo (30/11):
+# «Pedir plan» solo pide el plan y las fechas al backend. Sin este registro, n8n.N3 lo marca por los [corchetes] de los snippets.
+SIN_SALIDA_AL_GRUPO = {'Pedir plan (w1.js)'}
 CORCHETE = re.compile(r'\[(?!\s*\])[A-Za-zÁÉÍÓÚáéíóúñÑ_ ]{3,40}\]')   # [dirección], [hora]
 TELEFONO = re.compile(r'(?<![\w-])\+?57\s?3\d{2}\s?\d{3}\s?\d{4}(?!\d)')
 CORREO = re.compile(r'[\w.+-]+@(?!g\.us|s\.whatsapp\.net)[\w-]+\.[\w.]{2,}')
@@ -115,6 +118,8 @@ def revisar(w):
                 al_revisor = 'avisar' in nom.lower() or 'revisor' in (w.get('name') or '').lower()
                 if al_revisor:
                     add('Info', nom, f'corchetes {m.group(0)} en un aviso al revisor (no va al grupo)')
+                elif corto == 'code' and nom in SIN_SALIDA_AL_GRUPO:
+                    add('Info', nom, f'corchetes {m.group(0)} en los snippets de la consola; el nodo no arma textos para el grupo (n8n.N3)')
                 elif corto == 'code' and 'SINTONIA.tieneCorchetes(' in joined:
                     add('Info', nom, f'corchetes {m.group(0)} en los snippets de la consola; el nodo frena con SINTONIA.tieneCorchetes (n8n.N3)')
                 else:

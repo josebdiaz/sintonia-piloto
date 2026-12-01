@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-11-30 (noche) · Motor E1.5: repo y n8n en la misma versión, banco del Intérprete y Revisor del 2235
+- Comparados los nodos Code de los borradores de n8n con `gh/main`: 57 iguales byte a byte y 9 en lógica. Herramienta nueva `n8n/qa/huella.js` (huella exacta y huella de lógica, sin comentarios ni espacios), para no depender del sha exacto.
+- n8n: W3 · «Normalizar entrada» (estaba en la versión del 28/11) corregido en el borrador; lo publicado no cambió.
+- Repo: tres versiones de n8n que eran mejores pasan al repo: Cerrar de `SW · Redactar`, «Pedir plan» de W1 sin `opciones.js` (no lo usaba) y detalles equivalentes de `continuidad.js` y `persona.js`. `revisar-flujos.py` registra «Pedir plan» como nodo sin salida al grupo. Pruebas sin red ✓; `construir-todo.py --revisar` ✓.
+- Verificación técnica (n = 0): el banco `prueba.P3` del Intérprete no pasa (caso sensible 28); `interprete` sigue apagado. «Resumen del Revisor» de `2235`: 15 de 15 malos rechazados, 1 de 3 buenos aprobados. Detalle: `estado/motor.md` §4 (filas 62, 56 y 45).
+
 ### 2026-11-30 · Casa: filas del §4 cortas y Proyecto sin duplicados
 - 14 filas del §4 de más de 60 palabras quedan en 40 a 50; el texto completo pasa a `estado/motor.md` §4. Ningún pendiente cambia de estado ni de frente en el tablero.
 - Proyecto: 9 documentos archivados con copia en el repo, en git o en el Mac salen del Proyecto; `claude/archivo.md` v5 dice dónde queda cada copia.

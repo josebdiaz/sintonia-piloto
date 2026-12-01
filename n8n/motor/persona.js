@@ -6,7 +6,7 @@
 const PERSONA = (() => {
   const F = (typeof FIRMA !== 'undefined') ? FIRMA : require('../relay/firma.js');
   const PID = /^p_[0-9a-z]{10}$/, REQ = /^[\w.:-]{8,120}$/, GID = /^g_[0-9a-f]{10}$/;
-  const TEL = /(?<![\w/=.-])\+?\d[\d\s().-]{6,}\d(?![\w])/, CORREO = /\S+@\S+\.\S+/, CORCHETES = /[\[\]]|\{\{|\}\}/;
+  const TEL = /(?<![\w/=.-])\+?[\d][\d\s().-]{6,}\d(?![\w])/, CORREO = /\S+@\S+\.\S+/, CORCHETES = /[\[\]]|\{\{|\}\}/;
   /** x = { pid, grupo_wa, texto, req_id, paso, plan_id } · cfg = { activo, firma_clave } → { ok, mensaje } o { ok: false, error } */
   function preparar(x, cfg) {
     x = x || {}; cfg = cfg || {};

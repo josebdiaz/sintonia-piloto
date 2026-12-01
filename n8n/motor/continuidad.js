@@ -36,7 +36,7 @@ const CONTINUIDAD = (() => {
     // v0.2 · n8n.N23: W1 marca `relojes = cortos` en e15_planes solo para grupos del equipo en modo prueba; los minutos se dividen
     // entre `factor_corto` (60: 2 h → 2 min), nunca menos de 1. Las horas fijas del día (hoy_hora, casa_h…) no cambian.
     if (fila && String(fila.relojes || '') === 'cortos') {
-      const fac = Number(c && c.factor_corto) > 0 ? Number(c.factor_corto) : 60;
+      const fac = Number(c && c.factor_corto) > 0 ? Number(c && c.factor_corto) : 60;
       ['recordatorio_min', 'no_llega_min', 'casa_revisar_min', 'retro_tras_min'].forEach((k) => { r[k] = Math.max(1, Math.round(r[k] / fac)); });
       r.relojes = 'cortos';
     }
