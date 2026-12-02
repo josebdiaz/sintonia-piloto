@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-01 (22:40) · Motor E1.5: pruebas del equipo, bloque 1 en pausa
+- PZ5 repetido (1/12, n = 1): 2 cambios de voto en una encuesta vieja, reenviados por el filtro, sin fila en `e15_entrada`. Grupo del equipo reanudado (22:01). Pendiente 58.
+- W1 por el formulario «Plan creado» no publica: se detiene en «Leer encuestas». Causa: n8n perdió «Always Output Data» en unos 45 nodos de 10 flujos al publicar la ola (la huella del paso 6 solo mira los nodos Code). Pendiente nuevo: 68. José decidió no tocar n8n hoy.
+- El formulario «Pausa del grupo» tiene en n8n otro `webhookId` que `n8n/flujos/sw-pausa-grupo.json` (el enlace se lee del editor).
+
 ### 2026-12-01 (21:50) · Backend 2.12.0 desplegado
 - José desplegó el backend 2.12.0 en Apps Script (1/12). Tag `backend/v2.12.0` después del push. Toca el pendiente 62.
 

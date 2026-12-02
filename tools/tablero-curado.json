@@ -1018,6 +1018,13 @@
       "nota": "Reunión con Sebastián (1/12)",
       "nivel": "base",
       "epica": "pi-lecturas"
+    },
+    "68": {
+      "frente": "motor",
+      "nota": "Always Output Data perdido al publicar (1/12)",
+      "nivel": "adyacente",
+      "epica": "m4",
+      "fecha": "2026-12-02"
     }
   },
   "hitos": [
