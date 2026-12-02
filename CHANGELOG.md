@@ -10,6 +10,9 @@ Las fechas son de 2026 (hora de Colombia).
 - Pendiente nuevo: 67 (invitación a la sustentación del 12/12, vía Néstor).
 - Pendiente cerrado: 4. Los imprimibles de cartón se enviaron a producción el 1/12 (José).
 
+### 2026-12-01 (21:50) · Estado: decisiones del 30/11 que solo estaban en el Proyecto
+- Cerrar E1 con un plan del operador de Cali y parar; relay B3 adelantado (José, 30/11, 21:55). Toca los pendientes 31 y 38 y `estado/decisiones.md`.
+
 ### 2026-12-01 (00:00) · Marca: sin etiquetas «Piloto»
 - Fuera las etiquetas «Piloto en Cali» (barra del home), «Piloto en curso» (tarjeta del menú del equipo, vía `home.json`), «Piloto · Cali» (inscripción y unirse) y «Piloto con IA» (arranque). En inscripción y unirse la etiqueta solo aparece como «Ensayo» en modo prueba. `tools/home.py` omite la etiqueta de una tarjeta si viene vacía. Decisión de José (30/11): no se vuelven a poner.
 

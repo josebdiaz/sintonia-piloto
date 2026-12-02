@@ -4,6 +4,7 @@
 
 ## Desde el 30/11
 
+- **30/11 · José:** cerrar E1 con un plan completo del operador de Cali (causa y encuesta) y parar; con 1 parche las metas no se leen. Se adelanta el relay B3 a las pruebas del equipo (solo `GRUPOS`). → `claude/prueba-e15-recorrido.md` (Proyecto)
 - **30/11 · equipo:** el home y las piezas no dicen el tamaño del parche (3 a 6); solo «Solo mayores de 18». A una persona se le dice «tu +1 de confianza». → `CHANGELOG.md` 30/11 (noche, 22:50)
 - **30/11 · equipo:** el grupo real de E1.5 entra antes del pitch, esta semana, apenas se cierre E1 (d2). → `ESTADO.md` §4 «Ahora»
 - **30/11 · equipo:** estado liviano: §0 con tope de 250 palabras y §4 en tres tramos; el detalle vive en `estado/` y el cierre se hace con `tools/cierre.sh`. → `claude/wow-sintonia.md` 3.0
