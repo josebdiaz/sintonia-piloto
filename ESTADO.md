@@ -77,11 +77,11 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 | 47 | Cuando `prueba.P1` pase y José lo confirme: ajustar los avisos (diseño del home y del tablero; aviso v3 con «una IA escribe y otra revisa») | — | Claude | motor |
 | 25 | Regla de seguir o parar. Definiciones decididas (§0); falta la regla de salida (opciones en `claude/reglas-antes-de-los-datos.md`) | Pitch | Equipo | investigacion |
 | 27 | Canvas de 9 bloques con estatus, n y regla. Borrador en `claude/canvas-9-bloques.md` (4 variantes de pagadores); falta la revisión del equipo y ajustarlo después de Cali | Pitch | Katherine y José | investigacion |
-| 29 | Diapositiva 5 (competir contra el plan que no pasa) y respuesta sobre Meta. Borrador en `claude/pitch-lecturas-29-30-32.md`; falta que José lo apruebe | Pitch | José | pitch |
+| 29 | Diapositiva 5 (competir contra el plan que no pasa) y respuesta sobre Meta. Borrador en `claude/pitch-lecturas-29-30-32.md`; suma el argumento del grupo del plan de la reunión con Sebastián (`claude/reunion-sebastian-2026-12-01.md`, 1/12). Falta que José lo apruebe | Pitch | José | pitch |
+| 67 | Pedirle a Néstor que invite a Sebastián a la sustentación del 12/12 (reunión del 1/12) | Pitch | José | pitch |
 | 30 | Cuadro estratégico y ERIC en lugar de la tabla de soluciones parciales. Borrador en `claude/pitch-lecturas-29-30-32.md`; falta aprobarlo | Pitch | José y Katherine | pitch |
 | 32 | «No hacer nada» en la matriz de oportunidades (hito del 4/12, no entrega). Borrador en `claude/pitch-lecturas-29-30-32.md`; falta aprobarlo | Pitch | Katherine y José | investigacion |
 | 57 | Deck HTML para la sentada con Néstor (backlog, dec. equipo 28/11, noche; sigue aunque Néstor ya aprobó d3–d6, José, 29/11): hallazgos hasta el momento y las presentaciones (d3–d6 de `claude/nestor-d3-d6.md` y el aviso v3). Se construye antes de la reunión, en `decks/` con DS 3.0 y la capa de marca, sin datos de participantes | Reunión con Néstor | Claude, con el equipo | investigacion |
-| 4 | Imprimir la oleada 1 del POP (pines, stickers, tarjetas, volante). Artes de cartón v3 (tótem triangular, cubo y panel) listos en `Escritorio/Sintonia POP/Carton 1-12`: falta pasarlos a `Brand assets`, confirmar la licencia de escritorio de Graphik y enviarlos a Universo de Cartón | POP | Equipo | pop |
 
 ### Estacionado · no bloquea esta semana
 

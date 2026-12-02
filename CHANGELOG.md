@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-01 (21:45) · Pitch y POP: reunión con Sebastián; cartón a producción
+- Reunión con Sebastián (1/12, opinión experta, n = 1): sin decisiones que cambien el producto; recomendaciones para el discurso (por qué un grupo del plan) en `claude/reunion-sebastian-2026-12-01.md` (Proyecto). Suma al pendiente 29.
+- Pendiente nuevo: 67 (invitación a la sustentación del 12/12, vía Néstor).
+- Pendiente cerrado: 4. Los imprimibles de cartón se enviaron a producción el 1/12 (José).
+
 ### 2026-12-01 (00:00) · Marca: sin etiquetas «Piloto»
 - Fuera las etiquetas «Piloto en Cali» (barra del home), «Piloto en curso» (tarjeta del menú del equipo, vía `home.json`), «Piloto · Cali» (inscripción y unirse) y «Piloto con IA» (arranque). En inscripción y unirse la etiqueta solo aparece como «Ensayo» en modo prueba. `tools/home.py` omite la etiqueta de una tarjeta si viene vacía. Decisión de José (30/11): no se vuelven a poner.
 

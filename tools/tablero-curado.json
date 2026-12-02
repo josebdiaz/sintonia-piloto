@@ -784,12 +784,6 @@
       "nivel": "nucleo",
       "epica": "op-cali"
     },
-    "4": {
-      "frente": "pop",
-      "nota": "Assets listos en el equipo (28/11); se cargan al abrir el frente",
-      "nivel": "base",
-      "epica": "pop-oleada1"
-    },
     "10": {
       "frente": "plataforma",
       "estado": "espera",
@@ -1017,6 +1011,13 @@
       "nota": "Nuevo (29/11): marcar paso_por_e1 en cada parche de E1.5 (n8n.N24)",
       "nivel": "nucleo",
       "epica": "in-reglas"
+    },
+    "67": {
+      "frente": "pitch",
+      "fecha": "2026-12-11",
+      "nota": "Reunión con Sebastián (1/12)",
+      "nivel": "base",
+      "epica": "pi-lecturas"
     }
   },
   "hitos": [
