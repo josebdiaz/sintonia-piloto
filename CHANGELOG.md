@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-01 (21:50) · Backend 2.12.0 desplegado
+- José desplegó el backend 2.12.0 en Apps Script (1/12). Tag `backend/v2.12.0` después del push. Toca el pendiente 62.
+
 ### 2026-12-01 (21:45) · Pitch y POP: reunión con Sebastián; cartón a producción
 - Reunión con Sebastián (1/12, opinión experta, n = 1): sin decisiones que cambien el producto; recomendaciones para el discurso (por qué un grupo del plan) en `claude/reunion-sebastian-2026-12-01.md` (Proyecto). Suma al pendiente 29.
 - Pendiente nuevo: 67 (invitación a la sustentación del 12/12, vía Néstor).
