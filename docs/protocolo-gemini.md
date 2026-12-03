@@ -53,7 +53,7 @@ Desde la v1.1, Gemini tiene **acceso completo** a n8n con su conexión MCP: crea
 | **El repo sigue siendo la fuente.** Lo que cambie en n8n se exporta al JSON del repo (`n8n/…`) en la rama `gemini/<id>`, sin los valores de Config ni credenciales | Que el siguiente que importe no borre lo de Gemini |
 | **Config y credenciales no salen de n8n**: JID de grupos, `sal_votante`, ruta del webhook, claves. Ni al repo ni al traspaso | El repo es público |
 | **Reglas del piloto**: hasta cerrar E1 y publicar el aviso v3, en `grupos_permitidos` solo va el grupo del equipo y E1.5 no corre con un grupo real (dec. equipo 26–27/11). Lo que salga al WhatsApp del equipo se anota como prueba (n = 0 o 1) | Son reglas del equipo antes de los datos, no de Gemini |
-| Flujos creados por MCP quedan con «Available in MCP» encendido y por MCP no se apaga ([n8n #34947](https://github.com/n8n-io/n8n/issues/34947)); si no debe quedar expuesto, se apaga en el editor | Limitación conocida de n8n |
+| Flujos creados por MCP quedan con «Available in MCP» encendido y por MCP no se apaga ([n8n #34947](https://github.com/n8n-io/n8n/issues/34947)); se deja encendido (dec. equipo 3/12: Gemini lo necesita para editar; para cortar el acceso se apaga el MCP de la instancia). Antes decía: si no debe quedar expuesto, se apaga en el editor | Limitación conocida de n8n |
 
 Al integrar (§4), Claude además compara el sha de los nodos Code en n8n con la rama y anota en `ESTADO.md` y `n8n/CHANGELOG.md` qué quedó publicado.
 

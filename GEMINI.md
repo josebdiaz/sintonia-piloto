@@ -55,7 +55,7 @@ La carpeta principal la usan también las sesiones de Claude: **no cambies de ra
 2. Publica con nombre «gemini · `<id>` · qué cambió». Anota por flujo: id, versión anterior y sha-256 de cada nodo Code.
 3. Exporta lo que cambiaste al JSON de `n8n/` en tu rama, **sin** valores de Config (JID de grupos, `sal_votante`, ruta del webhook) ni credenciales.
 4. En `grupos_permitidos` solo el grupo del equipo hasta cerrar E1 y publicar el aviso v3. Lo que salga al WhatsApp del equipo es prueba (n = 0 o 1).
-5. Si creas un flujo por MCP, queda «Available in MCP»; si no debe quedar expuesto, avísalo en el traspaso (se apaga en el editor).
+5. Si creas un flujo por MCP, queda «Available in MCP» encendido, y así se deja (dec. equipo 3/12).
 
 **Pregunta el qué, resuelve el cómo.** Lo mecánico lo haces y lo reportas en una línea. Lo que es decisión lo preguntas una vez, con 2–4 opciones, la recomendada primero y qué se gana y se pierde con cada una. Si nadie responde, toma la opción reversible y dilo arriba del trabajo.
 
