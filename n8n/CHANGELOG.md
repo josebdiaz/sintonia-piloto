@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 3 dic 2026 · `/evento` importado a n8n, apagado (Gemini por MCP; integrado por Claude, n = 0)
+
+- Traspaso `2026-12-03-motor-evento` (base `949fbc6`, sin cambios en el repo), con `IMPORTAR-evento.md`. `SW · Enviar evento` (`WOooA8YGqCCOAzCG`) publicado (`cfd9fd1e`) con `activo = false`, `asistencia_sola = false` y `eventos_url` de relleno. W3 (`FJWe5nW8N3D29QUi`) publicado (`3e38f354`): por diff de versiones, solo cambió «Avisar: /evento o /asistencia» por «Evento del grupo (SW · Enviar evento)» en la salida `done` de «Uno por uno». `SW · Respuestas al evento` (`XU2yHveEQtidLgzd`) en borrador. Huella de los 5 nodos Code igual a §4 (`exacta` y `lógica`).
+- Pruebas sin WhatsApp: ejecución `2918` de `SW · Enviar evento` tomó la rama apagada y mandó un solo aviso a `SW · Avisar revisor` con el texto de ola.D6 (en `e15_escalamientos`), sin llamar al servicio de eventos; `plan_id` entró `null` porque `test_workflow` no fija datos en «Desde W3» (se puede repetir en el editor con `pl_prueba00001`). Ejecución `2920` del borrador de Respuestas: éxito. Faltan las pruebas HTTP del webhook (200 / 403 / 400), que piden `WEBHOOK_CLAVE`.
+- Credenciales de José enlazadas por ID: `Header Auth account` (Enviar evento, `x-clave`) y `Header Auth account 2` (Respuestas, `x-sintonia-eventos`); renombrarlas en el editor no rompe los enlaces. «Available in MCP» encendido en los tres (dec. equipo 3/12). Pendiente 52.
+
 ## 3 dic 2026 · `/evento` y `/asistencia` del motor, construidos y apagados (Claude, repo, n = 0)
 
 - **`SW · Enviar evento`** (nuevo, `motor/construir-evento.py`, lógica en `motor/evento-grupo.js` v0.1, 22 ✓): W3 lo llama al terminar `/confirmado` en vez de «Avisar: /evento o /asistencia». Con `activo = false` manda el mismo aviso de antes (ola.D6 sigue en pie). Encendido: arma el evento con los datos de `/evento` de la consola 2.16.0 (sin hora de término), lo crea por el servicio de eventos, anota el id en `e15_enviados` (si no, E15-00 pausaría el grupo), guarda `evento_id` en `e15_planes` y registra `msg_evento`. Si falla: `/asistencia` sola con `asistencia_sola = true`; si no, aviso a una persona.

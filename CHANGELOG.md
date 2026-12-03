@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Motor E1.5: `/evento` importado a n8n por Gemini, apagado
+- `SW · Enviar evento` publicado con `activo = false`, W3 conectado a él (solo ese nodo) y `SW · Respuestas al evento` en borrador; huellas iguales al repo (traspaso `2026-12-03-motor-evento`). Detalle en `n8n/CHANGELOG.md`.
+- Verificación técnica sin WhatsApp (n = 0): con el interruptor apagado sale el mismo aviso de ola.D6. Falta la prueba HTTP del webhook (José). Toca el pendiente 52.
 ### 2026-12-03 · Motor E1.5: columnas de `/evento`; «Available in MCP» se queda encendido
 - 7 columnas de texto en `e15_planes` para `/evento` (`n8n/IMPORTAR-evento.md` §1). Verificado en el store de la página: 33 columnas.
 - «Available in MCP»: Claude lo apagó en 27 flujos y lo volvió a encender el mismo día. Decisión del equipo: no hace falta, porque el único cliente MCP es Gemini y lo necesita para editar. Estado de n8n igual al de antes (28 con MCP; 21 publicados; `SW · Reloj` sin publicar). El pendiente 60 queda solo con archivar flujos de prueba.
