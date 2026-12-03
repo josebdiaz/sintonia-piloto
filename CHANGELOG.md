@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Motor E1.5: MCP apagado en n8n y columnas de `/evento`
+- «Available in MCP» apagado en 27 de 28 flujos desde Configuración → MCP de la instancia («Workflows enabled», en lote). W3 queda encendido para que Gemini importe `/evento`. Los 21 publicados siguen publicados; `SW · Reloj` sigue sin publicar. Toca el pendiente 60.
+- 7 columnas de texto en `e15_planes` para `/evento` (`n8n/IMPORTAR-evento.md` §1). Verificado en el store de la página: 33 columnas.
+
 ### 2026-12-03 · Motor E1.5: `/evento` y `/asistencia` construidos y apagados
 - `SW · Enviar evento` y `SW · Respuestas al evento` (nuevos), W3 los llama; servicio de eventos v0.2. Apagados: hoy W3 avisa igual que antes (ola.D6). Detalle en `n8n/CHANGELOG.md`; importar con `n8n/IMPORTAR-evento.md` (Gemini).
 - Crear grupo ya estaba construido (`SW · Crear grupo`, pendiente 63). Lo demás que sale por una persona es por decisión (d4.1).

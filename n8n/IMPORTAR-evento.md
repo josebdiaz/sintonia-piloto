@@ -18,7 +18,7 @@ Lo que sigue **por una persona por decisión** (d4.1, aprobada por Néstor el 29
 
 | Qué | Dónde | Detalle |
 |---|---|---|
-| 7 columnas nuevas en `e15_planes` (texto) | Data Table | `evento_id`, `t_evento`, `ev_voy`, `ev_no_voy`, `ev_tal_vez`, `ev_respondieron`, `t_ev_respuesta` |
+| 7 columnas nuevas en `e15_planes` (texto) | Data Table | **Hechas** (Claude en el editor, 3/12): `evento_id`, `t_evento`, `ev_voy`, `ev_no_voy`, `ev_tal_vez`, `ev_respondieron`, `t_ev_respuesta` (33 columnas en total) |
 | Credencial «Sintonia eventos (x-clave)» | Header Auth | Nombre `x-clave`, valor = `CLAVE` del servicio de eventos. La crea José (Gemini no crea credenciales sin preguntar) |
 | Credencial «Sintonia eventos aviso (header)» | Header Auth | Nombre `x-sintonia-eventos`, valor = `WEBHOOK_CLAVE` del servicio. Solo la usa `SW · Respuestas al evento` |
 | Claves | solo en n8n y en el servidor | Nunca al repo ni al traspaso |
@@ -33,7 +33,7 @@ Antes de escribir en n8n: revisar que no exista `.gemini/n8n-en-uso.md` y crearl
 | 2 | W3 · Cierre y salida | `FJWe5nW8N3D29QUi` | `flujos/w3-cierre-y-salida.json` | En «Evento del grupo (SW · Enviar evento)», cambiar `PEGAR_ID_SW___ENVIAR_EVENTO` por el id de 1. El resto, como está (no cambió ningún nodo Code) | Publicar (W3 está publicado desde el 30/11) | No hace falta correr W3: basta ver que el nodo reemplazó a «Avisar: /evento o /asistencia» y sale de la salida «done» de «Uno por uno» | Huella del §4 igual; en W3 solo cambió ese nodo |
 | 3 | SW · Respuestas al evento | **nuevo** | `flujos/sw-respuestas-evento.json` | «Sintonia eventos aviso (header)» · `e15_planes` | **Borrador** (es un webhook: publicarlo lo deja escuchando). Se publica cuando el servicio corra en el servidor | Con el webhook de prueba: `POST` con la cabecera y `{"tipo":"respuesta_evento","evento_id":"PRUEBA0000000001","conteos":{"voy":1,"no_voy":0,"tal_vez":0}}`; luego sin la cabecera | 200 y, si una fila de prueba tiene ese `evento_id`, `ev_voy = 1`; sin cabecera, 403 de n8n. Con `{"tipo":"otro"}`, 400 |
 
-Al terminar: apagar «Available in MCP» en 1 y 3 si quedó encendido (por MCP no se apaga, pendiente 60), borrar `.gemini/n8n-en-uso.md` y dejar el traspaso `.gemini/traspasos/2026-12-03-motor-evento.md` con, por flujo, id, versión anterior y huella de cada nodo Code.
+«Available in MCP» (3/12): apagado en todos los flujos menos W3, que lo necesita para el paso 2. Los flujos nuevos lo traen encendido («MCP access for new workflows» sigue prendido en la instancia). Al terminar: avisar a Claude para apagarlo en W3, 1 y 3 (Configuración → MCP de la instancia → «Workflows enabled»; por MCP no se apaga), borrar `.gemini/n8n-en-uso.md` y dejar el traspaso `.gemini/traspasos/2026-12-03-motor-evento.md` con, por flujo, id, versión anterior y huella de cada nodo Code.
 
 ## 3. Encender (no ahora)
 
