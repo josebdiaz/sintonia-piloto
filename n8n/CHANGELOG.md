@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 3 dic 2026, tarde · Ajustes del 3/12 e Intérprete v0.2 importados (Gemini por MCP; integrado por Claude, n = 0)
+
+- Traspaso `2026-12-03-motor-ajustes` (base `a143234`, sin cambios en el repo), con `IMPORTAR-ajustes-3-12.md` §2 e `IMPORTAR-interprete.md` §2–§2.1. Publicados: `SW · Parada E1.5` (`ed7f4b94`, `minimo_acciones = 10`), W0 (`55a5fa16`), `SW · Enviar mensaje` (`c6cb82fd`), E15-00 (`beb4ac86`), W1 (`06f9b8f4`), W3 (`bc881c8e`, «Evento del grupo» en `[3300, -440]`, `plazo_desempate_min = 120`), W2 (`d840b2ab`), W4 (`a134d619`), W5 (`ea5cb321`) y `SW · Intérprete` (`7525193f`). `P3 · Banco del Intérprete` en borrador (`56834130`), sin correr.
+- Huellas (`exacta` y `lógica`) de los 39 nodos Code iguales a `qa/huella.js` sobre el repo (Claude). Diff de versiones en W2–W5, W3, `SW · Intérprete` y P3; en los otros 5 la versión anterior ya no estaba y se miró el estado en vivo.
+- Interruptores en `false`: `interprete`, `salida_relay`, `crear_plan_motor` (W0 y W1), `redactar`, `backend_eventos`, `relay_pid`, `grupos_motor`, `senales`, `retro_al_grupo`, `envios_pausados`. Sin WhatsApp. El traspaso no nombra el flujo de errores de W0 y `SW · Enviar mensaje` (§2.1): por confirmar en el editor. Falta P3 (José) y la comprobación del §3.
+
 ## 3 dic 2026, mañana (2) · Arreglos 69 del verificador, d3.3 y plan 1 al crear el grupo (Claude, repo, n = 0)
 
 - `SW · Enviar mensaje` (`construir-salida-relay.py` v0.3): «Entrada» recibe `req_id`; W0 (`construir-w0.py`, nuevo), W1 y W3 lo mandan fijo por mensaje. Sin él, el respaldo sale del contenido y no de la hora. Reintento de 3 solo hacia el relay, que deduplica (409).

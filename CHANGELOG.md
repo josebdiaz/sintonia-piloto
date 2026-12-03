@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Motor E1.5: ajustes del 3/12 e Intérprete v0.2 en n8n (Gemini)
+- 10 flujos publicados y P3 en borrador, interruptores apagados (traspaso `2026-12-03-motor-ajustes`); huellas iguales al repo. Detalle en `n8n/CHANGELOG.md`.
+- Toca 48, 49, 56 y 59. Falta P3 en el editor (José) y la comprobación de `n8n/IMPORTAR-ajustes-3-12.md` §3. Verificación técnica (n = 0).
 ### 2026-12-03 · Motor E1.5: arreglos del verificador, d3.3 y plan 1 al crear el grupo (cierra 69)
 - `req_id` fijo por mensaje en `SW · Enviar mensaje` (W0, W1 y W3) y desempate de W3 con 2 h propias desde `/empate` (`cierre.js` v0.2). Detalle en `n8n/CHANGELOG.md`; importar con `n8n/IMPORTAR-ajustes-3-12.md`.
 - Decisiones del equipo (3/12): d3.3 = mínimo de 10 acciones, desempate de 2 h y plan 1 al crear el grupo con los inscritos (49, apagado). Toca 59 y 49.
