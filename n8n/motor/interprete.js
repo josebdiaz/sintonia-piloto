@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · Intérprete (ag.F3, v0.2, 3/12/2026; v0.1, 29/11). v0.2: lista sensible con heridas, golpes y malestar leve (P3, caso 28). Contrato: n8n/agentes/contrato.md §5.
+// Sintonía · E1.5 · Intérprete (ag.F3, v0.3, 3/12/2026; v0.2, 3/12; v0.1, 29/11). v0.3: pensamiento en «low» y 1024 tokens (P3 del 3/12: con el «high» por defecto, 13 s por llamada y respuestas cortadas). v0.2: lista sensible con heridas, golpes y malestar leve (P3, caso 28). Contrato: n8n/agentes/contrato.md §5.
 // Solo recibe lo que E15-00 marca `escalar · no_entendido`. IA de Google (la misma credencial del equipo), sin herramientas,
 // sin memoria y sin poder redactar: devuelve una de tres cosas, cerradas: { accion: voto, opcion 1|2|3 } · { accion: evento, evento }
 // · { accion: escalar, motivo }. Cualquier otra cosa → escalar · dudoso. Lo dudoso escala.
@@ -48,7 +48,7 @@ const INTERPRETE = (() => {
     opcion: { type: 'INTEGER' }, evento: { type: 'STRING', enum: EVENTOS }, motivo: { type: 'STRING', enum: MOTIVOS } }, required: ['accion'] };
   function cuerpo(entrada) {
     return { systemInstruction: { parts: [{ text: sistema() }] }, contents: [{ role: 'user', parts: [{ text: JSON.stringify(entrada) }] }],
-      generationConfig: { temperature: 0, maxOutputTokens: 256, responseMimeType: 'application/json', responseSchema: ESQUEMA } };
+      generationConfig: { temperature: 0, maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json', responseSchema: ESQUEMA } };
   }
 
   /** Valida la respuesta del modelo contra la tabla cerrada (§5.2). Todo lo demás → escalar · dudoso. */
@@ -80,6 +80,6 @@ const INTERPRETE = (() => {
     const motivo = salida.motivo === 'sensible' ? 'sensible' : salida.motivo === 'pidio_humano' ? 'pidio_humano' : 'no_entendido';
     return Object.assign(c, { accion: 'escalar', motivo, motivo_interprete: salida.motivo });   // sin pausa: solo la palabra HUMANO pausa (pausa.P1)
   }
-  return { preparar, cuerpo, leer, fusionar, limpiar, sistema, ESQUEMA, EVENTOS, MOTIVOS, version: '0.1' };
+  return { preparar, cuerpo, leer, fusionar, limpiar, sistema, ESQUEMA, EVENTOS, MOTIVOS, version: '0.3' };
 })();
 if (typeof module !== 'undefined') module.exports = INTERPRETE;

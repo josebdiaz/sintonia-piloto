@@ -83,5 +83,5 @@ if (!okF) { mal++; console.log('✗ fusionar', f1, f2, f3, f4); }
 const grupos = new Set(CASOS.map((c) => c[0]));
 fs.writeFileSync(path.join(__dirname, '../qa/banco-interprete.json'), JSON.stringify({ v: 2, generado: 'n8n/motor/prueba-interprete.js', nota: 'Ficticio. n = 0.',
   casos: CASOS.map(([grupo, texto, estado_plan, n_opciones, espera]) => ({ grupo, texto, estado_plan, n_opciones, espera })) }, null, 1) + '\n');
-console.log(mal ? `✗ ${mal} fallaron de ${CASOS.length + 1}` : `✓ ${CASOS.length} mensajes ficticios en ${grupos.size} grupos + fusionar (interprete.js v0.2, n = 0) · banco escrito`);
+console.log(mal ? `✗ ${mal} fallaron de ${CASOS.length + 1}` : `✓ ${CASOS.length} mensajes ficticios en ${grupos.size} grupos + fusionar (interprete.js v0.3, n = 0) · banco escrito`);
 process.exit(mal ? 1 : 0);

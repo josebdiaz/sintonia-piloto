@@ -959,7 +959,7 @@
     },
     "56": {
       "frente": "motor",
-      "nota": "Intérprete v0.2 en n8n (3/12); falta correr P3 en el editor (José), CV1, RL3 y el contador antes del paso 4",
+      "nota": "Intérprete v0.3 en n8n; P3 sin pasar (3/12: errores de la llamada a Gemini); falta el error real, CV1, RL3 y el contador",
       "nivel": "adyacente",
       "tipo": "epica",
       "epica": "m4"

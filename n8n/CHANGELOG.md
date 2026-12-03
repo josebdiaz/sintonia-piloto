@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 3 dic 2026, noche · P3 corrido, Intérprete v0.3 y reintento (Claude en el editor, n = 0)
+
+- P3 en el editor, tres corridas con casos ficticios: `listo = false` en todas (lista cerrada 44 de 44, ninguna orden cambió conducta). Fallas por error de la llamada a Gemini: 11, 5 y 9; iguales: 32, 36 y 33. Unos 13 s por llamada. Lo sensible que no atrapa el código («se me bajó la presión») escaló como dudoso en vez de sensible. Las ejecuciones manuales de P3 no se guardan: el resultado se lee con la página abierta.
+- `SW · Intérprete`: `max_ms` de 8000 a 15000 y reintento en «Intérprete (Gemini)» (2 intentos), publicado (`claude · interprete-reintento-3-12`). `interprete.js` v0.3: `thinkingConfig.thinkingLevel = low` y `maxOutputTokens` 1024 (el nivel por defecto de Gemini 3 es `high`); quitó las fallas de formato. Publicado en `SW · Intérprete` (`5a20d8a5`) y E15-00 (`4c44a919`, solo encabezado y versión; interruptores iguales). Huellas iguales al repo.
+- Revisado en la página: flujo de errores «SW · Errores del motor» en W0 y `SW · Enviar mensaje`; W0 con `crear_plan_motor = false` y «Crear el plan 1» hacia W1 sin esperar; reintento 3 × 5000 ms en los dos «Enviar … al relay». Falta: el cuerpo del error de Gemini (cuota por minuto o sobrecarga) y el §3 de `IMPORTAR-ajustes-3-12.md` en el grupo.
+
 ## 3 dic 2026, tarde · Ajustes del 3/12 e Intérprete v0.2 importados (Gemini por MCP; integrado por Claude, n = 0)
 
 - Traspaso `2026-12-03-motor-ajustes` (base `a143234`, sin cambios en el repo), con `IMPORTAR-ajustes-3-12.md` §2 e `IMPORTAR-interprete.md` §2–§2.1. Publicados: `SW · Parada E1.5` (`ed7f4b94`, `minimo_acciones = 10`), W0 (`55a5fa16`), `SW · Enviar mensaje` (`c6cb82fd`), E15-00 (`beb4ac86`), W1 (`06f9b8f4`), W3 (`bc881c8e`, «Evento del grupo» en `[3300, -440]`, `plazo_desempate_min = 120`), W2 (`d840b2ab`), W4 (`a134d619`), W5 (`ea5cb321`) y `SW · Intérprete` (`7525193f`). `P3 · Banco del Intérprete` en borrador (`56834130`), sin correr.

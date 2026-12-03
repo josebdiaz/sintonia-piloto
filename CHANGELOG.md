@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Motor E1.5: P3 corrido (sin pasar) e Intérprete v0.3 en n8n
+- P3 en el editor, 3 corridas (n = 0): `listo = false`; la causa son errores de la llamada a Gemini (5–11 de 44), no lecturas fuera de lista. Detalle en `n8n/CHANGELOG.md`.
+- Intérprete v0.3 (`thinkingLevel = low`), 15 s y reintento, publicados en n8n con huellas iguales. Toca 56 y 48.
 ### 2026-12-03 · Motor E1.5: ajustes del 3/12 e Intérprete v0.2 en n8n (Gemini)
 - 10 flujos publicados y P3 en borrador, interruptores apagados (traspaso `2026-12-03-motor-ajustes`); huellas iguales al repo. Detalle en `n8n/CHANGELOG.md`.
 - Toca 48, 49, 56 y 59. Falta P3 en el editor (José) y la comprobación de `n8n/IMPORTAR-ajustes-3-12.md` §3. Verificación técnica (n = 0).

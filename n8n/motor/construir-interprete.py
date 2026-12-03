@@ -34,7 +34,7 @@ nodos = [
    "parameters": {"inputSource": "workflowInputs", "workflowInputs": {"values": [{"name": k, "type": "string"} for k in ["texto", "estado_plan", "n_opciones"]]}}},
   {"id": nid(F, 'cfg'), "name": "Config", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [220, 200], "executeOnce": True,
    "parameters": {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
-     {"id": nid(F, 'c/' + k), "name": k, "value": v, "type": "string"} for k, v in [("activo", "true"), ("modelo", "gemini-3.8-flash"), ("max_ms", "8000")]]}, "options": {}}},
+     {"id": nid(F, 'c/' + k), "name": k, "value": v, "type": "string"} for k, v in [("activo", "true"), ("modelo", "gemini-3.8-flash"), ("max_ms", "15000")]]}, "options": {}}},
   code(F, "Preparar (interprete.js)", [440, 200], """
 // ── Uso en n8n: sin nombres ni números; lo sensible, HUMANO y las órdenes se deciden aquí, sin llamar al modelo ──
 const c = $('Config').first().json, e = $('Entrada').first().json;
@@ -48,8 +48,8 @@ return [{ json: p }];
    "parameters": {"method": "POST", "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Config').first().json.modelo }}:generateContent",
      "authentication": "predefinedCredentialType", "nodeCredentialType": "googlePalmApi", "sendBody": True, "contentType": "json", "specifyBody": "json",
      "jsonBody": "={{ JSON.stringify($json.cuerpo) }}", "options": {"timeout": "={{ Number($('Config').first().json.max_ms) }}"}},
-   "credentials": instancia.CRED["gemini"], "onError": "continueRegularOutput", "retryOnFail": False,
-   "notes": "La misma credencial de Google del equipo (Redactor y Revisor). Sin herramientas ni memoria. Un intento: si falla, escala como dudoso."},
+   "credentials": instancia.CRED["gemini"], "onError": "continueRegularOutput", "retryOnFail": True, "maxTries": 2, "waitBetweenTries": 1000,
+   "notes": "La misma credencial de Google del equipo (Redactor y Revisor). Sin herramientas ni memoria. Dos intentos de hasta 15 s (P3 del 3/12: 11 de 44 cayeron por error de la llamada con 8 s y un intento); si los dos fallan, escala como dudoso."},
   code(F, "Leer (interprete.js)", [1100, 100], "return [{ json: INTERPRETE.leer($input.first().json, $('Preparar (interprete.js)').first().json.entrada) }];"),
   code(F, "Resultado", [1320, 200], """// Lo que recibe E15-00: solo la salida cerrada (contrato §5.2), nunca el texto
 const r = $('Leer (interprete.js)').isExecuted ? $('Leer (interprete.js)').first().json : Object.assign({ por: $('Preparar (interprete.js)').first().json.por }, $('Preparar (interprete.js)').first().json.salida);
