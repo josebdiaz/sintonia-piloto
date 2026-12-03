@@ -139,10 +139,49 @@ caso('5. Empate persistente tras /empate escala al revisor (no entra en bucle)',
   ];
   const r = CIERRE.decidir({
     plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: encs, plazo_min: 60,
-    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T17:15:00.000Z', fechas: '2026-12-05', entradas
+    // v0.2: el desempate (salió 16:00) tiene plazo propio de 2 h; a las 18:05 ya venció
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T18:05:00.000Z', fechas: '2026-12-05', entradas
   });
   assert.strictEqual(r.accion, 'error');
   assert.strictEqual(r.codigo, 'empate_persistente');
+});
+
+// v0.2 (pendiente 69): el escenario del verificador. Plazo original vencido → /empate; un voto a los 40 min no cierra el plan
+const ENC_EMP = () => ENC_PLAN.concat([{ encuesta_id: 'enc_emp_1', plan_id: 'p_001', paso: '/empate', t_envio: '2026-12-02T16:00:00.000Z',
+  opciones: JSON.stringify(['Café y caminata en San Antonio', 'Tapas en Granada']) }]);
+const VOTO_EMP = [{ accion: 'voto_encuesta', encuesta_id: 'enc_emp_1', votante: 'v1', hora: '2026-12-02T16:40:00Z', opciones: JSON.stringify(['Tapas en Granada']) }];
+caso('5b. Desempate con plazo propio: 1 voto de 4 a los 40 min → esperar (antes cerraba con ese único voto)', () => {
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_EMP(), entradas: VOTO_EMP,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-02T16:41:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'esperar');
+  assert.strictEqual(r.codigo, 'faltan_votos_desempate');
+  assert.strictEqual(r.plazo.minutos, 120);
+  assert.strictEqual(r.plazo.desempate, true);
+});
+caso('5c. Desempate sin votos: a los 40 min espera (antes escalaba sin_votos cada 30 min); a las 2 h escala', () => {
+  const base = { plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_EMP(), entradas: [], t_publicado: '2026-12-01T15:00:00.000Z', fechas: '2026-12-05' };
+  assert.strictEqual(CIERRE.decidir(Object.assign({ ahora_iso: '2026-12-02T16:40:00.000Z' }, base)).accion, 'esperar');
+  const r = CIERRE.decidir(Object.assign({ ahora_iso: '2026-12-02T18:00:00.000Z' }, base));
+  assert.strictEqual(r.codigo, 'sin_votos');
+  assert.ok(r.motivo.includes('del desempate'));
+});
+caso('5d. Al vencer las 2 h del desempate cierra con los votos que hay; plazo_desempate_min lo ajusta (relojes cortos)', () => {
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_EMP(), entradas: VOTO_EMP,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-02T18:01:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.strictEqual(r.elegida, 1);
+  const corto = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_EMP(), entradas: VOTO_EMP, plazo_desempate_min: 2,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-02T16:41:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(corto.accion, 'confirmar');
+});
+caso('5e. req_envio fijo por mensaje: igual al repetir, distinto entre mensajes y rondas (n8n.N20)', () => {
+  const x = { plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_EMP(), entradas: VOTO_EMP,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-02T18:01:00.000Z', fechas: '2026-12-05' };
+  const a = CIERRE.decidir(x), b = CIERRE.decidir(x);
+  const ids = a.mensajes.map((m) => m.req_envio);
+  assert.deepStrictEqual(ids, b.mensajes.map((m) => m.req_envio));
+  assert.strictEqual(new Set(ids.concat([a.req_envio_salida])).size, ids.length + 1);
+  assert.ok(ids.every((i) => /^e15_p_001_envio_1_confirmado_\d$/.test(i)));
 });
 
 caso('6. Mayoría «Ninguna me sirve» en ronda 1 → ronda_2 (reabrir_opciones)', () => {

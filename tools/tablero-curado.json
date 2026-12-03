@@ -916,7 +916,7 @@
     },
     "49": {
       "frente": "motor",
-      "nota": "Importado en W1 (29/11, apagado); falta probar las dos entradas y decidir quién dispara",
+      "nota": "Plan 1 al crear el grupo (dec. 3/12), en el repo y apagado; falta importar y probar las dos entradas",
       "nivel": "adyacente",
       "epica": "m5"
     },
@@ -978,7 +978,7 @@
     },
     "59": {
       "frente": "motor",
-      "nota": "Construido en el repo (29/11); faltan d3.3, d4.5 tras Cali, /horario y /asistencia y el SUS del pulso",
+      "nota": "Construido en el repo (29/11); d3.3 = 10 (3/12); faltan d4.5 tras Cali, /horario y /asistencia y el SUS del pulso",
       "nivel": "adyacente",
       "epica": "m6"
     },
@@ -1025,13 +1025,6 @@
       "nivel": "adyacente",
       "epica": "m4",
       "fecha": "2026-12-02"
-    },
-    "69": {
-      "frente": "motor",
-      "nota": "Del verificador independiente del 3/12; antes del grupo real de E1.5",
-      "nivel": "adyacente",
-      "epica": "m4",
-      "fecha": "2026-12-05"
     }
   },
   "hitos": [
@@ -1098,15 +1091,6 @@
   ],
   "decisiones": [
     {
-      "id": "d3.3",
-      "decision": "Mínimo de acciones antes de aplicar la parada del 40 %",
-      "decide": "Equipo, después de sus pruebas y antes del grupo real",
-      "fecha": "",
-      "frente": "motor",
-      "por_que": "Sin mínimo, 3 errores en las primeras 6 acciones paran E1.5 el primer día",
-      "nivel": "adyacente"
-    },
-    {
       "id": "resto-acep",
       "decision": "Cómo sale solo el recordatorio de aceptación (organizador de un grupo que recluta en el backend y relay sin JID de grupo) y con qué textos (consola o acep.M1–M4)",
       "decide": "Equipo",
@@ -1131,15 +1115,6 @@
       "fecha": "",
       "frente": "motor",
       "por_que": "d6.4 dice sin SUS y la hoja del backend lo exige",
-      "nivel": "adyacente"
-    },
-    {
-      "id": "resto-crear",
-      "decision": "Quién dispara crear_plan por el motor (W0, cierre del plan 1 o una persona mientras se prueba)",
-      "decide": "Equipo",
-      "fecha": "",
-      "frente": "motor",
-      "por_que": "Sin disparador, el plan lo sigue creando una persona",
       "nivel": "adyacente"
     }
   ],

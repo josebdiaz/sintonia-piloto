@@ -13,7 +13,8 @@ ORDEN = ["construir-interprete.py", "construir.py",                       # SW �
          "construir-reloj.py", "construir-aceptacion.py",                 # SW · Reloj → paso de la aceptación
          "construir-crear-grupo.py",                                     # grp.G1 = B: SW · Crear grupo y su paso en SW · Reloj
          "construir-persona.py",
-         "construir-evento.py"]                                          # /evento y /asistencia: SW · Enviar evento y SW · Respuestas al evento
+         "construir-evento.py",
+         "construir-w0.py"]                                              # pendiente 69 y 49: req_id de /ingreso y plan 1 por el motor (3/12)                                          # /evento y /asistencia: SW · Enviar evento y SW · Respuestas al evento
 def huella():
     return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((raiz.parent / 'flujos').glob('*.json'))} | \
            {str(raiz.parent / 'E15-00-entrada.json'): hashlib.sha256((raiz.parent / 'E15-00-entrada.json').read_bytes()).hexdigest()}

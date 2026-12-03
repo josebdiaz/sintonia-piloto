@@ -56,5 +56,6 @@ Las 6 validez del revisor: W0 y `SW · Enviar` sin `errorWorkflow` (hallazgo 4),
 ## Qué se hizo con esto (Claude, 3/12)
 
 - Importante 2 (evento de W3 tarde) y 4 (W0 y `SW · Enviar mensaje` sin flujo de errores): arreglados en el repo; se importan con `n8n/IMPORTAR-interprete.md` §2.1.
-- Importantes 1 (`req_id` del mensaje en `SW · Enviar`) y 3 (plazo propio del desempate de W3): pendiente nuevo, antes del grupo real de E1.5.
+- Importantes 1 (`req_id` del mensaje en `SW · Enviar`) y 3 (plazo propio del desempate de W3): arreglados en el repo el mismo día (pendiente 69, cerrado). `req_id` fijo por mensaje desde W0, W1 y W3, respaldo sin la hora y reintento solo hacia el relay. Desempate con 2 h propias desde `/empate` (dec. equipo 3/12). Se importan con `n8n/IMPORTAR-ajustes-3-12.md`. Queda abierto: el camino directo a Evolution no deduplica (Evolution no tiene `req_id`).
+- Menor 5 (doble `/ingreso`): con el `req_id` fijo por grupo, el relay lo frena; por el camino directo sigue abierto.
 - Menores: quedan anotados aquí; ninguno bloquea las pruebas del equipo.

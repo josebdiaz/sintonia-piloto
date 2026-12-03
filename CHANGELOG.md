@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Motor E1.5: arreglos del verificador, d3.3 y plan 1 al crear el grupo (cierra 69)
+- `req_id` fijo por mensaje en `SW · Enviar mensaje` (W0, W1 y W3) y desempate de W3 con 2 h propias desde `/empate` (`cierre.js` v0.2). Detalle en `n8n/CHANGELOG.md`; importar con `n8n/IMPORTAR-ajustes-3-12.md`.
+- Decisiones del equipo (3/12): d3.3 = mínimo de 10 acciones, desempate de 2 h y plan 1 al crear el grupo con los inscritos (49, apagado). Toca 59 y 49.
+- Verificación técnica (n = 0): pruebas del motor ✓, sin bloqueos.
 ### 2026-12-03 · Motor E1.5: Intérprete v0.2, verificador, guion de T3 y migración lista
 - Intérprete v0.2 (caso sensible 28 del banco P3) y dos arreglos del verificador independiente (sin bloqueos, 4 importantes) para importar con `n8n/IMPORTAR-interprete.md`. Pendiente nuevo 69 con los otros dos.
 - `n8n/PRUEBA-T3.md` (pendiente 55) y migración v0.2 con `n8n/conector/migrar.sh` (pendiente 51). Aviso v3 en la rama `aviso-v3` (pendiente 40). Opciones de d3.3 y del 25 en el Proyecto.

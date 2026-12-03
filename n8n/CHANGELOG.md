@@ -2,6 +2,13 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 3 dic 2026, mañana (2) · Arreglos 69 del verificador, d3.3 y plan 1 al crear el grupo (Claude, repo, n = 0)
+
+- `SW · Enviar mensaje` (`construir-salida-relay.py` v0.3): «Entrada» recibe `req_id`; W0 (`construir-w0.py`, nuevo), W1 y W3 lo mandan fijo por mensaje. Sin él, el respaldo sale del contenido y no de la hora. Reintento de 3 solo hacia el relay, que deduplica (409).
+- `motor/cierre.js` v0.2: desempate con plazo propio (`plazo_desempate_min`, 2 h; relojes cortos, 2 min) y `req_envio` en cada mensaje. `prueba-cierre.js` de 17 a 21 casos (el caso 5 pasaba por el error).
+- d3.3 = A: `minimo_acciones = 10` en `SW · Parada E1.5`. Pendiente 49: W0 llama a W1 «Desde el motor» después de `/ingreso`, apagado.
+- Todas las pruebas del motor ✓; `revisar-flujos.py` sin bloqueos (validez de 6 a 4). Importar con `IMPORTAR-ajustes-3-12.md`.
+
 ## 3 dic 2026, mañana · Intérprete v0.2, verificador independiente, T3 y migración (Claude, repo, n = 0)
 
 - `motor/interprete.js` v0.2: heridas, golpes y malestar leve escalan como sensibles sin llamar al modelo; banco P3 de 40 a 44 casos (44 ✓ sin red). Arregla el caso 28 del 30/11. Se importa con `IMPORTAR-interprete.md` (toca E15-00, `SW · Intérprete` y P3) y se corre P3 en el editor.

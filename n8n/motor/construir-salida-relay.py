@@ -8,6 +8,9 @@ avisa a `SW · Entregado` (n8n/motor/construir-entregado.py), que anota `e15_env
   · antes de mandarla, aquí se RESERVA su fila en `e15_encuestas` con `req_id` y `encuesta_id` vacío (pregunta, opciones y huellas);
     `SW · Entregado` le pone el id. Si el relay la rechaza, la reserva se borra.
   · el `paso` viaja al relay y vuelve en el aviso (sin texto).
+v0.3 (3/12, pendiente 69, hallazgo 1 del verificador · n8n.N20): «Entrada» recibe `req_id`. W0, W1 y W3 lo mandan fijo por mensaje;
+  sin él, el respaldo ya no usa la hora: es fijo por plan, paso, grupo y contenido (el mismo mensaje da el mismo req_id), así que un
+  «Retry» o un formulario enviado dos veces recibe 409 del relay y sale una sola vez. Los HTTP al relay reintentan solos (deduplica).
 Correr DESPUÉS de construir-pausa.py y construir-registro.py. Uso: python3 n8n/motor/construir-salida-relay.py
 """
 import json, pathlib, re, uuid, sys, os
@@ -32,27 +35,38 @@ d["nodes"] = [n for n in d["nodes"] if n["name"] not in NUEVOS]
 for k in NUEVOS: d["connections"].pop(k, None)
 d["connections"]["¿Hay texto?"]["main"][0] = [{"node": "Enviar al grupo (Evolution)", "type": "main", "index": 0}]   # cableado de hoy
 d["connections"]["¿Es encuesta?"]["main"][0] = [{"node": "Enviar encuesta (Evolution)", "type": "main", "index": 0}]
+ent = next(n for n in d["nodes"] if n["name"] == "Entrada")["parameters"]["workflowInputs"]["values"]
+if not any(v["name"] == "req_id" for v in ent): ent.append({"name": "req_id", "type": "string"})   # v0.3 · pendiente 69
 cfg = next(n for n in d["nodes"] if n["name"] == "Config")["parameters"]["assignments"]["assignments"]
 cfg[:] = [a for a in cfg if a["name"] not in ("salida_relay", "relay_url", "firma_clave")] + [
   {"id": "c6", "name": "salida_relay", "value": "false", "type": "string"},
   {"id": "c7", "name": "relay_url", "value": "PEGAR_URL_DE_SALIDA_DEL_RELAY", "type": "string"},
   {"id": "c8", "name": "firma_clave", "value": "PEGAR_EN_N8N", "type": "string"}]
+# v0.3 · req_id fijo: el del llamador o, sin él, uno que sale del contenido (nunca de la hora)
+REQ = ("""
+// pendiente 69 (n8n.N20): mismo mensaje → mismo req_id. Sin el del llamador, sale de plan, paso, grupo y contenido (sin la hora)
+function reqFijo(e, grupo, contenido) {
+  if (String(e.req_id || '').trim()) return String(e.req_id).trim().slice(0, 112);
+  const h = require('crypto').createHash('sha256').update(String(grupo) + '\\n' + String(contenido), 'utf8').digest('hex').slice(0, 16);
+  return ('e15_' + String(e.plan_id || 'sin_plan') + '_' + String(e.paso || 'msg') + '_' + h).replace(/[^\\w.:-]+/g, '-').slice(0, 112);
+}""")
 ev = next(n for n in d["nodes"] if n["name"] == "Enviar al grupo (Evolution)"); x, y = ev["position"]
 d["nodes"] += [
   si("¿Por el relay?", [x, y - 220], "String($('Config').first().json.salida_relay) === 'true'"),
   {"id": nid('firmar'), "name": "Firmar (firma.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [x + 220, y - 300],
-   "parameters": {"jsCode": FIRMA + """
+   "parameters": {"jsCode": FIRMA + REQ + """
 // ── Uso en n8n: relay.D2. Se firma el texto exacto que sale, el grupo y el req_id; si algo cambia después, el relay no lo deja salir ──
 const c = $('Config').first().json, e = $('Entrada').first().json;
-const req_id = String(e.req_id || ('e15_' + String(e.plan_id || 'sin_plan') + '_' + String(e.paso || 'msg').replace(/[^\\w-]+/g, '') + '_' + Date.now())).slice(0, 120);
-const m = { req_id, grupo: $('Preparar envío').first().json.grupo, tipo: 'texto', texto: String(e.texto || ''), paso: String(e.paso || '') };
+const grupo = $('Preparar envío').first().json.grupo, texto = String(e.texto || '');
+const m = { req_id: reqFijo(e, grupo, texto), grupo, tipo: 'texto', texto, paso: String(e.paso || '') };
 m.firma = FIRMA.firmar(m, String(c.firma_clave || ''));   // sin clave (o PEGAR_…) lanza error: falla cerrado
 return [{ json: m }];"""}, "onError": "continueErrorOutput"},
   {"id": nid('out'), "name": "Enviar al relay (/out)", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [x + 440, y - 300],
    "parameters": {"method": "POST", "url": "={{ $('Config').first().json.relay_url }}", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
      "sendBody": True, "contentType": "json", "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json) }}",
      "options": {"response": {"response": {"fullResponse": True, "neverError": True}}, "timeout": 20000}},
-   "credentials": {"httpHeaderAuth": {"name": "Sintonia relay salida (bearer)"}}, "onError": "continueRegularOutput", "alwaysOutputData": True},
+   "credentials": {"httpHeaderAuth": {"name": "Sintonia relay salida (bearer)"}}, "onError": "continueRegularOutput", "alwaysOutputData": True,
+   "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 5000},   # v0.3: el relay deduplica por req_id (409)
   si("¿Relay aceptó?", [x + 660, y - 300], "[202, 409].includes(Number($json.statusCode))"),
 ]
 d["connections"]["¿Hay texto?"]["main"][0] = [{"node": "¿Por el relay?", "type": "main", "index": 0}]
@@ -71,11 +85,12 @@ col["t_envio"] = ""
 d["nodes"] += [
   si("¿Encuesta por el relay?", [ex, ey - 220], "String($('Config').first().json.salida_relay) === 'true'"),
   {"id": nid('firmar_enc'), "name": "Firmar encuesta (firma.js)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [ex + 220, ey - 300],
-   "parameters": {"jsCode": FIRMA + """
+   "parameters": {"jsCode": FIRMA + REQ + """
 // ── Uso en n8n: relay.D2 + relay.D4. La encuesta va por el mismo carril del grupo que su texto; el id lo avisa el relay a SW · Entregado ──
 const c = $('Config').first().json, e = $('Entrada').first().json, v = $('Validar encuesta').first().json;
-const base = String(e.req_id || ('e15_' + String(e.plan_id || 'sin_plan') + '_' + String(e.paso || 'msg').replace(/[^\\w-]+/g, '') + '_' + Date.now())).slice(0, 112);
-const m = { req_id: base + '_enc', grupo: $('Preparar envío').first().json.grupo, tipo: 'encuesta', paso: String(e.paso || ''),
+const grupo = $('Preparar envío').first().json.grupo;
+const base = reqFijo(e, grupo, JSON.stringify([v.poll.name, v.poll.values, v.poll.selectableCount]));
+const m = { req_id: base + '_enc', grupo, tipo: 'encuesta', paso: String(e.paso || ''),
   encuesta: { pregunta: v.poll.name, opciones: v.poll.values, multiple: v.poll.selectableCount > 1 } };
 m.firma = FIRMA.firmar(m, String(c.firma_clave || ''));   // sin clave lanza error: falla cerrado
 return [{ json: m }];"""}, "onError": "continueErrorOutput"},
@@ -86,7 +101,8 @@ return [{ json: m }];"""}, "onError": "continueErrorOutput"},
    "parameters": {"method": "POST", "url": "={{ $('Config').first().json.relay_url }}", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
      "sendBody": True, "contentType": "json", "specifyBody": "json", "jsonBody": "={{ JSON.stringify($('Firmar encuesta (firma.js)').first().json) }}",
      "options": {"response": {"response": {"fullResponse": True, "neverError": True}}, "timeout": 20000}},
-   "credentials": {"httpHeaderAuth": {"name": "Sintonia relay salida (bearer)"}}, "onError": "continueRegularOutput", "alwaysOutputData": True},
+   "credentials": {"httpHeaderAuth": {"name": "Sintonia relay salida (bearer)"}}, "onError": "continueRegularOutput", "alwaysOutputData": True,
+   "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 5000},   # v0.3: el relay deduplica por req_id (409)
   si("¿Relay aceptó la encuesta?", [ex + 880, ey - 300], "[202, 409].includes(Number($json.statusCode))"),
   {"id": nid('borrar_res'), "name": "Borrar reserva de la encuesta", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [ex + 1100, ey - 200],
    "parameters": {"resource": "row", "operation": "deleteRows", "dataTableId": instancia.tabla("e15_encuestas", "list"), "matchType": "allConditions",

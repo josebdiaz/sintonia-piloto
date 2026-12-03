@@ -1,4 +1,7 @@
-// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.1, 28/11/2026).
+// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.2, 3/12/2026; v0.1, 28/11/2026).
+// v0.2 (3/12, pendiente 69, dec. equipo 3/12): el desempate tiene plazo propio (`plazo_desempate_min`, 2 h por defecto) contado
+//   desde que salió la encuesta `/empate`, y cada mensaje al grupo lleva `req_envio` fijo (plan, ronda, paso, orden) para que
+//   un reintento no lo mande dos veces (n8n.N20; el relay responde 409 al mismo req_id).
 // Cuenta los votos de `e15_entrada` (encuesta nativa y texto, sin pasar por `votar` del backend),
 // decide la ronda (empate → /empate; ninguna → ronda 2 con `reabrir_opciones`; ganadora → `cerrar_plan`
 // con los conteos completos en `decision`) y arma los mensajes de la consola 2.16.0 (/empate, /confirmado, /salida).
@@ -220,6 +223,7 @@ const CIERRE = (() => {
       es_desempate: sel.es_desempate,
       n_empates: sel.n_empates,
       encuesta_id: encId,
+      t_desempate: sel.es_desempate && enc ? (ts(enc.t_envio) || ts(enc.createdAt)) : 0,   // v0.2: inicio del plazo del desempate
       fuente,
       fecha_ganadora: diaRes.ganadora,
       conteo_fechas: diaRes.conteos
@@ -337,6 +341,7 @@ const CIERRE = (() => {
    *   resultado_manual? ('Confirmado' | 'Se cayó' | 'Automático'),
    *   opcion_ganadora_manual? (1..3), fecha_hora_encuentro?, hora_salida_manual?, causa_caida?,
    *   ahora_iso?, plazo_min? (minutos para cerrar por reloj sin todos los votos; default 1440 = 24 h),
+   *   plazo_desempate_min? (v0.2: minutos del desempate desde que salió `/empate`; default 120 = 2 h),
    *   max_rondas? (default 2), redactar? (bool)
    * }
    */
@@ -419,11 +424,16 @@ const CIERRE = (() => {
     if (x.modo_entrada !== 'formulario') {
       const todosVotaron = decision.total > 0 && c.votaron >= decision.total;
       const ahoraMs = x.ahora_iso ? ts(x.ahora_iso) : Date.now();
-      const pubMs = ts(x.t_publicado);
-      const plazoMin = x.plazo_min !== undefined ? Number(x.plazo_min) : 1440;   // 24 h por defecto
-      const vencio = pubMs > 0 && plazoMin > 0 && (ahoraMs - pubMs) >= plazoMin * 60000;
+      // v0.2 (pendiente 69): en el desempate el plazo es propio y cuenta desde que salió /empate, no desde la encuesta original
+      const desempate = c.es_desempate && c.t_desempate > 0;
+      const desdeMs = desempate ? c.t_desempate : ts(x.t_publicado);
+      const plazoMin = desempate
+        ? (x.plazo_desempate_min !== undefined && x.plazo_desempate_min !== '' ? Number(x.plazo_desempate_min) : 120)   // 2 h por defecto (dec. equipo 3/12)
+        : (x.plazo_min !== undefined ? Number(x.plazo_min) : 1440);   // 24 h por defecto
+      const vencio = desdeMs > 0 && plazoMin > 0 && (ahoraMs - desdeMs) >= plazoMin * 60000;
+      base.plazo = { desde: desdeMs ? new Date(desdeMs).toISOString() : '', minutos: plazoMin, desempate };
       if (!todosVotaron && !vencio) {
-        return Object.assign(base, { accion: 'esperar', codigo: 'faltan_votos' });
+        return Object.assign(base, { accion: 'esperar', codigo: desempate ? 'faltan_votos_desempate' : 'faltan_votos' });
       }
     }
 
@@ -432,7 +442,7 @@ const CIERRE = (() => {
       return Object.assign(base, {
         accion: 'error',
         codigo: 'sin_votos',
-        motivo: 'Cierre: venció el plazo sin votos registrados en e15_entrada. No se envió nada al grupo. Usa «Pasar al mago» en la consola'
+        motivo: (c.es_desempate ? 'Cierre: venció el plazo del desempate' : 'Cierre: venció el plazo') + ' sin votos registrados en e15_entrada. No se envió nada al grupo. Usa «Pasar al mago» en la consola'
       });
     }
 
@@ -490,6 +500,7 @@ const CIERRE = (() => {
           texto,
           encuesta,
           evento_msg: '',
+          req_envio: SINTONIA.reqId(x.plan_id, 'envio', ronda, 'empate'),
           redactar: x.redactar && texto ? {
             tipo: '/empate', a_quien: 'grupo', carril: 'datos', momento: 'Empate · encuesta solo con las empatadas',
             describe: 'aviso corto antes de la encuesta de desempate', bloque_json: JSON.stringify(bloque(texto, [])),
@@ -523,7 +534,7 @@ const CIERRE = (() => {
         senales: x.senales, senales_desde: x.t_publicado });
       base.horario = { estado: h.estado, motivo: h.motivo || '' };
       if (h.estado === 'enviar' || h.estado === 'recordar')
-        return Object.assign(base, { accion: 'horario', codigo: 'horario_' + h.estado, mensajes: [Object.assign({ evento_msg: '', redactar: null }, h.mensaje)] });
+        return Object.assign(base, { accion: 'horario', codigo: 'horario_' + h.estado, mensajes: [Object.assign({ evento_msg: '', redactar: null }, h.mensaje, { req_envio: SINTONIA.reqId(x.plan_id, 'envio', ronda, String(h.mensaje && h.mensaje.paso || 'horario').slice(1)) })] });
       if (h.estado === 'esperar') return Object.assign(base, { accion: 'esperar', codigo: 'faltan_votos_horario' });
       if (h.estado === 'escalar') return Object.assign(base, { accion: 'error', codigo: 'horario_sin_votos', motivo: h.motivo });
       if ((h.estado === 'cerrar' || h.estado === 'fijo') && h.hora24) op = Object.assign({}, op, { hora_encuentro: h.hora24, hora: h.hora24, hora_salida: '' });
@@ -570,6 +581,7 @@ const CIERRE = (() => {
       texto: txt,
       encuesta: '',
       evento_msg: idx === 0 ? 'msg_confirmado' : '',
+      req_envio: SINTONIA.reqId(x.plan_id, 'envio', ronda, 'confirmado', idx + 1),
       redactar: x.redactar ? {
         tipo: '/confirmado', a_quien: 'grupo', carril: 'datos',
         momento: 'Plan cerrado · mensaje ' + (idx + 1) + ' de ' + tConf.txts.length,
@@ -601,10 +613,11 @@ const CIERRE = (() => {
       mensajes,
       evento: tEv && tEv.evento ? tEv.evento : null,
       texto_salida: textoSalida,
+      req_envio_salida: SINTONIA.reqId(x.plan_id, 'envio', ronda, 'salida'),
       t_aviso_salida: new Date(avisoMs).toISOString()
     });
   }
 
-  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.1' };
+  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.2' };
 })();
 if (typeof module !== 'undefined') module.exports = CIERRE;

@@ -125,7 +125,8 @@ nodos = [
             {"id": "c3", "name": "plazo_min", "value": "1440", "type": "string"},
             {"id": "c4", "name": "max_rondas", "value": "2", "type": "string"},
             {"id": "c5", "name": "pausa_s", "value": "3", "type": "string"},
-            {"id": "c6", "name": "factor_corto", "value": "60", "type": "string"}]}, "options": {}}),
+            {"id": "c6", "name": "factor_corto", "value": "60", "type": "string"},
+            {"id": "c12", "name": "plazo_desempate_min", "value": "120", "type": "string"}]}, "options": {}}),
     nodo("Buscar plan en tabla", "n8n-nodes-base.dataTable", 1.1, [880, 260], {
         "resource": "row", "operation": "get",
         "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
@@ -162,6 +163,8 @@ nodos = [
          "  ahora_iso: new Date().toISOString(),\n"
          "  // n8n.N23: relojes cortos solo si W1 los marcó en e15_planes (grupo del equipo en modo prueba)\n"
          "  plazo_min: fila.relojes === 'cortos' ? Math.max(1, Math.round((Number(cfg.plazo_min) || 1440) / (Number(cfg.factor_corto) || 60))) : (Number(cfg.plazo_min) || 1440),\n"
+         "  // pendiente 69 (dec. equipo 3/12): el desempate tiene plazo propio desde que salió /empate (2 h; relojes cortos: 2 min)\n"
+         "  plazo_desempate_min: fila.relojes === 'cortos' ? Math.max(1, Math.round((Number(cfg.plazo_desempate_min) || 120) / (Number(cfg.factor_corto) || 60))) : (Number(cfg.plazo_desempate_min) || 120),\n"
          "  max_rondas: Number(cfg.max_rondas) || 2, redactar: String(cfg.redactar) === 'true',\n"
          "  // ola.D5: /horario con las franjas de view=motor; 2 h (relojes cortos: 2 min) y la marca del recordatorio en e15_planes\n"
          "  motor: $('Disponibilidad (view=motor)').first().json, t_recordatorio_horario: fila.t_recordatorio_horario || '',\n"
@@ -195,7 +198,8 @@ nodos = [
          "return [{ json: Object.assign({}, m, { texto: redactado ? String(x.texto || '') : m.texto, origen: redactado ? x.origen : 'plantilla' }) }];"),
     sub("Enviar /confirmado", [3960, 40], SW_ENVIAR, "SW · Enviar mensaje", {
         "paso": "={{ $json.paso }}", "texto": "={{ $json.texto }}", "encuesta": "={{ $json.encuesta }}",
-        "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "={{ $json.evento_msg }}", "grupo_wa": "={{ " + A + ".grupo_wa }}"}),
+        "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "={{ $json.evento_msg }}", "grupo_wa": "={{ " + A + ".grupo_wa }}",
+        "req_id": "={{ $json.req_envio || '' }}"}),
     si("¿Confirmado enviado?", [4180, 40], "={{ $json.ok === true }}"),
     nodo("Pausa corta", "n8n-nodes-base.wait", 1.1, [4400, 20], {"amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}", "unit": "seconds"}, webhookId=nid('wait_msg')),
     avisar("Avisar revisor: /confirmado cortado", [4400, 180], "={{ " + A + ".plan_id }}",
@@ -238,7 +242,8 @@ nodos = [
     switch_accion("¿Enviar salida?", [4400, -240], ["enviar", "error"]),
     sub("Enviar /salida", [4620, -300], SW_ENVIAR, "SW · Enviar mensaje", {
         "paso": "/salida", "texto": "={{ " + A + ".texto_salida }}", "encuesta": "",
-        "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "salida_sugerida", "grupo_wa": "={{ " + A + ".grupo_wa }}"}),
+        "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "salida_sugerida", "grupo_wa": "={{ " + A + ".grupo_wa }}",
+        "req_id": "={{ " + A + ".req_envio_salida || '' }}"}),
     si("¿Salida enviada?", [4840, -300], "={{ $json.ok === true }}"),
     nodo("Marcar salida enviada", "n8n-nodes-base.dataTable", 1.1, [5060, -300], {
         "resource": "row", "operation": "update",
@@ -255,7 +260,8 @@ nodos = [
     # Rama 2 · Empate → enviar /empate (texto + encuesta nativa)
     sub("Enviar /empate", [2200, 260], SW_ENVIAR, "SW · Enviar mensaje", {
         "paso": "/empate", "texto": "={{ " + A + ".mensajes[0].texto }}", "encuesta": "={{ " + A + ".mensajes[0].encuesta }}",
-        "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "", "grupo_wa": "={{ " + A + ".grupo_wa }}"}),
+        "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "", "grupo_wa": "={{ " + A + ".grupo_wa }}",
+        "req_id": "={{ " + A + ".mensajes[0].req_envio || '' }}"}),
 
     # Rama 3 · Ninguna → ronda 2 (reabrir_opciones con decision y resultado:'ninguna')
     http_post("reabrir_opciones (ronda 2)", [2200, 440],
@@ -324,7 +330,8 @@ nodos.append(nodo("Borrar señales de la votación", "n8n-nodes-base.dataTable",
     onError="continueRegularOutput", notes="Contexto temporal: las señales vencen al cerrar la etapa de votación (y, si no, a las 24 h)."))
 nodos.append(sub("Enviar /horario", [2200, 620], SW_ENVIAR, "SW · Enviar mensaje", {
     "paso": "={{ " + A + ".mensajes[0].paso }}", "texto": "={{ " + A + ".mensajes[0].texto }}", "encuesta": "={{ " + A + ".mensajes[0].encuesta }}",
-    "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "", "grupo_wa": "={{ " + A + ".grupo_wa }}"}))
+    "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "", "grupo_wa": "={{ " + A + ".grupo_wa }}",
+    "req_id": "={{ " + A + ".mensajes[0].req_envio || '' }}"}))
 nodos.append(si("¿Fue el recordatorio de /horario?", [2420, 620], "={{ " + A + ".codigo === 'horario_recordar' && $json.ok === true }}"))
 nodos.append(nodo("Marcar recordatorio de /horario", "n8n-nodes-base.dataTable", 1.1, [2640, 600], {
     "resource": "row", "operation": "update",

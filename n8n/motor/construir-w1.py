@@ -169,6 +169,8 @@ nodos = [
          "const incluir_dia = cruce ? cruce.dia_w1 !== false : true;\n"
          "const r = OPCIONES.armar({ plan_id: e.plan_id, respuesta: $input.first().json, fechas, incluir_dia,\n"
          "  redactar: String($('Config').first().json.redactar) === 'true', opcion_n: String($('Config').first().json.opcion_n || 'inventario') });\n"
+         "// pendiente 69 (n8n.N20): cada mensaje lleva un req_id fijo (plan, ronda, paso); un reintento no lo manda dos veces\n"
+         "r.mensajes = (r.mensajes || []).map((m) => Object.assign({}, m, { req_envio: SINTONIA.reqId(e.plan_id, 'envio', Number(e.ronda) || 1, String(m.paso || '').slice(1)) }));\n"
          "return [{ json: Object.assign(r, { req_publicar: SINTONIA.reqId(e.plan_id, 'publicar_plan', Number(e.ronda) || 1) }) }];", lib=True),
     si("¿Hay mensajes?", [1540, 280], "={{ $json.ok === true && $json.mensajes.length > 0 }}"),
     avisar("Avisar revisor: sin opciones", [1760, 460],
@@ -201,7 +203,8 @@ nodos = [
     sub("Enviar al grupo", [3520, 260], SW_ENVIAR, "SW · Enviar mensaje", {
         "paso": "={{ $json.paso }}", "texto": "={{ $json.texto }}", "encuesta": "={{ $json.encuesta }}",
         "plan_id": "={{ " + E + ".plan_id }}", "evento_msg": "={{ $json.evento_msg }}", "grupo_wa": "={{ " + E + ".grupo_wa }}",
-        "evo_url": "={{ " + E + ".evo_url }}", "evo_instancia": "={{ " + E + ".evo_instancia }}"}),
+        "evo_url": "={{ " + E + ".evo_url }}", "evo_instancia": "={{ " + E + ".evo_instancia }}",
+        "req_id": "={{ $json.req_envio || '' }}"}),
     si("¿Enviado?", [3740, 260], "={{ $json.ok === true }}"),
     nodo("Pausa corta", "n8n-nodes-base.wait", 1.1, [3960, 240], {"amount": "={{ Number($('Config').first().json.pausa_s) || 3 }}", "unit": "seconds"}, webhookId=nid('wait')),
     avisar("Avisar revisor: secuencia cortada", [3960, 440],

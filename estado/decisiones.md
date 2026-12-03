@@ -4,6 +4,7 @@
 
 ## Desde el 30/11
 
+- **03/12 · equipo (José):** d3.3 = A, la parada de E1.5 solo puede parar con 10 o más acciones en la base acumulada (va a Néstor como nota informativa). El desempate de W3 tiene plazo propio de 2 h desde `/empate`: regla nueva del motor, E1 no fijaba plazo (el mensaje dice «Desempatemos rápido»). El plan 1 de E1.5 nace cuando el grupo ya está creado con los inscritos (pendiente 49: W0 llama a W1 después de `/ingreso`). Fijadas antes de los datos. → `n8n/IMPORTAR-ajustes-3-12.md`, `claude/decidir-d33-y-25.md` (Proyecto)
 - **03/12 · equipo:** «Available in MCP» se deja encendido en los flujos del motor: el único cliente MCP es Gemini, que lo necesita para editarlos; si hace falta cortar el acceso, se apaga el MCP de la instancia. Sale del pendiente 60 (Claude lo apagó y lo volvió a encender el 3/12). → `docs/protocolo-gemini.md` §3.1
 - **30/11 · José:** cerrar E1 con un plan completo del operador de Cali (causa y encuesta) y parar; con 1 parche las metas no se leen. Se adelanta el relay B3 a las pruebas del equipo (solo `GRUPOS`). → `claude/prueba-e15-recorrido.md` (Proyecto)
 - **30/11 · equipo:** el home y las piezas no dicen el tamaño del parche (3 a 6); solo «Solo mayores de 18». A una persona se le dice «tu +1 de confianza». → `CHANGELOG.md` 30/11 (noche, 22:50)

@@ -238,10 +238,10 @@ escribir('sw-escalamientos.json', {"name": "SW · Escalamientos", "nodes": nodos
 
 # ── 4 · SW · Parada E1.5 ────────────────────────────────────────────────────────────────────────────────────
 F = 'sw-parada'
-# d3 aprobada por Néstor el 29/11 (A4): con d3 = nestor_29_11, parada.js v0.3 no calcula si un valor cambia. minimo_acciones vacío hasta d3.3;
+# d3 aprobada por Néstor el 29/11 (A4): con d3 = nestor_29_11, parada.js v0.3 no calcula si un valor cambia. minimo_acciones = 10 (d3.3 = A, dec. equipo 3/12, antes de los datos);
 # grupos_contados vacío en el repo (en pruebas, el código del grupo del equipo; con el grupo real, el suyo)
 CFG = [("activo", "true"), ("d3", "nestor_29_11"), ("umbral", "0.40"), ("supera", "mayor_que"), ("alcance", "global"), ("calculo", "etapa_acumulado"),
-       ("cuadre_votos", "true"), ("dudosos", "no_cuentan"), ("minimo_acciones", ""), ("grupos_contados", ""), ("pausar", "true"),
+       ("cuadre_votos", "true"), ("dudosos", "no_cuentan"), ("minimo_acciones", "10"), ("grupos_contados", ""), ("pausar", "true"),
        ("codigos_error", ""), ("codigos_diseno", "")]
 R = "$('Calcular (parada.js)').first().json"
 LECTURAS = [("Leer planes", "e15_planes"), ("Leer grupos", "e15_grupos"), ("Leer acciones", "e15_acciones"), ("Leer escalamientos", "e15_escalamientos"),
@@ -286,7 +286,7 @@ return [{ json: r }];
      "- **Error:** escalamiento forzado (el motor falló) o mensaje que hubo que corregir, según la causa del formulario «Cerrar escalamiento»; sin causa, el código del aviso (provisional). "
      "HUMANO por su cuenta y los pasos por diseño no cuentan.\n"
      "- **Base:** mensajes enviados + bloqueados + envíos fallidos (`e15_acciones`) + votos de las encuestas nativas (`e15_entrada`). Lo frenado por una pausa no cuenta.\n"
-     "- **Cuándo:** al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado; `minimo_acciones` vacío hasta d3.3. Una fila por plan y etapa en `e15_parada`.\n"
+     "- **Cuándo:** al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado; `minimo_acciones` = 10 (d3.3 = A, 3/12). Una fila por plan y etapa en `e15_parada`.\n"
      "- **Config fija (d3 = nestor_29_11):** umbral 0,40, supera = mayor que, global, por etapa acumulado, cuadre de votos, dudosos sin formulario no cuentan. Si algo cambia, no calcula y avisa.\n"
      "- **Al superarlo** (dec. equipo 28/11, noche): pausa los grupos contados (`SW · Pausa del grupo`, motivo `parada`) y avisa. Solo una persona la quita.\n\n"
      "Solo cuentan los grupos de `grupos_contados` (vacío = no calcula). La llama `SW · Reloj`. Generado por `n8n/motor/construir-registro.py` "
