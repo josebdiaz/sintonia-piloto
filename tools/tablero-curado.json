@@ -1,6 +1,6 @@
 {
   "_nota": "Capa curada del tablero de frentes. NO es fuente de pendientes: esos salen de ESTADO.md §4. Aquí va lo que ESTADO no dice: el roadmap (etapas), las épicas de cada frente con sus tareas ya hechas, a qué épica responde cada pendiente, fechas límite, hitos, decisiones abiertas y el plan. Cuando un pendiente sale de §4, pasa a «hechas» de su épica con su fecha: así el avance no se pierde. Lo actualiza la skill sintonia-tablero al cerrar cada frente.",
-  "actualizado": "2026-11-29",
+  "actualizado": "2026-12-03",
   "frentes": [
     {
       "id": "operacion",
@@ -1025,6 +1025,13 @@
       "nivel": "adyacente",
       "epica": "m4",
       "fecha": "2026-12-02"
+    },
+    "69": {
+      "frente": "motor",
+      "nota": "Del verificador independiente del 3/12; antes del grupo real de E1.5",
+      "nivel": "adyacente",
+      "epica": "m4",
+      "fecha": "2026-12-05"
     }
   },
   "hitos": [

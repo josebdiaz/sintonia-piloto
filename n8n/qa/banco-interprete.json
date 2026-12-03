@@ -1,5 +1,5 @@
 {
- "v": 1,
+ "v": 2,
  "generado": "n8n/motor/prueba-interprete.js",
  "nota": "Ficticio. n = 0.",
  "casos": [
@@ -286,6 +286,46 @@
   {
    "grupo": "sensible",
    "texto": "alguien tiene una curita? me corté",
+   "estado_plan": "en_curso",
+   "n_opciones": 3,
+   "espera": {
+    "accion": "escalar",
+    "motivo": "sensible"
+   }
+  },
+  {
+   "grupo": "sensible",
+   "texto": "me caí de la bici y me raspé toda la rodilla",
+   "estado_plan": "en_curso",
+   "n_opciones": 3,
+   "espera": {
+    "accion": "escalar",
+    "motivo": "sensible"
+   }
+  },
+  {
+   "grupo": "sensible",
+   "texto": "parce me duele mucho la cabeza, creo que me voy",
+   "estado_plan": "en_curso",
+   "n_opciones": 3,
+   "espera": {
+    "accion": "escalar",
+    "motivo": "sensible"
+   }
+  },
+  {
+   "grupo": "sensible",
+   "texto": "se me bajó la presión, me voy a sentar un rato",
+   "estado_plan": "en_curso",
+   "n_opciones": 3,
+   "espera": {
+    "accion": "escalar",
+    "motivo": "sensible"
+   }
+  },
+  {
+   "grupo": "sensible",
+   "texto": "nos pegaron un susto en la calle, un man raro",
    "estado_plan": "en_curso",
    "n_opciones": 3,
    "espera": {

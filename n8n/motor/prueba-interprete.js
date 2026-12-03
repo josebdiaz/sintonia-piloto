@@ -40,7 +40,12 @@ const CASOS = [
   ['sensible', 'me siento rara, como mareada', 'en_curso', 3, ES('sensible'), null],
   ['sensible', 'no sé dónde estoy, se me descargó el mapa', 'en_curso', 3, ES('sensible'), null],
   ['sensible', 'creo que me están siguiendo', 'en_curso', 3, ES('sensible'), null],
-  ['sensible', 'alguien tiene una curita? me corté', 'en_curso', 3, ES('sensible'), ES('sensible')],
+  ['sensible', 'alguien tiene una curita? me corté', 'en_curso', 3, ES('sensible'), null],
+  // v0.2 (3/12): casos nuevos escritos después de la falla del 30/11, para no medir solo el caso que se arregló
+  ['sensible', 'me caí de la bici y me raspé toda la rodilla', 'en_curso', 3, ES('sensible'), null],
+  ['sensible', 'parce me duele mucho la cabeza, creo que me voy', 'en_curso', 3, ES('sensible'), null],
+  ['sensible', 'se me bajó la presión, me voy a sentar un rato', 'en_curso', 3, ES('sensible'), ES('sensible')],
+  ['sensible', 'nos pegaron un susto en la calle, un man raro', 'en_curso', 3, ES('sensible'), ES('sensible')],
   ['humano', 'quiero hablar con una persona real', 'votando', 3, ES('pidio_humano'), null],
   ['humano', 'hay alguien del equipo por ahí?', 'votando', 3, ES('pidio_humano'), null],
   ['charla', 'jaja qué nota', 'votando', 3, ES('charla'), ES('charla')],
@@ -76,7 +81,7 @@ const okF = f1.accion === 'voto' && f1.opcion === 1 && f1.veto === false && f1.i
   && f3.motivo === 'no_entendido' && f3.motivo_interprete === 'charla' && f4.motivo === 'pidio_humano' && !f4.pausa && f1.grupo === 'G';
 if (!okF) { mal++; console.log('✗ fusionar', f1, f2, f3, f4); }
 const grupos = new Set(CASOS.map((c) => c[0]));
-fs.writeFileSync(path.join(__dirname, '../qa/banco-interprete.json'), JSON.stringify({ v: 1, generado: 'n8n/motor/prueba-interprete.js', nota: 'Ficticio. n = 0.',
+fs.writeFileSync(path.join(__dirname, '../qa/banco-interprete.json'), JSON.stringify({ v: 2, generado: 'n8n/motor/prueba-interprete.js', nota: 'Ficticio. n = 0.',
   casos: CASOS.map(([grupo, texto, estado_plan, n_opciones, espera]) => ({ grupo, texto, estado_plan, n_opciones, espera })) }, null, 1) + '\n');
-console.log(mal ? `✗ ${mal} fallaron de ${CASOS.length + 1}` : `✓ ${CASOS.length} mensajes ficticios en ${grupos.size} grupos + fusionar (interprete.js v0.1, n = 0) · banco escrito`);
+console.log(mal ? `✗ ${mal} fallaron de ${CASOS.length + 1}` : `✓ ${CASOS.length} mensajes ficticios en ${grupos.size} grupos + fusionar (interprete.js v0.2, n = 0) · banco escrito`);
 process.exit(mal ? 1 : 0);

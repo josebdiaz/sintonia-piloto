@@ -3063,7 +3063,8 @@
     "timezone": "America/Bogota",
     "saveDataSuccessExecution": "none",
     "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+    "saveManualExecutions": false,
+    "errorWorkflow": "ZtjMHX8opJzakkm0"
   },
   "id": "tI8cHPMw88jpu5XY"
 }

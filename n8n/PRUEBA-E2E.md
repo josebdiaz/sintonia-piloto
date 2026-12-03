@@ -45,7 +45,7 @@ Mientras la Ruta A no está, el flujo «Ensayo · voz E1.5» (en n8n, manual, in
 | 1.4 | `SW · Enviar` v2 con la credencial de Evolution enlazada, reintentos y freno de corchetes | Claude; José enlaza la credencial | **Falta** |
 | 1.5 | W2 con relojes cortos para el grupo en modo prueba (`n8n.N23`): 2 min en vez de 2 h | Claude | **Falta** |
 | 1.6 | La bienvenida de E1.5 elegida (pendiente 46) | Equipo | **Falta** |
-| 1.7 | Verificador independiente sobre W0, W1, W3 y `SW · Enviar` sin bloqueos (§7.3 de `PLAN-construccion.md`) | Otra sesión de Claude | **Falta** |
+| 1.7 | Verificador independiente sobre W0, W1, W3 y `SW · Enviar` sin bloqueos (§7.3 de `PLAN-construccion.md`) | Otra sesión de Claude | Hecho el 3/12: sin bloqueos, 4 importantes y 7 menores (`qa/verificador-2026-12-03.md`); 2 arreglados, 2 en el pendiente 69 |
 | 1.8 | Grupo del equipo creado en la consola con `index.html?exp=E2&modo=prueba`, y los miembros (solo el equipo) inscritos y con el aviso aceptado | Equipo | Por hacer |
 | 1.9 | Grupo de WhatsApp del equipo con el número de Sintonía, creado por una persona, como en E1 (`n8n.N16`) | José | ✓ (es el de `prueba.P1`) |
 

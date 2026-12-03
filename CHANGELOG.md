@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Motor E1.5: Intérprete v0.2, verificador, guion de T3 y migración lista
+- Intérprete v0.2 (caso sensible 28 del banco P3) y dos arreglos del verificador independiente (sin bloqueos, 4 importantes) para importar con `n8n/IMPORTAR-interprete.md`. Pendiente nuevo 69 con los otros dos.
+- `n8n/PRUEBA-T3.md` (pendiente 55) y migración v0.2 con `n8n/conector/migrar.sh` (pendiente 51). Aviso v3 en la rama `aviso-v3` (pendiente 40). Opciones de d3.3 y del 25 en el Proyecto.
 ### 2026-12-03 · Motor E1.5: `/evento` importado a n8n por Gemini, apagado
 - `SW · Enviar evento` publicado con `activo = false`, W3 conectado a él (solo ese nodo) y `SW · Respuestas al evento` en borrador; huellas iguales al repo (traspaso `2026-12-03-motor-evento`). Detalle en `n8n/CHANGELOG.md`.
 - Verificación técnica sin WhatsApp (n = 0): con el interruptor apagado sale el mismo aviso de ola.D6. Falta la prueba HTTP del webhook (José). Toca el pendiente 52.

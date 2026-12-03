@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 3 dic 2026, mañana · Intérprete v0.2, verificador independiente, T3 y migración (Claude, repo, n = 0)
+
+- `motor/interprete.js` v0.2: heridas, golpes y malestar leve escalan como sensibles sin llamar al modelo; banco P3 de 40 a 44 casos (44 ✓ sin red). Arregla el caso 28 del 30/11. Se importa con `IMPORTAR-interprete.md` (toca E15-00, `SW · Intérprete` y P3) y se corre P3 en el editor.
+- Verificador independiente (otra sesión, `qa/verificador-2026-12-03.md`): sin bloqueos, 4 importantes. Arreglados: «Evento del grupo» arriba de «Guardar confirmación» en W3 (con `executionOrder = v1` salía después de /salida) y flujo de errores en W0 y `SW · Enviar mensaje`. Quedan `req_id` del mensaje y plazo del desempate (pendiente 69).
+- `PRUEBA-T3.md` (guion del tramo T3 con relojes cortos) y `PROTOCOLO-migracion-numero.md` v0.2 con `conector/migrar.sh` (pasos de Evolution, sin mostrar la llave; 15 ✓ con un Evolution falso).
+
 ## 3 dic 2026 · `/evento` importado a n8n, apagado (Gemini por MCP; integrado por Claude, n = 0)
 
 - Traspaso `2026-12-03-motor-evento` (base `949fbc6`, sin cambios en el repo), con `IMPORTAR-evento.md`. `SW · Enviar evento` (`WOooA8YGqCCOAzCG`) publicado (`cfd9fd1e`) con `activo = false`, `asistencia_sola = false` y `eventos_url` de relleno. W3 (`FJWe5nW8N3D29QUi`) publicado (`3e38f354`): por diff de versiones, solo cambió «Avisar: /evento o /asistencia» por «Evento del grupo (SW · Enviar evento)» en la salida `done` de «Uno por uno». `SW · Respuestas al evento` (`XU2yHveEQtidLgzd`) en borrador. Huella de los 5 nodos Code igual a §4 (`exacta` y `lógica`).

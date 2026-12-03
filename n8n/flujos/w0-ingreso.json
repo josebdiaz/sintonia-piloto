@@ -422,7 +422,8 @@
     "saveDataSuccessExecution": "none",
     "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "errorWorkflow": "ZtjMHX8opJzakkm0"
   },
   "id": "Mzl5uLOb1wDqcijQ"
 }

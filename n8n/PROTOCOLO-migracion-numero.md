@@ -1,4 +1,4 @@
-# Protocolo de migración al número de Sintonía · motor E1.5 (v0.1, 28/11/2026)
+# Protocolo de migración al número de Sintonía · motor E1.5 (v0.2, 3/12/2026; v0.1, 28/11)
 
 > Para ejecutar **una sola vez**, cuando el número de WhatsApp de Sintonía (el que opera el mago en E1) pase a Evolution y el motor deje el número de prueba (hoy, el teléfono personal de José). Lo pidió José el 28/11: «es una migración de E1 después de cerrar los experimentos; nos da tiempo de diseñar los flujos y probar con el mío».
 > Hasta entonces, todo el motor se diseña y se prueba con el número de prueba, solo en el grupo del equipo. Verificación técnica (n = 0); ningún paso de este protocolo produce resultados del piloto.
@@ -44,6 +44,16 @@
 | Consola, backend, home | — | No cambian. La consola sigue congelada hasta cerrar el análisis | — |
 | Documentos | `ESTADO.md` §0 y §1 dicen «número de prueba» | Se actualizan en el cierre (§7) | Claude |
 
+### 2.1 Lo que se construyó después del 28/11 y toca la migración (v0.2)
+
+| Pieza | Qué hacer al migrar |
+|---|---|
+| Filtro de grupos (`relay/filtro`, en el servidor) | La instancia nueva apunta al **mismo** webhook que la de prueba (al filtro, no directo a n8n): el paso `webhook` de `migrar.sh` lo copia. El grupo del equipo sigue en `GRUPOS`; los grupos de E1.5 entran con `GRUPOS_ARCHIVO` cuando el motor los crea |
+| Relay de salida (`relay/salida`, en pausa) | `INSTANCIA` en su `.env` pasa a la instancia nueva (`hacer-env.sh` no pisa un `.env` existente: se edita esa línea y se reinicia `sintonia-salida`). Sigue en pausa hasta la fase B3 (pendiente 38) |
+| Pausa del grupo (m3 = a) | Construida y publicada (`PAUSA-grupo.md`): la prueba 5.9 ya se puede correr completa |
+| Servicio de eventos (`eventos/`, pendiente 52) | **No** se vincula al número de Sintonía mientras `prueba.E1` no pase y el equipo no decida el segundo conector |
+| Imagen del conector | La instancia nueva corre en la misma `sintonia/evolution-api:2.3.8-s1` (s1-c): no se cambia la imagen el día T |
+
 ## 3. Preparar (de T-7 a T-1)
 
 - [ ] **3.1 · Las 4 decisiones de §1** escritas en `ESTADO.md` (§4, decisiones abiertas).
@@ -72,6 +82,21 @@ Antes de empezar se escribe en el grupo del equipo «empiezo migración a las HH
 | 4.8 | Agregar el número de Sintonía al grupo del equipo **después** de poner el código `g_` en la descripción del grupo | Sale la bienvenida una sola vez (§5.1) |
 | 4.9 | `envios_pausados = false` y publicar `SW · Enviar` | §5.2 pasa |
 | 4.10 | Desvincular el número de prueba: en el teléfono de José, Dispositivos vinculados → cerrar la sesión de Evolution; en Evolution, `logout` de `sintonia-prueba` (todavía no se borra) | `connectionState` de la instancia de prueba = `close` |
+
+### 4.1 Comandos (v0.2, 3/12)
+
+Los pasos de Evolution se corren en el servidor con `bash n8n/conector/migrar.sh <paso>` (el repo clonado o la carpeta `n8n/conector/` copiada). Lee la llave del `.env` del relay de salida y no la muestra; lo que cambia algo pide `--si`, y sin `--si` dice qué haría. Prueba sin red: `node n8n/conector/prueba-migrar.cjs` (15 ✓, n = 0). Las rutas de la API son las de Evolution 2.x `[Por verificar en 2.3.8 con el primer «estado»]`: si un paso responde 404, se hace en el Evolution Manager.
+
+| Paso | Comando | Si falla |
+|---|---|---|
+| Antes de 4.1 | `bash n8n/conector/migrar.sh estado` (instancias, estado y webhook de la de prueba con 5/5 eventos) | No se empieza |
+| 4.2 | `MSG_LLAMADA="<texto aprobado>" bash n8n/conector/migrar.sh crear --si` (crea `sintonia` y comprueba `syncFullHistory = false`) | §6, primera fila |
+| 4.3 | `bash n8n/conector/migrar.sh webhook --si` (copia url y encabezados de la de prueba, con los 5 eventos) | Ponerlo a mano en el Manager |
+| 4.4 | QR en el Evolution Manager desde el teléfono de Sintonía; después `bash n8n/conector/migrar.sh conexion` hasta `open` | §6, primera fila |
+| 4.5 | `bash n8n/conector/migrar.sh historial` (solo conteos) | Si hay mensajes de días anteriores: §6 |
+| 4.6–4.9 | En n8n (persona en n8n o Claude por el navegador): instancia en los nodos del inventario 3.7, `grupos_permitidos`, `eco`, `sonda`, `envios_pausados`. En el servidor: `INSTANCIA` del relay de salida (§2.1) | §6, segunda fila |
+| 4.10 | `bash n8n/conector/migrar.sh salir-prueba --si` | Cerrar la sesión desde el teléfono de José |
+| §7 (T+1) | `CONFIRMO_510=si bash n8n/conector/migrar.sh borrar-prueba --si` | — |
 
 ## 5. Verificar (T y T+1), en el grupo del equipo
 

@@ -340,7 +340,7 @@ nodos.append(nodo("Marcar recordatorio de /horario", "n8n-nodes-base.dataTable",
 # Desde el 3/12, W3 llama a `SW · Enviar evento` (construir-evento.py). Con `activo = false` (hoy) ese subflujo manda a quien atiende
 # el mismo aviso de antes, con el texto listo de la consola 2.16.0; encendido, crea el evento por el servicio de eventos. «Mago in».
 SW_EVENTO = instancia.flujo_ref("SW · Enviar evento")
-nodos.append(sub("Evento del grupo (SW · Enviar evento)", [4400, -160], SW_EVENTO["value"], "SW · Enviar evento", {
+nodos.append(sub("Evento del grupo (SW · Enviar evento)", [3300, -440], SW_EVENTO["value"], "SW · Enviar evento", {
     "plan_id": "={{ " + A + ".plan_id }}", "grupo_wa": "={{ " + A + ".grupo_wa }}",
     "hora_encuentro": "={{ " + A + ".hora_encuentro }}", "evento": "={{ JSON.stringify(" + A + ".evento || null) }}"}))
 
@@ -382,7 +382,7 @@ con("¿Cierre ok?", "Borrar señales de la votación", 0)   # contexto temporal
 con("¿Cierre ok?", "Avisar revisor: cierre falló", 1)
 
 con("Uno por uno", "Guardar confirmación", 0)
-con("Uno por uno", "Evento del grupo (SW · Enviar evento)", 0)   # D6 → SW · Enviar evento (3/12)
+con("Uno por uno", "Evento del grupo (SW · Enviar evento)", 0)   # D6 → SW · Enviar evento (3/12). Arriba de «Guardar confirmación» en el lienzo: con executionOrder v1 corre primero (si no, espera al Wait de /salida)
 con("Uno por uno", "¿Redactar?", 1)
 con("¿Redactar?", "SW · Redactar", 0)
 con("¿Redactar?", "Mensaje a enviar", 1)
