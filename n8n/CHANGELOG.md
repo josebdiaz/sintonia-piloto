@@ -2,6 +2,12 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 2 dic 2026, noche · Ajustes de nodo devueltos (Gemini por MCP y Claude por el navegador; pendiente 68, n = 0)
+
+- Gemini (1/12): 60 de 62 ajustes de `Claude outputs/aod/ajustes-n8n.json` en 11 flujos, publicados con el nombre `gemini · aod-2026-12-01 · ajustes de nodo` (`SW · Reloj`: solo borrador). Sin cambios de código, conexiones ni interruptores.
+- Claude (2/12): los 2 de flujos con MCP apagado, en el editor. `SW · Intérprete` · Config `executeOnce` (publicado, `claude · aod-2026-12-02 · ajustes de nodo`; n8n normalizó posiciones y parámetros por defecto, mismo código) y `P3 · Banco del Intérprete` · `SW · Intérprete` con `alwaysOutputData` y `onError = continueRegularOutput` (borrador).
+- `qa/huella.js --ajustes`: la huella del paso 6 suma los ajustes de nodo (`alwaysOutputData`, `executeOnce`, `onError`, `retryOnFail`, `maxTries`, `waitBetweenTries`). Pasada: 354 de 354 iguales al repo en el borrador de los 22 flujos con ajustes y en lo publicado de los 18 publicados (P2, P3, E1.5-01 y `SW · Reloj` sin publicar). «Available in MCP» sigue encendido en la mayoría (pendiente 60).
+
 ## 30 nov 2026, noche · Repo y n8n alineados (Claude por el navegador, n = 0)
 
 - Huella de cada nodo Code del borrador frente a `gh/main` con `qa/huella.js`: 57 iguales byte a byte, 9 iguales en lógica (difieren comentarios o formato). En n8n solo cambió W3 · «Normalizar entrada» (borrador, ahora igual al repo; versión del 28/11 antes). Al repo: Cerrar de `SW · Redactar` (agrupa por `lote_id`/`req_id` y no por posición), «Pedir plan» de W1 sin `opciones.js`, `c && c.factor_corto` en `continuidad.js` y `[\d]` en `persona.js`.

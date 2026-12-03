@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-02 (23:40) · Motor E1.5: ajustes de nodo devueltos a n8n (cierra 68)
+- Gemini devolvió 60 de 62 ajustes de nodo («Always Output Data», «Execute Once», «On Error», reintentos) en 11 flujos (1/12; traspaso `2026-12-01-motor-e15-ajustes-n8n`). 58 en lo publicado de 10 flujos y 2 en el borrador de `SW · Reloj`, que sigue sin publicar.
+- Claude aplicó los 2 que faltaban en el editor (2/12): `SW · Intérprete` · Config con «Execute Once» (publicado, versión `claude · aod-2026-12-02 · ajustes de nodo`) y `P3 · Banco del Intérprete` · nodo `SW · Intérprete` (solo borrador, es un flujo de prueba).
+- Huella con ajustes: `n8n/qa/huella.js --ajustes` imprime los ajustes de cada nodo según el repo. Pasada en el navegador (solo lectura del store, sin `/rest/`, n = 0): 354 de 354 ajustes iguales al repo en el borrador de los 22 flujos que los tienen y en lo publicado de los 18 que están publicados. Código: igual al repo salvo las 3 diferencias aceptadas (`SW · Intérprete` 2 nodos, E15-00 «Armar evento», E1.5-01). Cierra el 68 y toca el 62.
+- Para decidir: E15-00 tiene 2 grupos en `grupos_permitidos`; se dejó igual.
+
 ### 2026-12-01 (22:40) · Motor E1.5: pruebas del equipo, bloque 1 en pausa
 - PZ5 repetido (1/12, n = 1): 2 cambios de voto en una encuesta vieja, reenviados por el filtro, sin fila en `e15_entrada`. Grupo del equipo reanudado (22:01). Pendiente 58.
 - W1 por el formulario «Plan creado» no publica: se detiene en «Leer encuestas». Causa: n8n perdió «Always Output Data» en unos 45 nodos de 10 flujos al publicar la ola (la huella del paso 6 solo mira los nodos Code). Pendiente nuevo: 68. José decidió no tocar n8n hoy.
