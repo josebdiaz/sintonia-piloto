@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Frontend 2.18.0 (rama `aviso-v3`, sin publicar): aviso de privacidad v3
+- `piloto/aviso.html` pasa a v3-2026-12 con el texto aprobado por Néstor (d5) y tres bloques marcados `[Nuevo · Néstor]` (ficha temporal, recordatorios a quien organiza, creación del grupo); el servicio de eventos no entra. La v2 queda en `piloto/aviso-v2.html`.
+- `AVISO_VERSION` = `v3-2026-12` en `piloto/assets/sintonia.js`. Se fusiona después de cerrar E1 y antes del grupo real de E1.5 (pendiente 40); falta lo que dice la descripción de la rama.
 ### 2026-12-03 · Motor E1.5: `/evento` importado a n8n por Gemini, apagado
 - `SW · Enviar evento` publicado con `activo = false`, W3 conectado a él (solo ese nodo) y `SW · Respuestas al evento` en borrador; huellas iguales al repo (traspaso `2026-12-03-motor-evento`). Detalle en `n8n/CHANGELOG.md`.
 - Verificación técnica sin WhatsApp (n = 0): con el interruptor apagado sale el mismo aviso de ola.D6. Falta la prueba HTTP del webhook (José). Toca el pendiente 52.
