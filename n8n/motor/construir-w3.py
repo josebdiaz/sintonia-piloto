@@ -337,11 +337,12 @@ nodos.append(nodo("Marcar recordatorio de /horario", "n8n-nodes-base.dataTable",
     onError="continueRegularOutput", notes="Columna nueva de e15_planes (texto): t_recordatorio_horario. Sin ella, a las 4 h sin votos se repite el recordatorio en vez de escalar."))
 
 # D6 (dec. equipo 29/11): /evento lo hace una persona (Baileys espera prueba.E1) y /asistencia también: «debería funcionar como HUMANO».
-# Al terminar /confirmado, W3 le avisa a quien atiende con el texto listo de la consola 2.16.0. Sus minutos van a «Mago in».
-nodos.append(avisar("Avisar: /evento o /asistencia", [4400, -160], "={{ " + A + ".plan_id }}",
-    "={{ 'Plan ' + " + A + ".plan_id + ' confirmado en el grupo. Toca /evento: crear el evento de WhatsApp con los datos del plan. '"
-    " + 'Si no lo creas, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo, una sola respuesta). Tus minutos van a «Mago in».' }}",
-    "evento_o_asistencia"))
+# Desde el 3/12, W3 llama a `SW · Enviar evento` (construir-evento.py). Con `activo = false` (hoy) ese subflujo manda a quien atiende
+# el mismo aviso de antes, con el texto listo de la consola 2.16.0; encendido, crea el evento por el servicio de eventos. «Mago in».
+SW_EVENTO = instancia.flujo_ref("SW · Enviar evento")
+nodos.append(sub("Evento del grupo (SW · Enviar evento)", [4400, -160], SW_EVENTO["value"], "SW · Enviar evento", {
+    "plan_id": "={{ " + A + ".plan_id }}", "grupo_wa": "={{ " + A + ".grupo_wa }}",
+    "hora_encuentro": "={{ " + A + ".hora_encuentro }}", "evento": "={{ JSON.stringify(" + A + ".evento || null) }}"}))
 
 C = {}
 def con(a, b, salida=0):
@@ -381,7 +382,7 @@ con("¿Cierre ok?", "Borrar señales de la votación", 0)   # contexto temporal
 con("¿Cierre ok?", "Avisar revisor: cierre falló", 1)
 
 con("Uno por uno", "Guardar confirmación", 0)
-con("Uno por uno", "Avisar: /evento o /asistencia", 0)   # D6
+con("Uno por uno", "Evento del grupo (SW · Enviar evento)", 0)   # D6 → SW · Enviar evento (3/12)
 con("Uno por uno", "¿Redactar?", 1)
 con("¿Redactar?", "SW · Redactar", 0)
 con("¿Redactar?", "Mensaje a enviar", 1)

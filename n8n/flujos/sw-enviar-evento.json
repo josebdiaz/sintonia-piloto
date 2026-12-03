@@ -1,0 +1,1035 @@
+{
+ "name": "SW · Enviar evento",
+ "nodes": [
+  {
+   "id": "e99b8e6c-4860-5749-ac8f-5fecd7f5fa15",
+   "name": "Desde W3",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "plan_id",
+       "type": "string"
+      },
+      {
+       "name": "grupo_wa",
+       "type": "string"
+      },
+      {
+       "name": "hora_encuentro",
+       "type": "string"
+      },
+      {
+       "name": "evento",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "fd765933-5547-5494-a5ab-2c58203f5574",
+   "name": "Config",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    200
+   ],
+   "executeOnce": true,
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": true,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "0a00fa62-63d6-5b06-aa2c-77f75fd2fbfc",
+       "name": "activo",
+       "value": "false",
+       "type": "string"
+      },
+      {
+       "id": "2dee146b-0e78-54d6-bc2b-f6382746f372",
+       "name": "eventos_url",
+       "value": "PEGAR_URL_DEL_SERVICIO_DE_EVENTOS",
+       "type": "string"
+      },
+      {
+       "id": "c5e97acd-a47d-504b-b560-377a1945f8eb",
+       "name": "asistencia_sola",
+       "value": "false",
+       "type": "string"
+      },
+      {
+       "id": "6cd47cef-3b02-57bd-8e9e-de13007ac57b",
+       "name": "backend_url",
+       "value": "https://script.google.com/macros/s/AKfycbwbh_qzXHXpeY5Z3LiTsoH855lDFE3Ezd45PFQqyKRjEFQaRkydhHFto_-OSae_U9Mf/exec",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "activo = false hasta prueba.E1 (n8n/eventos/README.md) y decisión del equipo (ola.D6: hoy /evento y /asistencia los hace una persona). eventos_url = https://… del servicio de eventos v0.2 (sin / al final). asistencia_sola = true solo si el equipo decide que /asistencia sale sola cuando el evento falla (regla del 27/11: las encuestas salen solas)."
+  },
+  {
+   "id": "eec24c89-8314-591e-9f44-41dc8b2d72c4",
+   "name": "¿Activo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "b77cfc34-cf47-5217-9811-0441cb0c6b67",
+       "leftValue": "={{ String($('Config').first().json.activo) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "ff73e0ea-4e29-5f08-96b7-f875d3487342",
+   "name": "Avisar: /evento o /asistencia",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    660,
+    380
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Desde W3').first().json.plan_id }}",
+      "motivo": "={{ 'Plan ' + $('Desde W3').first().json.plan_id + ' confirmado en el grupo. Toca /evento: crear el evento de WhatsApp con los datos del plan. ' + 'Si no lo creas, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo, una sola respuesta). Tus minutos van a «Mago in».' }}",
+      "codigo": "evento_o_asistencia"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "a67740de-4b3e-536f-9108-c6739d7512d4",
+   "name": "Armar evento (evento-grupo.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    100
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · evento del grupo y /asistencia (v0.1, 3/12/2026). n = 0, sin WhatsApp.\n// Lo usan `SW · Enviar evento` y `SW · Respuestas al evento` (n8n/motor/construir-evento.py). Puro: no lee tablas ni envía.\n// Prueba: node n8n/motor/prueba-evento-grupo.js\n// Qué copia de E1 (consola 2.16.0): al terminar /confirmado, el mago crea el evento del grupo (WhatsApp → Adjuntar → Evento)\n// con los datos de `/evento`; si no lo crea, manda `/asistencia` («¿Van?» · Me apunto / No puedo). Decidido el 29/11 (ola.D6):\n// mientras `prueba.E1` (n8n/eventos/README.md) no pase, los dos los hace una persona. Este archivo deja el camino del motor\n// construido y APAGADO: con `activo = false`, `SW · Enviar evento` manda a quien atiende el mismo aviso de antes.\n// Sin `fin`: la consola no lo define y el motor no inventa una hora de término.\nconst EVENTO_GRUPO = (() => {\n  const CORCHETE = /[[\\]{}]/;                       // n8n.N3, igual que eventos/evento.js\n  const JID = /^[\\d-]{10,40}@g\\.us$/;\n  const HORA = /^(\\d{4})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2})$/;\n  const parse = (v) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return null; } };\n  const reqId = (plan) => ('e15_' + String(plan || '').replace(/[^\\w-]+/g, '-') + '_evento').slice(0, 80);\n  // Texto de /asistencia de la consola 2.16.0 (snippets/sintonia-e1.js). La prueba compara con el snippet para que no se desvíe.\n  const ASISTENCIA = { q: '¿Van?', ops: ['Me apunto', 'No puedo'], multi: false };\n\n  // Hora de Cali (UTC-5, sin horario de verano) → ms\n  function msCali(s) {\n    const m = HORA.exec(String(s || '').trim());\n    if (!m) return NaN;\n    return Date.parse(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00-05:00');\n  }\n\n  /**\n   * x = { plan_id, grupo_wa, hora_encuentro ('YYYY-MM-DD HH:mm', de «Decidir ronda»), evento (de SINTONIA.texto('/evento')), ahora_iso? }\n   * → { ok: true, cuerpo } para POST /evento del servicio de eventos · o { ok: false, motivo }\n   */\n  function armar(x) {\n    x = x || {};\n    const ev = parse(x.evento) || null;\n    const plan = String(x.plan_id || '').trim(), grupo = String(x.grupo_wa || '').trim();\n    if (!plan) return { ok: false, motivo: 'sin_plan' };\n    if (!JID.test(grupo)) return { ok: false, motivo: 'sin_grupo_wa' };\n    if (!ev || typeof ev !== 'object') return { ok: false, motivo: 'sin_datos_de_evento' };\n    const titulo = String(ev.titulo || '').trim(), descripcion = String(ev.descripcion || '').trim();\n    const lugar = String(ev.ubicacion || '').trim();\n    if (!titulo) return { ok: false, motivo: 'sin_titulo' };\n    if (titulo.length > 100) return { ok: false, motivo: 'titulo_largo' };\n    if (descripcion.length > 2048) return { ok: false, motivo: 'descripcion_larga' };\n    if (CORCHETE.test([titulo, descripcion, lugar].join(' '))) return { ok: false, motivo: 'texto_con_corchetes' };\n    const inicio = String(x.hora_encuentro || '').trim().replace('T', ' ');\n    const t = msCali(inicio);\n    if (!Number.isFinite(t)) return { ok: false, motivo: 'sin_hora_encuentro' };\n    const ahora = x.ahora_iso ? Date.parse(x.ahora_iso) : Date.now();\n    if (t <= ahora) return { ok: false, motivo: 'hora_pasada' };\n    const cuerpo = { grupo, plan_id: plan, req_id: reqId(plan), titulo, inicio };\n    if (descripcion) cuerpo.descripcion = descripcion;\n    if (lugar) cuerpo.lugar = { nombre: lugar.slice(0, 200) };\n    return { ok: true, cuerpo };\n  }\n\n  /** Respuesta del servicio a POST /evento → { ok, evento_id, ya_existia } o { ok: false, motivo } */\n  function leer(status, body) {\n    const b = parse(body) || {};\n    const s = Number(status);\n    if (s === 200 && b.ok === true && /^[A-Za-z0-9]{8,64}$/.test(String(b.evento_id || '')))\n      return { ok: true, evento_id: String(b.evento_id), ya_existia: b.ya_existia === true };\n    const error = String(b.error || (s ? 'http_' + s : 'sin_respuesta'));\n    return { ok: false, motivo: 'eventos_' + error.replace(/[^\\w-]+/g, '_').slice(0, 40) };\n  }\n\n  /** Encuesta de /asistencia para `SW · Enviar mensaje` (entrada `encuesta`). */\n  const asistencia = () => JSON.stringify(ASISTENCIA);\n\n  /** Aviso de `SW · Respuestas al evento` (eventos/servidor.js v0.2) → fila de conteos de e15_planes. Solo conteos. */\n  function respuesta(body) {\n    const b = parse(body) || {};\n    if (b.tipo !== 'respuesta_evento') return { ok: false, motivo: 'tipo' };\n    const id = String(b.evento_id || '');\n    if (!/^[A-Za-z0-9]{8,64}$/.test(id)) return { ok: false, motivo: 'evento_id' };\n    const c = b.conteos || {}, n = (k) => Number(c[k]);\n    for (const k of ['voy', 'no_voy', 'tal_vez']) if (!Number.isInteger(n(k)) || n(k) < 0 || n(k) > 1000) return { ok: false, motivo: 'conteos' };\n    const fila = { ev_voy: String(n('voy')), ev_no_voy: String(n('no_voy')), ev_tal_vez: String(n('tal_vez')),\n      ev_respondieron: String(n('voy') + n('no_voy') + n('tal_vez')), t_ev_respuesta: new Date().toISOString() };\n    return { ok: true, evento_id: id, plan_id: String(b.plan_id || ''), fila };\n  }\n\n  const MAGO = ' Tus minutos van a «Mago in».';\n  const avisos = {\n    // Con activo = false: el mismo texto que W3 mandaba hasta el 2/12 (ola.D6). No cambia nada para quien atiende.\n    apagado: (p) => 'Plan ' + p + ' confirmado en el grupo. Toca /evento: crear el evento de WhatsApp con los datos del plan. '\n      + 'Si no lo creas, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo, una sola respuesta).' + MAGO,\n    fallo: (p, m) => 'Plan ' + p + ' confirmado, pero el motor no pudo crear el evento del grupo (' + m + '). '\n      + 'Créalo a mano con los datos del plan; si no, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo).' + MAGO,\n    asistencia_ok: (p, m) => 'Plan ' + p + ': el evento del grupo no salió (' + m + ') y el motor mandó /asistencia («¿Van?»). '\n      + 'Revisa en el grupo que haya salido. El tercer mensaje de /confirmado habla del evento: si alguien pregunta, responde tú.' + MAGO,\n    asistencia_mal: (p, m, e) => 'Plan ' + p + ': ni el evento (' + m + ') ni /asistencia (' + (e || 'envio_fallido') + ') salieron. '\n      + 'Crea el evento o manda /asistencia desde la consola.' + MAGO\n  };\n\n  return { armar, leer, asistencia, respuesta, avisos, reqId, ASISTENCIA, version: '0.1' };\n})();\n\n\n// ── Uso en n8n: sin nombres ni números. El evento viene de cierre.js (SINTONIA.texto('/evento')) por W3 ──\nconst x = $('Desde W3').first().json;\nreturn [{ json: Object.assign({ plan_id: x.plan_id }, EVENTO_GRUPO.armar({ plan_id: x.plan_id, grupo_wa: x.grupo_wa, hora_encuentro: x.hora_encuentro, evento: x.evento })) }];"
+   }
+  },
+  {
+   "id": "be981d81-614f-5e57-ae4b-cc5119405196",
+   "name": "¿Armado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    880,
+    100
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "0ddfd836-4b07-58a4-9d85-9bef364ef4ff",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "6d27fb37-097b-55dd-a77c-4a8713ee9e1b",
+   "name": "Servicio: crear evento",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.eventos_url + '/evento' }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($('Armar evento (evento-grupo.js)').first().json.cuerpo) }}",
+    "options": {
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Sintonia eventos (x-clave)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 12000,
+   "notes": "Credencial de cabecera: nombre x-clave, valor = CLAVE del servicio de eventos. Un reintento a los 12 s si la llamada se cae: el servicio frena un evento por grupo cada 10 s y con req_id responde ya_existia (no hay dos eventos)."
+  },
+  {
+   "id": "0cf8b253-4fbb-5927-a5f7-880712322886",
+   "name": "Leer respuesta (evento-grupo.js)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · evento del grupo y /asistencia (v0.1, 3/12/2026). n = 0, sin WhatsApp.\n// Lo usan `SW · Enviar evento` y `SW · Respuestas al evento` (n8n/motor/construir-evento.py). Puro: no lee tablas ni envía.\n// Prueba: node n8n/motor/prueba-evento-grupo.js\n// Qué copia de E1 (consola 2.16.0): al terminar /confirmado, el mago crea el evento del grupo (WhatsApp → Adjuntar → Evento)\n// con los datos de `/evento`; si no lo crea, manda `/asistencia` («¿Van?» · Me apunto / No puedo). Decidido el 29/11 (ola.D6):\n// mientras `prueba.E1` (n8n/eventos/README.md) no pase, los dos los hace una persona. Este archivo deja el camino del motor\n// construido y APAGADO: con `activo = false`, `SW · Enviar evento` manda a quien atiende el mismo aviso de antes.\n// Sin `fin`: la consola no lo define y el motor no inventa una hora de término.\nconst EVENTO_GRUPO = (() => {\n  const CORCHETE = /[[\\]{}]/;                       // n8n.N3, igual que eventos/evento.js\n  const JID = /^[\\d-]{10,40}@g\\.us$/;\n  const HORA = /^(\\d{4})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2})$/;\n  const parse = (v) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return null; } };\n  const reqId = (plan) => ('e15_' + String(plan || '').replace(/[^\\w-]+/g, '-') + '_evento').slice(0, 80);\n  // Texto de /asistencia de la consola 2.16.0 (snippets/sintonia-e1.js). La prueba compara con el snippet para que no se desvíe.\n  const ASISTENCIA = { q: '¿Van?', ops: ['Me apunto', 'No puedo'], multi: false };\n\n  // Hora de Cali (UTC-5, sin horario de verano) → ms\n  function msCali(s) {\n    const m = HORA.exec(String(s || '').trim());\n    if (!m) return NaN;\n    return Date.parse(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00-05:00');\n  }\n\n  /**\n   * x = { plan_id, grupo_wa, hora_encuentro ('YYYY-MM-DD HH:mm', de «Decidir ronda»), evento (de SINTONIA.texto('/evento')), ahora_iso? }\n   * → { ok: true, cuerpo } para POST /evento del servicio de eventos · o { ok: false, motivo }\n   */\n  function armar(x) {\n    x = x || {};\n    const ev = parse(x.evento) || null;\n    const plan = String(x.plan_id || '').trim(), grupo = String(x.grupo_wa || '').trim();\n    if (!plan) return { ok: false, motivo: 'sin_plan' };\n    if (!JID.test(grupo)) return { ok: false, motivo: 'sin_grupo_wa' };\n    if (!ev || typeof ev !== 'object') return { ok: false, motivo: 'sin_datos_de_evento' };\n    const titulo = String(ev.titulo || '').trim(), descripcion = String(ev.descripcion || '').trim();\n    const lugar = String(ev.ubicacion || '').trim();\n    if (!titulo) return { ok: false, motivo: 'sin_titulo' };\n    if (titulo.length > 100) return { ok: false, motivo: 'titulo_largo' };\n    if (descripcion.length > 2048) return { ok: false, motivo: 'descripcion_larga' };\n    if (CORCHETE.test([titulo, descripcion, lugar].join(' '))) return { ok: false, motivo: 'texto_con_corchetes' };\n    const inicio = String(x.hora_encuentro || '').trim().replace('T', ' ');\n    const t = msCali(inicio);\n    if (!Number.isFinite(t)) return { ok: false, motivo: 'sin_hora_encuentro' };\n    const ahora = x.ahora_iso ? Date.parse(x.ahora_iso) : Date.now();\n    if (t <= ahora) return { ok: false, motivo: 'hora_pasada' };\n    const cuerpo = { grupo, plan_id: plan, req_id: reqId(plan), titulo, inicio };\n    if (descripcion) cuerpo.descripcion = descripcion;\n    if (lugar) cuerpo.lugar = { nombre: lugar.slice(0, 200) };\n    return { ok: true, cuerpo };\n  }\n\n  /** Respuesta del servicio a POST /evento → { ok, evento_id, ya_existia } o { ok: false, motivo } */\n  function leer(status, body) {\n    const b = parse(body) || {};\n    const s = Number(status);\n    if (s === 200 && b.ok === true && /^[A-Za-z0-9]{8,64}$/.test(String(b.evento_id || '')))\n      return { ok: true, evento_id: String(b.evento_id), ya_existia: b.ya_existia === true };\n    const error = String(b.error || (s ? 'http_' + s : 'sin_respuesta'));\n    return { ok: false, motivo: 'eventos_' + error.replace(/[^\\w-]+/g, '_').slice(0, 40) };\n  }\n\n  /** Encuesta de /asistencia para `SW · Enviar mensaje` (entrada `encuesta`). */\n  const asistencia = () => JSON.stringify(ASISTENCIA);\n\n  /** Aviso de `SW · Respuestas al evento` (eventos/servidor.js v0.2) → fila de conteos de e15_planes. Solo conteos. */\n  function respuesta(body) {\n    const b = parse(body) || {};\n    if (b.tipo !== 'respuesta_evento') return { ok: false, motivo: 'tipo' };\n    const id = String(b.evento_id || '');\n    if (!/^[A-Za-z0-9]{8,64}$/.test(id)) return { ok: false, motivo: 'evento_id' };\n    const c = b.conteos || {}, n = (k) => Number(c[k]);\n    for (const k of ['voy', 'no_voy', 'tal_vez']) if (!Number.isInteger(n(k)) || n(k) < 0 || n(k) > 1000) return { ok: false, motivo: 'conteos' };\n    const fila = { ev_voy: String(n('voy')), ev_no_voy: String(n('no_voy')), ev_tal_vez: String(n('tal_vez')),\n      ev_respondieron: String(n('voy') + n('no_voy') + n('tal_vez')), t_ev_respuesta: new Date().toISOString() };\n    return { ok: true, evento_id: id, plan_id: String(b.plan_id || ''), fila };\n  }\n\n  const MAGO = ' Tus minutos van a «Mago in».';\n  const avisos = {\n    // Con activo = false: el mismo texto que W3 mandaba hasta el 2/12 (ola.D6). No cambia nada para quien atiende.\n    apagado: (p) => 'Plan ' + p + ' confirmado en el grupo. Toca /evento: crear el evento de WhatsApp con los datos del plan. '\n      + 'Si no lo creas, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo, una sola respuesta).' + MAGO,\n    fallo: (p, m) => 'Plan ' + p + ' confirmado, pero el motor no pudo crear el evento del grupo (' + m + '). '\n      + 'Créalo a mano con los datos del plan; si no, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo).' + MAGO,\n    asistencia_ok: (p, m) => 'Plan ' + p + ': el evento del grupo no salió (' + m + ') y el motor mandó /asistencia («¿Van?»). '\n      + 'Revisa en el grupo que haya salido. El tercer mensaje de /confirmado habla del evento: si alguien pregunta, responde tú.' + MAGO,\n    asistencia_mal: (p, m, e) => 'Plan ' + p + ': ni el evento (' + m + ') ni /asistencia (' + (e || 'envio_fallido') + ') salieron. '\n      + 'Crea el evento o manda /asistencia desde la consola.' + MAGO\n  };\n\n  return { armar, leer, asistencia, respuesta, avisos, reqId, ASISTENCIA, version: '0.1' };\n})();\n\n\nconst r = $input.first().json || {};\nreturn [{ json: EVENTO_GRUPO.leer(r.statusCode, r.body) }];"
+   }
+  },
+  {
+   "id": "5ee1b0ed-7c28-5b7d-8514-89b77de60625",
+   "name": "¿Creado?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1540,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "ce0241ee-b936-57e0-af2c-1a0c195f817f",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "20ca6f2b-f165-56bf-a10c-8a199f9485f3",
+   "name": "Anotar en e15_enviados",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1760,
+    -100
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": "yMiWFUtiP0ArWHPp",
+     "cachedResultName": "e15_enviados"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "id_mensaje": "={{ $('Leer respuesta (evento-grupo.js)').first().json.evento_id }}",
+      "grupo_wa": "={{ $('Desde W3').first().json.grupo_wa }}",
+      "paso": "/evento",
+      "t": "={{ $now.toISO() }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "notes": "pausa.P2: el evento sale del mismo número por otro dispositivo; si su id no está aquí a los 10–20 s, E15-00 lo toma como escrito a mano y pausa el grupo."
+  },
+  {
+   "id": "df5728e9-35a7-5797-8b44-d3391f194521",
+   "name": "Guardar en e15_planes",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1980,
+    -100
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "Y4jUSn8qX988jY2A",
+     "cachedResultName": "e15_planes"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "plan_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Desde W3').first().json.plan_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "evento_id": "={{ $('Leer respuesta (evento-grupo.js)').first().json.evento_id }}",
+      "t_evento": "={{ $now.toISO() }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "notes": "Columnas nuevas de e15_planes (texto): evento_id, t_evento, ev_voy, ev_no_voy, ev_tal_vez, ev_respondieron, t_ev_respuesta."
+  },
+  {
+   "id": "c95f1f2e-9103-5ad0-86b3-20d1527c6dff",
+   "name": "msg_evento (backend)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2200,
+    -100
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Config').first().json.backend_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpCustomAuth",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ action: 'evento', plan_id: $('Desde W3').first().json.plan_id, pid: '', tipo: 'msg_evento', req_id: $('Desde W3').first().json.plan_id + '-msg_evento' }) }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": true
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpCustomAuth": {
+     "id": "Ejk44b6kRLGGSchK",
+     "name": "Sintonia MOTOR_KEY (body)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000,
+   "notes": "n8n.N4: el mismo evento msg_evento que registra la consola en E1 (backend: msg_evento en la lista de tipos)."
+  },
+  {
+   "id": "fd4cc0ac-3470-5a60-8f49-de0a88200efe",
+   "name": "Por qué no salió",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1760,
+    200
+   ],
+   "parameters": {
+    "jsCode": "// Sintonía · E1.5 · evento del grupo y /asistencia (v0.1, 3/12/2026). n = 0, sin WhatsApp.\n// Lo usan `SW · Enviar evento` y `SW · Respuestas al evento` (n8n/motor/construir-evento.py). Puro: no lee tablas ni envía.\n// Prueba: node n8n/motor/prueba-evento-grupo.js\n// Qué copia de E1 (consola 2.16.0): al terminar /confirmado, el mago crea el evento del grupo (WhatsApp → Adjuntar → Evento)\n// con los datos de `/evento`; si no lo crea, manda `/asistencia` («¿Van?» · Me apunto / No puedo). Decidido el 29/11 (ola.D6):\n// mientras `prueba.E1` (n8n/eventos/README.md) no pase, los dos los hace una persona. Este archivo deja el camino del motor\n// construido y APAGADO: con `activo = false`, `SW · Enviar evento` manda a quien atiende el mismo aviso de antes.\n// Sin `fin`: la consola no lo define y el motor no inventa una hora de término.\nconst EVENTO_GRUPO = (() => {\n  const CORCHETE = /[[\\]{}]/;                       // n8n.N3, igual que eventos/evento.js\n  const JID = /^[\\d-]{10,40}@g\\.us$/;\n  const HORA = /^(\\d{4})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2})$/;\n  const parse = (v) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return null; } };\n  const reqId = (plan) => ('e15_' + String(plan || '').replace(/[^\\w-]+/g, '-') + '_evento').slice(0, 80);\n  // Texto de /asistencia de la consola 2.16.0 (snippets/sintonia-e1.js). La prueba compara con el snippet para que no se desvíe.\n  const ASISTENCIA = { q: '¿Van?', ops: ['Me apunto', 'No puedo'], multi: false };\n\n  // Hora de Cali (UTC-5, sin horario de verano) → ms\n  function msCali(s) {\n    const m = HORA.exec(String(s || '').trim());\n    if (!m) return NaN;\n    return Date.parse(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00-05:00');\n  }\n\n  /**\n   * x = { plan_id, grupo_wa, hora_encuentro ('YYYY-MM-DD HH:mm', de «Decidir ronda»), evento (de SINTONIA.texto('/evento')), ahora_iso? }\n   * → { ok: true, cuerpo } para POST /evento del servicio de eventos · o { ok: false, motivo }\n   */\n  function armar(x) {\n    x = x || {};\n    const ev = parse(x.evento) || null;\n    const plan = String(x.plan_id || '').trim(), grupo = String(x.grupo_wa || '').trim();\n    if (!plan) return { ok: false, motivo: 'sin_plan' };\n    if (!JID.test(grupo)) return { ok: false, motivo: 'sin_grupo_wa' };\n    if (!ev || typeof ev !== 'object') return { ok: false, motivo: 'sin_datos_de_evento' };\n    const titulo = String(ev.titulo || '').trim(), descripcion = String(ev.descripcion || '').trim();\n    const lugar = String(ev.ubicacion || '').trim();\n    if (!titulo) return { ok: false, motivo: 'sin_titulo' };\n    if (titulo.length > 100) return { ok: false, motivo: 'titulo_largo' };\n    if (descripcion.length > 2048) return { ok: false, motivo: 'descripcion_larga' };\n    if (CORCHETE.test([titulo, descripcion, lugar].join(' '))) return { ok: false, motivo: 'texto_con_corchetes' };\n    const inicio = String(x.hora_encuentro || '').trim().replace('T', ' ');\n    const t = msCali(inicio);\n    if (!Number.isFinite(t)) return { ok: false, motivo: 'sin_hora_encuentro' };\n    const ahora = x.ahora_iso ? Date.parse(x.ahora_iso) : Date.now();\n    if (t <= ahora) return { ok: false, motivo: 'hora_pasada' };\n    const cuerpo = { grupo, plan_id: plan, req_id: reqId(plan), titulo, inicio };\n    if (descripcion) cuerpo.descripcion = descripcion;\n    if (lugar) cuerpo.lugar = { nombre: lugar.slice(0, 200) };\n    return { ok: true, cuerpo };\n  }\n\n  /** Respuesta del servicio a POST /evento → { ok, evento_id, ya_existia } o { ok: false, motivo } */\n  function leer(status, body) {\n    const b = parse(body) || {};\n    const s = Number(status);\n    if (s === 200 && b.ok === true && /^[A-Za-z0-9]{8,64}$/.test(String(b.evento_id || '')))\n      return { ok: true, evento_id: String(b.evento_id), ya_existia: b.ya_existia === true };\n    const error = String(b.error || (s ? 'http_' + s : 'sin_respuesta'));\n    return { ok: false, motivo: 'eventos_' + error.replace(/[^\\w-]+/g, '_').slice(0, 40) };\n  }\n\n  /** Encuesta de /asistencia para `SW · Enviar mensaje` (entrada `encuesta`). */\n  const asistencia = () => JSON.stringify(ASISTENCIA);\n\n  /** Aviso de `SW · Respuestas al evento` (eventos/servidor.js v0.2) → fila de conteos de e15_planes. Solo conteos. */\n  function respuesta(body) {\n    const b = parse(body) || {};\n    if (b.tipo !== 'respuesta_evento') return { ok: false, motivo: 'tipo' };\n    const id = String(b.evento_id || '');\n    if (!/^[A-Za-z0-9]{8,64}$/.test(id)) return { ok: false, motivo: 'evento_id' };\n    const c = b.conteos || {}, n = (k) => Number(c[k]);\n    for (const k of ['voy', 'no_voy', 'tal_vez']) if (!Number.isInteger(n(k)) || n(k) < 0 || n(k) > 1000) return { ok: false, motivo: 'conteos' };\n    const fila = { ev_voy: String(n('voy')), ev_no_voy: String(n('no_voy')), ev_tal_vez: String(n('tal_vez')),\n      ev_respondieron: String(n('voy') + n('no_voy') + n('tal_vez')), t_ev_respuesta: new Date().toISOString() };\n    return { ok: true, evento_id: id, plan_id: String(b.plan_id || ''), fila };\n  }\n\n  const MAGO = ' Tus minutos van a «Mago in».';\n  const avisos = {\n    // Con activo = false: el mismo texto que W3 mandaba hasta el 2/12 (ola.D6). No cambia nada para quien atiende.\n    apagado: (p) => 'Plan ' + p + ' confirmado en el grupo. Toca /evento: crear el evento de WhatsApp con los datos del plan. '\n      + 'Si no lo creas, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo, una sola respuesta).' + MAGO,\n    fallo: (p, m) => 'Plan ' + p + ' confirmado, pero el motor no pudo crear el evento del grupo (' + m + '). '\n      + 'Créalo a mano con los datos del plan; si no, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo).' + MAGO,\n    asistencia_ok: (p, m) => 'Plan ' + p + ': el evento del grupo no salió (' + m + ') y el motor mandó /asistencia («¿Van?»). '\n      + 'Revisa en el grupo que haya salido. El tercer mensaje de /confirmado habla del evento: si alguien pregunta, responde tú.' + MAGO,\n    asistencia_mal: (p, m, e) => 'Plan ' + p + ': ni el evento (' + m + ') ni /asistencia (' + (e || 'envio_fallido') + ') salieron. '\n      + 'Crea el evento o manda /asistencia desde la consola.' + MAGO\n  };\n\n  return { armar, leer, asistencia, respuesta, avisos, reqId, ASISTENCIA, version: '0.1' };\n})();\n\n\n// El motivo sale de armar (no se llamó al servicio) o de la respuesta del servicio\nconst a = $('Armar evento (evento-grupo.js)').first().json;\nconst m = a.ok === true ? $('Leer respuesta (evento-grupo.js)').first().json.motivo : a.motivo;\nreturn [{ json: { motivo: String(m || 'desconocido'), encuesta: EVENTO_GRUPO.asistencia() } }];"
+   }
+  },
+  {
+   "id": "ea190b94-91a0-5ae4-b06e-98100fc411c0",
+   "name": "¿/asistencia sola?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1980,
+    200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "40d822b3-f65f-5d5e-8912-11679a3c9467",
+       "leftValue": "={{ String($('Config').first().json.asistencia_sola) === 'true' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "621e3240-2d6a-5ce5-8e05-d726af8f46b7",
+   "name": "Enviar /asistencia",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2200,
+    100
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "tI8cHPMw88jpu5XY",
+     "cachedResultName": "SW · Enviar mensaje"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "paso": "/asistencia",
+      "texto": "",
+      "encuesta": "={{ $json.encuesta }}",
+      "plan_id": "={{ $('Desde W3').first().json.plan_id }}",
+      "evento_msg": "",
+      "grupo_wa": "={{ $('Desde W3').first().json.grupo_wa }}",
+      "evo_url": "",
+      "evo_instancia": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "paso",
+       "displayName": "paso",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "texto",
+       "displayName": "texto",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "encuesta",
+       "displayName": "encuesta",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evento_msg",
+       "displayName": "evento_msg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo_wa",
+       "displayName": "grupo_wa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evo_url",
+       "displayName": "evo_url",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "evo_instancia",
+       "displayName": "evo_instancia",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "3c1a14c3-c802-5e60-8dd0-3a2ca6022cf7",
+   "name": "¿/asistencia enviada?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2420,
+    100
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "00a1ef58-70af-52aa-8804-44f3f063bdee",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "90fc902d-89f4-582f-9c75-e4ad22c05b5c",
+   "name": "Avisar: salió /asistencia",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2640,
+    0
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Desde W3').first().json.plan_id }}",
+      "motivo": "={{ 'Plan ' + $('Desde W3').first().json.plan_id + ': el evento del grupo no salió (' + $('Por qué no salió').first().json.motivo + ') y el motor mandó /asistencia («¿Van?»). ' + 'Revisa en el grupo que haya salido. El tercer mensaje de /confirmado habla del evento: si alguien pregunta, responde tú. Tus minutos van a «Mago in».' }}",
+      "codigo": "evento_fallo_asistencia_ok"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "a1313f25-1a7b-5b09-adea-aa823cd9c027",
+   "name": "Avisar: no salió nada",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2640,
+    200
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Desde W3').first().json.plan_id }}",
+      "motivo": "={{ 'Plan ' + $('Desde W3').first().json.plan_id + ': ni el evento (' + $('Por qué no salió').first().json.motivo + ') ni /asistencia (' + String($json.error || 'envio_fallido') + ') salieron. ' + 'Crea el evento o manda /asistencia desde la consola. Tus minutos van a «Mago in».' }}",
+      "codigo": "evento_fallo_asistencia_fallo"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "c085991f-d542-531f-9d93-acfcb2c0860a",
+   "name": "Avisar: el evento no salió",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    2200,
+    320
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vH5Q2DxwhLl7rP4p",
+     "cachedResultName": "SW · Avisar revisor"
+    },
+    "mode": "once",
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "plan_id": "={{ $('Desde W3').first().json.plan_id }}",
+      "motivo": "={{ 'Plan ' + $('Desde W3').first().json.plan_id + ' confirmado, pero el motor no pudo crear el evento del grupo (' + $('Por qué no salió').first().json.motivo + '). ' + 'Créalo a mano con los datos del plan; si no, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo). Tus minutos van a «Mago in».' }}",
+      "codigo": "evento_fallo"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "plan_id",
+       "displayName": "plan_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "codigo",
+       "displayName": "codigo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "4b3d9f59-2ff9-5f24-8481-e088aa804e60",
+   "name": "Nota",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -320
+   ],
+   "parameters": {
+    "width": 1300,
+    "height": 240,
+    "content": "## SW · Enviar evento (/evento y /asistencia, v0.1) · generado por `n8n/motor/construir-evento.py`; lógica en `motor/evento-grupo.js`\nLo llama W3 al terminar `/confirmado`. **Apagado (`activo = false`)**: manda a quien atiende el mismo aviso de antes (ola.D6). Encendido (después de `prueba.E1`): crea el evento por el servicio de eventos v0.2, anota su id en `e15_enviados` (si no, E15-00 pausa el grupo), guarda `evento_id` en `e15_planes` y registra `msg_evento`. Si falla: `/asistencia` sola solo con `asistencia_sola = true`; si no, avisa a una persona. Sin `fin` (la consola no lo define). n8n nunca ve números ni nombres. n = 0."
+   }
+  }
+ ],
+ "connections": {
+  "Desde W3": {
+   "main": [
+    [
+     {
+      "node": "Config",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Config": {
+   "main": [
+    [
+     {
+      "node": "¿Activo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Activo?": {
+   "main": [
+    [
+     {
+      "node": "Armar evento (evento-grupo.js)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: /evento o /asistencia",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Armar evento (evento-grupo.js)": {
+   "main": [
+    [
+     {
+      "node": "¿Armado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Armado?": {
+   "main": [
+    [
+     {
+      "node": "Servicio: crear evento",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Por qué no salió",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Servicio: crear evento": {
+   "main": [
+    [
+     {
+      "node": "Leer respuesta (evento-grupo.js)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer respuesta (evento-grupo.js)": {
+   "main": [
+    [
+     {
+      "node": "¿Creado?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Creado?": {
+   "main": [
+    [
+     {
+      "node": "Anotar en e15_enviados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Por qué no salió",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Anotar en e15_enviados": {
+   "main": [
+    [
+     {
+      "node": "Guardar en e15_planes",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar en e15_planes": {
+   "main": [
+    [
+     {
+      "node": "msg_evento (backend)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Por qué no salió": {
+   "main": [
+    [
+     {
+      "node": "¿/asistencia sola?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿/asistencia sola?": {
+   "main": [
+    [
+     {
+      "node": "Enviar /asistencia",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: el evento no salió",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar /asistencia": {
+   "main": [
+    [
+     {
+      "node": "¿/asistencia enviada?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿/asistencia enviada?": {
+   "main": [
+    [
+     {
+      "node": "Avisar: salió /asistencia",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Avisar: no salió nada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "errorWorkflow": "ZtjMHX8opJzakkm0",
+  "executionOrder": "v1",
+  "timezone": "America/Bogota",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ },
+ "active": false,
+ "pinData": {}
+}

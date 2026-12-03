@@ -2,6 +2,13 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 3 dic 2026 · `/evento` y `/asistencia` del motor, construidos y apagados (Claude, repo, n = 0)
+
+- **`SW · Enviar evento`** (nuevo, `motor/construir-evento.py`, lógica en `motor/evento-grupo.js` v0.1, 22 ✓): W3 lo llama al terminar `/confirmado` en vez de «Avisar: /evento o /asistencia». Con `activo = false` manda el mismo aviso de antes (ola.D6 sigue en pie). Encendido: arma el evento con los datos de `/evento` de la consola 2.16.0 (sin hora de término), lo crea por el servicio de eventos, anota el id en `e15_enviados` (si no, E15-00 pausaría el grupo), guarda `evento_id` en `e15_planes` y registra `msg_evento`. Si falla: `/asistencia` sola con `asistencia_sola = true`; si no, aviso a una persona.
+- **`SW · Respuestas al evento`** (nuevo): webhook `sintonia-e15-evento` con cabecera; guarda voy / no voy / tal vez en `e15_planes`. Solo conteos.
+- **Servicio de eventos v0.2** (`eventos/`, 20 ✓): `HOST`, `GRUPOS_ARCHIVO` (grupos que crea el motor), `WEBHOOK_CLAVE`, `req_id` idempotente y aviso sin seudónimo.
+- W3: solo cambia ese nodo (ningún nodo Code). `construir-todo.py --revisar` ✓. Importar con `IMPORTAR-evento.md` (Gemini): 7 columnas en `e15_planes` y 2 credenciales que crea José.
+
 ## 2 dic 2026, noche · Ajustes de nodo devueltos (Gemini por MCP y Claude por el navegador; pendiente 68, n = 0)
 
 - Gemini (1/12): 60 de 62 ajustes de `Claude outputs/aod/ajustes-n8n.json` en 11 flujos, publicados con el nombre `gemini · aod-2026-12-01 · ajustes de nodo` (`SW · Reloj`: solo borrador). Sin cambios de código, conexiones ni interruptores.

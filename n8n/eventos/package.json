@@ -1,6 +1,6 @@
 {
   "name": "sintonia-eventos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Sintonía · servicio de prueba que crea eventos de WhatsApp con Baileys (dispositivo vinculado aparte de Evolution)",
   "type": "module",

@@ -49,8 +49,8 @@
 | `/recordatorio` a una persona | por una persona | Podría ir por `SW · Enviar a una persona` después de la fase B, paso 3, del pendiente 38 `[Por decidir]` |
 | `/empate` | construido | W3 |
 | `/confirmado` × 3 | construido | Siempre plantilla (d4.4) |
-| `/evento` | por una persona, con aviso (29/11) | W3 avisa al terminar `/confirmado`; Baileys espera `prueba.E1` (pendiente 52) |
-| `/asistencia` | por una persona, con aviso (ola.D6, 29/11) | El mismo aviso de W3 trae la encuesta de la consola («¿Van?» · Me apunto / No puedo) |
+| `/evento` | por una persona, con aviso (29/11); construido para salir solo, apagado (3/12) | W3 llama a `SW · Enviar evento` (`activo = false`: el mismo aviso de antes). Encendido, el servicio de eventos v0.2 crea el evento y `SW · Respuestas al evento` guarda los conteos. Espera `prueba.E1` (pendiente 52) y decisión del equipo. Importar: `IMPORTAR-evento.md` |
+| `/asistencia` | por una persona, con aviso (ola.D6, 29/11); construido para salir solo si el evento falla, apagado (3/12) | Con `asistencia_sola = true` en `SW · Enviar evento`, sale por `SW · Enviar mensaje` con la encuesta de la consola («¿Van?» · Me apunto / No puedo) y avisa; si no, avisa como hoy |
 | `/reprogramar` | por una persona | — |
 | `/hoy` | construido | Siempre plantilla (d4.4) |
 | `/salida` al grupo | construido | Siempre plantilla (d4.4) |

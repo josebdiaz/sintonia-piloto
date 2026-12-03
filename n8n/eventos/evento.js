@@ -1,4 +1,4 @@
-// Sintonía · servicio de eventos · utilidades puras v0.1 (28 nov 2026)
+// Sintonía · servicio de eventos · utilidades puras v0.2 (3 dic 2026; v0.1 del 28 nov)
 // Sin red ni WhatsApp: se prueban con `node prueba.js`.
 import { createHash } from 'node:crypto';
 
@@ -68,4 +68,19 @@ export const seudonimo = (jid, sal = '') =>
 // Lista de grupos permitidos desde la variable GRUPOS (ids que terminan en @g.us, separados por coma).
 export function grupos(s) {
   return new Set(String(s || '').split(',').map((x) => x.trim()).filter((x) => /^[\d-]+@g\.us$/.test(x)));
+}
+
+// v0.2 · grupos que creó el motor (GRUPOS_ARCHIVO del relay, formato de n8n/relay/pid.mjs):
+// { v: 1, grupos: { g_…: { jid, estado: 'creado' | 'confirmado', … } } }. Solo cuentan los confirmados, igual que el filtro.
+export function gruposDeArchivo(texto) {
+  const s = new Set();
+  let j; try { j = JSON.parse(String(texto || '')); } catch { return s; }
+  for (const [gid, x] of Object.entries((j && j.grupos) || {}))
+    if (x && x.estado === 'confirmado' && /^g_[0-9a-f]{10}$/i.test(gid) && /^\d{10,30}@g\.us$/.test(String(x.jid || ''))) s.add(String(x.jid));
+  return s;
+}
+
+// v0.2 · cuerpo del aviso a n8n (SW · Respuestas al evento): solo conteos, sin seudónimo, sin nombres ni números.
+export function aviso(eventoId, rec, conteos) {
+  return { tipo: 'respuesta_evento', evento_id: String(eventoId || ''), plan_id: String((rec && rec.plan_id) || ''), conteos, t: new Date().toISOString() };
 }

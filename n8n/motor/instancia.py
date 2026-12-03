@@ -29,6 +29,8 @@ FLUJOS = {   # nombre exacto en n8n → id. Los que aún no existen en n8n queda
     "SW · Intérprete": "NGFbCajTipiaL6XK", "SW · Enviar a una persona": "olEmz0RQ8VyO1u5F", "SW · Aceptación": "52jTxhSNeqeMt8RY", "SW · Pulso de quien atiende": "NVLmVp3JleHVSHKS",
     "SW · Entregado": "gkIpmBh0IBEvOpFG",   # relay.D4, creado por Gemini el 29/11
     "SW · Crear grupo": "3O8r95BYEGlnLrlG",  # grp.G1 = B, creado por Gemini el 29/11
+    # Nuevos (3/12, repo): /evento y /asistencia del motor (construir-evento.py). Sin id hasta que Gemini los importe
+    "SW · Enviar evento": "", "SW · Respuestas al evento": "",
 }
 CRED = {
     "motor_body": {"httpCustomAuth": {"id": "Ejk44b6kRLGGSchK", "name": "Sintonia MOTOR_KEY (body)"}},

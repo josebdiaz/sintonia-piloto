@@ -1,10 +1,12 @@
-# Servicio de eventos · v0.1 (28 nov 2026) · prueba, n = 0
+# Servicio de eventos · v0.2 (3 dic 2026; v0.1 del 28 nov) · prueba, n = 0
 
 Un servicio pequeño que **crea eventos de WhatsApp** («Adjuntar → Evento») en un grupo y **cuenta las respuestas** (voy, no voy, tal vez). Se vincula al número como **un dispositivo más**, aparte de Evolution: Evolution no se toca y sigue haciendo todo lo demás.
 
 Por qué existe: Evolution 2.3.8 no tiene ruta para enviar eventos, pero Baileys (la librería que usa por debajo) sí. El tercer mensaje de `/confirmado` dice «En el evento del grupo marquen si van»; en E1 el evento lo crea el mago a mano y en E1.5 nadie lo crea. Este servicio prueba si el motor puede crearlo.
 
-**Estado:** verificado sin WhatsApp (17 de 17 pruebas de unidad, arranque, clave, lista de grupos). **Falta el envío real.** No es para el grupo de E1 ni para el número de Sintonía.
+**Estado:** verificado sin WhatsApp (20 de 20 pruebas de unidad en v0.2; arranque, clave y lista de grupos en v0.1). **Falta el envío real.** No es para el grupo de E1 ni para el número de Sintonía.
+
+**v0.2 (3/12, para el motor):** lo llama `SW · Enviar evento` (`../IMPORTAR-evento.md`). Variables nuevas: `HOST` (por defecto `127.0.0.1`; `0.0.0.0` solo dentro de la red de Docker, detrás del proxy con HTTPS), `GRUPOS_ARCHIVO` (el mismo archivo del relay: suma los grupos que creó el motor y n8n confirmó), `WEBHOOK_CLAVE` (cabecera `x-sintonia-eventos` del aviso a n8n; obligatoria si hay `WEBHOOK`). Con `req_id`, si n8n repite el pedido responde `ya_existia` y no crea un segundo evento. El aviso a n8n ya no lleva el seudónimo: solo `evento_id`, `plan_id` y conteos.
 
 ## Qué hace y qué no
 
@@ -24,7 +26,7 @@ Requisitos: Node 20 o más y un teléfono con WhatsApp de **un número de repues
 ```bash
 cd n8n/eventos
 npm install
-npm run prueba                     # 17 de 17 ✓
+npm run prueba                     # 20 de 20 ✓
 npm run grupos                     # muestra un QR: escanéalo (WhatsApp → Dispositivos vinculados)
                                    # imprime el id (termina en @g.us) y el nombre de cada grupo, y sale
 ```
@@ -63,6 +65,8 @@ curl -s -H "x-clave: una-clave-larga-de-prueba" "http://127.0.0.1:8787/evento?id
 | 5 | Reiniciar el servicio y responder otra vez | Sigue contando (el evento queda en `sesion/eventos.json`) |
 | 6 | Un mensaje de texto en el grupo | El servicio no hace nada |
 | 7 | Evolution, si está vinculado al mismo número | Sigue recibiendo y enviando normal |
+| 8 | Con E15-00 activo: el evento lo crea `SW · Enviar evento` | El grupo **no** entra en pausa (el id quedó en `e15_enviados` antes de 10 s) |
+| 9 | Con E15-00 activo: responder «Voy» al evento | E15-00 no escala nada (si llega como mensaje no entendido, anotarlo: hay que filtrarlo) y `SW · Respuestas al evento` deja el conteo en `e15_planes` |
 
 Al terminar: desvincular el dispositivo desde el teléfono y borrar la carpeta `sesion/`.
 

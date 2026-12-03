@@ -1,5 +1,5 @@
 // node prueba.js · utilidades del servicio de eventos, sin red
-import { horaCali, armarEvento, tipoRespuesta, contar, seudonimo, grupos } from './evento.js';
+import { horaCali, armarEvento, tipoRespuesta, contar, seudonimo, grupos, gruposDeArchivo, aviso } from './evento.js';
 
 const AHORA = new Date('2026-11-28T19:00:00Z');   // 2:00 p. m. en Cali
 const G = '120363000000000000@g.us';              // ficticio (JID_EJEMPLO de tools/revisar-datos.py)
@@ -28,6 +28,13 @@ caso('cambiar respuesta no duplica', () => { const r = {}; r.a = 'voy'; r.a = 'n
 caso('seudónimo estable y sin número', () => { const s = seudonimo('573000000000:12' + S, 'sal');
   return s === seudonimo('573000000000' + S, 'sal') && s.length === 12 && !s.includes('573'); });
 caso('grupos válidos', () => { const g = grupos(G + ', malo, 123' + S); return g.size === 1 && g.has(G); });
+
+// v0.2
+const ARCH = JSON.stringify({ v: 1, grupos: { g_0a1b2c3d4e: { jid: G, estado: 'confirmado' }, g_0000000001: { jid: G.replace('000@', '001@'), estado: 'creado' }, malo: { jid: G, estado: 'confirmado' } } });
+caso('archivo: solo grupos confirmados', () => { const g = gruposDeArchivo(ARCH); return g.size === 1 && g.has(G); });
+caso('archivo dañado no rompe', () => gruposDeArchivo('{no es json').size === 0 && gruposDeArchivo('').size === 0);
+caso('aviso a n8n sin seudónimo', () => { const a = aviso('EV1', { plan_id: 'pl_0000000000', respuestas: { abc: 'voy' } }, contar({ abc: 'voy' }));
+  return a.tipo === 'respuesta_evento' && a.plan_id === 'pl_0000000000' && a.conteos.voy === 1 && !JSON.stringify(a).includes('abc'); });
 
 console.log(`${ok} de ${ok + mal} ${mal ? '✗' : '✓'}`);
 process.exit(mal ? 1 : 0);

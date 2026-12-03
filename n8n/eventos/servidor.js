@@ -1,4 +1,5 @@
-// Sintonía · servicio de eventos v0.1 (28 nov 2026) · PRUEBA, n = 0
+// Sintonía · servicio de eventos v0.2 (3 dic 2026; v0.1 del 28 nov) · PRUEBA, n = 0
+// v0.2: HOST, GRUPOS_ARCHIVO (los grupos que crea el motor), aviso a n8n con clave (WEBHOOK_CLAVE) y sin seudónimo.
 // Un dispositivo vinculado más (Baileys) que SOLO crea eventos de WhatsApp en grupos permitidos
 // y cuenta las respuestas («voy», «no voy», «tal vez»). No contesta mensajes ni manda texto.
 // Evolution sigue haciendo todo lo demás. Uso: README.md.
@@ -9,14 +10,25 @@ import { timingSafeEqual } from 'node:crypto';
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, BufferJSON } from 'baileys';
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
-import { armarEvento, tipoRespuesta, contar, seudonimo, grupos } from './evento.js';
+import { armarEvento, tipoRespuesta, contar, seudonimo, grupos, gruposDeArchivo, aviso } from './evento.js';
 
-const VERSION = '0.1';
+const VERSION = '0.2';
 const E = process.env;
 const PUERTO = Number(E.PUERTO || 8787);
 const CARPETA = path.resolve(E.CARPETA_SESION || './sesion');
 const CLAVE = String(E.CLAVE || '');
-const GRUPOS = grupos(E.GRUPOS);
+const FIJOS = grupos(E.GRUPOS);
+const GRUPOS_ARCHIVO = String(E.GRUPOS_ARCHIVO || '');      // v0.2: el mismo archivo del relay (filtro y salida); se relee cada 5 s
+const HOST = String(E.HOST || '127.0.0.1');                 // v0.2: 0.0.0.0 solo dentro de la red de Docker, detrás del proxy con HTTPS
+const WEBHOOK_CLAVE = String(E.WEBHOOK_CLAVE || '');        // v0.2: cabecera x-sintonia-eventos del aviso a n8n
+let cacheG = null, tG = 0;
+const GRUPOS = { has: (j) => permitidos().has(j), get size() { return permitidos().size; } };
+function permitidos() {
+  if (cacheG && Date.now() - tG < 5000) return cacheG;
+  const s = new Set(FIJOS);
+  if (GRUPOS_ARCHIVO) { try { for (const j of gruposDeArchivo(fs.readFileSync(GRUPOS_ARCHIVO, 'utf8'))) s.add(j); } catch { /* sin archivo: solo los fijos */ } }
+  cacheG = s; tG = Date.now(); return s;
+}
 const SAL = String(E.SAL || '');
 const WEBHOOK = String(E.WEBHOOK || '');
 const SOLO_GRUPOS = process.argv.includes('--grupos');   // lista los grupos y sale
@@ -24,7 +36,8 @@ const ESPERA_MS = 10000;                                // R6: un evento por gru
 
 if (!SOLO_GRUPOS) {
   if (CLAVE.length < 16) { console.error('Falta CLAVE (16 caracteres o más).'); process.exit(1); }
-  if (!GRUPOS.size) { console.error('Falta GRUPOS (ids que terminan en @g.us, separados por coma). Corre primero con --grupos.'); process.exit(1); }
+  if (WEBHOOK && WEBHOOK_CLAVE.length < 16) { console.error('Con WEBHOOK hace falta WEBHOOK_CLAVE (16 caracteres o más).'); process.exit(1); }
+  if (!FIJOS.size && !GRUPOS_ARCHIVO) { console.error('Falta GRUPOS (ids que terminan en @g.us, separados por coma). Corre primero con --grupos.'); process.exit(1); }
 }
 
 // ── Registro de eventos creados (con su messageSecret, que hace falta para descifrar respuestas)
@@ -89,8 +102,8 @@ async function conectar() {
         rec.respuestas[quien] = tipo;
         const conteos = contar(rec.respuestas);
         console.log('Respuesta al evento', key.id, '→', tipo, '·', JSON.stringify(conteos));
-        if (WEBHOOK) fetch(WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ tipo: 'respuesta_evento', evento_id: key.id, grupo: rec.grupo, votante: quien, respuesta: tipo, conteos }) })
+        if (WEBHOOK) fetch(WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json', 'x-sintonia-eventos': WEBHOOK_CLAVE },
+          body: JSON.stringify(aviso(key.id, rec, conteos)), signal: AbortSignal.timeout(15000) })
           .catch((e) => console.warn('Webhook falló:', e.message));
       }
       guardar();
@@ -119,12 +132,14 @@ const servidor = http.createServer(async (req, res) => {
       if (!conectado) return json(res, 503, { ok: false, error: 'sin_conexion' });
       const b = await leer(req);
       if (!GRUPOS.has(String(b.grupo || ''))) return json(res, 403, { ok: false, error: 'grupo_no_permitido' });
+      const req = String(b.req_id || '');                                                      // v0.2: si n8n repite, no hay dos eventos
+      if (req) for (const [id, r] of eventos) if (r.req_id === req && r.grupo === b.grupo) return json(res, 200, { ok: true, evento_id: id, ya_existia: true });
       if (Date.now() - (ultimo.get(b.grupo) || 0) < ESPERA_MS) return json(res, 429, { ok: false, error: 'muy_seguido' });
       const a = armarEvento(b);
       if (!a.ok) return json(res, 400, a);
       ultimo.set(b.grupo, Date.now());
       const msg = await sock.sendMessage(b.grupo, a.contenido);
-      eventos.set(msg.key.id, { grupo: b.grupo, plan_id: String(b.plan_id || ''), creado: new Date().toISOString(), key: msg.key, message: msg.message, respuestas: {} });
+      eventos.set(msg.key.id, { grupo: b.grupo, plan_id: String(b.plan_id || ''), req_id: req, creado: new Date().toISOString(), key: msg.key, message: msg.message, respuestas: {} });
       guardar();
       return json(res, 200, { ok: true, evento_id: msg.key.id });
     }
@@ -140,4 +155,4 @@ const servidor = http.createServer(async (req, res) => {
 });
 
 conectar();
-if (!SOLO_GRUPOS) servidor.listen(PUERTO, '127.0.0.1', () => console.log('Servicio de eventos v' + VERSION + ' en http://127.0.0.1:' + PUERTO));
+if (!SOLO_GRUPOS) servidor.listen(PUERTO, HOST, () => console.log('Servicio de eventos v' + VERSION + ' en http://' + HOST + ':' + PUERTO + ' · grupos: ' + GRUPOS.size));

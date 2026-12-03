@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-03 · Motor E1.5: `/evento` y `/asistencia` construidos y apagados
+- `SW · Enviar evento` y `SW · Respuestas al evento` (nuevos), W3 los llama; servicio de eventos v0.2. Apagados: hoy W3 avisa igual que antes (ola.D6). Detalle en `n8n/CHANGELOG.md`; importar con `n8n/IMPORTAR-evento.md` (Gemini).
+- Crear grupo ya estaba construido (`SW · Crear grupo`, pendiente 63). Lo demás que sale por una persona es por decisión (d4.1).
+- Toca el pendiente 52. Verificación técnica sin WhatsApp (n = 0): 22 ✓ y 20 ✓.
+
 ### 2026-12-02 (23:40) · Motor E1.5: ajustes de nodo devueltos a n8n (cierra 68)
 - Gemini devolvió 60 de 62 ajustes de nodo («Always Output Data», «Execute Once», «On Error», reintentos) en 11 flujos (1/12; traspaso `2026-12-01-motor-e15-ajustes-n8n`). 58 en lo publicado de 10 flujos y 2 en el borrador de `SW · Reloj`, que sigue sin publicar.
 - Claude aplicó los 2 que faltaban en el editor (2/12): `SW · Intérprete` · Config con «Execute Once» (publicado, versión `claude · aod-2026-12-02 · ajustes de nodo`) y `P3 · Banco del Intérprete` · nodo `SW · Intérprete` (solo borrador, es un flujo de prueba).

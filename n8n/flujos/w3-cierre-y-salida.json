@@ -2499,8 +2499,8 @@
       "notes": "Columna nueva de e15_planes (texto): t_recordatorio_horario. Sin ella, a las 4 h sin votos se repite el recordatorio en vez de escalar."
     },
     {
-      "id": "a4db6bf5-7349-54f7-bf28-0907ea1c88ef",
-      "name": "Avisar: /evento o /asistencia",
+      "id": "45ae0dbb-a6d3-569b-b403-52f61a2ab70d",
+      "name": "Evento del grupo (SW · Enviar evento)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
@@ -2512,16 +2512,17 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "vH5Q2DxwhLl7rP4p",
-          "cachedResultName": "SW · Avisar revisor"
+          "value": "PEGAR_ID_SW___ENVIAR_EVENTO",
+          "cachedResultName": "SW · Enviar evento"
         },
         "mode": "once",
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
-            "motivo": "={{ 'Plan ' + $('Decidir ronda').first().json.plan_id + ' confirmado en el grupo. Toca /evento: crear el evento de WhatsApp con los datos del plan. ' + 'Si no lo creas, manda /asistencia (encuesta «¿Van?» · Me apunto / No puedo, una sola respuesta). Tus minutos van a «Mago in».' }}",
-            "codigo": "evento_o_asistencia"
+            "grupo_wa": "={{ $('Decidir ronda').first().json.grupo_wa }}",
+            "hora_encuentro": "={{ $('Decidir ronda').first().json.hora_encuentro }}",
+            "evento": "={{ JSON.stringify($('Decidir ronda').first().json.evento || null) }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -2535,8 +2536,8 @@
               "type": "string"
             },
             {
-              "id": "motivo",
-              "displayName": "motivo",
+              "id": "grupo_wa",
+              "displayName": "grupo_wa",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -2544,8 +2545,17 @@
               "type": "string"
             },
             {
-              "id": "codigo",
-              "displayName": "codigo",
+              "id": "hora_encuentro",
+              "displayName": "hora_encuentro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "evento",
+              "displayName": "evento",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -2958,7 +2968,7 @@
             "index": 0
           },
           {
-            "node": "Avisar: /evento o /asistencia",
+            "node": "Evento del grupo (SW · Enviar evento)",
             "type": "main",
             "index": 0
           }
