@@ -259,6 +259,12 @@ ctx.UrlFetchApp.fetch = fetchViejo; delete PROPS.NOTIFICAR_A;
   const fila = SHEETS.lista_espera.rows.slice(-1)[0], H = SHEETS.lista_espera.rows[0];
   chk('2.9.0 lista de espera: exige autorización y un celular válido', sinA.error === 'faltan_autorizaciones' && malT.error === 'whatsapp_invalido', [sinA, malT]);
   chk('2.9.0 lista de espera: guarda +57, origen limpio y estado; un número no se anota dos veces', e1.ok && e2.ok && e2.ya_estaba && SHEETS.lista_espera.rows.length === 2 && fila[H.indexOf('whatsapp')] === '+573001112233' && fila[H.indexOf('origen')] === 'qr-totemscript' && fila[H.indexOf('estado')] === 'en_espera', fila);
+  const eUS = post({ action: 'lista_espera', nombre_pila: 'Sam', whatsapp: '+1 415 555 2671', autoriza_datos: true, mayor_18: true });
+  const eUS2 = post({ action: 'lista_espera', nombre_pila: 'Sam', whatsapp: '0014155552671', autoriza_datos: true, mayor_18: true });
+  const eSinMas = post({ action: 'lista_espera', nombre_pila: 'Sam', whatsapp: '4155552671', autoriza_datos: true, mayor_18: true });
+  const eCorto = post({ action: 'lista_espera', nombre_pila: 'Sam', whatsapp: '+1 555', autoriza_datos: true, mayor_18: true });
+  chk('2.13.0 lista de espera con indicativo: +1 se guarda tal cual, 00 equivale a +, sin + sigue siendo Colombia, muy corto no', eUS.ok && !eUS.ya_estaba && SHEETS.lista_espera.rows.slice(-1)[0][H.indexOf('whatsapp')] === '+14155552671' && eUS2.ya_estaba && !eSinMas.ok && eSinMas.error === 'whatsapp_invalido' && !eCorto.ok, { eUS, eUS2, eSinMas, eCorto });
+  SHEETS.lista_espera.rows.pop(); c9.splice(1);   // deja la hoja y los avisos como los esperan las pruebas siguientes
   chk('2.9.0 el aviso al equipo no lleva ni el nombre ni el número', c9.length === 1 && /qr-totem/.test(c9[0][2]) && !/Vale|300111|2233/.test(c9[0][1] + c9[0][2]), c9); }
 
 // 2.13.0: feedback abierto (piloto/opina.html) y modo prueba dentro del panel

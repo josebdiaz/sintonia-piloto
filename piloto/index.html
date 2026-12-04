@@ -82,7 +82,7 @@
       <fieldset class="card hidden" data-step="3" style="border:0">
         <h2>Tus datos y autorizaciones</h2>
         <div class="field"><label for="nombre">Tu nombre de pila</label><input id="nombre" type="text" maxlength="40" autocomplete="given-name" required></div>
-        <div class="field"><label for="wa">Tu WhatsApp</label><div class="prefix"><span>+57</span><input id="wa" type="tel" inputmode="tel" maxlength="16" autocomplete="tel-national" placeholder="300 123 4567" required></div><span class="hint">Lo usamos solo para coordinar los planes de tu grupo.</span></div>
+        <div class="field"><label for="wa">Tu WhatsApp</label><div class="prefix"><span class="pais"><span id="waPaisTxt" aria-hidden="true">+57</span><select id="waPais" aria-label="Indicativo del país"></select></span><input id="wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="300 123 4567" required></div><span class="hint">Lo usamos solo para coordinar los planes de tu grupo.</span></div>
         <div id="consent"></div>
         <div class="actions split"><button class="btn btn-ghost" type="button" data-next="2">Atrás</button><button class="btn btn-primary" type="submit" id="enviar" data-busy="Creando tu grupo…">Crear mi grupo</button></div>
       </fieldset>
@@ -117,6 +117,7 @@
   <footer class="foot">Piloto académico · Universidad Icesi · <a href="aviso.html">Aviso de privacidad</a></footer>
 </main>
 <script src="assets/sintonia.js"></script>
+<script src="assets/indicativo.js"></script>
 <script>
 (function () {
   var expRaw = String(S.param('exp') || '').toUpperCase(), expValida = expRaw === 'E1' || expRaw === 'E2';
@@ -174,6 +175,7 @@
   // 2.17.0 (propuesta, apagada): en el celular, de a una tarjeta (S.tarjetas). Mismas preguntas, mismo orden, mismo envío.
   var P1 = S.$$('[data-step="1"] > *'), P2 = S.$$('[data-step="2"] > *'), P3 = S.$$('[data-step="3"] > *');
   function campo(id) { return S.$(id).closest('.field'); }
+  var tel = Indicativo.montar(S.$('#waPais'), S.$('#wa'), S.$('#waPaisTxt'));   // indicativo 1.0.0: Colombia por defecto
   var T = S.tarjetas([
     { nombre: 'Tu parche', els: [P1[0], P1[1], campo('#tipo')], tono: 'mostaza', img: 'assets/storyboard/vineta-02.webp',
       falta: function () { return !tipo.value() ? 'Elige qué tipo de grupo es.' : ''; } },
@@ -185,7 +187,7 @@
       falta: function () { return int('#realizados') === '' ? 'Cuéntanos cuántos de los últimos 5 planes se hicieron (puede ser ninguno).' : !fatiga.value() ? 'Marca qué tan desgastante es cuadrar un plan (1 a 5).' : ''; } },
     { nombre: 'Gustos', els: [P2[0], P2[1], campo('#prefs')], falta: function () { return S.revisarSensible(S.$('#prefs')) ? '' : true; } },
     { nombre: 'Tus datos', els: [campo('#nombre'), campo('#wa')], tono: 'vitral',
-      falta: function () { var w = S.$('#wa').value.replace(/\D/g, ''); return !S.$('#nombre').value.trim() ? 'Escribe tu nombre de pila.' : w.length !== 10 || w.charAt(0) !== '3' ? 'Escribe tu celular de 10 dígitos (empieza por 3).' : ''; } },
+      falta: function () { var w = tel.leer(); return !S.$('#nombre').value.trim() ? 'Escribe tu nombre de pila.' : !w.ok ? w.error : ''; } },
     { nombre: 'Autorizaciones', els: [S.$('#consent')] }
   ], { form: S.$('#form'), enviar: S.$('#enviar'), alCambiar: function () { S.$('#vistaForm .hero').classList.add('t-off'); } });
   if (T) { P3[0].classList.add('t-off'); }   // «Tus datos y autorizaciones»: en tarjetas, cada parte tiene la suya
@@ -195,15 +197,15 @@
     ev.preventDefault();
     var e1 = valida1(); if (e1) { go(1); return S.toast(e1, true); }   // Enter en el paso 1 también dispara el envío
     if (!T && S.$('[data-step="3"]').classList.contains('hidden')) return go(Number(S.$('[data-step]:not(.hidden)').dataset.step) + 1);
-    var nombre = S.$('#nombre').value.trim(), wa = S.$('#wa').value.replace(/\D/g, '');
+    var nombre = S.$('#nombre').value.trim(), wa = tel.leer();
     if (!nombre) return S.toast('Escribe tu nombre de pila.', true);
-    if (wa.length !== 10 || wa.charAt(0) !== '3') return S.toast('Escribe tu celular de 10 dígitos (empieza por 3).', true);
+    if (!wa.ok) return S.toast(wa.error, true);
     if (!cons.valid()) return S.toast('Para participar necesitamos las 4 autorizaciones.', true);
     if (!S.revisarSensible(S.$('#prefs'))) { go(2); S.revisarSensible(S.$('#prefs')); return; }   // 2.8.1
     var payload = Object.assign({
       action: 'registrar', experimento: exp, modo: modo, tipo_grupo: tipo.value(), nombre_grupo: S.$('#nomGrupo').value.trim(), n_invitados: int('#ninv'), disponibilidad: disponibilidad(), origen: S.param('origen') || '',
       planes_realizados_mes: int('#realizados'), planes_fallidos_mes: 5 - int('#realizados'),   /* 2.3.0: de los últimos 5 planes (antes, conteo del último mes) */ quien_organiza: S.$('#quien').value.trim(),
-      fatiga_previa: fatiga.value(), preferencias: S.$('#prefs').value.trim(), nombre_pila: nombre, whatsapp: '+57' + wa,
+      fatiga_previa: fatiga.value(), preferencias: S.$('#prefs').value.trim(), nombre_pila: nombre, whatsapp: wa.numero,
       consent_metodo: cons.metodo(), aviso_version: S.CONFIG.AVISO_VERSION
     }, cons.values());
     S.busy(S.$('#enviar'), function () { return S.post(payload); }).then(function (r) {

@@ -829,14 +829,18 @@ function cupoAbierto_() { return String(prop_('CUPO_ABIERTO', 'no')).toLowerCase
 /** lista de espera de la landing. Minimización: nombre de pila y WhatsApp, solo con autorización y mayoría de edad. */
 function listaEspera_(d) {
   if (!(bool_(d.autoriza_datos) && bool_(d.mayor_18))) return { ok: false, error: 'faltan_autorizaciones' };
-  var nombre = limpiar_(str_(d.nombre_pila, 40)).trim(), tel = str_(d.whatsapp, 20).replace(/\D/g, '');
+  var crudo = str_(d.whatsapp, 24).trim(), nombre = limpiar_(str_(d.nombre_pila, 40)).trim(), tel = crudo.replace(/\D/g, '');
   if (!nombre) return { ok: false, error: 'falta_nombre' };
-  if (tel.length === 12 && tel.indexOf('57') === 0) tel = tel.slice(2);
-  if (!/^3\d{9}$/.test(tel)) return { ok: false, error: 'whatsapp_invalido' };   // celular de Colombia, 10 dígitos
+  // 2.13.0 (indicativo): sin + se asume Colombia (celular de 10 dígitos que empieza por 3); con + o 00, cualquier país (E.164, 8 a 15 dígitos)
+  if (crudo.indexOf('00') === 0) tel = tel.slice(2);
+  if (/^3\d{9}$/.test(tel)) tel = '57' + tel;
+  else if (/^57/.test(tel) && !/^573\d{9}$/.test(tel) && tel.length <= 12) return { ok: false, error: 'whatsapp_invalido' };
+  else if (!/^(\+|00)/.test(crudo) && !/^573\d{9}$/.test(tel)) return { ok: false, error: 'whatsapp_invalido' };
+  if (tel.length < 8 || tel.length > 15) return { ok: false, error: 'whatsapp_invalido' };
   var tam = int_(d.tamano_grupo); if (tam !== '' && (tam < 2 || tam > MAX_GRUPO)) tam = '';
   var origen = str_(d.origen, 20).replace(/[^\w-]/g, '');
-  if (rows_('lista_espera').some(function (r) { return String(r.whatsapp).replace(/\D/g, '').slice(-10) === tel; })) return { ok: true, ya_estaba: true };
-  append_('lista_espera', { espera_id: id_('e'), nombre_pila: nombre, whatsapp: '+57' + tel, tamano_grupo: tam, origen: origen,
+  if (rows_('lista_espera').some(function (r) { return String(r.whatsapp).replace(/\D/g, '') === tel; })) return { ok: true, ya_estaba: true };
+  append_('lista_espera', { espera_id: id_('e'), nombre_pila: nombre, whatsapp: '+' + tel, tamano_grupo: tam, origen: origen,
     autoriza_datos: true, mayor_18: true, aviso_version: prop_('AVISO_VERSION', 'v1'), estado: 'en_espera' });
   avisarEquipo_('Sintonía · alguien se anotó en la lista de espera', 'Una persona se anotó en la lista de espera' + (origen ? ' (llegó por ' + origen + ')' : '') +
     (tam !== '' ? ', con un parche de ' + tam + ' personas' : '') + '. Sus datos están en la hoja lista_espera.');

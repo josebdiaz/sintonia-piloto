@@ -57,6 +57,12 @@ input:focus, select:focus, textarea:focus, button:focus-visible, .chip:focus-wit
 .prefix { display: flex; align-items: stretch; }
 .prefix span { display: flex; align-items: center; padding: 0 12px; background: var(--surface-2); border: 1.5px solid var(--line); border-right: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); font-weight: 600; color: var(--muted); }
 .prefix input { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+/* indicativo 1.0.0: el select va invisible encima de la etiqueta «🇨🇴 +57 ▾»; Colombia por defecto */
+.prefix .pais { position: relative; display: flex; align-items: stretch; padding: 0; border: 0; background: none; }
+.prefix .pais > span { white-space: nowrap; }
+.prefix .pais > span::after { content: '▾'; margin-left: 6px; font-size: .8em; }
+.prefix .pais select { position: absolute; inset: 0; width: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.prefix .pais:focus-within > span { outline: 3px solid rgba(46,122,97,.35); outline-offset: 1px; border-color: var(--pine-2); }
 .counter { float: right; font-size: .78rem; color: var(--muted); font-weight: 400; }
 
 /* Chips (selección única) */

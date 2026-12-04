@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <style>
-/* opina 1.1.0 (backend 2.13.0) · feedback abierto con el estilo de la encuesta de cierre (retro.html 2.11.0+): mismos pasos, barra y escalas.
+/* opina 1.1.1 (backend 2.13.0) · feedback abierto con el estilo de la encuesta de cierre (retro.html 2.11.0+): mismos pasos, barra y escalas.
    SEQ y SUS con los mismos enunciados de retro.html; sin nombre, sin número, sin pid. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 fieldset.paso { border: 0; min-width: 0; }
@@ -80,10 +80,10 @@ fieldset.paso[hidden] { display: none !important; }
         <div class="field" data-req="rep"><span class="label" id="l7">¿Le pedirías a Sintonía que arme el próximo plan de tu parche?</span><div id="repetiria" aria-labelledby="l7"></div></div>
         <div id="bloqueSus">
           <p class="small muted enc-bajada">Diez frases. ¿Qué tan de acuerdo estás con cada una?</p>
+          <label class="check" style="margin:0 0 12px"><input type="checkbox" id="susOmitir"><span>Prefiero saltarme estas frases.</span></label>
           <p class="enc-leyenda" aria-hidden="true"><span>1 · Totalmente en desacuerdo</span><span>5 · Totalmente de acuerdo</span></p>
           <p class="enc-cuenta" id="susCuenta" aria-live="polite">Llevas 0 de 10</p>
           <div id="susItems"></div>
-          <label class="check"><input type="checkbox" id="susOmitir"><span>Prefiero saltarme estas frases.</span></label>
         </div>
       </fieldset>
 
