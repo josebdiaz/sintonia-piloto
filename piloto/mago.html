@@ -442,7 +442,7 @@ details.etapa > summary { cursor: pointer; font-size: 1rem; }
   }
   function renderGlist() {
     var el = S.$('#glist'), gs = gruposVista();
-    var h = (filtro === 'prueba' ? '<div class="s-banner" data-type="progress" style="margin-bottom:10px"><span><strong>Modo prueba activo</strong>Estás viendo y creando grupos de prueba: no cuentan en el panel.</span></div>' : '') +
+    var h = (filtro === 'prueba' ? '<div class="s-banner" data-type="progress" style="margin-bottom:10px"><span><strong>Modo prueba activo</strong>Estás viendo y creando grupos de prueba: desde el 4/12 cuentan en el panel y se marcan.</span></div>' : '') +
       '<p class="s-eyebrow" style="margin:0 0 8px">Grupos · ' + e(EXP[vexp].corto) + (filtro === 'prueba' ? ' · prueba' : '') + '</p>';
     if (!gs.length) h += '<div class="s-empty"><strong>Todavía no hay grupos aquí</strong><p class="small muted" style="margin:0">Comparte el enlace de inscripción con un organizador.</p></div>';
     else h += '<div class="s-list">' + gs.map(function (g) {

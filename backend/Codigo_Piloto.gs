@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.12.0 — backend en Google Apps Script
+ * Sintonía · Piloto v2.13.0 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -13,7 +13,7 @@
  *   - Las preferencias con datos sensibles se guardan sin esa frase (TERMINOS_SENSIBLES_).
  *
  * Reglas del piloto (I1–I9): línea base por grupo · denominador n_invitados · minutos humanos · versionado de cambios ·
- *   carga del organizador solo de quien organiza · la IA elige del inventario verificado · modo prueba fuera del análisis ·
+ *   carga del organizador solo de quien organiza · la IA elige del inventario verificado · modo prueba dentro del análisis y marcado (dec. 4/12) ·
  *   sin flujo individual · un grupo con un retiro o sin consentimiento completo queda desestimado.
  *
  * Propiedades del script
@@ -57,7 +57,9 @@ var SHEETS = {
   // lo que mide la propia consola, por etapa del mapa (grupo, proponer, decidir, dia, cierre)
   medicion_consola: ['ts','plan_id','grupo_id','experimento','mago','consola_version','etapa','segundos_activos','toques','scroll_px','fallos_red','fallos_timeout'],   // + fallos
   // quien escanea el QR cuando el piloto no tiene cupo. Datos de contacto con autorización; nada de respuestas de investigación
-  lista_espera:     ['ts','espera_id','nombre_pila','whatsapp','tamano_grupo','origen','autoriza_datos','mayor_18','aviso_version','estado']
+  lista_espera:     ['ts','espera_id','nombre_pila','whatsapp','tamano_grupo','origen','autoriza_datos','mayor_18','aviso_version','estado'],
+  // 2.13.0 · feedback abierto (piloto/opina.html): enlace público, sin pid ni grupo. Fuente aparte de E1/E1.5; sin nombres ni números
+  feedback_abierto: ['ts','feedback_id','rol','repetiria','que_sirvio','que_cambiaria','origen','mayor_18','autoriza_datos','aviso_version']
 };
 
 var TIPOS_GRUPO  = ['amigos','familia','pareja','trabajo','otro'];
@@ -190,7 +192,7 @@ function doPost(e) {
       retro: retro_, wtp: wtp_, usabilidad: usabilidad_, revocar: revocar_, sesion_mago: sesionMago_, limpiar_registros: limpiarRegistros_,
       reabrir_opciones: reabrirOpciones_,
       pulso_mago: pulsoMago_, medicion_consola: medicionConsola_,
-      lista_espera: listaEspera_
+      lista_espera: listaEspera_, feedback_abierto: feedbackAbierto_
     };
     var a = String(d.action || '');
     if (!H[a]) return json_({ ok: false, error: 'accion_desconocida' });
@@ -207,7 +209,7 @@ function doPost(e) {
 }
 
 /** acciones que escriben y que un reintento podría duplicar. */
-var IDEMPOTENTES_ = ['registrar', 'operacion', 'lista_espera', 'wtp', 'pulso_mago', 'evento', 'sesion_mago', 'medicion_consola', 'cerrar_plan', 'publicar_plan', 'crear_plan', 'reabrir_opciones'];
+var IDEMPOTENTES_ = ['registrar', 'operacion', 'lista_espera', 'feedback_abierto', 'wtp', 'pulso_mago', 'evento', 'sesion_mago', 'medicion_consola', 'cerrar_plan', 'publicar_plan', 'crear_plan', 'reabrir_opciones'];
 /** el pid activo de ese número en el grupo, o ''. */
 function pidTelEnGrupo_(gid, tel) {
   var act = {}; activos_(gid).forEach(function (p) { act[p.pid] = true; });
@@ -539,7 +541,7 @@ function registrarCambio_(d) {
   if (!ver || !d.descripcion) return { ok: false, error: 'faltan_datos' };
   var previos = rows_('cambios').filter(function (c) { return c.experimento === exp; }).length;
   append_('cambios', { experimento: exp, version: ver, descripcion: str_(d.descripcion, 600), registrado_por: str_(d.por, 40) });
-  rows_('grupos').forEach(function (g) { if (g.experimento === exp && g.modo === 'piloto') updateRow_('grupos', g._row, { version: ver }); });
+  rows_('grupos').forEach(function (g) { if (g.experimento === exp) updateRow_('grupos', g._row, { version: ver }); });   // 2.13.0: también los de prueba (cuentan)
   return { ok: true, cambios_en_condicion: previos + 1, alerta: previos >= 1 ? 'Ya hay un cambio registrado en esta condición: el protocolo permite solo uno entre W1 y W2' : '' };
 }
 
@@ -840,6 +842,27 @@ function listaEspera_(d) {
   return { ok: true };
 }
 
+/** 2.13.0 · feedback abierto. Cualquiera con el enlace; se guarda en su propia hoja, aparte de E1/E1.5.
+ *  Minimización: los textos pasan por limpiar_ y quitarSensibles_. Freno: 40 respuestas cada 10 minutos para todo el enlace. */
+var FEEDBACK_ROLES_ = ['organiza', 'parche', 'probo'];
+function feedbackAbierto_(d) {
+  if (str_(d.web, 200).trim()) return { ok: true };   // campo trampa: un bot lo llena; no se guarda nada
+  if (!(bool_(d.autoriza_datos) && bool_(d.mayor_18))) return { ok: false, error: 'faltan_autorizaciones' };
+  var texto = function (v) { return quitarSensibles_(limpiar_(str_(v, 600))).trim(); };
+  var rol = FEEDBACK_ROLES_.indexOf(String(d.rol)) >= 0 ? String(d.rol) : '';
+  var rep = ['si', 'tal_vez', 'no'].indexOf(String(d.repetiria)) >= 0 ? String(d.repetiria) : '';
+  var sirvio = texto(d.que_sirvio), cambiaria = texto(d.que_cambiaria);
+  if (!rep && !sirvio && !cambiaria) return { ok: false, error: 'feedback_vacio' };
+  try {
+    var cache = CacheService.getScriptCache(), k = 'fb_cupo_' + Math.floor(Date.now() / 6e5), n = Number(cache.get(k) || 0);
+    if (n >= 40) return { ok: false, error: 'feedback_saturado' };
+    cache.put(k, String(n + 1), 660);
+  } catch (x) {}
+  append_('feedback_abierto', { feedback_id: id_('f'), rol: rol, repetiria: rep, que_sirvio: sirvio, que_cambiaria: cambiaria,
+    origen: str_(d.origen, 20).replace(/[^\w-]/g, ''), mayor_18: true, autoriza_datos: true, aviso_version: prop_('AVISO_VERSION', 'v1') });
+  return { ok: true };
+}
+
 /** vista pública de una invitación. Solo estado y modo: ni nombres, ni condición E1/E2, ni conteos. */
 function vistaInvitacion_(q) {
   var g = findOne_('grupos', 'codigo_invitacion', str_(q.inv, 20).toUpperCase());
@@ -932,11 +955,11 @@ function vistaMago_(q) {
     bitacora: rows_('bitacora').slice(-5).map(function (b) { return { ts: b.ts, accion: b.accion, detalle: b.detalle, respaldo_url: b.respaldo_url }; }) };
 }
 
-/** Panel: solo grupos 'piloto' y no excluidos (I7, I9). Métrica principal: personas que llegaron / personas invitadas (I2). */
+/** Panel: todos los grupos no excluidos, de piloto y de prueba (dec. 4/12: los de prueba cuentan y se marcan; I9). Métrica principal: personas que llegaron / personas invitadas (I2). */
 function vistaPanel_() {
   var grupos = rows_('grupos'), planes = rows_('planes'), votos = rows_('votos'), retro = rows_('retro'), tokens = rows_('tokens'),
       oper = rows_('operacion'), wtp = rows_('wtp'), lbg = rows_('linea_base_grupo'), part = rows_('participantes'), usb = rows_('usabilidad');
-  var validos = {}; grupos.forEach(function (g) { if (g.modo === 'piloto' && g.estado !== 'excluido') validos[g.grupo_id] = g; });
+  var validos = {}; grupos.forEach(function (g) { if (g.estado !== 'excluido') validos[g.grupo_id] = g; });   // 2.13.0: modo prueba incluido
   var costoHora = parseFloat(prop_('COSTO_HORA_HUMANA_COP', '0'));
   var tolMs = (parseFloat(prop_('TOLERANCIA_MIN', '15')) || 0) * 6e4;
   var eventos = rows_('eventos');
@@ -1003,9 +1026,11 @@ function vistaPanel_() {
   var lb = lbg.filter(function (b) { return validos[b.grupo_id]; });
   return {
     ok: true,
-    nota: 'Solo grupos en modo piloto y no desestimados. Comparación E1 (mago) / E1.5 (automatizado) descriptiva; n pequeño.',
-    grupos_excluidos: grupos.filter(function (g) { return g.modo === 'piloto' && g.estado === 'excluido'; }).map(function (g) { return { grupo_id: g.grupo_id, experimento: g.experimento, motivo: g.motivo }; }),
-    grupos_prueba: grupos.filter(function (g) { return g.modo === 'prueba'; }).length,
+    nota: 'Grupos no desestimados, de piloto y de prueba (dec. 4/12; los de prueba se marcan en grupos_prueba). Comparación E1 (mago) / E1.5 (automatizado) descriptiva; n pequeño.',
+    grupos_excluidos: grupos.filter(function (g) { return g.estado === 'excluido'; }).map(function (g) { return { grupo_id: g.grupo_id, experimento: g.experimento, modo: g.modo || 'piloto', motivo: g.motivo }; }),
+    grupos_prueba: grupos.filter(function (g) { return g.modo === 'prueba' && g.estado !== 'excluido'; }).length,   // 2.13.0: incluidos en las cifras; se cuentan y se listan para marcarlos
+    grupos_prueba_ids: grupos.filter(function (g) { return g.modo === 'prueba' && g.estado !== 'excluido'; }).map(function (g) { return { grupo_id: g.grupo_id, experimento: g.experimento }; }),
+    feedback_abierto: resumenFeedback_(),
     planes_con_cambio_de_canal: planes.filter(function (p) { return p.failover && validos[p.grupo_id]; }).map(function (p) { return { plan_id: p.plan_id, grupo_id: p.grupo_id, failover: p.failover, estado: p.estado }; }),
     participantes_activos: part.filter(function (p) { return p.estado === 'activo' && validos[p.grupo_id]; }).length,
     linea_base_grupos: { n: lb.length, planes_realizados_mes_prom: mean(lb.map(function (b) { return b.planes_realizados_mes; })),
@@ -1015,6 +1040,12 @@ function vistaPanel_() {
     wtp_parche: resumenWtp_(wtp.filter(function (w) { return validos[w.grupo_id] && w.rol; })),
     cambios: rows_('cambios').map(function (c) { return { experimento: c.experimento, version: c.version, descripcion: c.descripcion }; })
   };
+}
+
+/** 2.13.0 · feedback abierto: n y conteos por rol y por intención de repetir. Fuente aparte: no se suma a E1 ni a E1.5. */
+function resumenFeedback_() {
+  var f = rows_('feedback_abierto'), cuenta = function (k) { var o = {}; f.forEach(function (x) { var v = String(x[k] || 'sin_respuesta'); o[v] = (o[v] || 0) + 1; }); return o; };
+  return { n: f.length, rol: cuenta('rol'), repetiria: cuenta('repetiria') };
 }
 
 /** conteos por rol (organizador / miembro) de suscripción, quién paga y parches, con los precios de quien respondió Sí o Tal vez. */
@@ -1053,7 +1084,7 @@ function resumenUsab_(u, mean) {
  * Antes de borrar copia las pestañas con datos a una hoja de respaldo nueva en el Drive del dueño del script,
  * sin la pestaña contactos (minimización: los nombres y números de los ensayos no se copian).
  */
-var CONSERVAR_AL_LIMPIAR = ['tokens', 'inventario', 'bitacora', 'operacion', 'sesiones', 'lista_espera'];   // + lista de espera (personas reales, no ensayos)   // los minutos y las sesiones del mago son el registro de horas del monitor; no se borran. El panel solo cuenta los de grupos en modo piloto
+var CONSERVAR_AL_LIMPIAR = ['tokens', 'inventario', 'bitacora', 'operacion', 'sesiones', 'lista_espera', 'feedback_abierto'];   // 2.13.0: + feedback abierto (personas reales)   // + lista de espera (personas reales, no ensayos)   // los minutos y las sesiones del mago son el registro de horas del monitor; no se borran. El panel solo cuenta los de grupos en modo piloto
 var NO_RESPALDAR = ['contactos'];
 var FRASE_LIMPIAR = 'EMPEZAR PILOTO';
 function hojasALimpiar_(conservarCambios) {

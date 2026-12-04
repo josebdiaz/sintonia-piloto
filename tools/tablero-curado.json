@@ -1025,6 +1025,12 @@
       "nivel": "adyacente",
       "epica": "m4",
       "fecha": "2026-12-02"
+    },
+    "70": {
+      "frente": "plataforma",
+      "nota": "Nuevo (4/12): feedback abierto en piloto/opina.html; desplegar backend 2.13.0 y publicar",
+      "nivel": "adyacente",
+      "epica": "in-cierre"
     }
   },
   "hitos": [

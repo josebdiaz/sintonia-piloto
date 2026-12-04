@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-04 · Feedback abierto (backend 2.13.0, sin desplegar) y modo prueba dentro del análisis
+- **Backend 2.13.0:** acción pública `feedback_abierto` con su hoja (`ts, feedback_id, rol, repetiria, que_sirvio, que_cambiaria, origen, mayor_18, autoriza_datos, aviso_version`). Sin pid ni grupo, sin nombres ni números (`limpiar_` y `quitarSensibles_`), campo trampa, `req_id` y un freno de 40 respuestas cada 10 minutos. Se conserva al limpiar registros. El panel trae `feedback_abierto` (n, rol, repetiria) aparte de E1 y E1.5. QA backend 151 ✓ (3 nuevas).
+- **`piloto/opina.html` (opina 1.0.0):** enlace público y corto: rol, «¿Usarías a Sintonía para el próximo plan?», qué te sirvió, qué cambiarías, y dos autorizaciones (18+ y uso de las respuestas). No toca `sintonia.js` ni `FRONTEND_VERSION` (consola congelada; la rama `aviso-v3` ya usa la 2.18.0).
+- **Decisión (José, 4/12, después de ver datos de E1):** los grupos en modo prueba cuentan y se marcan. El panel los incluye (`grupos_prueba` cuenta, `grupos_prueba_ids` los lista) y `registrar_cambio` también les pone versión. Texto del panel ajustado. Pendiente 70.
+- Mismo cambio en el aviso de «Modo prueba activo» de la consola (`mago.html`, solo texto, sin subir versión) y en `n8n/PARADA-y-RELOJ.md` §4: los grupos de prueba que cuenten se agregan a `grupos_contados` en la Config de la parada. Prompt maestro v3.8 en el Proyecto (`claude/prompt-maestro-v3.8.md`).
+
 ### 2026-12-03 · Motor E1.5: P3 corrido (sin pasar) e Intérprete v0.3 en n8n
 - P3 en el editor, 3 corridas (n = 0): `listo = false`; la causa son errores de la llamada a Gemini (5–11 de 44), no lecturas fuera de lista. Detalle en `n8n/CHANGELOG.md`.
 - Intérprete v0.3 (`thinkingLevel = low`), 15 s y reintento, publicados en n8n con huellas iguales. Toca 56 y 48.

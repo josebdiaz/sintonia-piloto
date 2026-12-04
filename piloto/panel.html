@@ -158,7 +158,7 @@
 
   function render(r) {
     var pe = r.por_experimento || {};
-    S.$('#nota').innerHTML = '<b>Lectura con cuidado.</b> ' + e(r.nota) + ' Excluye grupos en modo prueba (' + r.grupos_prueba + ') y desestimados (' + (r.grupos_excluidos || []).length + '), y los planes con contingencia (' + (r.planes_con_cambio_de_canal || []).length + '), que se reportan aparte.';
+    S.$('#nota').innerHTML = '<b>Lectura con cuidado.</b> ' + e(r.nota) + ' Incluye ' + r.grupos_prueba + ' grupo(s) en modo prueba (dec. 4/12). Excluye los desestimados (' + (r.grupos_excluidos || []).length + '), y los planes con contingencia (' + (r.planes_con_cambio_de_canal || []).length + '), que se reportan aparte.';
     S.$('#foco').innerHTML = foco(pe);
     S.$('#cols').innerHTML = col('E1', pe.E1) + col('E2', pe.E2);
     var lb = r.linea_base_grupos || {};

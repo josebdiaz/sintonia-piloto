@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sintonía · Cuéntanos cómo te fue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="assets/sintonia.css">
+<link rel="stylesheet" href="assets/ds3.css">
+<link rel="stylesheet" href="assets/marca.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+/* opina 1.0.0 (backend 2.13.0) · feedback abierto: enlace público, sin nombre ni número */
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>
+</head>
+<body class="publico">
+<main class="wrap">
+  <header class="top">
+    <a class="brand" href="./" data-quedarse><img class="brand-iso" src="assets/marca/isotipo.svg" alt="" width="32" height="32"><img class="brand-logo" src="assets/marca/logo-noche.svg" alt="Sintonía" width="110" height="24"></a>
+  </header>
+
+  <section id="vistaForm">
+    <div class="hero portada">
+      <h1>¿Cómo te fue con Sintonía?</h1>
+      <p>Un minuto. No te pedimos nombre ni número.</p>
+    </div>
+    <form id="form" class="card" novalidate>
+      <div class="field"><span class="label" id="rolLbl">¿Cómo estuviste en el plan?</span><div id="rol" aria-labelledby="rolLbl"></div></div>
+      <div class="field"><span class="label" id="repLbl">¿Usarías a Sintonía para el próximo plan con tu parche?</span><div id="rep" aria-labelledby="repLbl"></div></div>
+      <div class="field">
+        <label for="sirvio">¿Qué te sirvió? <span class="counter" id="sirvioN"></span></label>
+        <textarea id="sirvio" maxlength="600" aria-describedby="pista" placeholder="Opcional"></textarea>
+      </div>
+      <div class="field">
+        <label for="cambiaria">¿Qué cambiarías? <span class="counter" id="cambiariaN"></span></label>
+        <textarea id="cambiaria" maxlength="600" aria-describedby="pista" placeholder="Opcional"></textarea>
+        <p class="hint" id="pista" style="margin:6px 0 0">Sin nombres de nadie ni teléfonos. Nada de salud, religión ni política.</p>
+      </div>
+      <div class="trampa" aria-hidden="true"><label for="web">No llenes este campo</label><input id="web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
+      <div class="consent">
+        <label class="check"><input type="checkbox" id="mayor"><span>Tengo 18 años o más.</span></label>
+        <label class="check"><input type="checkbox" id="autoriza"><span>Autorizo que el equipo use estas respuestas, sin mi nombre, en el proyecto de maestría. <a href="aviso.html">Aviso de privacidad</a></span></label>
+      </div>
+      <div class="actions"><button class="btn btn-primary btn-block" type="submit" id="enviar" data-busy="Enviando…">Enviar</button></div>
+    </form>
+  </section>
+
+  <section id="vistaOk" class="hidden">
+    <div class="card soft">
+      <h2>¡Gracias! Tu respuesta quedó guardada.</h2>
+      <p class="small">Con esto mejoramos a tu +1 de confianza.</p>
+      <div class="actions"><a class="btn btn-ghost btn-block" href="opina.html">Enviar otra respuesta</a></div>
+    </div>
+  </section>
+
+  <footer class="foot">Proyecto académico · Universidad Icesi · <a href="aviso.html">Aviso de privacidad</a></footer>
+</main>
+<script src="assets/sintonia.js"></script>
+<script>
+(function () {
+  var rol = S.chips(S.$('#rol'), 'rol', [['organiza', 'Organicé el plan'], ['parche', 'Fui parte del parche'], ['probo', 'Solo lo probé']]);
+  var rep = S.chips(S.$('#rep'), 'rep', [['si', 'Sí'], ['tal_vez', 'Tal vez'], ['no', 'No']]);
+  S.counter(S.$('#sirvio'), S.$('#sirvioN')); S.counter(S.$('#cambiaria'), S.$('#cambiariaN'));
+  S.$$('.consent .check input').forEach(function (i) { i.addEventListener('change', function () { i.parentNode.classList.toggle('on', i.checked); }); });
+  var ERR = { faltan_autorizaciones: 'Marca las dos casillas para poder guardar tu respuesta.', feedback_vacio: 'Cuéntanos algo: marca una respuesta o escribe una línea.',
+    feedback_saturado: 'Llegaron muchas respuestas a la vez. Inténtalo de nuevo en unos minutos.', accion_desconocida: 'Esta encuesta todavía no está activa. Inténtalo más tarde.' };
+  function nuevoId() { return 'fbk-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+  var rid = nuevoId();   // el mismo mientras no se confirme: un reintento no duplica la respuesta
+  S.$('#form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var sirvio = S.$('#sirvio').value.trim(), cambiaria = S.$('#cambiaria').value.trim();
+    if (!rep.value() && !sirvio && !cambiaria) return S.toast(ERR.feedback_vacio, true);
+    if (!S.revisarSensible(S.$('#sirvio')) || !S.revisarSensible(S.$('#cambiaria'))) return;
+    if (!S.$('#mayor').checked || !S.$('#autoriza').checked) return S.toast(ERR.faltan_autorizaciones, true);
+    var payload = { action: 'feedback_abierto', req_id: rid, rol: rol.value(), repetiria: rep.value(), que_sirvio: sirvio, que_cambiaria: cambiaria,
+      origen: S.param('o') || '', web: S.$('#web').value, mayor_18: true, autoriza_datos: true, aviso_version: S.CONFIG.AVISO_VERSION };
+    S.busy(S.$('#enviar'), function () { return S.post(payload); }).then(function (r) {
+      if (!r || !r.ok) { var c = r && r.error; return S.toast(ERR[c] || S.errMsg(r), true); }
+      rid = nuevoId();
+      S.show('#vistaForm', false); S.show('#vistaOk', true); S.show('#toast', false); window.scrollTo(0, 0);
+    });
+  });
+})();
+</script>
+</body>
+</html>

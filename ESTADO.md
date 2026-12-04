@@ -1,4 +1,4 @@
-# Estado del proyecto · 3 dic 2026
+# Estado del proyecto · 4 dic 2026
 
 Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago): una persona opera todo desde la consola. **E1.5** (WhatsApp automatizado, valor interno `E2`): n8n interpreta, decide, redacta y envía; una persona entra solo con HUMANO o un error. E1.5 es el producto; el «aprueba y pega» del 24/10 era un Mago de Oz en la entrega, no la definición.
 
@@ -9,13 +9,12 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 > Tope: 250 palabras y 10 viñetas (`tools/revisar-estado.py`). El detalle vive en `estado/`: aquí solo el presente y un puntero.
 
 - **Norte de la semana (dec. equipo, 30/11):** cerrar E1 con los hallazgos de Cali antes del 2/12 y correr E1.5 con un grupo real esta misma semana. Pitch el 12/12.
-- **Versiones:** frontend 2.17.0 (solo visual; las mediciones se separan por `consola_version`) · backend 2.12.0 desplegado (José, 1/12) · aviso v2-2026-11 publicado; v3 aprobado por Néstor (29/11), sin publicar.
+- **Versiones:** frontend 2.17.0 (solo visual; las mediciones se separan por `consola_version`) · backend 2.12.0 desplegado (1/12); 2.13.0 sin desplegar (70) · aviso v2-2026-11 publicado; v3 aprobado por Néstor (29/11), sin publicar.
 - **Dónde estamos:** no hay resultados con personas reales. Cali confirmó el grupo de E1 (28/11); fecha del encuentro `[Dato pendiente]`. Motor de E1.5 en n8n e igual al repo con los ajustes del 3/12, interruptores apagados (Gemini; verificación técnica, n = 0). → `estado/motor.md`
 - **Camino crítico:** Cali (3) → cerrar E1 (31, 28) → pruebas del equipo (62) → ensayo de crear grupo (63) → migración del número (51) → aviso v3 (40) → grupo real de E1.5. → §4 «Ahora»
 - **Decidir esta semana:** frase del contexto temporal en el aviso v3 (65, Néstor) · regla de seguir o parar (25). Decididos el 3/12: d3.3 (mínimo de 10), desempate de 2 h y plan 1 al crear el grupo (49).
-- **Reglas fijas:** metas, descarte, métricas por fase y parada de E1.5 (40 %), escritas antes de los datos. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
+- **Reglas fijas:** metas, descarte, métricas por fase y parada de E1.5 (40 %), escritas antes de los datos. Desde el 4/12 (José, post-datos) el modo prueba cuenta. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
 - **Riesgo de la semana:** poco margen antes del pitch; la pausa y la parada son la red. Un error visible del motor cuesta más confianza.
-- **Dónde está cada cosa:** motor `estado/motor.md` · decisiones `estado/decisiones.md` · el resto `estado/detalle.md` · historial `CHANGELOG.md`.
 
 ## 1. Versiones
 
@@ -24,7 +23,7 @@ Qué trae cada versión (antes §2): `CHANGELOG.md`.
 | Componente | Versión | Estado |
 |---|---|---|
 | Frontend (consola, panel, participantes) | **2.17.0** (29/11, noche) | Solo visual sobre la 2.16.0 (24/11): capa de marca `piloto/assets/marca.css` en todas las páginas, titulares en Graphik Semibold, barra superior y textura. Rompe el congelamiento por decisión del equipo (José). Encuesta de cierre con precio para todo el parche (aprobada por Néstor) |
-| Backend (Apps Script) | **2.12.0**, desplegado el 1/12 (José) | Sobre la 2.11.0 (29/11, tag `backend/v2.11.0`): `view=miembros_relay` en `reclutando` solo da a quien organiza (ola.D8; QA 148 ✓). Motor de E1.5: `view=motor`, `crear_plan` y `cerrar_reclutamiento` del motor. Disposición a pagar por persona y plan (`wtp`). `AVISO_VERSION` = `v2-2026-11`. `CUPO_ABIERTO` no existe: el backend asume «no» (lista de espera) |
+| Backend (Apps Script) | **2.12.0**, desplegado el 1/12 (José) · **2.13.0** en el repo (4/12), sin desplegar | 2.13.0: acción pública `feedback_abierto` con su hoja (para `piloto/opina.html`) y el panel con los grupos en modo prueba dentro (dec. José, 4/12); QA 151 ✓. Desplegar: pegar, `probarMontaje()` (hoja nueva) y «Nueva versión». 2.12.0: sobre la 2.11.0 (29/11, tag `backend/v2.11.0`): `view=miembros_relay` en `reclutando` solo da a quien organiza (ola.D8; QA 148 ✓). Motor de E1.5: `view=motor`, `crear_plan` y `cerrar_reclutamiento` del motor. Disposición a pagar por persona y plan (`wtp`). `AVISO_VERSION` = `v2-2026-11`. `CUPO_ABIERTO` no existe: el backend asume «no» (lista de espera) |
 | Motor E1.5 (n8n Cloud) | Construido y verificado técnicamente (n = 0) | Versiones por archivo y por flujo: `estado/motor.md` §1 |
 | Conector de WhatsApp (Evolution API) | 2.3.8, desde el 26/11 | Hostinger (Brasil), HTTPS. Webhook con los 5 eventos (incluye `MESSAGES_UPDATE`); descifra los votos de las encuestas que manda el motor (28/11). El número de prueba **no** es el de Sintonía: se cambia con `n8n/PROTOCOLO-migracion-numero.md` (pendiente 51). La llave está solo en las credenciales de n8n y en el gestor del equipo. Trae Baileys 7.0.0-rc.9, expuesto a CVE-2026-48063 (suplantación de mensajes; pendiente 53, `n8n/SEGURIDAD-conector.md`). Desde el 28/11 (23:11) corre la imagen parchada `sintonia/evolution-api:2.3.8-s1` (s1-c, parche y script en `n8n/conector/`), con las pruebas del README §3 pasadas (n = 1; el voto, con el flujo de prueba) |
 | Servicio de eventos (Baileys) | v0.1 (28/11) | En el repo (`n8n/eventos/`), sin vincular a ningún número. Baileys 7.0.0-rc14. Solo crea eventos en grupos permitidos y cuenta respuestas con seudónimo |
@@ -55,6 +54,7 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 | 63 | Ensayo de crear grupo con el equipo: `n8n/PRUEBA-grupos.md` (grp.V1–grp.V4 y grp.T1–T8); guía para el teléfono con quién hace qué en `docs/prueba-grupos.html` (29/11, noche). grp.V3 decide si B sigue con gente real; con grp.V1–grp.V2 se fija `relay.D3` | E1.5 con personas | José y Kathe (Néstor y Juan José si faltan teléfonos) | motor |
 | 51 | Migración al número de Sintonía con `n8n/PROTOCOLO-migracion-numero.md` (`migracion.m1–m3` decididos; pausa encendida, PZ5 en el 58). Se ejecuta después de cerrar E1; m4 espera el aviso v3. Hasta entonces se prueba con el número de José. Protocolo v0.2 con `n8n/conector/migrar.sh` (3/12); falta el texto de llamadas (`claude/decidir-d33-y-25.md` §3) | E1.5 con personas | Equipo; ejecución, José con Claude | motor |
 | 40 | Después de cerrar E1: publicar el aviso v3 (§3.4). Néstor lo aprobó el 29/11 (d5); con la opción A de ética (29/11); listo en la rama `aviso-v3` (frontend 2.18.0, 3/12). Antes de fusionar: OK de Néstor a los 3 bloques nuevos, lo `[Por validar]` y cómo acepta la v3 quien aceptó la v2 | E1.5 | Equipo, con Claude | motor |
+| 70 | Feedback abierto: desplegar el backend 2.13.0 (`probarMontaje()` crea `feedback_abierto`) y después publicar `piloto/opina.html` (push a `main`). Enlace: `sintonia.my/piloto/opina.html` (`?o=` marca el origen) | Feedback abierto | José | plataforma |
 
 ### Siguiente · antes del grupo real de E1.5 y del pitch
 
@@ -98,4 +98,4 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 
 ## 5. Lo que aún no hay
 
-**No hay resultados del piloto.** Las metas son metas del equipo. Los grupos en modo prueba no cuentan en el panel ni en el análisis.
+**No hay resultados del piloto.** Las metas son metas del equipo. Desde el 4/12 (José, después de ver datos de E1) los grupos en modo prueba cuentan en el panel y en el análisis, y se marcan; el feedback abierto (`piloto/opina.html`) es una fuente aparte.

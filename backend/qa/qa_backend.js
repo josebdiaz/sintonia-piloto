@@ -261,6 +261,18 @@ ctx.UrlFetchApp.fetch = fetchViejo; delete PROPS.NOTIFICAR_A;
   chk('2.9.0 lista de espera: guarda +57, origen limpio y estado; un número no se anota dos veces', e1.ok && e2.ok && e2.ya_estaba && SHEETS.lista_espera.rows.length === 2 && fila[H.indexOf('whatsapp')] === '+573001112233' && fila[H.indexOf('origen')] === 'qr-totemscript' && fila[H.indexOf('estado')] === 'en_espera', fila);
   chk('2.9.0 el aviso al equipo no lleva ni el nombre ni el número', c9.length === 1 && /qr-totem/.test(c9[0][2]) && !/Vale|300111|2233/.test(c9[0][1] + c9[0][2]), c9); }
 
+// 2.13.0: feedback abierto (piloto/opina.html) y modo prueba dentro del panel
+{ const sinA = post({ action: 'feedback_abierto', repetiria: 'si', mayor_18: true });
+  const vac = post({ action: 'feedback_abierto', autoriza_datos: true, mayor_18: true, que_sirvio: '   ' });
+  const bot = post({ action: 'feedback_abierto', web: 'http://spam', repetiria: 'si', autoriza_datos: true, mayor_18: true });
+  const f1 = post({ action: 'feedback_abierto', rol: 'organiza', repetiria: 'tal_vez', que_sirvio: 'Me escriben a ana@x.co o al 300 123 4567', que_cambiaria: 'Más opciones', origen: 'qr<b>', autoriza_datos: true, mayor_18: true });
+  const f2 = post({ action: 'feedback_abierto', rol: 'hacker', repetiria: 'quizas', que_cambiaria: 'Nada', autoriza_datos: true, mayor_18: true });
+  const FH = SHEETS.feedback_abierto.rows[0], fr = SHEETS.feedback_abierto.rows.slice(1), u = fr[0];
+  chk('2.13.0 feedback abierto: exige autorización y algo de contenido; el campo trampa no guarda', sinA.error === 'faltan_autorizaciones' && vac.error === 'feedback_vacio' && bot.ok && fr.length === 2, [sinA, vac, bot, fr.length]);
+  chk('2.13.0 feedback abierto: limpia correos y teléfonos, valida rol y respuesta, origen limpio', f1.ok && f2.ok && !/ana@|3001234567|300 123/.test(u[FH.indexOf('que_sirvio')]) && u[FH.indexOf('origen')] === 'qrb' && fr[1][FH.indexOf('rol')] === '' && fr[1][FH.indexOf('repetiria')] === '', fr);
+  const pn = get({ view: 'panel', key: A });
+  chk('2.13.0 el panel cuenta el feedback abierto aparte y lista los grupos de prueba incluidos', pn.ok && pn.feedback_abierto.n === 2 && pn.feedback_abierto.repetiria.tal_vez === 1 && typeof pn.grupos_prueba === 'number' && Array.isArray(pn.grupos_prueba_ids) && pn.grupos_prueba_ids.length === pn.grupos_prueba, [pn.feedback_abierto, pn.grupos_prueba]); }
+
 // 2.9.1: «escoge tu disponibilidad» para todo el parche
 { const o9 = post(Object.assign({ action: 'registrar', experimento: 'E1', modo: 'prueba', tipo_grupo: 'amigos', n_invitados: 3, nombre_grupo: 'Nueve', fatiga_previa: 3, disponibilidad: 'dias: sabado, domingo · franjas: tarde · fechas: 2026/11/29, 2026/11/30', nombre_pila: 'Ana', whatsapp: '+573009990051' }, cons));
   const inv9 = get({ view: 'invitacion', inv: o9.codigo_invitacion });
