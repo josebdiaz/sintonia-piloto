@@ -82,7 +82,7 @@
       <fieldset class="card hidden" data-step="3" style="border:0">
         <h2>Tus datos y autorizaciones</h2>
         <div class="field"><label for="nombre">Tu nombre de pila</label><input id="nombre" type="text" maxlength="40" autocomplete="given-name" required></div>
-        <div class="field"><label for="wa">Tu WhatsApp</label><div class="prefix"><span class="pais"><span id="waPaisTxt" aria-hidden="true">+57</span><select id="waPais" aria-label="Indicativo del país"></select></span><input id="wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="300 123 4567" required></div><span class="hint">Lo usamos solo para coordinar los planes de tu grupo.</span></div>
+        <div class="field"><label for="wa">Tu WhatsApp</label><input id="wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="300 123 4567" required><span class="hint">Lo usamos solo para coordinar los planes de tu grupo.</span></div>
         <div id="consent"></div>
         <div class="actions split"><button class="btn btn-ghost" type="button" data-next="2">Atrás</button><button class="btn btn-primary" type="submit" id="enviar" data-busy="Creando tu grupo…">Crear mi grupo</button></div>
       </fieldset>
@@ -117,7 +117,7 @@
   <footer class="foot">Piloto académico · Universidad Icesi · <a href="aviso.html">Aviso de privacidad</a></footer>
 </main>
 <script src="assets/sintonia.js"></script>
-<script src="assets/indicativo.js"></script>
+<script src="assets/indicativo.js?v=1.1.0"></script>
 <script>
 (function () {
   var expRaw = String(S.param('exp') || '').toUpperCase(), expValida = expRaw === 'E1' || expRaw === 'E2';
@@ -175,7 +175,7 @@
   // 2.17.0 (propuesta, apagada): en el celular, de a una tarjeta (S.tarjetas). Mismas preguntas, mismo orden, mismo envío.
   var P1 = S.$$('[data-step="1"] > *'), P2 = S.$$('[data-step="2"] > *'), P3 = S.$$('[data-step="3"] > *');
   function campo(id) { return S.$(id).closest('.field'); }
-  var tel = Indicativo.montar(S.$('#waPais'), S.$('#wa'), S.$('#waPaisTxt'));   // indicativo 1.0.0: Colombia por defecto
+  var tel = Indicativo.montar(S.$('#wa'));   // indicativo 1.1.0: Colombia por defecto
   var T = S.tarjetas([
     { nombre: 'Tu parche', els: [P1[0], P1[1], campo('#tipo')], tono: 'mostaza', img: 'assets/storyboard/vineta-02.webp',
       falta: function () { return !tipo.value() ? 'Elige qué tipo de grupo es.' : ''; } },

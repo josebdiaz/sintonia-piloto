@@ -37,7 +37,7 @@
     </div>
     <form id="form" class="card" novalidate>
       <div class="field"><label for="nombre">Tu nombre de pila</label><input id="nombre" type="text" maxlength="40" autocomplete="given-name" required></div>
-      <div class="field"><label for="wa">Tu WhatsApp</label><div class="prefix"><span class="pais"><span id="waPaisTxt" aria-hidden="true">+57</span><select id="waPais" aria-label="Indicativo del país"></select></span><input id="wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="300 123 4567" required></div><span class="hint">Lo usamos solo para coordinar los planes de tu grupo.</span></div>
+      <div class="field"><label for="wa">Tu WhatsApp</label><input id="wa" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="300 123 4567" required><span class="hint">Lo usamos solo para coordinar los planes de tu grupo.</span></div>
       <!-- 2.10.0 (sync P8d): cada persona marca su disponibilidad, no solo quien organiza -->
       <div class="field"><span class="label" id="agendaLbl">Escoge tu disponibilidad</span><span class="hint" id="agendaPista" style="margin:0 0 8px">Los días de las próximas 2 semanas en que podrías salir con tu parche.</span><div id="agenda" role="group" aria-labelledby="agendaLbl" aria-describedby="agendaPista"></div></div>
       <div class="field"><span class="label" id="franjasLbl">¿En qué franja?</span><div class="chips" id="franjas" role="group" aria-labelledby="franjasLbl">
@@ -73,7 +73,7 @@
   <footer class="foot">Piloto académico · Universidad Icesi · <a href="aviso.html">Aviso de privacidad</a></footer>
 </main>
 <script src="assets/sintonia.js"></script>
-<script src="assets/indicativo.js"></script>
+<script src="assets/indicativo.js?v=1.1.0"></script>
 <script>
 (function () {
   var inv = (S.param('inv') || '').trim().toUpperCase();
@@ -102,7 +102,7 @@
 
   // 2.17.0 (propuesta, apagada): en el celular, de a una tarjeta (S.tarjetas). Mismas preguntas, mismo orden, mismo envío.
   var F = S.$$('#form > .field');
-  var tel = Indicativo.montar(S.$('#waPais'), S.$('#wa'), S.$('#waPaisTxt'));   // indicativo 1.0.0: Colombia por defecto
+  var tel = Indicativo.montar(S.$('#wa'));   // indicativo 1.1.0: Colombia por defecto
   function waOk() { return tel.leer().ok; }
   S.tarjetas([
     { nombre: 'Tú', els: [F[0], F[1]], tono: 'mostaza', img: 'assets/storyboard/vineta-03.webp', titulo: [S.$('#vistaForm .hero h1').textContent, S.$('#vistaForm .hero p').textContent],

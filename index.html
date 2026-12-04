@@ -178,14 +178,6 @@ h1{font-size:clamp(64px,min(12vw,17vh),184px);margin:0;max-width:9ch}
 .campo label{font-weight:600;font-size:16px}
 .campo input,.campo select{font:500 17px var(--f-txt);min-height:52px;padding:0 16px;border:1.5px solid #47494d;border-radius:14px;background:var(--papel-0);color:var(--noche);width:100%}
 .campo small{font-size:14px;color:#47494d}
-/* indicativo 1.0.0: select invisible encima de «🇨🇴 +57 ▾»; Colombia por defecto */
-.tel{display:flex;align-items:stretch}.tel .pais{position:relative;display:flex}
-.tel .pais>span{display:flex;align-items:center;padding:0 14px;border:1.5px solid #47494d;border-right:0;border-radius:14px 0 0 14px;background:#efede7;color:var(--noche);font-weight:600;white-space:nowrap}
-.tel .pais>span::after{content:"▾";margin-left:6px;font-size:.8em}
-.campo .tel .pais select{position:absolute;inset:0;width:100%;min-height:0;padding:0;opacity:0;cursor:pointer;font-size:16px}
-.tel .pais:focus-within>span{outline:3px solid rgba(46,122,97,.35);outline-offset:1px}
-.campo .tel input{border-radius:0 14px 14px 0;min-width:0}
-.z-vitral .tel .pais>span{border-color:transparent}
 .check{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin:0 0 14px;font-size:16px;line-height:1.4}
 .check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--noche)}
 .check a{color:inherit;text-decoration-color:var(--naranja-700);text-underline-offset:3px}
@@ -417,7 +409,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
     <p class="bajada">El piloto atiende pocos parches a la vez. Cuando haya cupo, te escribimos por WhatsApp.</p>
     <form id="formEspera" novalidate style="margin-top:28px">
       <div class="campo"><label for="eNombre">Tu nombre</label><input id="eNombre" name="nombre" autocomplete="given-name" maxlength="40" required></div>
-      <div class="campo"><label for="eTel">Tu WhatsApp</label><div class="tel"><span class="pais"><span id="ePaisTxt" aria-hidden="true">+57</span><select id="ePais" aria-label="Indicativo del país"></select></span><input id="eTel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="300 123 4567" maxlength="20" required aria-describedby="eTelAy"></div><small id="eTelAy">Si tu número no es de Colombia, cambia el indicativo.</small></div>
+      <div class="campo"><label for="eTel">Tu WhatsApp</label><input id="eTel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="300 123 4567" maxlength="20" required aria-describedby="eTelAy"><small id="eTelAy">Si tu número no es de Colombia, cambia el indicativo.</small></div>
       <div class="campo"><label for="eTam">¿Cuántos son en el parche, contigo?</label><select id="eTam"><option value="">Prefiero no decir</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
       <label class="check"><input type="checkbox" id="eDatos"><span>Autorizo a Sintonía a usar mi nombre y mi WhatsApp para avisarme cuando haya cupo, según el <a href="piloto/aviso.html">aviso de privacidad</a>.</span></label>
       <label class="check"><input type="checkbox" id="eMayor"><span>Soy mayor de 18 años.</span></label>
@@ -480,7 +472,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
         <span class="tag">Estado del repo · 4 dic 2026</span>
         <h3>En qué va</h3>
         <p class="versiones"><b>Frontend 2.17.0</b> · <b>Backend 2.13.0</b></p>
-        <p class="muted">Último cambio: 2026-12-04 · Indicativo de país en el registro y la lista de espera (indicativo 1.0.0, backend 2.13.0)</p>
+        <p class="muted">Último cambio: 2026-12-04 · Indicativo 1.1.0: el campo de WhatsApp se ve como un solo campo</p>
         <p class="muted" style="margin-top:6px">Pendientes que siguen:</p>
         <ol class="pend"><li>Ensayo con WhatsApp real, 28–29/11 (guion en el Proyecto). Antes, en iPhone y Android: Maps, «Falta un paso», 5 toques en el glifo, /decks y /equipo (si algo falla, anotar modelo y navegador). Después: «Empezar piloto real»</li><li>Grupo de Cali confirmado (28/11). Falta la fecha del encuentro (a más tardar el 30/11; se confirma el 29/11) y quién activa el modo piloto. Encuesta actual</li><li>Cerrar E1 (d2): un plan completo con el operador de Cali, con causa y encuesta, y se para (José, 30/11, 21:55). Con 1 parche las metas no se leen y se reporta así. Hallazgos a Claude antes del 2/12. Abre la migración (51) y E1.5 con un grupo real</li></ol>
         <ul><li><a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/ESTADO.md" target="_blank" rel="noopener">Estado del proyecto</a> <span class="muted">· todo el detalle</span></li></ul>
@@ -553,7 +545,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
   })();
 </script>
 <script src="piloto/assets/sintonia.js"></script>
-<script src="piloto/assets/indicativo.js"></script>
+<script src="piloto/assets/indicativo.js?v=1.1.0"></script>
 <script>
 (function(){
 
@@ -685,7 +677,7 @@ html.menu-abierto,html.menu-abierto body{overflow:hidden}
 
   const ERR = { faltan_autorizaciones: 'Para anotarte necesitamos las dos autorizaciones.', whatsapp_invalido: 'Revisa el número de WhatsApp y su indicativo.',
     falta_nombre: 'Escribe tu nombre.', red: 'No pudimos conectarnos. Intenta otra vez en un momento.' };
-  const telE = Indicativo.montar($('ePais'), $('eTel'), $('ePaisTxt'));   // indicativo 1.0.0: Colombia por defecto
+  const telE = Indicativo.montar($('eTel'));   // indicativo 1.1.0: Colombia por defecto
   $('formEspera').addEventListener('submit', e => {
     e.preventDefault();
     const nombre = $('eNombre').value.trim(), tel = telE.leer();

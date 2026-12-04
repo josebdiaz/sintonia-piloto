@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-04 · Indicativo 1.1.0: el campo de WhatsApp se ve como un solo campo
+- En sintonia.my el selector salía roto (bandera encima del +57 y el select nativo a la vista): el HTML nuevo llegó con la `sintonia.css` vieja en caché. Ahora `indicativo.js` trae sus propios estilos y arma el campo; se cargan con `?v=1.1.0`. Se quitan las reglas `.prefix .pais` de `sintonia.css` y `.tel` de la landing.
+- Diseño: el indicativo vive dentro del borde izquierdo del campo, con flecha dibujada y un divisor fino; hereda borde, fondo, radio y foco del campo de cada página. Sin bandera (en Windows sale como letras); el código ISO aparece solo cuando el indicativo es compartido (US +1, CA +1). Foco de teclado de 3 px dentro del campo. Verificado a 390 px en `unirse.html`, `piloto/index.html` y la landing.
+
 ### 2026-12-04 · Indicativo de país en el registro y la lista de espera (indicativo 1.0.0, backend 2.13.0)
 - **`piloto/assets/indicativo.js` (indicativo 1.0.0):** el WhatsApp del registro ya no está fijo en +57. Selector con 193 países y Colombia preseleccionado (arriba de la lista). Colombia sigue exigiendo celular de 10 dígitos que empieza por 3; otros países, número internacional de 8 a 15 dígitos (E.164), sin el 0 de marcación nacional. Si la persona escribe el número con + o 00, se respeta tal cual.
 - Lo usan los dos formularios de registro: `piloto/index.html` (quien organiza) y `piloto/unirse.html` (invitados). Se envía `whatsapp` en formato `+<indicativo><número>`; el backend (`registrar`) ya lo guardaba así. Estilo en `sintonia.css` (`.prefix .pais`). No toca `sintonia.js` ni `FRONTEND_VERSION` (la rama `aviso-v3` ya usa la 2.18.0).
