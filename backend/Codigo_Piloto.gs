@@ -59,7 +59,8 @@ var SHEETS = {
   // quien escanea el QR cuando el piloto no tiene cupo. Datos de contacto con autorización; nada de respuestas de investigación
   lista_espera:     ['ts','espera_id','nombre_pila','whatsapp','tamano_grupo','origen','autoriza_datos','mayor_18','aviso_version','estado'],
   // 2.13.0 · feedback abierto (piloto/opina.html): enlace público, sin pid ni grupo. Fuente aparte de E1/E1.5; sin nombres ni números
-  feedback_abierto: ['ts','feedback_id','rol','repetiria','que_sirvio','que_cambiaria','origen','mayor_18','autoriza_datos','aviso_version']
+  feedback_abierto: ['ts','feedback_id','rol','repetiria','que_sirvio','que_cambiaria','seq_activacion','seq_interaccion','seq_continuidad',
+                     'sus_01','sus_02','sus_03','sus_04','sus_05','sus_06','sus_07','sus_08','sus_09','sus_10','sus_puntaje','sus_omitido','origen','mayor_18','autoriza_datos','aviso_version']
 };
 
 var TIPOS_GRUPO  = ['amigos','familia','pareja','trabajo','otro'];
@@ -852,14 +853,23 @@ function feedbackAbierto_(d) {
   var rol = FEEDBACK_ROLES_.indexOf(String(d.rol)) >= 0 ? String(d.rol) : '';
   var rep = ['si', 'tal_vez', 'no'].indexOf(String(d.repetiria)) >= 0 ? String(d.repetiria) : '';
   var sirvio = texto(d.que_sirvio), cambiaria = texto(d.que_cambiaria);
-  if (!rep && !sirvio && !cambiaria) return { ok: false, error: 'feedback_vacio' };
+  // SEQ (1–7) por momento y SUS (10 × 1–5), con los mismos ítems de retro.html. Cada SEQ puede quedar en «no aplica» (vacío);
+  // el SUS va completo o se omite entero: uno a medias no se guarda.
+  var sa = seq_(d.seq_activacion), si = seq_(d.seq_interaccion), sc = seq_(d.seq_continuidad), omitido = bool_(d.sus_omitido), sus = [];
+  for (var i = 1; i <= 10; i++) sus.push(omitido ? '' : escala_(d['sus_' + (i < 10 ? '0' + i : i)]));
+  var susVacio = sus.every(function (x) { return x === ''; });
+  if (!omitido && !susVacio && sus.some(function (x) { return x === ''; })) return { ok: false, error: 'usabilidad_incompleta' };
+  if (!rep && !sirvio && !cambiaria && sa === '' && si === '' && sc === '' && susVacio) return { ok: false, error: 'feedback_vacio' };
   try {
     var cache = CacheService.getScriptCache(), k = 'fb_cupo_' + Math.floor(Date.now() / 6e5), n = Number(cache.get(k) || 0);
     if (n >= 40) return { ok: false, error: 'feedback_saturado' };
     cache.put(k, String(n + 1), 660);
   } catch (x) {}
-  append_('feedback_abierto', { feedback_id: id_('f'), rol: rol, repetiria: rep, que_sirvio: sirvio, que_cambiaria: cambiaria,
-    origen: str_(d.origen, 20).replace(/[^\w-]/g, ''), mayor_18: true, autoriza_datos: true, aviso_version: prop_('AVISO_VERSION', 'v1') });
+  var fila = { feedback_id: id_('f'), rol: rol, repetiria: rep, que_sirvio: sirvio, que_cambiaria: cambiaria,
+    seq_activacion: sa, seq_interaccion: si, seq_continuidad: sc, sus_puntaje: omitido || susVacio ? '' : susPuntaje_(sus), sus_omitido: omitido || susVacio,
+    origen: str_(d.origen, 20).replace(/[^\w-]/g, ''), mayor_18: true, autoriza_datos: true, aviso_version: prop_('AVISO_VERSION', 'v1') };
+  sus.forEach(function (x, k) { fila['sus_' + (k < 9 ? '0' + (k + 1) : (k + 1))] = x; });
+  append_('feedback_abierto', fila);
   return { ok: true };
 }
 
@@ -1045,7 +1055,9 @@ function vistaPanel_() {
 /** 2.13.0 · feedback abierto: n y conteos por rol y por intención de repetir. Fuente aparte: no se suma a E1 ni a E1.5. */
 function resumenFeedback_() {
   var f = rows_('feedback_abierto'), cuenta = function (k) { var o = {}; f.forEach(function (x) { var v = String(x[k] || 'sin_respuesta'); o[v] = (o[v] || 0) + 1; }); return o; };
-  return { n: f.length, rol: cuenta('rol'), repetiria: cuenta('repetiria') };
+  var prom = function (k) { var a = f.map(function (x) { return x[k]; }).filter(function (v) { return v !== '' && v !== null && !isNaN(v); }); return a.length ? { n: a.length, media: a.reduce(function (s, v) { return s + Number(v); }, 0) / a.length } : { n: 0, media: null }; };
+  return { n: f.length, rol: cuenta('rol'), repetiria: cuenta('repetiria'),
+    seq_activacion: prom('seq_activacion'), seq_interaccion: prom('seq_interaccion'), seq_continuidad: prom('seq_continuidad'), sus_puntaje: prom('sus_puntaje') };
 }
 
 /** conteos por rol (organizador / miembro) de suscripción, quién paga y parches, con los precios de quien respondió Sí o Tal vez. */

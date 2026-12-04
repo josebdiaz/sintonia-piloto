@@ -14,46 +14,105 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <style>
-/* opina 1.0.0 (backend 2.13.0) · feedback abierto: enlace público, sin nombre ni número */
+/* opina 1.1.0 (backend 2.13.0) · feedback abierto con el estilo de la encuesta de cierre (retro.html 2.11.0+): mismos pasos, barra y escalas.
+   SEQ y SUS con los mismos enunciados de retro.html; sin nombre, sin número, sin pid. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+fieldset.paso { border: 0; min-width: 0; }
+fieldset.paso[hidden] { display: none !important; }
+.enc-nav { margin: 0 0 14px; }
+.enc-paso { margin: 0 0 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.enc-barra { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.enc-barra span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--pine); transition: width .25s ease; }
+@media (prefers-reduced-motion: reduce) { .enc-barra span { transition: none; } }
+.paso h2 { margin: 0 0 4px; }
+.enc-bajada { margin: 0 0 16px; }
+.enc-cuenta { margin: 0 0 10px; font-size: .85rem; font-weight: 700; color: var(--pine); }
+.field.falta > .label, .field.falta > label { color: #b42318; }
+.field.falta > .label::after, .field.falta > label::after { content: " · Te falta esta"; font-weight: 600; font-size: .85em; }
+.enc-botones { margin-top: 4px; }
+/* las 10 frases comparten la misma escala: la leyenda va una vez arriba (los extremos siguen en cada grupo para lectores de pantalla) */
+.enc-leyenda { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; font-size: .8rem; color: var(--muted); }
+#susItems .scale-ends { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.enc-botones #atras[hidden], #heroP[hidden] { display: none !important; }
 .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.na { opacity: .4; pointer-events: none; }
 </style>
 </head>
 <body class="publico">
 <main class="wrap">
   <header class="top">
-    <a class="brand" href="./" data-quedarse><img class="brand-iso" src="assets/marca/isotipo.svg" alt="" width="32" height="32"><img class="brand-logo" src="assets/marca/logo-noche.svg" alt="Sintonía" width="110" height="24"></a>
+    <a class="brand" href="./"><img class="brand-iso" src="assets/marca/isotipo.svg" alt="" width="32" height="32"><img class="brand-logo" src="assets/marca/logo-noche.svg" alt="Sintonía" width="110" height="24"></a>
+    <span class="tag">Tu opinión</span>
   </header>
 
   <section id="vistaForm">
-    <div class="hero portada">
-      <h1>¿Cómo te fue con Sintonía?</h1>
-      <p>Un minuto. No te pedimos nombre ni número.</p>
+    <div class="hero" id="hero">
+      <h1 id="heroT">¿Cómo te fue con Sintonía?</h1>
+      <p id="heroP">Cuatro pasos cortos. No te pedimos nombre ni número.</p>
     </div>
-    <form id="form" class="card" novalidate>
-      <div class="field"><span class="label" id="rolLbl">¿Cómo estuviste en el plan?</span><div id="rol" aria-labelledby="rolLbl"></div></div>
-      <div class="field"><span class="label" id="repLbl">¿Usarías a Sintonía para el próximo plan con tu parche?</span><div id="rep" aria-labelledby="repLbl"></div></div>
-      <div class="field">
-        <label for="sirvio">¿Qué te sirvió? <span class="counter" id="sirvioN"></span></label>
-        <textarea id="sirvio" maxlength="600" aria-describedby="pista" placeholder="Opcional"></textarea>
+    <div class="enc-nav" id="encNav" aria-live="polite">
+      <p class="enc-paso" id="encPaso">Paso 1 de 4</p>
+      <div class="enc-barra" aria-hidden="true"><span id="encBarra"></span></div>
+    </div>
+    <form id="form" novalidate>
+      <fieldset class="card paso" data-paso="antes">
+        <legend class="sr">Antes: armar el plan</legend>
+        <h2>Armar el plan</h2>
+        <p class="small muted enc-bajada">Desde la invitación hasta elegir qué hacer.</p>
+        <div class="field" data-req="rol"><span class="label" id="lrol">¿Cómo estuviste en el plan?</span><div id="rol" aria-labelledby="lrol"></div></div>
+        <div class="field" data-req="seqA"><span class="label" id="ls1">En general, ¿qué tan difícil o fácil fue <b>unirte y elegir el plan</b> con tu grupo (aceptar, ver las opciones y votar)?</span><div id="seqActivacion" aria-labelledby="ls1"></div>
+          <label class="check" style="margin-top:6px"><input type="checkbox" id="naA" data-na="#seqActivacion"><span>No participé en esta parte.</span></label></div>
+        <div class="field" data-req="seqC"><span class="label" id="ls3">En general, ¿qué tan difícil o fácil fue <b>volver a armar un plan con este mismo grupo</b>?</span><div id="seqContinuidad" aria-labelledby="ls3"></div>
+          <label class="check" style="margin-top:6px"><input type="checkbox" id="naC" data-na="#seqContinuidad"><span>No participé en armar un segundo plan.</span></label></div>
+      </fieldset>
+
+      <fieldset class="card paso" data-paso="durante" hidden>
+        <legend class="sr">Durante: el día del plan</legend>
+        <h2>El día del plan</h2>
+        <div class="field" data-req="seqI"><span class="label" id="ls2">En general, ¿qué tan difícil o fácil fue <b>coordinar el día del encuentro</b> (confirmar si ibas, la hora de salida y avisar que llegaste)?</span><div id="seqInteraccion" aria-labelledby="ls2"></div>
+          <label class="check" style="margin-top:6px"><input type="checkbox" id="naI" data-na="#seqInteraccion"><span>No participé en esta parte.</span></label></div>
+      </fieldset>
+
+      <fieldset class="card paso" data-paso="sintonia" hidden>
+        <legend class="sr">Sobre Sintonía</legend>
+        <h2>Tu +1 de confianza</h2>
+        <p class="small muted enc-bajada">Ahora piensa solo en Sintonía, no en el plan ni en el grupo.</p>
+        <div class="field" data-req="rep"><span class="label" id="l7">¿Le pedirías a Sintonía que arme el próximo plan de tu parche?</span><div id="repetiria" aria-labelledby="l7"></div></div>
+        <div id="bloqueSus">
+          <p class="small muted enc-bajada">Diez frases. ¿Qué tan de acuerdo estás con cada una?</p>
+          <p class="enc-leyenda" aria-hidden="true"><span>1 · Totalmente en desacuerdo</span><span>5 · Totalmente de acuerdo</span></p>
+          <p class="enc-cuenta" id="susCuenta" aria-live="polite">Llevas 0 de 10</p>
+          <div id="susItems"></div>
+          <label class="check"><input type="checkbox" id="susOmitir"><span>Prefiero saltarme estas frases.</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="card paso" data-paso="cierre" hidden>
+        <legend class="sr">Para cerrar</legend>
+        <h2>Para cerrar</h2>
+        <p class="small muted enc-bajada">Las dos preguntas son opcionales.</p>
+        <div class="field"><label for="sirvio">¿Qué te sirvió? <span class="counter" id="sirvioN"></span></label><textarea id="sirvio" maxlength="600" aria-describedby="pista"></textarea></div>
+        <div class="field"><label for="cambiaria">¿Qué le cambiarías o le agregarías a Sintonía? <span class="counter" id="cambiariaN"></span></label><textarea id="cambiaria" maxlength="600" aria-describedby="pista" placeholder="Una función, un tipo de plan, algo que sobró…"></textarea>
+          <span class="hint" id="pista">Sin datos de otras personas: nada de nombres, teléfonos, salud, religión ni política.</span></div>
+        <div class="trampa" aria-hidden="true"><label for="web">No llenes este campo</label><input id="web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="consent">
+          <label class="check"><input type="checkbox" id="mayor"><span>Tengo 18 años o más.</span></label>
+          <label class="check"><input type="checkbox" id="autoriza"><span>Autorizo que el equipo use estas respuestas, sin mi nombre, en el proyecto de maestría. <a href="aviso.html">Aviso de privacidad</a></span></label>
+        </div>
+      </fieldset>
+
+      <div class="actions split enc-botones">
+        <button class="btn btn-ghost" type="button" id="atras">Atrás</button>
+        <button class="btn btn-primary" type="button" id="seguir">Seguir</button>
+        <button class="btn btn-primary hidden" type="submit" id="enviar" data-busy="Enviando…">Enviar respuestas</button>
       </div>
-      <div class="field">
-        <label for="cambiaria">¿Qué cambiarías? <span class="counter" id="cambiariaN"></span></label>
-        <textarea id="cambiaria" maxlength="600" aria-describedby="pista" placeholder="Opcional"></textarea>
-        <p class="hint" id="pista" style="margin:6px 0 0">Sin nombres de nadie ni teléfonos. Nada de salud, religión ni política.</p>
-      </div>
-      <div class="trampa" aria-hidden="true"><label for="web">No llenes este campo</label><input id="web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
-      <div class="consent">
-        <label class="check"><input type="checkbox" id="mayor"><span>Tengo 18 años o más.</span></label>
-        <label class="check"><input type="checkbox" id="autoriza"><span>Autorizo que el equipo use estas respuestas, sin mi nombre, en el proyecto de maestría. <a href="aviso.html">Aviso de privacidad</a></span></label>
-      </div>
-      <div class="actions"><button class="btn btn-primary btn-block" type="submit" id="enviar" data-busy="Enviando…">Enviar</button></div>
     </form>
   </section>
 
   <section id="vistaOk" class="hidden">
-    <div class="card soft">
-      <h2>¡Gracias! Tu respuesta quedó guardada.</h2>
-      <p class="small">Con esto mejoramos a tu +1 de confianza.</p>
+    <div class="card soft empty">
+      <h2>¡Listo, gracias!</h2>
+      <p class="small">Tus respuestas quedaron guardadas. Con ellas, el próximo plan sale con menos vueltas.</p>
       <div class="actions"><a class="btn btn-ghost btn-block" href="opina.html">Enviar otra respuesta</a></div>
     </div>
   </section>
@@ -63,28 +122,94 @@
 <script src="assets/sintonia.js"></script>
 <script>
 (function () {
+  var SEQ_ENDS = ['Muy difícil', 'Muy fácil'];
   var rol = S.chips(S.$('#rol'), 'rol', [['organiza', 'Organicé el plan'], ['parche', 'Fui parte del parche'], ['probo', 'Solo lo probé']]);
-  var rep = S.chips(S.$('#rep'), 'rep', [['si', 'Sí'], ['tal_vez', 'Tal vez'], ['no', 'No']]);
+  var seqA = S.scale(S.$('#seqActivacion'), SEQ_ENDS, 7), seqI = S.scale(S.$('#seqInteraccion'), SEQ_ENDS, 7), seqC = S.scale(S.$('#seqContinuidad'), SEQ_ENDS, 7);
+  var rep = S.chips(S.$('#repetiria'), 'repetiria', [['si', 'Sí'], ['tal_vez', 'Tal vez'], ['no', 'No']]);
+  // SUS: los mismos 10 ítems de retro.html, en el orden estándar (impares positivos, pares negativos)
+  var SUS = [
+    'Creo que me gustaría usar Sintonía con frecuencia.',
+    'Sintonía me pareció más complicado de lo necesario.',
+    'Sintonía me pareció fácil de usar.',
+    'Creo que necesitaría ayuda de alguien que sepa para poder usar Sintonía.',
+    'Las distintas partes de Sintonía funcionan bien juntas.',
+    'Sintonía me pareció poco coherente: algunas cosas funcionaban de una forma y otras de otra.',
+    'Me imagino que la mayoría de las personas aprenderían a usar Sintonía muy rápido.',
+    'Sintonía me pareció engorroso de usar.',
+    'Me sentí con confianza usando Sintonía.',
+    'Tuve que aprender muchas cosas antes de poder arrancar con Sintonía.'
+  ];
+  var susBox = S.$('#susItems'), sus = SUS.map(function (t, i) {
+    var f = document.createElement('div'); f.className = 'field';
+    f.innerHTML = '<span class="label" id="lsus' + i + '">' + (i + 1) + '. ' + S.esc(t) + '</span><div aria-labelledby="lsus' + i + '"></div>';
+    susBox.appendChild(f);
+    return S.scale(f.lastElementChild, ['Totalmente en desacuerdo', 'Totalmente de acuerdo']);
+  });
+  function contarSus() { var n = sus.filter(function (x) { return x.value(); }).length; S.$('#susCuenta').textContent = n === 10 ? 'Listo: 10 de 10' : 'Llevas ' + n + ' de 10'; }
+  susBox.addEventListener('click', function () { setTimeout(contarSus, 0); });
+  S.$('#susOmitir').addEventListener('change', function () { susBox.classList.toggle('na', this.checked); S.$('#susCuenta').hidden = this.checked; });
+  S.$$('[data-na]').forEach(function (c) { c.addEventListener('change', function () { S.$(c.dataset.na).classList.toggle('na', c.checked); c.closest('.field').classList.remove('falta'); }); });
+  S.$$('.check input').forEach(function (i) { i.addEventListener('change', function () { i.parentNode.classList.toggle('on', i.checked); }); });
   S.counter(S.$('#sirvio'), S.$('#sirvioN')); S.counter(S.$('#cambiaria'), S.$('#cambiariaN'));
-  S.$$('.consent .check input').forEach(function (i) { i.addEventListener('change', function () { i.parentNode.classList.toggle('on', i.checked); }); });
-  var ERR = { faltan_autorizaciones: 'Marca las dos casillas para poder guardar tu respuesta.', feedback_vacio: 'Cuéntanos algo: marca una respuesta o escribe una línea.',
+
+  /* pasos, como en retro.html */
+  var pasos = S.$$('fieldset.paso'), idx = 0;
+  function ir(n) {
+    idx = Math.max(0, Math.min(n, pasos.length - 1));
+    pasos.forEach(function (p) { p.hidden = p !== pasos[idx]; });
+    S.$('#encPaso').innerHTML = 'Paso <b>' + (idx + 1) + '</b> de ' + pasos.length;
+    S.$('#encBarra').style.width = Math.round((idx + 1) / pasos.length * 100) + '%';
+    S.$('#heroP').hidden = idx > 0; S.$('#hero').classList.toggle('sr', idx > 0);
+    S.$('#atras').hidden = idx === 0;
+    var ultimo = idx === pasos.length - 1;
+    S.show('#seguir', !ultimo); S.show('#enviar', ultimo);
+  }
+  var REQ = {
+    rol: [rol, null, 'Cuéntanos cómo estuviste en el plan.'],
+    seqA: [seqA, '#naA', 'Cuéntanos qué tan fácil fue unirte y elegir el plan, o marca que no participaste.'],
+    seqC: [seqC, '#naC', 'Cuéntanos qué tan fácil fue volver a armar el plan, o marca que no participaste.'],
+    seqI: [seqI, '#naI', 'Cuéntanos qué tan fácil fue coordinar el día, o marca que no participaste.'],
+    rep: [rep, null, 'Cuéntanos si le pedirías a Sintonía el próximo plan.']
+  };
+  function faltaEnPaso(p) {
+    var msg = '';
+    S.$$('[data-req]', p).forEach(function (f) {
+      var r = REQ[f.dataset.req], ok = r[0].value() || (r[1] && S.$(r[1]).checked);
+      f.classList.toggle('falta', !ok); if (!ok && !msg) msg = r[2];
+    });
+    if (msg) return msg;
+    if (p.dataset.paso === 'sintonia' && !S.$('#susOmitir').checked && sus.some(function (x) { return !x.value(); })) return 'Responde las diez afirmaciones o marca que prefieres no responderlas.';
+    return '';
+  }
+  S.$('#form').addEventListener('click', function (ev) { var f = ev.target.closest && ev.target.closest('.field.falta'); if (f) setTimeout(function () { var r = REQ[f.dataset.req]; if (r && r[0].value()) f.classList.remove('falta'); }, 0); });
+  S.$('#seguir').addEventListener('click', function () { var m = faltaEnPaso(pasos[idx]); if (m) return S.toast(m, true); S.show('#toast', false); ir(idx + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  S.$('#atras').addEventListener('click', function () { ir(idx - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  var ERR = { faltan_autorizaciones: 'Marca las dos casillas para poder guardar tus respuestas.', feedback_vacio: 'Cuéntanos algo antes de enviar.',
+    usabilidad_incompleta: 'Responde las diez afirmaciones o marca que prefieres no responderlas.',
     feedback_saturado: 'Llegaron muchas respuestas a la vez. Inténtalo de nuevo en unos minutos.', accion_desconocida: 'Esta encuesta todavía no está activa. Inténtalo más tarde.' };
   function nuevoId() { return 'fbk-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
   var rid = nuevoId();   // el mismo mientras no se confirme: un reintento no duplica la respuesta
+  function seqVal(s, na) { return S.$(na).checked ? 'na' : s.value(); }
   S.$('#form').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var sirvio = S.$('#sirvio').value.trim(), cambiaria = S.$('#cambiaria').value.trim();
-    if (!rep.value() && !sirvio && !cambiaria) return S.toast(ERR.feedback_vacio, true);
+    if (idx < pasos.length - 1) return S.$('#seguir').click();   // Enter en un campo: sigue al próximo paso
+    for (var k = 0; k < pasos.length; k++) { var fk = faltaEnPaso(pasos[k]); if (fk) { ir(k); return S.toast(fk, true); } }
     if (!S.revisarSensible(S.$('#sirvio')) || !S.revisarSensible(S.$('#cambiaria'))) return;
     if (!S.$('#mayor').checked || !S.$('#autoriza').checked) return S.toast(ERR.faltan_autorizaciones, true);
-    var payload = { action: 'feedback_abierto', req_id: rid, rol: rol.value(), repetiria: rep.value(), que_sirvio: sirvio, que_cambiaria: cambiaria,
+    var omit = S.$('#susOmitir').checked;
+    var payload = { action: 'feedback_abierto', req_id: rid, rol: rol.value(), repetiria: rep.value(),
+      seq_activacion: seqVal(seqA, '#naA'), seq_interaccion: seqVal(seqI, '#naI'), seq_continuidad: seqVal(seqC, '#naC'), sus_omitido: omit,
+      que_sirvio: S.$('#sirvio').value.trim(), que_cambiaria: S.$('#cambiaria').value.trim(),
       origen: S.param('o') || '', web: S.$('#web').value, mayor_18: true, autoriza_datos: true, aviso_version: S.CONFIG.AVISO_VERSION };
+    sus.forEach(function (x, i) { payload['sus_' + (i < 9 ? '0' + (i + 1) : (i + 1))] = omit ? '' : x.value(); });
     S.busy(S.$('#enviar'), function () { return S.post(payload); }).then(function (r) {
       if (!r || !r.ok) { var c = r && r.error; return S.toast(ERR[c] || S.errMsg(r), true); }
       rid = nuevoId();
       S.show('#vistaForm', false); S.show('#vistaOk', true); S.show('#toast', false); window.scrollTo(0, 0);
     });
   });
+  ir(0);
 })();
 </script>
 </body>
