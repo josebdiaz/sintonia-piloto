@@ -114,6 +114,18 @@ const REGISTRO = (() => {
     return { error: p === 'error', provisional: true, causa: p };
   }
 
-  return { etapaDe, causaProvisional, abrir, leerFormulario, cerrar, esError, causaDe, alias, codigoGrupo, ES_ERROR, SIN_ESCALAMIENTO, version: '0.2' };
+  /** v0.3 (hallazgo D del 4/12): un aviso que llega sin plan_id (E15-00: no_entendido, sensible, HUMANO) toma el grupo y el plan
+   *  vivo del grupo de WhatsApp, para que sus minutos de «Mago in» queden en su plan. planes = filas de e15_planes, grupos = de e15_grupos. */
+  const VIVOS = ['votando', 'confirmado', 'en_curso', 'borrador', 'en_revision', 'publicado'];
+  function delGrupo(grupo_wa, planes, grupos) {
+    const wa = String(grupo_wa || '').trim();
+    if (!wa) return { grupo_id: '', plan_id: '' };
+    const g = (grupos || []).filter((r) => r && String(r.grupo_wa || '') === wa).pop() || {};
+    const ps = (planes || []).filter((r) => r && r.plan_id && String(r.grupo_wa || '') === wa)
+      .sort((a, b) => (Date.parse(a.t_publicado || '') || 0) - (Date.parse(b.t_publicado || '') || 0));
+    const vivo = ps.filter((r) => VIVOS.includes(String(r.estado || ''))).pop() || ps[ps.length - 1] || {};
+    return { grupo_id: codigoGrupo(g.grupo_id), plan_id: String(vivo.plan_id || '') };
+  }
+  return { etapaDe, causaProvisional, abrir, delGrupo, leerFormulario, cerrar, esError, causaDe, alias, codigoGrupo, ES_ERROR, SIN_ESCALAMIENTO, version: '0.3' };
 })();
 if (typeof module !== 'undefined') module.exports = REGISTRO;

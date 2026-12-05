@@ -311,6 +311,21 @@ nodos = [
         "Al importar en n8n: elegir las tablas `e15_encuestas` y `e15_entrada` en los nodos de lectura y verificar `SW · Errores del motor`."}),
 ]
 
+# 4/12 (prueba del equipo, n = 1): sin marca, un plan trabado escalaba lo mismo en cada vuelta del reloj (cada aviso suma error en
+# la parada). Ahora se avisa una vez por plan, código y ronda: la clave queda en e15_planes.aviso_cierre (columna de texto nueva).
+CLAVE_AVISO = "String(" + A + ".codigo || 'cierre') + '|' + String($('Buscar plan en tabla').first().json.ronda_publicada || '1')"
+nodos.append(si("¿Aviso de cierre nuevo?", [1980, 880],
+    "={{ String($('Buscar plan en tabla').first().json.aviso_cierre || '') !== " + CLAVE_AVISO + " }}"))
+nodos.append(nodo("Marcar aviso de cierre", "n8n-nodes-base.dataTable", 1.1, [2420, 880], {
+    "resource": "row", "operation": "update",
+    "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
+    "matchType": "allConditions",
+    "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + A + ".plan_id }}"}]},
+    "columns": {"mappingMode": "defineBelow", "value": {"aviso_cierre": "={{ " + CLAVE_AVISO + " }}"},
+        "matchingColumns": [], "schema": [{"id": "aviso_cierre", "displayName": "aviso_cierre", "required": False,
+            "defaultMatch": False, "display": True, "type": "string", "canBeUsedToMatch": True}]}, "options": {}},
+    onError="continueRegularOutput", notes="Columna nueva de e15_planes (texto): aviso_cierre. Sin ella, el aviso de cierre se repite en cada vuelta del reloj."))
+
 # ola.D5 (29/11): /horario sin acuerdo de hora. Lee las franjas de view=motor antes de «Ver plan» y, si toca, manda la encuesta
 # (o el recordatorio con conteo) y marca el recordatorio en e15_planes. La siguiente vuelta del reloj lee los votos y cierra.
 nodos.append(nodo("Disponibilidad (view=motor)", "n8n-nodes-base.httpRequest", 4.2, [1430, 460], {
@@ -378,7 +393,9 @@ con("Según decisión", "¿Aún sin confirmar?", 0)
 con("Según decisión", "Enviar /empate", 1)
 con("Según decisión", "reabrir_opciones (ronda 2)", 2)
 con("Según decisión", "cerrar_plan (caído)", 3)
-con("Según decisión", "Avisar revisor: cierre inválido", 4)
+con("Según decisión", "¿Aviso de cierre nuevo?", 4)   # 4/12: un aviso por plan, código y ronda (antes, uno por vuelta del reloj)
+con("¿Aviso de cierre nuevo?", "Avisar revisor: cierre inválido", 0)
+con("Avisar revisor: cierre inválido", "Marcar aviso de cierre", 0)
 con("Según decisión", "Enviar /horario", 5)   # ola.D5
 con("Enviar /horario", "¿Fue el recordatorio de /horario?", 0)
 con("¿Fue el recordatorio de /horario?", "Marcar recordatorio de /horario", 0)

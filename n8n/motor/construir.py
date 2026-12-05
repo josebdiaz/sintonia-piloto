@@ -50,7 +50,7 @@ nodos = [
      {"id": "c1", "name": "grupos_permitidos", "value": "PEGAR_JID_DEL_GRUPO_DE_PRUEBA", "type": "string"},
      {"id": "c2", "name": "sonda", "value": "true", "type": "string"},
      {"id": "c3", "name": "sticker_entrante", "value": "escalar", "type": "string"},
-     {"id": "c4", "name": "eco", "value": "true", "type": "string"},
+     {"id": "c4", "name": "eco", "value": "false", "type": "string"},   # 4/12 (dec. José): sin ecos «Prueba · …» en los grupos
      {"id": "c5", "name": "sal_votante", "value": "PEGAR_SAL_EN_N8N", "type": "string"},
      {"id": "c6", "name": "backend_eventos", "value": "false", "type": "string"},
      {"id": "c7", "name": "relay_pid", "value": "false", "type": "string"},
@@ -103,8 +103,8 @@ nodos = [
    "parameters": {"source": "database", "workflowId": {"__rl": True, "mode": "id", "value": "vH5Q2DxwhLl7rP4p", "cachedResultName": "SW · Avisar revisor"},
      "workflowInputs": {"mappingMode": "defineBelow", "value": {"plan_id": "", "motivo": "={{ $json.aviso }}", "codigo": "={{ $json.motivo || $json.evento || '' }}",
        "evo_url": "={{ $json.evo_url }}", "evo_instancia": "={{ $json.evo_instancia }}",
-       "destino": "={{ $json.grupo }}"}, "matchingColumns": [], "schema": [   # en pruebas el aviso va al grupo del equipo (decisión de José, 27/11); en el piloto real se quita y va a revisor_wa
-       {"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in ("plan_id", "motivo", "codigo", "evo_url", "evo_instancia", "destino")]},
+       "destino": "={{ $json.grupo }}", "grupo_wa": "={{ $json.grupo }}"}, "matchingColumns": [], "schema": [   # grupo_wa (hallazgo D, 4/12): el escalamiento toma el plan del grupo · en pruebas el aviso va al grupo del equipo (decisión de José, 27/11); en el piloto real se quita y va a revisor_wa
+       {"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in ("plan_id", "motivo", "codigo", "evo_url", "evo_instancia", "destino", "grupo_wa")]},
      "options": {"waitForSubWorkflow": False}},
    "onError": "continueRegularOutput"},
   {"id": nid('g_if'), "name": "¿Cambio de grupo?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [880, 780],

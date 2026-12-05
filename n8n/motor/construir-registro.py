@@ -31,6 +31,7 @@ AJUSTES = {"errorWorkflow": ERRORES, "executionOrder": "v1", "timezone": "Americ
 CRED_FORM = {"httpBasicAuth": {"name": "Sintonia formulario pausa (basic)"}}
 def dt(nombre):
     if nombre == "e15_planes": return {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": nombre}
+    if nombre == "e15_grupos": return {"__rl": True, "mode": "id", "value": "MOFzZjdD3zSGjoDr", "cachedResultName": nombre}   # instancia.py
     return {"__rl": True, "mode": "list", "value": "", "cachedResultName": nombre}   # se enlaza en el editor
 def nid(f, n): return str(uuid.uuid5(uuid.NAMESPACE_URL, f'sintonia/{f}/{n}'))
 def esquema(cols): return [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in cols]
@@ -122,11 +123,16 @@ print('✓ n8n/flujos/sw-enviar-mensaje.json (%d nodos, sha %s)' % (len(d["nodes
 A = 'sw-avisar-registro'
 ruta = n8n / 'flujos' / 'sw-avisar-revisor.json'
 d = json.loads(ruta.read_text(encoding='utf-8'))
-NUEVOS = ["Abrir escalamiento (registro.js)", "¿Abre escalamiento?", "Guardar escalamiento"]
+NUEVOS = ["Abrir escalamiento (registro.js)", "¿Abre escalamiento?", "Guardar escalamiento", "¿Enviar aviso?", "Planes del grupo", "Grupo del aviso"]
+# v0.3 (hallazgo D, 4/12): la entrada recibe grupo_wa para resolver el plan de los avisos que llegan sin plan_id
+ent = next(n for n in d["nodes"] if n["name"] == "Entrada")["parameters"]["workflowInputs"]["values"]
+if not any(v["name"] == "grupo_wa" for v in ent): ent.append({"name": "grupo_wa", "type": "string"})
 d["nodes"] = [n for n in d["nodes"] if n["name"] not in NUEVOS]
 for k in NUEVOS: d["connections"].pop(k, None)
 cfg = next(n for n in d["nodes"] if n["name"] == "Config")["parameters"]["assignments"]["assignments"]
-cfg[:] = [a for a in cfg if a["name"] != "form_url"] + [{"id": "c4", "name": "form_url", "value": "", "type": "string"}]
+cfg[:] = [a for a in cfg if a["name"] not in ("form_url", "enviar_aviso")] + [{"id": "c4", "name": "form_url", "value": "", "type": "string"},
+    # 4/12 (dec. José): sin mensajes al revisor en este sprint; el escalamiento se sigue registrando en e15_escalamientos
+    {"id": "c5", "name": "enviar_aviso", "value": "false", "type": "string"}]
 for a in cfg: a["value"] = a["value"].replace("$('Entrada').item.", "$('Entrada').first().") if isinstance(a["value"], str) else a["value"]
 comp = next(n for n in d["nodes"] if n["name"] == "Componer aviso")
 comp["parameters"]["assignments"]["assignments"][0]["value"] = (
@@ -141,9 +147,13 @@ d["nodes"] += [
   code(A, "Abrir escalamiento (registro.js)", [440, 200], """
 // ── Uso en n8n: ¿este aviso abre un escalamiento? (d3 y minutos de «Mago in»). Sin texto del grupo ni nombres ──
 const e = $('Entrada').first().json, c = $('Config').first().json;
-return [{ json: REGISTRO.abrir({ plan_id: e.plan_id, motivo: e.motivo, codigo: e.codigo }, { form_url: c.form_url }) }];
+const g = REGISTRO.delGrupo(e.grupo_wa, $('Planes del grupo').all().map((i) => i.json), $('Grupo del aviso').all().map((i) => i.json));
+return [{ json: REGISTRO.abrir({ plan_id: e.plan_id || g.plan_id, grupo_id: g.grupo_id, motivo: e.motivo, codigo: e.codigo }, { form_url: c.form_url }) }];
 """, LIB_REG),
   si(A, "¿Abre escalamiento?", [660, 200], "$json.abre === true"),
+  leer(A, "Planes del grupo", [220, 380], "e15_planes", [{"keyName": "grupo_wa", "condition": "eq", "keyValue": "={{ $('Entrada').first().json.grupo_wa || '-' }}"}]),
+  leer(A, "Grupo del aviso", [440, 380], "e15_grupos", [{"keyName": "grupo_wa", "condition": "eq", "keyValue": "={{ $('Entrada').first().json.grupo_wa || '-' }}"}]),
+  si(A, "¿Enviar aviso?", [1210, 0], "String($('Config').first().json.enviar_aviso) === 'true'"),
   insertar(A, "Guardar escalamiento", [880, 120], "e15_escalamientos",
            {k: "={{ $('Abrir escalamiento (registro.js)').first().json.fila." + k + " }}" for k in
             ["esc_id", "t_abre", "grupo_id", "plan_id", "flujo", "motivo", "codigo", "t_cierre", "causa", "minutos", "minutos_reloj", "quien"]},
@@ -151,12 +161,13 @@ return [{ json: REGISTRO.abrir({ plan_id: e.plan_id, motivo: e.motivo, codigo: e
 ]
 for n in d["nodes"]:
     if n["name"] == "Componer aviso": n["position"] = [1100, 0]
-    if n["name"] == "Enviar al revisor (Evolution)": n["position"] = [1320, 0]
+    if n["name"] == "Enviar al revisor (Evolution)": n["position"] = [1430, 0]
     if n["name"] == "Resultado OK": n["position"] = [1540, -80]
     if n["name"] == "Resultado fallo": n["position"] = [1540, 120]
-d["connections"] = con(("Entrada", "Config"), ("Config", "Abrir escalamiento (registro.js)"), ("Abrir escalamiento (registro.js)", "¿Abre escalamiento?"),
+d["connections"] = con(("Entrada", "Config"), ("Config", "Planes del grupo"), ("Planes del grupo", "Grupo del aviso"), ("Grupo del aviso", "Abrir escalamiento (registro.js)"), ("Abrir escalamiento (registro.js)", "¿Abre escalamiento?"),
   ("¿Abre escalamiento?", "Guardar escalamiento", 0), ("¿Abre escalamiento?", "Componer aviso", 1), ("Guardar escalamiento", "Componer aviso"),
-  ("Componer aviso", "Enviar al revisor (Evolution)"), ("Enviar al revisor (Evolution)", "Resultado OK"), ("Enviar al revisor (Evolution)", "Resultado fallo", 1))
+  ("Componer aviso", "¿Enviar aviso?"), ("¿Enviar aviso?", "Enviar al revisor (Evolution)", 0), ("¿Enviar aviso?", "Resultado OK", 1),
+  ("Enviar al revisor (Evolution)", "Resultado OK"), ("Enviar al revisor (Evolution)", "Resultado fallo", 1))
 d.setdefault("settings", {}).update({"errorWorkflow": ERRORES})
 nota = next(n for n in d["nodes"] if n["name"] == "Nota")
 txt = nota["parameters"]["content"].split("\n\n**Escalamientos (d3)")[0]

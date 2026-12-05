@@ -98,6 +98,28 @@ caso('aviso cuenta los votos mal leídos', r.filas[0].supera === 'true' && /2 vo
 q = P.cuadre([v('t2', 's1', ['Cine'], { Cine: 1 }, 1), v('t1', 's1', ['Parque'], { Parque: 1 }, 1)], ['Parque', 'Cine']);
 caso('cuadre ordena por hora antes de comparar', q.malos === 0 && q.base === 2, q);
 
+// v0.4 · conteo por votante (prueba del equipo del 4/12, n = 1): Evolution 2.3.8 manda en cada fila solo el voto de quien votó
+const O4 = ['Tacos', 'Billar', 'Trivia', 'Cualquiera me sirve', 'Ninguna me sirve'];
+const c4 = (sel) => Object.fromEntries(O4.map((o) => [o, sel.includes(o) ? 1 : 0]));
+const v4 = (h, s, sel) => v(h, s, sel, c4(sel), 1);
+const filas4 = [v4('t01', 'A', ['Tacos']), v4('t02', 'A', ['Tacos', 'Cualquiera me sirve']), v4('t03', 'A', ['Tacos']),
+  v4('t04', 'A', ['Tacos', 'Cualquiera me sirve']), v4('t05', 'A', ['Tacos']), v4('t06', 'A', ['Tacos', 'Trivia']),
+  v4('t07', 'K', ['Billar']), v4('t08', 'K', ['Billar', 'Trivia']), v4('t09', 'T', ['Trivia'])];
+q = P.cuadre(filas4, O4);
+caso('v0.4: conteo por votante con 3 votantes y cambios de voto cuadra (forma del 4/12)', q.malos === 0 && q.base === 9, q);
+q = P.cuadre([v('t1', 'A', ['Tacos'], c4(['Billar']), 1)], O4);
+caso('v0.4: conteo por votante distinto de la selección es voto mal leído', q.malos === 1 && q.no_cuadra === 1, q);
+q = P.cuadre([v('t1', 'A', ['Tacos'], c4(['Tacos', 'Billar']), 1)], O4);
+caso('v0.4: conteo por votante con una opción de más es voto mal leído', q.malos === 1, q);
+q = P.cuadre([v('t1', 'A', ['Tacos'], { Tacos: 2 }, 1)], O4);
+caso('v0.4: un solo votante con n = 2 es voto mal leído', q.malos === 1, q);
+q = P.cuadre([v('t1', 'A', ['Tacos'], c4(['Tacos'])), v('t2', 'K', ['Billar'], c4(['Billar']))], O4);
+caso('v0.4: sin n_votantes y conteos de 0 o 1 se lee como conteo por votante', q.malos === 0, q);
+q = P.cuadre([v4('t1', 'A', ['Tacos']), v('t2', 'K', ['Billar'], { Tacos: 1, Billar: 1 }, 2), v('t3', 'T', ['Trivia'], { Tacos: 1, Billar: 1 }, 2)], O4);
+caso('v0.4: conteo total sigue comparándose con el total del motor (falta un votante)', q.malos === 1, q);
+q = P.cuadre([v4('t1', 'A', []), v4('t2', 'K', ['Billar'])], O4);
+caso('v0.4: quitar el voto con conteo por votante cuadra', q.malos === 0, q);
+
 // Alcance por grupo
 r = P.evaluar(base({ cfg: Object.assign({}, cfg, { alcance: 'grupo' }), escalamientos: [esc('PA', 'envio_fallido'), esc('PA', 'sin_grupo'), esc('PA', 'marca_fallida')] }));
 caso('alcance grupo: 3 / 6 en A supera y pausa solo A', r.filas[0].alcance === GA && r.filas[0].supera === 'true' && r.pausar.length === 1 && r.pausar[0].grupo_id === GA, r);

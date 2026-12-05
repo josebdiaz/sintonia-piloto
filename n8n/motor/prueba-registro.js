@@ -66,5 +66,20 @@ caso('sin causa: provisional por código', R.esError({ codigo: 'envio_fallido' }
 caso('humano sin causa no es error', R.esError({ codigo: 'pidio_humano' }).error === false);
 
 caso('v0.2 el aviso del pulso (d6) no abre escalamiento', R.abrir({ plan_id: 'p', motivo: 'm', codigo: 'pulso_mago' }, {}).abre === false);
+// delGrupo (v0.3, hallazgo D del 4/12): el aviso sin plan toma el plan vivo de su grupo
+{
+  const WA = '120363000000000000@g.us', OTRO = WA.replace('0@', '7@'), NADA = WA.replace('0@', '9@');   // JID ficticios (el de ejemplo y dos derivados)
+  const PL = [{ plan_id: 'pl_aaaaaaaaaa', grupo_wa: WA, estado: 'cerrado', t_publicado: '2026-12-01T10:00:00Z' },
+    { plan_id: 'pl_bbbbbbbbbb', grupo_wa: WA, estado: 'votando', t_publicado: '2026-12-04T16:12:30Z' },
+    { plan_id: 'pl_cccccccccc', grupo_wa: OTRO, estado: 'votando', t_publicado: '2026-12-04T17:00:00Z' }];
+  const GR = [{ grupo_wa: WA, grupo_id: 'g_0000000001' }];
+  const r = R.delGrupo(WA, PL, GR);
+  caso('aviso sin plan toma el plan vivo del grupo', r.plan_id === 'pl_bbbbbbbbbb' && r.grupo_id === 'g_0000000001', r);
+  caso('sin plan vivo toma el último del grupo', R.delGrupo(WA, [PL[0]], GR).plan_id === 'pl_aaaaaaaaaa');
+  caso('sin grupo_wa: vacío', R.delGrupo('', PL, GR).plan_id === '' && R.delGrupo('', PL, GR).grupo_id === '');
+  caso('grupo sin filas: vacío', R.delGrupo(NADA, PL, GR).plan_id === '');
+  const a = R.abrir({ plan_id: '' || r.plan_id, grupo_id: r.grupo_id, motivo: 'x', codigo: 'no_entendido' }, {});
+  caso('el escalamiento queda con plan y grupo', a.fila.plan_id === 'pl_bbbbbbbbbb' && a.fila.grupo_id === 'g_0000000001', a.fila);
+}
 console.log(mal ? '✗ ' + mal + ' de ' + (ok + mal) : '✓ ' + ok + ' casos (registro.js v' + R.version + ')');
 process.exit(mal ? 1 : 0);

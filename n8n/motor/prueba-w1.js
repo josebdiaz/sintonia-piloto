@@ -43,5 +43,16 @@ caso('B4 grupo que recluta o de E1: no', W.pedirPlan({ motor: M({ estado: 'reclu
   && W.pedirPlan({ motor: M(), grupo_id: 'g_0000000009' }).error === 'grupo_no_es_e15');
 caso('B4 respuesta de crear_plan', W.leerCrearPlan({ data: JSON.stringify({ ok: true, plan_id: 'pl_0123456789', ronda: 2 }) }).plan_id === 'pl_0123456789'
   && W.leerCrearPlan({ ok: false, error: 'solo_e15' }).error === 'crear_plan_solo_e15');
-console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (w1.js v0.2, ficticios, n = 0)`);
+// conteos (v0.3, hallazgo A del 4/12): la línea «Quiénes pueden» de la consola, para el cruce de agendas
+const GA = { disponibilidad: 'dias: sabado, domingo · franjas: tarde · fechas: 2026-12-05, 2026-12-06', miembros: [
+  { pid: 'p1', rol: 'organizador', disponibilidad: 'fechas: 2026-12-05, 2026-12-06' },
+  { pid: 'p2', rol: 'invitado', disponibilidad: 'fechas: 2026-12-05' },
+  { pid: 'p3', rol: 'invitado', disponibilidad: 'fechas: 2026-12-12' }] };
+caso('conteos como la consola', W.conteos(GA, ['2026-12-05', '2026-12-06']) === 'Sáb 5 dic 2 de 3 · Dom 6 dic 1 de 3', W.conteos(GA, ['2026-12-05', '2026-12-06']));
+caso('conteos acepta la lista como texto', W.conteos(GA, '2026-12-05, 2026-12-06') === 'Sáb 5 dic 2 de 3 · Dom 6 dic 1 de 3');
+caso('sin disponibilidad de miembros: vacío (W1 sigue como antes)', W.conteos({ miembros: [{ pid: 'p1' }, { pid: 'p2' }] }, ['2026-12-05']) === '');
+caso('sin fechas: vacío', W.conteos(GA, []) === '');
+caso('quien no marcó cuenta en el total, no como disponible', W.conteos({ miembros: [GA.miembros[0], { pid: 'p9', disponibilidad: '' }] }, ['2026-12-05']) === 'Sáb 5 dic 1 de 2');
+caso('franjas del grupo', W.franjasDe(GA.disponibilidad) === 'tarde');
+console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (w1.js v0.3, ficticios, n = 0)`);
 process.exit(mal ? 1 : 0);

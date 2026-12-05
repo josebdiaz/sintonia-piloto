@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2, relojes cortos (v0.1) y crear el plan por el motor (v0.2, 29/11/2026).
+// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2, relojes cortos (v0.1), crear el plan por el motor (v0.2, 29/11/2026) y conteos para el cruce de agendas (v0.3, 4/12/2026).
 //   · crear_plan (B4, pendiente 49; backend 2.11.0): la entrada «Desde el motor» con grupo_id y sin plan_id crea el plan con view=motor
 //     (quien organiza por rol, sin nombres) y `crear_plan` con req_id. Las fechas las elige SINTONIA.fechasPlan como la consola (n8n.N12).
 //   · dedup (n8n.N7): W1 publica una vez por plan_id + ronda. Una fila con t_publicado y sin ronda_publicada cuenta como ronda 1.
@@ -8,6 +8,10 @@
 //     Nunca nombres ni números: se quitan menciones, teléfonos y correos y se corta a 1.500 caracteres (el tope del backend).
 //   · relojes (n8n.N23): relojes cortos solo si el grupo está en Config `relojes_cortos_grupos` Y el backend dice modo = prueba
 //     (view=motor). Un grupo real nunca los recibe por una lista mal escrita.
+//   · conteos (v0.3, 4/12/2026, hallazgo A del recorrido de E1.5): por la entrada «Desde el motor» W1 no traía `conteos` y el cruce de
+//     agendas (d7) no corría: salían las fechas de quien organiza aunque alguien no pudiera. Ahora arma la misma línea «Quiénes pueden»
+//     de la consola (mago.html, coincidencias: «Sáb 5 dic 2 de 3 · Dom 6 dic 1 de 3») con la disponibilidad de cada miembro de view=motor.
+//     Sin nadie con disponibilidad marcada devuelve '' y W1 sigue como antes (la consola tampoco muestra la línea).
 // Puro: no lee tablas ni llama a nadie. Prueba: node n8n/motor/prueba-w1.js
 const W1 = (() => {
   const TEL = /\+?\d[\d\s().-]{6,}\d/g, MENCION = /@\S+/g, CORREO = /\S+@\S+\.\S+/g;
@@ -89,11 +93,27 @@ const W1 = (() => {
     return { ok: true, grupo: g, pid_organizador: org.pid, total: String(Number(g.n_consentidos) || (g.miembros || []).length),
       req_id: ('e15_' + String(g.grupo_id) + '_crear_plan_' + (ps.length + 1)).slice(0, 80) };
   }
+  /** v0.3 · línea de conteos para `SW · Cruce de agendas` (agenda.js la lee igual que la de la consola). fechas = lista 'AAAA-MM-DD'. */
+  const DSC = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], MSC = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const isoDe = (s) => { const q = String(s).trim().split(/[\/-]/).map(Number); return q.length === 3 && q.every((n) => isFinite(n) && n > 0) ? q[0] + '-' + String(q[1]).padStart(2, '0') + '-' + String(q[2]).padStart(2, '0') : ''; };
+  function fechasMiembro(dispo) { const m = String(dispo || '').match(/fechas:\s*([^·]*)/); return m ? m[1].split(',').map(isoDe).filter(Boolean) : []; }
+  function franjasDe(dispo) { const m = String(dispo || '').match(/franjas:\s*([^·]*)/); return m ? m[1].split(',').map((x) => x.trim().replace('manana', 'mañana')).filter(Boolean).join(', ') : ''; }
+  function conteos(grupo, fechas) {
+    const ms = (grupo && grupo.miembros) || [], con = ms.filter((m) => m && m.disponibilidad);
+    const lista = (Array.isArray(fechas) ? fechas : String(fechas || '').split(/[,\s]+/)).map(isoDe).filter(Boolean);
+    if (!con.length || !lista.length) return '';
+    const total = ms.length;
+    return lista.map((k) => {
+      const n = con.filter((m) => fechasMiembro(m.disponibilidad).includes(k)).length;
+      const q = k.split('-').map(Number), d = new Date(Date.UTC(q[0], q[1] - 1, q[2], 12));
+      return DSC[d.getUTCDay()] + ' ' + q[2] + ' ' + MSC[q[1] - 1] + ' ' + n + ' de ' + total;
+    }).join(' · ');
+  }
   function leerCrearPlan(resp) {
     const j = typeof resp === 'string' ? parse(resp, {}) : (resp && typeof resp.data === 'string' ? parse(resp.data, {}) : resp || {});
     if (j && j.ok && /^pl_[0-9a-z]{10}$/.test(String(j.plan_id || ''))) return { ok: true, plan_id: j.plan_id, ronda: String(j.ronda || '1') };
     return { ok: false, error: 'crear_plan_' + String((j && j.error) || 'sin_respuesta') };
   }
-  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, pedirPlan, leerCrearPlan, version: '0.2' };
+  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, pedirPlan, leerCrearPlan, conteos, franjasDe, version: '0.3' };
 })();
 if (typeof module !== 'undefined') module.exports = W1;

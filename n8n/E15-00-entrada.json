@@ -59,7 +59,7 @@
             {
               "id": "c4",
               "name": "eco",
-              "value": "true",
+              "value": "false",
               "type": "string"
             },
             {
@@ -364,7 +364,8 @@
             "codigo": "={{ $json.motivo || $json.evento || '' }}",
             "evo_url": "={{ $json.evo_url }}",
             "evo_instancia": "={{ $json.evo_instancia }}",
-            "destino": "={{ $json.grupo }}"
+            "destino": "={{ $json.grupo }}",
+            "grupo_wa": "={{ $json.grupo }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -416,6 +417,15 @@
             {
               "id": "destino",
               "displayName": "destino",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "grupo_wa",
+              "displayName": "grupo_wa",
               "required": false,
               "defaultMatch": false,
               "display": true,

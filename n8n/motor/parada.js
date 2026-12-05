@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · parada al 40 % (v0.3, 29/11/2026: d3 aprobada por Néstor, mínimo de acciones y guarda de Config; v0.2, 29/11: cuadre de votos; v0.1, 28/11/2026, noche). Regla del equipo: E1.5 se para si el error supera el 40 %
+// Sintonía · E1.5 · parada al 40 % (v0.4, 4/12/2026: cuadre por fila cuando WhatsApp manda el conteo de un solo votante; v0.3, 29/11/2026: d3 aprobada por Néstor, mínimo de acciones y guarda de Config; v0.2, 29/11: cuadre de votos; v0.1, 28/11/2026, noche). Regla del equipo: E1.5 se para si el error supera el 40 %
 // frente a lo ejecutado. Definición que se construye (d3 = B, propuesta del equipo del 28/11; la valida Néstor antes del grupo):
 //   error = escalamiento forzado (el motor falló) + mensaje que una persona tuvo que corregir o retirar (causa del formulario;
 //           sin formulario, el código del aviso, como provisional). HUMANO escrito por su cuenta y los carriles por diseño no cuentan.
@@ -11,6 +11,11 @@
 //           una opción que no está en la encuesta. Los votos con la misma `hora` se comparan juntos. Los dos conteos salen
 //           del mismo conector: detecta fallas del motor (filas perdidas, repetidas o en desorden), no un error de descifrado
 //           común a los dos. Se apaga con Config `cuadre_votos = false` (antes del grupo, no después de ver datos).
+//   v0.4 (4/12, prueba del equipo, n = 1): Evolution 2.3.8 manda en cada fila el conteo de quien votó, no el total
+//           (`n_votantes = 1` en 11 de 11 filas con 3 votantes). Comparado contra el total del motor, casi todo voto desde el
+//           segundo votante salía «mal leído» (4 de 11) y la parada podía saltar sin falla. Ahora: si la fila trae un solo votante
+//           (o ningún conteo mayor que 1 y sin `n_votantes`), se compara con la selección de esa misma fila; si trae más de uno,
+//           con el total del motor, como antes. Límite nuevo: con conteos por votante no se detectan filas perdidas o repetidas.
 //   cuándo = al cierre de cada etapa (votación, confirmación, día, cierre), con el acumulado desde el inicio.
 //   v0.3 (Néstor aprobó d3 = B el 29/11): «supera» = mayor que el umbral (40 % exacto no para), alcance global, cuadre de votos
 //           encendido y los dudosos sin formulario no cuentan. `minimo_acciones` vacío = sin mínimo (d3.3 lo propone el equipo
@@ -49,18 +54,29 @@ const PARADA = (() => {
         if (validas.size && [...set].some((x) => !validas.has(x))) { malo.add(k); r.no_reconocida++; }
         if (set.size) porVotante.set(votante, set); else porVotante.delete(votante);
       });
-      // El conteo de WhatsApp de la última fila del lote con conteos, contra el del motor después del lote
+      // El conteo de WhatsApp de cada fila del lote con conteos. v0.4: si es de un solo votante, se compara con la selección de
+      // esa fila; si es de varios, el de la última fila del lote contra el del motor después del lote (como en v0.2).
       const conAgg = lote.map((f, k) => ({ f, k, agg: parse(f.conteos, null) })).filter((x) => Array.isArray(x.agg) && x.agg.length
         && etq(x.f.votante) && Array.isArray(parse(x.f.opciones, null)));
-      if (conAgg.length) {
-        const u = conAgg[conAgg.length - 1], wa = {};
-        u.agg.forEach((o) => { const n = etq(o && (o.opcion != null ? o.opcion : o.name)); if (n) wa[n] = (wa[n] || 0) + (Number(o.n != null ? o.n : (o.voters || []).length) || 0); });
+      const deWa = (agg) => { const wa = {}; agg.forEach((o) => { const n = etq(o && (o.opcion != null ? o.opcion : o.name)); if (n) wa[n] = (wa[n] || 0) + (Number(o.n != null ? o.n : (o.voters || []).length) || 0); }); return wa; };
+      const nvDe = (f) => (f.n_votantes === '' || f.n_votantes == null ? NaN : Number(f.n_votantes));
+      const individual = (x) => { const nv = nvDe(x.f); if (isFinite(nv)) return nv <= 1; return Object.values(deWa(x.agg)).every((n) => n <= 1); };
+      const marcar = (x) => { if (!malo.has(x.k)) r.no_cuadra++; malo.add(x.k); };
+      conAgg.filter(individual).forEach((x) => {
+        const wa = deWa(x.agg), sel = new Set(parse(x.f.opciones, []).map(etq).filter(Boolean));
+        const conVoto = Object.keys(wa).filter((o) => wa[o] > 0);
+        const cuadra = Object.values(wa).every((n) => n <= 1) && conVoto.length === sel.size && conVoto.every((o) => sel.has(o));
+        if (!cuadra) marcar(x);
+      });
+      const totales = conAgg.filter((x) => !individual(x));
+      if (totales.length) {
+        const u = totales[totales.length - 1], wa = deWa(u.agg);
         const motor = {}; porVotante.forEach((set) => set.forEach((x) => { motor[x] = (motor[x] || 0) + 1; }));
         const todas = new Set(Object.keys(wa).concat(Object.keys(motor)));
         let cuadra = [...todas].every((x) => (wa[x] || 0) === (motor[x] || 0));
-        const nv = u.f.n_votantes === '' || u.f.n_votantes == null ? NaN : Number(u.f.n_votantes);
+        const nv = nvDe(u.f);
         if (isFinite(nv) && nv !== porVotante.size) cuadra = false;
-        if (!cuadra) { conAgg.forEach((x) => { if (!malo.has(x.k)) r.no_cuadra++; malo.add(x.k); }); }
+        if (!cuadra) totales.forEach(marcar);
       }
       r.malos += malo.size; i = j;
     }
@@ -182,6 +198,6 @@ const PARADA = (() => {
     return { calcula: true, motivo: 'supera', filas, pausar, aviso, codigo_aviso: 'parada_supera', resumen: global };
   }
 
-  return { evaluar, etapas, cuadre, validarD3, D3, version: '0.3' };
+  return { evaluar, etapas, cuadre, validarD3, D3, version: '0.4' };
 })();
 if (typeof module !== 'undefined') module.exports = PARADA;

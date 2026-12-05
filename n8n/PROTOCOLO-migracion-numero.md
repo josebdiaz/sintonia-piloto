@@ -27,6 +27,8 @@
 
 **Decidido (equipo, José, 28/11):** m1 = (a) migrar al cerrar E1 y antes del grupo real de E1.5 · m2 = (a) salir de los grupos de E1 ya cerrados, con despedida aprobada (si hay un plan 2 abierto, se espera) · m3 = (a) responder desde el teléfono de Sintonía con la pausa por grupo (`e15_grupos.pausa`, especificada en `PAUSA-grupo.md` v0.1, por construir). m4 sigue atado a d5 (aviso v3, Néstor).
 
+**Textos aprobados (José, 5/12):** `MSG_LLAMADA` = «Soy Sintonía. No contesto llamadas: escríbeme por aquí.» · despedida (m2) = «Gracias por armar este plan con Sintonía, su +1 de confianza. Aquí me despido del grupo.» E1 se da por cerrado el 5/12 sin la hoja de hallazgos (dec. José).
+
 ## 2. Qué cambia y qué no
 
 | Pieza | Hoy (número de prueba) | Después | Quién |
@@ -153,3 +155,9 @@ Cada prueba la escribe alguien que **no** tiene el teléfono de Sintonía en la 
 - **JTBD:** el «+1 de confianza» es el mismo número en E1 y E1.5; sin eso, la comparación mide también el cambio de identidad.
 - **Matriz de oportunidades:** el costo de cambiar de número (unos 90 minutos más las pruebas) es parte del costo de operar el servicio; cuenta para la hipótesis de «una versión más barata y suficiente».
 - **Siguiente fase:** con la migración en ✓, el grupo real de E1.5 puede empezar en cuanto estén el aviso v3 y d3.
+
+## 10. Registro
+
+| Fecha | Qué pasó |
+|---|---|
+| 5/12, 18:20–18:50 | Por el Evolution Manager (API desde el navegador, sin servidor): estado ✓ (prueba `open`, webhook 5/5), 4.1 ✓ (`envios_pausados`), 3.7 ✓ (8 nodos en 7 flujos nombran la instancia de prueba), 3.4 ✓ (2 grupos de E1 con despedida), 4.2 ✓ y 4.3 ✓. 4.4 falló: el teléfono dice «Can't link new devices right now». Se devolvió con §6, primera fila, sin borrar la instancia nueva (queda `close`, 0 mensajes); `envios_pausados` en `false`. Reintento antes del MVP |

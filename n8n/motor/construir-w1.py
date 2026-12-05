@@ -102,7 +102,7 @@ nodos = [
         credentials=CRED_MOTOR_QS, onError="continueRegularOutput", alwaysOutputData=True),
     code("Pedir plan (w1.js)", [660, 120], "// B4: grupo E1.5 activo, sin plan en curso; fechas como la consola (n8n.N12)\n"
          "const e = $('Normalizar entrada').first().json;\nconst r = W1.pedirPlan({ motor: $input.first().json, grupo_id: e.grupo_id });\n"
-         "if (r.ok) r.fechas = SINTONIA.fechasPlan(r.grupo).join(', ');\ndelete r.grupo;\nreturn [{ json: r }];", lib="snip_w1"),
+         "if (r.ok) {\n  const f = SINTONIA.fechasPlan(r.grupo);\n  r.fechas = f.join(', ');\n  // v0.3 (hallazgo A): la línea «Quiénes pueden» de la consola, para que corra el cruce de agendas (d7)\n  r.conteos = W1.conteos(r.grupo, f);\n  r.franjas = W1.franjasDe(r.grupo.disponibilidad);\n}\ndelete r.grupo;\nreturn [{ json: r }];", lib="snip_w1"),
     si("¿Se puede crear?", [770, 120], "={{ $json.ok === true }}"),
     http("crear_plan", [880, 40], "={{ JSON.stringify({ action: 'crear_plan', grupo_id: $('Normalizar entrada').first().json.grupo_id, req_id: $json.req_id }) }}"),
     code("Plan del motor (w1.js)", [990, 40], "const r = W1.leerCrearPlan($input.first().json);\nreturn [{ json: r }];", lib="w1"),
@@ -115,7 +115,7 @@ nodos = [
     code("Entrada lista", [660, 300], "// A6/B4: la entrada que leen todos los nodos de abajo. Si el motor creó el plan, trae su plan_id, ronda, quien organiza y fechas\n"
          "const e = Object.assign({}, $('Normalizar entrada').first().json);\n"
          "if ($('Plan del motor (w1.js)').isExecuted) {\n  const c = $('Plan del motor (w1.js)').first().json, p = $('Pedir plan (w1.js)').first().json;\n"
-         "  Object.assign(e, { plan_id: c.plan_id, ronda: c.ronda || '1', pid_organizador: e.pid_organizador || p.pid_organizador, fechas: e.fechas || p.fechas, total: e.total || p.total });\n}\n"
+         "  Object.assign(e, { plan_id: c.plan_id, ronda: c.ronda || '1', pid_organizador: e.pid_organizador || p.pid_organizador, fechas: e.fechas || p.fechas, total: e.total || p.total, conteos: e.conteos || p.conteos || '', franjas: e.franjas || p.franjas || '' });\n}\n"
          "return [{ json: e }];"),
     nodo("Buscar plan", "n8n-nodes-base.dataTable", 1.1, [660, 300], {
         "resource": "row", "operation": "get", "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
@@ -185,10 +185,11 @@ nodos = [
         "columns": {"mappingMode": "defineBelow", "value": {
             "plan_id": "={{ " + E + ".plan_id }}", "pid_organizador": "={{ " + E + ".pid_organizador }}",
             "grupo_wa": "={{ " + E + ".grupo_wa }}", "estado": "votando", "t_publicado": "={{ $now.toISO() }}",
-            "ronda_publicada": "={{ String(" + E + ".ronda || '1') }}", "relojes": "={{ $('Relojes y restricciones (w1.js)').first().json.relojes }}"},
+            "ronda_publicada": "={{ String(" + E + ".ronda || '1') }}", "relojes": "={{ $('Relojes y restricciones (w1.js)').first().json.relojes }}",
+            "fechas": "={{ String($('Armar mensajes').first().json.fechas || '') }}"},   # 4/12: W3 las lee para pasar «Sáb 5 dic» a la fecha
             "matchingColumns": [], "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True,
                 "type": "dateTime" if k == 't_publicado' else "string", "canBeUsedToMatch": True}
-                for k in ["plan_id", "pid_organizador", "grupo_wa", "estado", "t_publicado", "ronda_publicada", "relojes"]]}, "options": {}}),
+                for k in ["plan_id", "pid_organizador", "grupo_wa", "estado", "t_publicado", "ronda_publicada", "relojes", "fechas"]]}, "options": {}}),
     code("Un mensaje por ítem", [2420, 240], "return $('Armar mensajes').first().json.mensajes.map((m, k) => ({ json: Object.assign({ orden: k + 1 }, m) }));"),
     nodo("Uno por uno", "n8n-nodes-base.splitInBatches", 3, [2640, 240], {"batchSize": 1, "options": {}}),
     si("¿Redactar?", [2860, 260], "={{ !!$json.redactar && String($('Config').first().json.redactar) === 'true' }}"),

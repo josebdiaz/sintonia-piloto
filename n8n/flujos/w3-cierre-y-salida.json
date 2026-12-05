@@ -2246,6 +2246,91 @@
       }
     },
     {
+      "id": "790aad2e-a6e1-59c2-914c-ebe2299e6423",
+      "name": "¿Aviso de cierre nuevo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1934d113-84b2-5284-9584-f0cb75d50f9d",
+              "leftValue": "={{ String($('Buscar plan en tabla').first().json.aviso_cierre || '') !== String($('Decidir ronda').first().json.codigo || 'cierre') + '|' + String($('Buscar plan en tabla').first().json.ronda_publicada || '1') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f4a70dcd-5bd2-59f0-a634-f4c4363bef0c",
+      "name": "Marcar aviso de cierre",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Y4jUSn8qX988jY2A",
+          "cachedResultName": "e15_planes"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "plan_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Decidir ronda').first().json.plan_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "aviso_cierre": "={{ String($('Decidir ronda').first().json.codigo || 'cierre') + '|' + String($('Buscar plan en tabla').first().json.ronda_publicada || '1') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "aviso_cierre",
+              "displayName": "aviso_cierre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Columna nueva de e15_planes (texto): aviso_cierre. Sin ella, el aviso de cierre se repite en cada vuelta del reloj."
+    },
+    {
       "id": "bf080f93-ef80-5120-8dfc-b7a40c050d0a",
       "name": "Disponibilidad (view=motor)",
       "type": "n8n-nodes-base.httpRequest",
@@ -2935,7 +3020,7 @@
         ],
         [
           {
-            "node": "Avisar revisor: cierre inválido",
+            "node": "¿Aviso de cierre nuevo?",
             "type": "main",
             "index": 0
           }
@@ -2943,6 +3028,28 @@
         [
           {
             "node": "Enviar /horario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aviso de cierre nuevo?": {
+      "main": [
+        [
+          {
+            "node": "Avisar revisor: cierre inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar revisor: cierre inválido": {
+      "main": [
+        [
+          {
+            "node": "Marcar aviso de cierre",
             "type": "main",
             "index": 0
           }
