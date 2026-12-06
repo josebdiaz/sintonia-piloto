@@ -364,7 +364,7 @@
             "codigo": "={{ $json.motivo || $json.evento || '' }}",
             "evo_url": "={{ $json.evo_url }}",
             "evo_instancia": "={{ $json.evo_instancia }}",
-            "destino": "={{ $json.grupo }}",
+            "destino": "",
             "grupo_wa": "={{ $json.grupo }}"
           },
           "matchingColumns": [],

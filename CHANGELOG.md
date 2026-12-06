@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · El motor de E1.5 ya usa el número de Sintonía (migración 51, verificación técnica)
+- Instancia `sintonia` vinculada (sin historial) y en uso en los 8 nodos que nombraban la de prueba; la de prueba, desvinculada. El número de Sintonía está solo en el grupo del equipo `g_5697542268`.
+- Pruebas de §5 en el grupo del equipo: 9 de 10 (n = 0); falta 5.10 (7/12). Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
+- **Arreglo:** los avisos de E15-00 (HUMANO, lo sensible, lo no entendido) iban al grupo por una regla de pruebas del 27/11; ahora van a `revisor_wa`, el teléfono de quien atiende (dec. equipo 4/12, decisión 2). `construir.py` y n8n.
+
 ### 2026-12-05 · E1 cerrado, PdC-0 montada y migración del número en pausa
 - **E1 cerrado (dec. José, 5/12):** sin la hoja de hallazgos de Cali; los hallazgos dejan de bloquear y el feedback se recoge en E1.5. Las metas de E1 no se leen.
 - **Migración (51):** 2 grupos de E1 con despedida; por el Evolution Manager, instancia `sintonia` creada sin historial, con llamadas rechazadas y el webhook de 5 eventos. El QR falló: WhatsApp no deja vincular dispositivos al número. Se devolvió sin borrar la instancia (`close`, 0 mensajes); reintento antes del MVP. La PdC corre en el número de prueba (dec. José). Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.

@@ -103,7 +103,7 @@ nodos = [
    "parameters": {"source": "database", "workflowId": {"__rl": True, "mode": "id", "value": "vH5Q2DxwhLl7rP4p", "cachedResultName": "SW · Avisar revisor"},
      "workflowInputs": {"mappingMode": "defineBelow", "value": {"plan_id": "", "motivo": "={{ $json.aviso }}", "codigo": "={{ $json.motivo || $json.evento || '' }}",
        "evo_url": "={{ $json.evo_url }}", "evo_instancia": "={{ $json.evo_instancia }}",
-       "destino": "={{ $json.grupo }}", "grupo_wa": "={{ $json.grupo }}"}, "matchingColumns": [], "schema": [   # grupo_wa (hallazgo D, 4/12): el escalamiento toma el plan del grupo · en pruebas el aviso va al grupo del equipo (decisión de José, 27/11); en el piloto real se quita y va a revisor_wa
+       "destino": "", "grupo_wa": "={{ $json.grupo }}"}, "matchingColumns": [], "schema": [   # grupo_wa (hallazgo D, 4/12): el escalamiento toma el plan del grupo · desde PdC-0 el aviso va a revisor_wa, el teléfono de quien atiende, y no al grupo (dec. equipo 4/12, decisión 2; antes, en pruebas, iba al grupo, 27/11)
        {"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"} for k in ("plan_id", "motivo", "codigo", "evo_url", "evo_instancia", "destino", "grupo_wa")]},
      "options": {"waitForSubWorkflow": False}},
    "onError": "continueRegularOutput"},
