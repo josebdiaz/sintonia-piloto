@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · entrada del motor (v0.8, 29/11/2026: hora del voto en ms con senderTimestampMs, CV1; v0.7, 28/11/2026, noche: pausa del grupo, pausa.P1–P2 = a: HUMANO pide pausa y un texto escrito a mano desde el teléfono de Sintonía es candidato a pausa; v0.6, 28/11: lee el pid que pone el relay (relay.D1), solo con cfg.relay_pid; v0.5: votos de la encuesta nativa, también en encuestas que manda Sintonía; v0.4: la bienvenida solo sale cuando entra el número)
+// Sintonía · E1.5 · entrada del motor (v0.9, 6/12/2026: solo emojis se anotan sin escalar y mapa de stickers desde la Config; v0.8, 29/11/2026: hora del voto en ms con senderTimestampMs, CV1; v0.7, 28/11/2026, noche: pausa del grupo, pausa.P1–P2 = a: HUMANO pide pausa y un texto escrito a mano desde el teléfono de Sintonía es candidato a pausa; v0.6, 28/11: lee el pid que pone el relay (relay.D1), solo con cfg.relay_pid; v0.5: votos de la encuesta nativa, también en encuestas que manda Sintonía; v0.4: la bienvenida solo sale cuando entra el número)
 // Clasifica lo que Evolution API manda al webhook de n8n y devuelve SOLO lo mínimo.
 // Se pega completo en el nodo Code «Clasificar» de E15-00 y se prueba con `node n8n/motor/prueba-entrada.js`.
 // No devuelve el texto, el nombre (pushName) ni la apikey que Evolution incluye en el cuerpo.
@@ -12,7 +12,8 @@ const ENTRADA = (() => {
   function interpretarTexto(t) {
     const n = norm(t);
     let m;
-    if (!n) return { accion: 'escalar', motivo: 'vacio' };
+    // v0.9 (6/12, migración 51): un mensaje de solo emojis (👍, 😂) no es un pedido: se anota y no se escala, como haría el mago
+    if (!n) return String(t || '').trim() ? { accion: 'registrar', motivo: 'solo_emoji' } : { accion: 'escalar', motivo: 'vacio' };
     if (SENSIBLE.test(n)) return { accion: 'escalar', motivo: 'sensible' };
     if (/^humano$/.test(n)) return { accion: 'escalar', motivo: 'pidio_humano', pausa: 'humano' };   // v0.7 · pausa.P1 = (a)
     if ((m = n.match(/^(?:opcion |la |el |voto |voto por la |voy con la )?([123])$/))) return { accion: 'voto', opcion: Number(m[1]) - 1, veto: false };
@@ -203,7 +204,7 @@ const ENTRADA = (() => {
     llego_casa: 'ya estás en casa', salir: 'quieres salir del grupo; en el piloto, una persona del equipo te saca' };
   const ESCALAR = { pidio_humano: 'esto pasaría a una persona del equipo',
     sensible: 'esto es sensible y pasaría a una persona del equipo. Si es una emergencia, llamen al 123',
-    no_entendido: 'no lo entendí, así que pasaría a una persona del equipo', vacio: 'llegó un mensaje vacío',
+    no_entendido: 'no lo entendí, así que pasaría a una persona del equipo', vacio: 'llegó un mensaje vacío', solo_emoji: 'llegó solo un emoji y lo anoté',
     sticker: 'recibí un sticker y lo anoté', voto_sin_descifrar: 'llegó un voto de la encuesta, pero cifrado',
     medio_no_soportado: 'este tipo de mensaje no lo leo, así que pasaría a una persona del equipo' };
   function eco(r) {

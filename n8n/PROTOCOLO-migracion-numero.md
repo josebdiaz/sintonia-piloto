@@ -1,4 +1,4 @@
-# Protocolo de migración al número de Sintonía · motor E1.5 (v0.2, 3/12/2026; v0.1, 28/11)
+# Protocolo de migración al número de Sintonía · motor E1.5 (v0.3, 6/12/2026: lecciones de la migración; v0.2, 3/12; v0.1, 28/11)
 
 > Para ejecutar **una sola vez**, cuando el número de WhatsApp de Sintonía (el que opera el mago en E1) pase a Evolution y el motor deje el número de prueba (hoy, el teléfono personal de José). Lo pidió José el 28/11: «es una migración de E1 después de cerrar los experimentos; nos da tiempo de diseñar los flujos y probar con el mío».
 > Hasta entonces, todo el motor se diseña y se prueba con el número de prueba, solo en el grupo del equipo. Verificación técnica (n = 0); ningún paso de este protocolo produce resultados del piloto.
@@ -77,13 +77,13 @@ Antes de empezar se escribe en el grupo del equipo «empiezo migración a las HH
 | 4.1 | En `SW · Enviar`, poner `envios_pausados = true` | Un envío de prueba devuelve `envios_pausados` y avisa en el grupo del equipo |
 | 4.2 | Crear la instancia nueva en Evolution con `syncFullHistory` apagado y los ajustes de §2 | `instance/fetchInstances` la muestra en estado `close` |
 | 4.3 | Configurar el webhook con los 5 eventos y el encabezado de autenticación | «Prueba · revisar Evolution» (apuntando a la instancia nueva) muestra los 5 eventos y `enabled: true` |
-| 4.4 | Escanear el QR desde el teléfono de Sintonía (WhatsApp → Dispositivos vinculados) | `connectionState` = `open`. En el teléfono aparece el dispositivo vinculado |
+| 4.4 | Escanear el QR desde el teléfono de Sintonía (WhatsApp → Dispositivos vinculados). **Solo con 4.1 en ✓:** el 6/12 se escaneó antes de pausar los envíos (v0.3). Si WhatsApp dice «Can't link new devices right now», no se insiste: se reintenta otro día (5/12) | `connectionState` = `open`. En el teléfono aparece el dispositivo vinculado |
 | 4.5 | Revisar que **no** bajó historial: `e15_entrada` no recibe filas viejas y Evolution no muestra mensajes anteriores a T | Conteo de filas de `e15_entrada` igual al de antes de 4.4 |
 | 4.6 | Cambiar la instancia en `SW · Enviar`, `SW · Avisar revisor` y los demás nodos del inventario (3.7); publicar cada uno | Buscar `sintonia-prueba` en todos los flujos: 0 resultados |
 | 4.7 | En `E15-00`: `grupos_permitidos` con el grupo del equipo (los de E1.5 se agregan cuando existan), `eco` y `sonda` según §2; publicar | El flujo queda publicado con la versión nueva |
 | 4.8 | Agregar el número de Sintonía al grupo del equipo **después** de poner el código `g_` en la descripción del grupo | Sale la bienvenida una sola vez (§5.1) |
 | 4.9 | `envios_pausados = false` y publicar `SW · Enviar` | §5.2 pasa |
-| 4.10 | Desvincular el número de prueba: en el teléfono de José, Dispositivos vinculados → cerrar la sesión de Evolution; en Evolution, `logout` de `sintonia-prueba` (todavía no se borra) | `connectionState` de la instancia de prueba = `close` |
+| 4.10 | Desvincular el número de prueba: en el teléfono de José, Dispositivos vinculados → cerrar la sesión de Evolution; en Evolution, `logout` de `sintonia-prueba` (todavía no se borra) | `connectionState` de la instancia de prueba = `close`. Va **antes** de 4.8 si el número de prueba está en el mismo grupo: con las dos instancias ahí, cada evento llega dos veces (v0.3, 6/12) |
 
 ### 4.1 Comandos (v0.2, 3/12)
 
@@ -106,8 +106,8 @@ Cada prueba la escribe alguien que **no** tiene el teléfono de Sintonía en la 
 
 | # | Prueba | Esperado |
 |---|---|---|
-| 5.1 | Entra el número de Sintonía al grupo (paso 4.8) | Una sola bienvenida; fila `grupo / participantes / add` en `e15_entrada`. Es la **primera vez** que se prueba la bienvenida con el número entrando (hasta el 28/11, n = 0) |
-| 5.2 | Mensaje de prueba del motor (`SW · Enviar`, solo texto) | Llega desde el número de Sintonía |
+| 5.1 | Entra el número de Sintonía al grupo (paso 4.8) | Una sola bienvenida; fila `grupo / participantes / add` en `e15_entrada`. Es la **primera vez** que se prueba la bienvenida con el número entrando (hasta el 28/11, n = 0). Si el grupo del equipo ya tuvo bienvenida (`t_bienvenida` en `e15_grupos`), **no** sale otra: eso es lo esperado (v0.3, 6/12) |
+| 5.2 | Mensaje de prueba del motor (`SW · Enviar`, solo texto) | Llega desde el número de Sintonía. Un mensaje mandado directo por la API de Evolution no vuelve al webhook (no hay `SEND_MESSAGE` entre los 5 eventos): no sirve para probar 5.9 |
 | 5.3 | Escribir «2» | Fila `voto` (y eco si está encendido) |
 | 5.4 | Escribir «HUMANO» | Aviso a la persona del equipo; el motor no responde en el grupo |
 | 5.5 | Sacar a alguien y volverlo a agregar | Nada en el grupo; filas `remove` y `add_otro` |

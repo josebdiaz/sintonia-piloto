@@ -26,6 +26,7 @@ const cfg = {
     ? $('Grupos del motor').all().map(i => i.json || {}).filter(f => f.origen === 'motor' && /^\d{10,30}@g\.us$/.test(String(f.grupo_wa || ''))).map(f => String(f.grupo_wa)) : []),
   sonda: String(c.sonda) === 'true',
   sticker_entrante: c.sticker_entrante,
+  stickers: (() => { try { return JSON.parse(String(c.stickers || '{}')); } catch (e) { return {}; } })(),   // v0.9: mapa sha → sticker de Sintonía
   sal: String(c.sal_votante || '').startsWith('PEGAR_') ? '' : String(c.sal_votante || ''),   // v0.5: seudónimo de quien vota
   relay_pid: String(c.relay_pid) === 'true',   // v0.6: creer el pid del relay (relay.D1); en true solo con el relay y su secreto (R1) en marcha
 };
@@ -58,6 +59,7 @@ nodos = [
      {"id": "c8", "name": "pausa_grupo", "value": "false", "type": "string"},
      {"id": "c9", "name": "interprete", "value": "false", "type": "string"},
      {"id": "c10", "name": "grupos_motor", "value": "false", "type": "string"},
+     {"id": "c13", "name": "stickers", "value": "{\"yhDsLay6jdyN6cIIFreDIh+kYykJ/8CqFjXjd8KLpdg=\": \"hay_que_vernos\"}", "type": "string"},   # 6/12: huella del sticker «Hay que vernos, y esta vez sí» (prueba 5.7)
      {"id": "c11", "name": "senales", "value": "false", "type": "string"}]}, "options": {}},
    "notes": "pausa_grupo = true (v0.7, PAUSA-grupo.md): HUMANO y un texto escrito a mano desde el teléfono de Sintonía pausan el grupo. Encender solo con SW · Pausa del grupo importado y las columnas de §4."},
   {"id": nid('gm'), "name": "Grupos del motor", "type": "n8n-nodes-base.dataTable", "typeVersion": 1.1, "position": [330, 380],
