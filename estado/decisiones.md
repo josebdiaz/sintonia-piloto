@@ -4,6 +4,7 @@
 
 ## Desde el 30/11
 
+- **06/12 · Néstor (lo informa José, 16:12):** OK para publicar el aviso v3 (G3) con sus tres bloques nuevos, lo que estaba por validar y la frase del contexto temporal (65); Néstor también quedó informado del cambio del cuadre de votos, `parada.js` v0.4 (G6). → `CHANGELOG.md` 6/12 (frontend 2.18.0)
 - **06/12 · José (16:06):** la PdC de E1.5 queda demostrada (PdC-0 a PdC-3 en el grupo del equipo, verificación técnica, n = 1). Se dice «construido y verificado técnicamente de punta a punta»; no es resultado. La puerta G2 del MVP queda cubierta. → `claude/plan-pruebas-poc-mvp.md` (Proyecto), `CHANGELOG.md` 6/12
 - **06/12 · José (después de la PdC-3, verificación técnica):** cuando el grupo dice «Ninguna me sirve», el motor lanza la ronda 2 solo (W3 llama a W1 «Desde el motor») y ya no le avisa a quien atiende. En E1 la ronda 2 la armaba el mago: es una diferencia de operación declarada entre condiciones, no de lógica ni de textos (las restricciones salen igual, por conteo). → `CHANGELOG.md` 6/12 (PdC-3)
 - **05/12 · José (18:50):** WhatsApp no deja vincular dispositivos al número de Sintonía («Can't link new devices right now»). La migración (51) se mueve a antes del MVP (G4, a más tardar el 8/12) y la PdC corre en el número de prueba. La instancia `sintonia` queda creada y desconectada (sin historial, llamadas rechazadas, webhook con 5 eventos); `envios_pausados` volvió a `false`. La PdC ya no prueba la misma instancia que usará el MVP: al migrar se repite §5 del protocolo.

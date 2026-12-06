@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Frontend 2.18.0: aviso de privacidad v3 publicado (pendiente 40)
+- Fusionada la rama `aviso-v3` (3/12) con el OK de Néstor (lo informa José, 6/12): los tres bloques nuevos (ficha temporal, recordatorios a quien organiza y creación del grupo), lo que estaba por validar (n8n y Hostinger, transferencia a Brasil) y la frase del contexto temporal (65). Se quitan las marcas internas `[Nuevo · Néstor]` y `[Por validar]` del HTML; el texto no cambia.
+- `piloto/aviso.html` = v3-2026-12, la v2 queda en `piloto/aviso-v2.html`; `AVISO_VERSION` = `v3-2026-12` en `piloto/assets/sintonia.js`. Quien se inscriba desde hoy acepta la v3; el parche del MVP entra con ella.
+- Nombra a Google (Gemini escribe y revisa) y dice que la conexión con WhatsApp no es la API oficial de Meta. Cumple G3 del MVP. El párrafo «Creación del grupo» describe el grupo creado por el número de Sintonía (relay, grp.V3): si el MVP corre con el grupo creado por una persona, ese párrafo se ajusta antes de escribirle al parche.
+
 ### 2026-12-06 · PdC de E1.5 demostrada (dec. José, 16:06)
 - PdC-0 a PdC-3 en el grupo del equipo (verificación técnica, n = 1): el motor llevó planes completos sin consola. Sale el pendiente 62 de ESTADO §4; G2 del MVP cubierta. Siguen G3 (aviso v3, 40), G4 (5.10 de la migración, 51) y G6 (contarle a Néstor el cambio del cuadre).
 
