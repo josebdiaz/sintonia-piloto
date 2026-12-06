@@ -1,4 +1,8 @@
-// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.3, 6/12/2026; v0.2, 3/12/2026; v0.1, 28/11/2026).
+// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.4, 6/12/2026; v0.3, 6/12/2026; v0.2, 3/12/2026; v0.1, 28/11/2026).
+// v0.4 (6/12, hallazgo de la PdC-2, carrera de la ronda 2): W1 guarda `t_publicado` y la ronda nueva ANTES de mandar la encuesta.
+//   En ese hueco W3 contaba la encuesta de la ronda anterior (sus «Ninguna») y escalaba `ninguna_sin_rondas`. Ahora solo cuentan
+//   las encuestas enviadas desde `t_publicado` (con 30 s de tolerancia); si hay encuestas viejas y ninguna nueva, W3 espera
+//   (`encuesta_pendiente`) y, pasada la gracia (`gracia_encuesta_min`, 30 min), escala una vez (`encuesta_no_registrada`).
 // v0.3 (6/12, hallazgo de la PdC-2): la ronda de votación sale de `ronda_votacion` (e15_planes.ronda_publicada, la que publicó W1),
 //   no de `plan.ronda` del backend, que es el número del plan dentro del grupo (plan 1, plan 2 de continuidad…). Con plan.ronda,
 //   el plan 2 de un parche leía «ronda 2» y con «Ninguna me sirve» escalaba (`ninguna_sin_rondas`) en vez de abrir la ronda 2.
@@ -58,10 +62,14 @@ const CIERRE = (() => {
    * Encuentra la encuesta activa para opciones (`/empate` más reciente si existe, si no `/encuesta` más reciente)
    * y la encuesta de fechas (`/dia` más reciente) entre las filas de `e15_encuestas` del plan.
    */
-  function seleccionarEncuestas(encuestas, planId) {
-    const delPlan = (Array.isArray(encuestas) ? encuestas : [])
+  function seleccionarEncuestas(encuestas, planId, desdeMs, tolMs) {
+    const todas = (Array.isArray(encuestas) ? encuestas : [])
       .filter((e) => e && (!planId || String(e.plan_id || '') === String(planId)))
       .sort((a, b) => ts(a.t_envio || a.createdAt) - ts(b.t_envio || b.createdAt));
+    // v0.4: solo las de la ronda vigente (enviadas desde t_publicado); las de rondas anteriores no cuentan
+    const corte = desdeMs > 0 ? desdeMs - (Number.isFinite(tolMs) ? tolMs : 30000) : 0;
+    const delPlan = corte ? todas.filter((e) => ts(e.t_envio || e.createdAt) >= corte) : todas;
+    const previas = todas.length - delPlan.length;
     const empates = delPlan.filter((e) => String(e.paso || '') === '/empate');
     const principales = delPlan.filter((e) => String(e.paso || '') === '/encuesta');
     const dias = delPlan.filter((e) => String(e.paso || '') === '/dia');
@@ -70,7 +78,9 @@ const CIERRE = (() => {
       encuesta: encuestaOpciones,
       es_desempate: empates.length > 0,
       n_empates: empates.length,
-      encuesta_dia: dias.length ? dias[dias.length - 1] : null
+      encuesta_dia: dias.length ? dias[dias.length - 1] : null,
+      // v0.4: hay encuestas de rondas anteriores y todavía ninguna de esta (W1 la está mandando)
+      pendiente: !encuestaOpciones && previas > 0 && todas.some((e) => ['/encuesta', '/empate'].includes(String(e.paso || '')))
     };
   }
 
@@ -106,7 +116,7 @@ const CIERRE = (() => {
     const ops = Array.isArray(x.opciones) ? x.opciones.slice(0, 3) : [];
     const nOps = ops.length || 3;
     const total = Number(x.n_invitados) > 0 ? Number(x.n_invitados) : 0;
-    const sel = seleccionarEncuestas(x.encuestas, x.plan_id);
+    const sel = seleccionarEncuestas(x.encuestas, x.plan_id, ts(x.t_publicado), x.tolerancia_ms);
     const enc = sel.encuesta;
     const encId = enc ? String(enc.encuesta_id || '') : '';
     const desde = Math.max(ts(x.t_publicado), enc ? ts(enc.t_envio) : 0);
@@ -226,6 +236,7 @@ const CIERRE = (() => {
       es_desempate: sel.es_desempate,
       n_empates: sel.n_empates,
       encuesta_id: encId,
+      encuesta_pendiente: sel.pendiente === true,   // v0.4
       t_desempate: sel.es_desempate && enc ? (ts(enc.t_envio) || ts(enc.createdAt)) : 0,   // v0.2: inicio del plazo del desempate
       fuente,
       fecha_ganadora: diaRes.ganadora,
@@ -345,7 +356,8 @@ const CIERRE = (() => {
    *   opcion_ganadora_manual? (1..3), fecha_hora_encuentro?, hora_salida_manual?, causa_caida?,
    *   ahora_iso?, plazo_min? (minutos para cerrar por reloj sin todos los votos; default 1440 = 24 h),
    *   plazo_desempate_min? (v0.2: minutos del desempate desde que salió `/empate`; default 120 = 2 h),
-   *   max_rondas? (default 2), redactar? (bool), ronda_votacion? (v0.3: e15_planes.ronda_publicada; default 1)
+   *   max_rondas? (default 2), redactar? (bool), ronda_votacion? (v0.3: e15_planes.ronda_publicada; default 1),
+   *   gracia_encuesta_min? (v0.4: minutos que se espera la encuesta de la ronda nueva; default 30)
    * }
    */
   function decidir(x) {
@@ -421,6 +433,19 @@ const CIERRE = (() => {
     const idxManual = x.opcion_ganadora_manual !== undefined && x.opcion_ganadora_manual !== '' ? (Number(x.opcion_ganadora_manual) - 1) : NaN;
     if (x.modo_entrada === 'formulario' && Number.isInteger(idxManual) && idxManual >= 0 && idxManual < ops.length) {
       return armarConfirmacion(base, p, ops, idxManual, x, c, decision, ronda);
+    }
+
+    // v0.4 (carrera de la ronda 2): la encuesta de esta ronda todavía no está en e15_encuestas → no contar la de la ronda anterior
+    if (c.encuesta_pendiente) {
+      const ahoraP = x.ahora_iso ? ts(x.ahora_iso) : Date.now();
+      const gracia = (x.gracia_encuesta_min !== undefined && x.gracia_encuesta_min !== '' ? Number(x.gracia_encuesta_min) : 30) * 60000;
+      const tPub = ts(x.t_publicado);
+      if (!tPub || ahoraP - tPub < gracia) return Object.assign(base, { accion: 'esperar', codigo: 'encuesta_pendiente' });
+      return Object.assign(base, {
+        accion: 'error',
+        codigo: 'encuesta_no_registrada',
+        motivo: 'Cierre: la ronda ' + ronda + ' se publicó hace ' + Math.round((ahoraP - tPub) / 60000) + ' min y su encuesta no está en e15_encuestas. No se envió nada al grupo. Revisa W1 o usa «Pasar al mago» en la consola'
+      });
     }
 
     // En modo reloj, verificar si ya votaron todos o venció el plazo
@@ -621,6 +646,6 @@ const CIERRE = (() => {
     });
   }
 
-  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.3' };
+  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.4' };
 })();
 if (typeof module !== 'undefined') module.exports = CIERRE;

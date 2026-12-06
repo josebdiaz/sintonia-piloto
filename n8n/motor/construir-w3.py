@@ -147,7 +147,7 @@ nodos = [
                   "={{ " + E + ".plan_id }}",
                   "={{ $('Buscar plan en tabla').first().json.pid_organizador || " + E + ".pid_organizador || '' }}"),
     code("Decidir ronda", [1760, 260],
-         "// cierre.js v0.3 sobre sintonia-e1.js (consola 2.16.0). Cuenta votos de e15_entrada sin tocar `votar`.\n"
+         "// cierre.js v0.4 sobre sintonia-e1.js (consola 2.16.0). Cuenta votos de e15_entrada sin tocar `votar`.\n"
          "const e = " + E + ";\n"
          "const cfg = $('Config').first().json || {};\n"
          "const fila = $('Buscar plan en tabla').first().json || {};\n"
@@ -168,6 +168,8 @@ nodos = [
          "  // pendiente 69 (dec. equipo 3/12): el desempate tiene plazo propio desde que salió /empate (2 h; relojes cortos: 2 min)\n"
          "  plazo_desempate_min: fila.relojes === 'cortos' ? Math.max(1, Math.round((Number(cfg.plazo_desempate_min) || 120) / (Number(cfg.factor_corto) || 60))) : (Number(cfg.plazo_desempate_min) || 120),\n"
          "  max_rondas: Number(cfg.max_rondas) || 2, redactar: String(cfg.redactar) === 'true',\n"
+         "  // cierre.js v0.4 (carrera de la ronda 2, PdC-2): se espera la encuesta de la ronda nueva 30 min (relojes cortos: 2) antes de escalar\n"
+         "  gracia_encuesta_min: fila.relojes === 'cortos' ? 2 : (Number(cfg.gracia_encuesta_min) || 30),\n"
          "  // ola.D5: /horario con las franjas de view=motor; 2 h (relojes cortos: 2 min) y la marca del recordatorio en e15_planes\n"
          "  motor: $('Disponibilidad (view=motor)').first().json, t_recordatorio_horario: fila.t_recordatorio_horario || '',\n"
          "  plazo_horario_min: fila.relojes === 'cortos' ? 2 : 120,\n"

@@ -2,6 +2,10 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 6 dic 2026, tarde (2) · cierre.js v0.4: carrera de la ronda 2 (Claude por el navegador, n = 0)
+
+- `cierre.js` v0.4 en borrador en W2 (`Decidir`), W3 (`Decidir ronda`, con `gracia_encuesta_min`), W4 (`Decidir`) y W5 (`Decidir` y «Enlaces personales»): huellas exactas iguales al repo (`5520691122`, `d8f7e3ca14`, `c43e8541e4`, `daa14a3679`, `e626d8cd41`). Borradores `925ca7ac`, `382525cc`, `3a37dfba` y `320f49e8`; lo publicado sigue en la versión de la PdC-2. Sin publicar (lo hace José). Sin ejecuciones.
+
 ## 6 dic 2026, tarde · PdC-2 y ronda de votación (Claude por el navegador, grupo del equipo, n = 1)
 
 - `cierre.js` v0.3 y `w1.js` v0.4 (la ronda de votación no es `plan.ronda`, que el backend usa para el número del plan en el grupo) en W1, W2, W3, W4 y W5: 11 nodos Code con la huella del repo, publicados como «claude · PdC-2 …». W3 «Limpiar t_publicado (ronda 2)» con `null` y tipo `dateTime`. Interruptores de vuelta: `crear_plan_motor = false`, `relojes_cortos_grupos` vacío y `SW · Reloj` sin publicar (30 min). Ejecución 3662 de W3 (`/salida` del 8/12) cancelada. Resultados en el `CHANGELOG.md` del repo.

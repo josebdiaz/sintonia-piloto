@@ -232,6 +232,49 @@ caso('7b. PdC-2 (6/12): plan 4 del grupo (plan.ronda = 4) en su primera votació
   assert.strictEqual(sinDato.accion, 'ronda_2');   // sin ronda_votacion = ronda 1
 });
 
+// v0.4 · carrera de la ronda 2 (hallazgo de la PdC-2, 6/12, 13:41:29): W1 guarda t_publicado y ronda_publicada = 2 antes de mandar la encuesta
+const NING_R1 = ['v1', 'v2', 'v3', 'v4'].map((v, k) => ({ accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: v, hora: '2026-12-01T15:0' + (5 + k) + ':00Z', opciones: JSON.stringify(['Ninguna me sirve']) }));
+const T_R2 = '2026-12-01T16:00:00.000Z';
+caso('7c. Ronda 2 publicada sin su encuesta en e15_encuestas: espera (antes escalaba ninguna_sin_rondas con la encuesta de la ronda 1)', () => {
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas: NING_R1, ronda_votacion: '2',
+    t_publicado: T_R2, ahora_iso: '2026-12-01T16:00:40.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'esperar');
+  assert.strictEqual(r.codigo, 'encuesta_pendiente');
+  assert.strictEqual(r.mensajes.length, 0);
+});
+caso('7d. Si la encuesta de la ronda 2 no aparece en la gracia (30 min; ajustable), escala una vez con encuesta_no_registrada', () => {
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas: NING_R1, ronda_votacion: '2',
+    t_publicado: T_R2, ahora_iso: '2026-12-01T16:31:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'error');
+  assert.strictEqual(r.codigo, 'encuesta_no_registrada');
+  const corto = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN, entradas: NING_R1, ronda_votacion: '2',
+    t_publicado: T_R2, ahora_iso: '2026-12-01T16:03:00.000Z', fechas: '2026-12-05', gracia_encuesta_min: 2 });
+  assert.strictEqual(corto.codigo, 'encuesta_no_registrada');
+});
+caso('7e. Con la encuesta de la ronda 2 ya registrada: cuenta solo sus votos; «Ninguna» real en la ronda 2 sí escala', () => {
+  const enc2 = { encuesta_id: 'enc_2', plan_id: 'p_001', paso: '/encuesta', t_envio: '2026-12-01T16:00:20.000Z', opciones: ENC_PLAN[0].opciones };
+  const v2 = ['v1', 'v2', 'v3', 'v4'].map((v, k) => ({ accion: 'voto_encuesta', encuesta_id: 'enc_2', votante: v, hora: '2026-12-01T16:0' + (2 + k) + ':00Z', opciones: JSON.stringify([k < 3 ? 'Tapas en Granada' : 'Ninguna me sirve']) }));
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN.concat([enc2]), entradas: NING_R1.concat(v2), ronda_votacion: '2',
+    t_publicado: T_R2, ahora_iso: '2026-12-01T16:10:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'confirmar');
+  assert.deepStrictEqual(r.decision.votos, [0, 3, 0]);
+  assert.strictEqual(r.decision.ninguna, 1);   // los 4 «Ninguna» de la ronda 1 no se arrastran
+  const ning2 = v2.map((f) => Object.assign({}, f, { opciones: JSON.stringify(['Ninguna me sirve']) }));
+  const e = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN.concat([enc2]), entradas: ning2, ronda_votacion: '2',
+    t_publicado: T_R2, ahora_iso: '2026-12-01T16:10:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(e.codigo, 'ninguna_sin_rondas');
+});
+caso('7f. Un /empate de la ronda 1 no se arrastra a la ronda 2 (antes la ronda 2 seguía leyendo el desempate viejo)', () => {
+  const emp1 = { encuesta_id: 'enc_emp_1', plan_id: 'p_001', paso: '/empate', t_envio: '2026-12-01T15:30:00.000Z', opciones: JSON.stringify(['Café y caminata en San Antonio', 'Tapas en Granada']) };
+  const enc2 = { encuesta_id: 'enc_2', plan_id: 'p_001', paso: '/encuesta', t_envio: '2026-12-01T16:00:20.000Z', opciones: ENC_PLAN[0].opciones };
+  const v2 = ['v1', 'v2'].map((v) => ({ accion: 'voto_encuesta', encuesta_id: 'enc_2', votante: v, hora: '2026-12-01T16:05:00Z', opciones: JSON.stringify(['Helado en el Peñón']) }));
+  const r = CIERRE.decidir({ plan_id: 'p_001', respuesta: PLAN_VOTANDO, encuestas: ENC_PLAN.concat([emp1, enc2]), entradas: v2, ronda_votacion: '2',
+    t_publicado: T_R2, ahora_iso: '2026-12-01T16:10:00.000Z', fechas: '2026-12-05' });
+  assert.strictEqual(r.accion, 'esperar');
+  assert.strictEqual(r.codigo, 'faltan_votos');   // encuesta principal de la ronda 2, no el desempate de la ronda 1
+  assert.strictEqual(r.n_votos, 2);
+});
+
 caso('8. Quitar voto (selección vacía) descuenta al votante', () => {
   const entradas = [
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Tapas en Granada']) },

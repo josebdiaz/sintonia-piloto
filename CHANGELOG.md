@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Motor E1.5: arreglada la carrera de la ronda 2 (cierre.js v0.4; hallazgo de la PdC-2, n = 0)
+- **Causa:** W1 guarda `t_publicado` y `ronda_publicada = 2` antes de mandar la encuesta; en ese hueco W3 tomaba la encuesta de la ronda 1 (sus «Ninguna») como vigente y escalaba `ninguna_sin_rondas` (PdC-2, 13:41:29), dejando puesta la clave del aviso de la ronda 2.
+- **Arreglo (`cierre.js` v0.4):** solo cuentan las encuestas enviadas desde `t_publicado` (30 s de tolerancia). Con encuestas viejas y ninguna nueva, W3 espera (`encuesta_pendiente`); pasada la gracia (`gracia_encuesta_min`: 30 min; relojes cortos, 2) escala una vez (`encuesta_no_registrada`). De paso, un `/empate` de la ronda 1 ya no se arrastra a la ronda 2. El formulario con opción explícita no espera.
+- `prueba-cierre.js` 26 ✓ (casos 7c–7f nuevos); las demás pruebas del motor ✓; `revisar-flujos.py` sin bloqueos.
+- **En n8n:** borradores de W2, W3, W4 y W5 con la huella del repo en los 5 nodos Code (Claude por el navegador, 6/12, tarde). **Falta publicarlos** (José). Falta correr la ronda 2 de punta a punta en el grupo del equipo.
+
 ### 2026-12-06 · PdC-2: los caminos que no son el feliz, y la ronda de votación (verificación técnica, n = 1)
 - En el grupo del equipo, con relojes cortos y el reloj cada minuto (13:12–13:44), 3 teléfonos. Plan 1 `pl_b19b4c8793`: **W2** mandó un solo `/recordatorio` (2 de 3 votos, 13:14) ✓; **empate** 1-1-1 → una sola encuesta de desempate (13:16) ✓; **PZ5** con el grupo en pausa: voto y dos cambios en la encuesta nueva, las 3 filas en `e15_entrada` ✓ (pendiente 58); el plazo del desempate (2 min) venció en pausa, el motor frenó `/horario` y lo mandó una vez al quitar la pausa; luego un solo `/confirmado` ✓.
 - **«Ninguna me sirve» → ronda 2 ✗ en la primera pasada:** el backend guarda en `planes.ronda` el número del plan dentro del grupo, y el motor lo leía como ronda de votación (el plan 4 del grupo «ya iba en la ronda 4»): W3 escaló `ninguna_sin_rondas` en vez de abrir la ronda 2, y en W1 el cruce de agendas salió en nivel 3 en vez de 2. Le pasaría al plan 2 (continuidad) de un parche real. **Arreglo:** `cierre.js` v0.3 (la ronda sale de `e15_planes.ronda_publicada`) y `w1.js` v0.4 (un plan nuevo entra a la ronda 1; el número del plan queda en `plan_n`). `prueba-cierre.js` 22 ✓ (el caso 7 traía el error) y `prueba-w1.js` 30 ✓. En n8n: W1, W2, W3, W4 y W5 (11 nodos Code con la huella del repo).
