@@ -2,6 +2,10 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
+## 6 dic 2026, tarde · PdC-2 y ronda de votación (Claude por el navegador, grupo del equipo, n = 1)
+
+- `cierre.js` v0.3 y `w1.js` v0.4 (la ronda de votación no es `plan.ronda`, que el backend usa para el número del plan en el grupo) en W1, W2, W3, W4 y W5: 11 nodos Code con la huella del repo, publicados como «claude · PdC-2 …». W3 «Limpiar t_publicado (ronda 2)» con `null` y tipo `dateTime`. Interruptores de vuelta: `crear_plan_motor = false`, `relojes_cortos_grupos` vacío y `SW · Reloj` sin publicar (30 min). Ejecución 3662 de W3 (`/salida` del 8/12) cancelada. Resultados en el `CHANGELOG.md` del repo.
+
 ## 3 dic 2026, noche · P3 corrido, Intérprete v0.3 y reintento (Claude en el editor, n = 0)
 
 - P3 en el editor, tres corridas con casos ficticios: `listo = false` en todas (lista cerrada 44 de 44, ninguna orden cambió conducta). Fallas por error de la llamada a Gemini: 11, 5 y 9; iguales: 32, 36 y 33. Unos 13 s por llamada. Lo sensible que no atrapa el código («se me bajó la presión») escaló como dudoso en vez de sensible. Las ejecuciones manuales de P3 no se guardan: el resultado se lee con la página abierta.

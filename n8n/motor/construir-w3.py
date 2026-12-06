@@ -275,9 +275,10 @@ nodos = [
         "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
         "matchType": "allConditions",
         "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + A + ".plan_id }}"}]},
-        "columns": {"mappingMode": "defineBelow", "value": {"estado": "borrador", "t_publicado": ""},
+        # PdC-2 (6/12): t_publicado es una columna de fecha; '' la rechaza n8n («expects a dateTime»). Se vacía con null.
+        "columns": {"mappingMode": "defineBelow", "value": {"estado": "borrador", "t_publicado": "={{ null }}"},
             "matchingColumns": [], "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True,
-                "type": "string", "canBeUsedToMatch": True} for k in ["estado", "t_publicado"]]}, "options": {}}),
+                "type": "dateTime" if k == 't_publicado' else "string", "canBeUsedToMatch": True} for k in ["estado", "t_publicado"]]}, "options": {}}),
     avisar("Avisar revisor: ronda 2", [2860, 400], "={{ " + A + ".plan_id }}",
            "={{ " + A + ".motivo + '. Dispara W1 para proponer nuevas opciones.' }}", "ronda_2"),
     avisar("Avisar revisor: reabrir falló", [2640, 560], "={{ " + A + ".plan_id }}",
