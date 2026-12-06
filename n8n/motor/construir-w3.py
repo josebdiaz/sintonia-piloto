@@ -28,6 +28,7 @@ BACKEND = _m.group(1) if _m else ""
 CRED_MOTOR = {"httpCustomAuth": {"id": "Ejk44b6kRLGGSchK", "name": "Sintonia MOTOR_KEY (body)"}}
 T_PLANES = "Y4jUSn8qX988jY2A"
 SW_ENVIAR, SW_AVISAR = "tI8cHPMw88jpu5XY", "vH5Q2DxwhLl7rP4p"
+W1 = "I79tvrKvhyZr8rbo"   # W1 · Plan creado → opciones (entrada «Desde el motor»)
 SW_REDACTAR = os.environ.get("SW_REDACTAR_ID", "x0K2uJGrLhbwKSlm")
 ERRORES = "ZtjMHX8opJzakkm0"   # SW · Errores del motor
 
@@ -281,8 +282,20 @@ nodos = [
         "columns": {"mappingMode": "defineBelow", "value": {"estado": "borrador", "t_publicado": "={{ null }}"},
             "matchingColumns": [], "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True,
                 "type": "dateTime" if k == 't_publicado' else "string", "canBeUsedToMatch": True} for k in ["estado", "t_publicado"]]}, "options": {}}),
-    avisar("Avisar revisor: ronda 2", [2860, 400], "={{ " + A + ".plan_id }}",
-           "={{ " + A + ".motivo + '. Dispara W1 para proponer nuevas opciones.' }}", "ronda_2"),
+    # Dec. José (6/12, PdC-3): con «Ninguna» el motor lanza la ronda 2 solo; ya no le avisa a quien atiende.
+    # W1 arma las restricciones con W1.restricciones (conteos por votante) y su dedup publica una vez por ronda.
+    nodo("Lanzar ronda 2 (W1 · Desde el motor)", "n8n-nodes-base.executeWorkflow", 1.2, [2860, 400], {
+        "source": "database", "workflowId": {"__rl": True, "mode": "id", "value": W1, "cachedResultName": "W1 · Plan creado → opciones"}, "mode": "once",
+        "workflowInputs": {"mappingMode": "defineBelow", "value": {
+            "plan_id": "={{ " + A + ".plan_id }}",
+            "pid_organizador": "={{ $('Buscar plan en tabla').first().json.pid_organizador || " + E + ".pid_organizador || '' }}",
+            "grupo_wa": "={{ $('Buscar plan en tabla').first().json.grupo_wa || " + E + ".grupo_wa || '' }}",
+            "fechas": "={{ String($('Buscar plan en tabla').first().json.fechas || " + E + ".fechas || '').replace(/\\//g, '-') }}",
+            "ronda": "2", "restricciones": ""},
+            "matchingColumns": [],
+            "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True, "canBeUsedToMatch": True, "type": "string"}
+                       for k in ["plan_id", "pid_organizador", "grupo_wa", "fechas", "ronda", "restricciones"]]},
+        "options": {"waitForSubWorkflow": False}}),
     avisar("Avisar revisor: reabrir falló", [2640, 560], "={{ " + A + ".plan_id }}",
            "={{ 'reabrir_opciones falló en el backend. Usa «Pasar al mago» en la consola' }}",
            "={{ String($json.error || 'reabrir_fallido') }}"),
@@ -389,7 +402,7 @@ for a, b in [
     ("Guardar confirmación", "Esperar hasta 2 h antes"), ("Esperar hasta 2 h antes", "Releer plan en tabla"),
     ("Releer plan en tabla", "Ver plan antes de salida"), ("Ver plan antes de salida", "Decidir salida"),
     ("Decidir salida", "¿Enviar salida?"), ("Enviar /salida", "¿Salida enviada?"),
-    ("reabrir_opciones (ronda 2)", "¿Reabierto ok?"), ("Limpiar t_publicado (ronda 2)", "Avisar revisor: ronda 2"),
+    ("reabrir_opciones (ronda 2)", "¿Reabierto ok?"), ("Limpiar t_publicado (ronda 2)", "Lanzar ronda 2 (W1 · Desde el motor)"),
     ("cerrar_plan (caído)", "¿Caída registrada?")
 ]:
     con(a, b)

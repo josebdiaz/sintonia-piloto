@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2, relojes cortos (v0.1), crear el plan por el motor (v0.2, 29/11/2026) y conteos para el cruce de agendas (v0.3, 4/12/2026). v0.4 (6/12/2026): `leerCrearPlan` da ronda 1 y deja el número del plan en `plan_n`.
+// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2, relojes cortos (v0.1), crear el plan por el motor (v0.2, 29/11/2026) y conteos para el cruce de agendas (v0.3, 4/12/2026). v0.4 (6/12/2026): `leerCrearPlan` da ronda 1 y deja el número del plan en `plan_n`. v0.5 (6/12/2026): restricciones cuentan por votante.
 //   · crear_plan (B4, pendiente 49; backend 2.11.0): la entrada «Desde el motor» con grupo_id y sin plan_id crea el plan con view=motor
 //     (quien organiza por rol, sin nombres) y `crear_plan` con req_id. Las fechas las elige SINTONIA.fechasPlan como la consola (n8n.N12).
 //   · dedup (n8n.N7): W1 publica una vez por plan_id + ronda. Una fila con t_publicado y sin ronda_publicada cuenta como ronda 1.
@@ -44,10 +44,27 @@ const W1 = (() => {
         const ops = parse(enc.opciones, []).map(String).filter((o) => !/^(cualquiera|ninguna)/i.test(o.trim()));
         const votos = (x.entradas || []).filter((e) => e && e.accion === 'voto_encuesta' && String(e.encuesta_id || '') === String(enc.encuesta_id || ''))
           .sort((a, b) => ts(a.hora) - ts(b.hora) || (Number(a.id) || 0) - (Number(b.id) || 0));
-        const ult = votos.length ? parse(votos[votos.length - 1].conteos, []) : [];
-        const n = (etq) => { const o = (ult || []).find((y) => String(y && (y.opcion != null ? y.opcion : y.name) || '').trim() === etq); return o ? Number(o.n != null ? o.n : (o.voters || []).length) || 0 : 0; };
-        const ninguna = (ult || []).filter((y) => /^ninguna/i.test(String(y && (y.opcion != null ? y.opcion : y.name) || '').trim())).reduce((s, y) => s + (Number(y.n != null ? y.n : (y.voters || []).length) || 0), 0);
-        const nv = votos.length ? Number(votos[votos.length - 1].n_votantes) : NaN;
+        // v0.5 (6/12/2026, hallazgo de la PdC-2): sin historial en el conector, el agregado de cada voto es parcial («1 de 1»).
+        // Como cierre.js: se cuenta por votante seudonimizado (su último voto reemplaza al anterior); el agregado queda de respaldo.
+        const etq = (y) => String(y && (y.opcion != null ? y.opcion : y.name) || '').trim();
+        const porVotante = {};
+        for (const v of votos) {
+          const sel = parse(v.opciones, null), quien = String(v.votante || '').trim();
+          if (!quien || !Array.isArray(sel)) continue;
+          if (sel.length) porVotante[quien] = sel.map((o) => String(o).trim()); else delete porVotante[quien];
+        }
+        const quienes = Object.keys(porVotante);
+        let cuenta, nv;
+        if (quienes.length) {
+          cuenta = (f) => quienes.filter((q) => porVotante[q].some(f)).length;
+          nv = quienes.length;
+        } else {
+          const ult = votos.length ? parse(votos[votos.length - 1].conteos, []) : [];
+          cuenta = (f) => (ult || []).filter((y) => f(etq(y))).reduce((s, y) => s + (Number(y.n != null ? y.n : (y.voters || []).length) || 0), 0);
+          nv = votos.length ? Number(votos[votos.length - 1].n_votantes) : NaN;
+        }
+        const n = (o) => cuenta((t) => t === o);
+        const ninguna = cuenta((t) => /^ninguna/i.test(t));
         if (ops.length) partes.push('Ronda ' + r + ': en la ronda anterior ninguna opción le sirvió al grupo. No repetir: ' + ops.map((o) => limpiar(o, 60) + ' (' + n(o) + ')').join('; ') + '.');
         if (ninguna) partes.push('«Ninguna me sirve»: ' + ninguna + (isFinite(nv) && nv > 0 ? ' de ' + nv + ' que votaron' : '') + '.');
       }
@@ -115,6 +132,6 @@ const W1 = (() => {
     if (j && j.ok && /^pl_[0-9a-z]{10}$/.test(String(j.plan_id || ''))) return { ok: true, plan_id: j.plan_id, ronda: '1', plan_n: String(j.ronda || '1') };
     return { ok: false, error: 'crear_plan_' + String((j && j.error) || 'sin_respuesta') };
   }
-  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, pedirPlan, leerCrearPlan, conteos, franjasDe, version: '0.4' };
+  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, pedirPlan, leerCrearPlan, conteos, franjasDe, version: '0.5' };
 })();
 if (typeof module !== 'undefined') module.exports = W1;

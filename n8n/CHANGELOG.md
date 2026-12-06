@@ -1,6 +1,9 @@
 # Changelog · n8n E1.5
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
+## 6 dic 2026, tarde (3) · PdC-3: W1 v0.5 y ronda 2 automática en W3 (Claude por el navegador, grupo del equipo, n = 1)
+- W1: `w1.js` v0.5 en los 4 nodos Code (`a30820a32f`, `0cfc355e8c`, `fa811fa7fa`, `22896461bf`, iguales al repo), publicado como «claude · w1 v0.5 restricciones por votante». W3: «Avisar revisor: ronda 2» reemplazado por «Lanzar ronda 2 (W1 · Desde el motor)» (sin esperar al subflujo), publicado como «claude · ronda 2 automática (dec. José 6/12)»; los nodos Code no cambian.
+- Interruptores de prueba de vuelta: cruce 24 h, W1 sin relojes cortos ni `crear_plan_motor`, `SW · Reloj` apagado (30 min, `w2`, `w4` y `w5` en `true`). Las ediciones se hicieron por `/rest/` desde la página (sin cierre de sesión esta vez).
 
 ## 6 dic 2026, tarde (2) · cierre.js v0.4 publicado: carrera de la ronda 2 (Claude por el navegador, n = 0)
 

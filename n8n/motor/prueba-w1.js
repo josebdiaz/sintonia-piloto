@@ -25,6 +25,13 @@ caso('texto de la persona sin teléfonos, menciones ni corchetes', r.includes('L
 caso('tope de 1.500 caracteres', W.restricciones({ ronda: 2, plan_id: 'P1', encuestas: ENC, entradas: ENT, texto_persona: 'a'.repeat(5000) }).length <= 1500);
 caso('sin encuesta del plan: solo el texto', W.restricciones({ ronda: 2, plan_id: 'P3', encuestas: ENC, entradas: [], texto_persona: 'algo tranquilo' }) === 'Lo que dijo el grupo: algo tranquilo');
 caso('el texto se queda aunque sea ronda 1 (lo pega una persona, como en E1)', W.restricciones({ ronda: 1, texto_persona: 'sin alcohol' }) === 'Lo que dijo el grupo: sin alcohol');
+// v0.5: votos individuales con agregado parcial (PdC-2, 6/12): cuenta por votante y el último voto de cada uno manda
+const VI = (h, quien, sel) => ({ accion: 'voto_encuesta', encuesta_id: 'E1', hora: h, votante: quien, opciones: JSON.stringify(sel), conteos: JSON.stringify(sel.map((o) => ({ opcion: o, n: 1 }))), n_votantes: '1' });
+const ENT2 = [VI('2026-12-01T10:01:00Z', 'a1', ['Karaoke']), VI('2026-12-01T10:02:00Z', 'b2', ['Ninguna me sirve']),
+  VI('2026-12-01T10:03:00Z', 'c3', ['Picnic', 'Karaoke']), VI('2026-12-01T10:04:00Z', 'a1', ['Ninguna me sirve']), VI('2026-12-01T10:05:00Z', 'd4', ['Bolos']), VI('2026-12-01T10:06:00Z', 'd4', [])];
+r = W.restricciones({ ronda: 2, plan_id: 'P1', encuestas: ENC, entradas: ENT2 });
+caso('por votante: el último voto reemplaza y el voto quitado no cuenta', r.includes('No repetir: Karaoke (1); Picnic (1); Bolos (0)') && r.includes('«Ninguna me sirve»: 2 de 3 que votaron'), r);
+caso('por votante: nunca el seudónimo en el texto', !/a1|b2|c3|d4/.test(r), r);
 // relojes (n8n.N23)
 caso('grupo fuera de la lista: normales', W.relojes({ grupo_id: 'g_0000000001', lista: '', modo_backend: 'prueba' }).relojes === 'normales');
 caso('en la lista y en modo prueba: cortos', W.relojes({ grupo_id: 'g_0000000001', lista: 'g_0000000001', modo_backend: 'prueba' }).relojes === 'cortos');
@@ -56,5 +63,5 @@ caso('sin disponibilidad de miembros: vacío (W1 sigue como antes)', W.conteos({
 caso('sin fechas: vacío', W.conteos(GA, []) === '');
 caso('quien no marcó cuenta en el total, no como disponible', W.conteos({ miembros: [GA.miembros[0], { pid: 'p9', disponibilidad: '' }] }, ['2026-12-05']) === 'Sáb 5 dic 1 de 2');
 caso('franjas del grupo', W.franjasDe(GA.disponibilidad) === 'tarde');
-console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (w1.js v0.4, ficticios, n = 0)`);
+console.log(mal ? `✗ ${mal} de ${ok + mal}` : `✓ ${ok} casos (w1.js v0.5, ficticios, n = 0)`);
 process.exit(mal ? 1 : 0);

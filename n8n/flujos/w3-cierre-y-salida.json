@@ -1852,8 +1852,8 @@
       }
     },
     {
-      "id": "6c8b827b-de92-5cec-a329-f6aa73c81ca7",
-      "name": "Avisar revisor: ronda 2",
+      "id": "8db91615-906e-503e-a197-37b676f0606e",
+      "name": "Lanzar ronda 2 (W1 · Desde el motor)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
@@ -1865,16 +1865,19 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "vH5Q2DxwhLl7rP4p",
-          "cachedResultName": "SW · Avisar revisor"
+          "value": "I79tvrKvhyZr8rbo",
+          "cachedResultName": "W1 · Plan creado → opciones"
         },
         "mode": "once",
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "plan_id": "={{ $('Decidir ronda').first().json.plan_id }}",
-            "motivo": "={{ $('Decidir ronda').first().json.motivo + '. Dispara W1 para proponer nuevas opciones.' }}",
-            "codigo": "ronda_2"
+            "pid_organizador": "={{ $('Buscar plan en tabla').first().json.pid_organizador || $('Normalizar entrada').first().json.pid_organizador || '' }}",
+            "grupo_wa": "={{ $('Buscar plan en tabla').first().json.grupo_wa || $('Normalizar entrada').first().json.grupo_wa || '' }}",
+            "fechas": "={{ String($('Buscar plan en tabla').first().json.fechas || $('Normalizar entrada').first().json.fechas || '').replace(/\\//g, '-') }}",
+            "ronda": "2",
+            "restricciones": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -1888,8 +1891,8 @@
               "type": "string"
             },
             {
-              "id": "motivo",
-              "displayName": "motivo",
+              "id": "pid_organizador",
+              "displayName": "pid_organizador",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1897,8 +1900,35 @@
               "type": "string"
             },
             {
-              "id": "codigo",
-              "displayName": "codigo",
+              "id": "grupo_wa",
+              "displayName": "grupo_wa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fechas",
+              "displayName": "fechas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ronda",
+              "displayName": "ronda",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "restricciones",
+              "displayName": "restricciones",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1908,7 +1938,7 @@
           ]
         },
         "options": {
-          "waitForSubWorkflow": true
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -2970,7 +3000,7 @@
       "main": [
         [
           {
-            "node": "Avisar revisor: ronda 2",
+            "node": "Lanzar ronda 2 (W1 · Desde el motor)",
             "type": "main",
             "index": 0
           }
