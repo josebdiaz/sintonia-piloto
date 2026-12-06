@@ -4,6 +4,8 @@
 
 ## Desde el 30/11
 
+- **06/12 · José (17:35, validado por Néstor):** la parada del 40 % de E1.5 (d3) sale del MVP: el MVP es la herramienta para construir y aprender de los usuarios e iterar, no el producto final; los KPI de la maestría son la aplicación de las herramientas de innovación y el pitch es una ronda de inversión. Lo del MVP se reporta como aprendizaje, no como validación de E1.5 frente a E1. Falta actualizar el prompt maestro (§3 y §4.1). → este archivo
+- **06/12 · José (17:31):** el MVP tiene respaldo: si una persona no entra al grupo que crea el relay, el relay le manda el enlace de invitación a ella (respaldo de la salida v0.3, máximo 5, necesita `relay.D1`). Cambia lo de «sin plan B» de las 16:20. → `n8n/relay/salida/README.md`
 - **06/12 · José (16:20, sabiendo el riesgo de bloqueo del número nuevo):** el grupo del MVP lo crea el número de Sintonía por el relay (`grp.G1` = B), sin plan B: el MVP espera a que el relay y el ensayo de crear grupo (63) pasen. La regla de corte del 4/12 no cambia: lo que no esté registrado el 11/12 a las 3:00 a. m. va como anexo. → `n8n/PRUEBA-grupos.md`
 - **06/12 · Néstor (lo informa José, 16:12):** OK para publicar el aviso v3 (G3) con sus tres bloques nuevos, lo que estaba por validar y la frase del contexto temporal (65); Néstor también quedó informado del cambio del cuadre de votos, `parada.js` v0.4 (G6). → `CHANGELOG.md` 6/12 (frontend 2.18.0)
 - **06/12 · José (16:06):** la PdC de E1.5 queda demostrada (PdC-0 a PdC-3 en el grupo del equipo, verificación técnica, n = 1). Se dice «construido y verificado técnicamente de punta a punta»; no es resultado. La puerta G2 del MVP queda cubierta. → `claude/plan-pruebas-poc-mvp.md` (Proyecto), `CHANGELOG.md` 6/12

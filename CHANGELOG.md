@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Relay B3 en uso: salida v0.3 y filtro v0.4; el motor sale por el relay
+- Servidor: `/root/sintonia-relay-b3/` (commit `8a4a574`), HTTPS en `relay-sintonia.srv2205093.hstgr.cloud` (solo `/out`, `/grupo*`, `/salud`), `GRUPOS_ARCHIVO` compartido, `INSTANCIA = sintonia`. Pruebas T2, T3 y T6–T11 ✓ con `n8n/relay/salida/prueba-b3-servidor.js` (verificación técnica, n = 1, grupo del equipo).
+- n8n: `relay_url`, `relay_base` y `firma_clave` en los 3 flujos; bearer corregida y enlazada; `SW · Enviar mensaje` publicado con `salida_relay = true` (`47af7345`). Pendiente 38 pasa a «Ahora» (falta `relay.D1`); 51 sin `INSTANCIA`.
+- Decisiones (José, 6/12): respaldo por enlace del relay en el MVP; la parada del 40 % sale del MVP (validado por Néstor).
+
 ### 2026-12-06 · Frontend 2.18.0: aviso de privacidad v3 publicado (pendiente 40)
 - Fusionada la rama `aviso-v3` (3/12) con el OK de Néstor (lo informa José, 6/12): los tres bloques nuevos (ficha temporal, recordatorios a quien organiza y creación del grupo), lo que estaba por validar (n8n y Hostinger, transferencia a Brasil) y la frase del contexto temporal (65). Se quitan las marcas internas `[Nuevo · Néstor]` y `[Por validar]` del HTML; el texto no cambia.
 - `piloto/aviso.html` = v3-2026-12, la v2 queda en `piloto/aviso-v2.html`; `AVISO_VERSION` = `v3-2026-12` en `piloto/assets/sintonia.js`. Quien se inscriba desde hoy acepta la v3; el parche del MVP entra con ella.

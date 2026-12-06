@@ -11,10 +11,10 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 - **Norte de la semana (dec. equipo, 30/11; E1 cerrado el 5/12):** correr E1.5 con un grupo real antes del corte del 11/12. Pitch el 12/12.
 - **Versiones:** frontend 2.18.0 (aviso v3; consola sin cambios desde la 2.17.0, solo visual) · backend 2.12.0 desplegado (1/12); 2.13.0 sin desplegar (70) · aviso v3-2026-12 publicado el 6/12 (OK de Néstor).
 - **Dónde estamos:** sin resultados con personas reales. E1 cerrado el 5/12 sin la hoja de Cali (dec. José; metas de E1 sin leer). Número de Sintonía en el motor desde el 6/12. **PdC demostrada el 6/12** (dec. José; PdC-0 a PdC-3, n = 1, verificación técnica). → `estado/motor.md`
-- **Camino crítico:** 5.10 de la migración (7/12, 51) · relay B3 y ensayo de crear grupo (38, 63) → MVP con un parche real (8–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
-- **Decidir esta semana:** regla de seguir o parar (25). El grupo del MVP lo crea el relay, sin plan B (José, 6/12).
-- **Reglas fijas:** metas, descarte, métricas por fase y parada de E1.5 (40 %), escritas antes de los datos. Desde el 4/12 (José, post-datos) el modo prueba cuenta. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
-- **Riesgo de la semana:** poco margen antes del pitch; la pausa y la parada son la red. Un error visible del motor cuesta más confianza.
+- **Camino crítico:** 5.10 de la migración (7/12, 51) · ensayo de crear grupo (63; relay B3 en uso desde el 6/12) · relay.D1 (38) → MVP con el parche que espera (7–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
+- **Decidir esta semana:** regla de seguir o parar (25). El grupo del MVP lo crea el relay; si alguien no entra, el relay le manda el enlace (José, 6/12).
+- **Reglas fijas:** metas, descarte y métricas por fase, escritas antes de los datos. La parada del 40 % sale del MVP (José, 6/12, con Néstor). Desde el 4/12 (José, post-datos) el modo prueba cuenta. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
+- **Riesgo de la semana:** poco margen antes del pitch; la pausa del relay y la del grupo son la red. Un error visible del motor cuesta más confianza.
 
 ## 1. Versiones
 
@@ -46,8 +46,9 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 
 | # | Pendiente | Bloquea | Quién | Frente |
 |---|---|---|---|---|
-| 51 | Migración al número de Sintonía (`n8n/PROTOCOLO-migracion-numero.md`, registro en §10). **6/12:** vinculado y en uso; 9 de 10 pruebas de §5 ✓ (n = 0). Falta: 5.10 (7/12), §7 (borrar `sintonia-prueba`, que guarda unos 23.800 mensajes del número de prueba) e `INSTANCIA` del relay de salida. m4 ya puede correr (aviso v3 publicado el 6/12) | E1.5 con personas | Equipo; ejecución, José con Claude | motor |
-| 63 | Ensayo de crear grupo con el equipo: `n8n/PRUEBA-grupos.md` (grp.V1–grp.V4 y grp.T1–T8); guía para el teléfono con quién hace qué en `docs/prueba-grupos.html` (29/11, noche). grp.V3 decide si B sigue con gente real; con grp.V1–grp.V2 se fija `relay.D3` | E1.5 con personas | José y Kathe (Néstor y Juan José si faltan teléfonos) | motor |
+| 51 | Migración al número de Sintonía (`n8n/PROTOCOLO-migracion-numero.md`, registro en §10). **6/12:** vinculado y en uso; 9 de 10 pruebas de §5 ✓ (n = 0). Falta: 5.10 (7/12) y §7 (borrar `sintonia-prueba`, que guarda unos 23.800 mensajes del número de prueba). m4 ya puede correr (aviso v3 publicado el 6/12) | E1.5 con personas | Equipo; ejecución, José con Claude | motor |
+| 63 | Ensayo de crear grupo con el equipo: `n8n/PRUEBA-grupos.md` (grp.V1–grp.V4 y grp.T1–T8); guía para el teléfono con quién hace qué en `docs/prueba-grupos.html` (29/11, noche). Relay listo (6/12): falta encender `SW · Crear grupo`. grp.V3 decide si B sigue con gente real; el respaldo es el enlace del relay. Con grp.V1–grp.V2 se fija `relay.D3` | E1.5 con personas | José y Kathe (Néstor y Juan José si faltan teléfonos) | motor |
+| 38 | Relay: salida v0.3 y filtro v0.4 en uso desde el 6/12 (B3; T2, T3 y T6–T11 ✓, n = 1); `SW · Enviar mensaje` sale por el relay. Falta: `relay.D1` (`GRUPOS` con `jid=g_código`) y encender `SW · Enviar a una persona`; B1, B2, B4, B5 y T12. Detalle: `estado/motor.md` §4 | E1.5 con personas | Equipo, con Claude | motor |
 | 70 | Feedback abierto: desplegar el backend 2.13.0 (`probarMontaje()` crea `feedback_abierto`) y después publicar `piloto/opina.html` (push a `main`). Enlace: `sintonia.my/piloto/opina.html` (`?o=` marca el origen) | Feedback abierto | José | plataforma |
 
 ### Siguiente · antes del grupo real de E1.5 y del pitch
@@ -80,7 +81,6 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 |---|---|---|---|---|
 | 10 | Ola 2 de la auditoría UI/UX (una guía en la consola, inscripción en 3 pasos)| Siguiente fase | José | plataforma |
 | 36 | `n8n.N1–N27` en el orden del §9 de `n8n/GUIA-CONTINUACION.md`. Importado a n8n (bloque B apagado); falta probarlo en el grupo del equipo y pegar `n8n/snippets/` como plantilla de respaldo. Detalle: `estado/motor.md` §4 | E1.5 | Equipo, con Claude | motor |
-| 38 | Relay de entrada y salida (`relay.R1–R8`, `relay.D1–D2`) instalado y apagado. B3 se adelanta a las pruebas del equipo, solo con el grupo del equipo (José, 30/11); B1, B2, B4 y B5 después de cerrar E1 con prueba y vuelta atrás; en B3, credencial y `FIRMA_CLAVE` en los `Config`. Detalle: `estado/motor.md` §4 | E1.5 | Equipo, con Claude | motor |
 | 52 | `prueba.E1`: enviar un evento real con `n8n/eventos/` desde un número de repuesto, en un grupo de prueba, y revisar fecha, hora, lugar y conteo de respuestas en Android y iPhone (`n8n/eventos/README.md`). Si pasa, decidir si entra a E1.5 como segundo conector (aviso v3 y riesgo de dos conectores en un número). El camino del motor está en n8n y apagado (Gemini, 3/12): `SW · Enviar evento` publicado con `activo = false` y `SW · Respuestas al evento` en borrador; falta la prueba HTTP del webhook con `WEBHOOK_CLAVE` (José) | E1.5 con personas | José; Claude lee los resultados | motor |
 | 60 | Archivar en n8n los flujos de prueba que ya no se usan (7 candidatos sin publicar; los bancos P2 y P3 se quedan). Solo orden: no bloquea nada | Orden del motor | José decide cuáles; Claude archiva | motor |
 | 12 | Control de compromisos de los periodos 8 y 9: archivo interno al cierre | Maestría | José | investigacion |

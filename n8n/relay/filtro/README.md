@@ -24,7 +24,11 @@ node n8n/relay/filtro/prueba.mjs         # 15 casos ficticios
 node n8n/relay/filtro/prueba-cruce.mjs   # con los casos de prueba-entrada.js: nada que E15-00 procese se descarta
 ```
 
-## En el servidor (29/11) · v0.3 instalado y apagado
+## En el servidor (6/12) · v0.4 en uso
+
+Desde el 6/12 corre `filtro.mjs` v0.4 de `/root/sintonia-relay-b3/` con `GRUPOS_ARCHIVO=/grupos/grupos-motor.json` (volumen `sintonia-grupos`, solo lectura) y el mismo `.env` del 4/12. Sigue sin `SECRETO` (B1) ni `pid` (B2). Arranque: «filtro v0.4 · R1: no · grupos: 3 · archivo: true · pid: no». T2 (privado → `no_es_grupo`) y T3 (grupo del equipo → `reenviado`) ✓ (n = 1). Vuelta atrás: `/root/sintonia-relay/filtro/arrancar.sh`.
+
+## En el servidor (29/11) · v0.3 instalado y apagado (reemplazado por la v0.4 el 6/12)
 
 **Apagado:** sin `SECRETO`, sin `pid` (sin `BACKEND_URL`, `MOTOR_KEY` ni `SAL_RELAY`); se comporta como v0.1. El webhook de Evolution no cambió (`http://sintonia-filtro:8790/`, los mismos 5 eventos). Instalado el 29/11 a las 13:32 UTC (Claude por la terminal de hPanel, con José).
 

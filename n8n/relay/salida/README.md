@@ -36,7 +36,16 @@ Respuestas de `POST /out`: `202 en_cola` · `409 repetido` · `422 <motivo>` · 
 node n8n/relay/salida/prueba-salida.mjs   # 46 casos (v0.2: 13 de personas) con un Evolution falso: T5–T11 de SPEC §8, firma, cola en disco, reinicio y R8
 ```
 
-## En el servidor (29/11) · v0.1 instalada y en pausa (la v0.2 se instala con el paso B3 del pendiente 38)
+## En el servidor (6/12) · v0.3 en uso (B3)
+
+Instalada el 6/12 (Claude por la terminal, con José) en `/root/sintonia-relay-b3/` (`pid.mjs`, `firma.js`, `salida/salida.mjs`, `salida/grupo.mjs` y `filtro/filtro.mjs` bajados del commit `8a4a574`, sha igual al repo). La carpeta del 29/11 sigue intacta: es la vuelta atrás.
+
+- `.env` (600): las variables del 29/11 más `BACKEND_URL`, `RELAY_KEY`, `ENTREGADO_URL`, `ENTREGADO_TOKEN`, `GRUPOS_ARCHIVO=/grupos/grupos-motor.json`, `INSTANCIA=sintonia`, `GRUPOS` igual al del filtro y `PAUSA=1` (arranca en pausa: después de un reinicio hay que reanudar).
+- `arrancar.sh` nuevo: monta `-b3` de solo lectura en `/app`, la cola en `sintonia-salida-cola` y el volumen `sintonia-grupos` en `/grupos`, con etiquetas de Traefik: `https://relay-sintonia.srv2205093.hstgr.cloud`, solo `/out`, `/grupo*` y `/salud` (Let's Encrypt). `/pausa`, `/reanudar` y `/metricas` solo desde la red de Docker.
+- Pruebas (verificación técnica, n = 1, grupo del equipo): `prueba-b3-servidor.js` (20 ✓: token malo, sin firma, firma alterada, otra clave, corchetes, 409, orden, pausa con cola, sin texto ni números en los logs; 6 mensajes y 6 avisos de entrega) y un envío de `SW · Enviar mensaje` por el relay.
+- Vuelta atrás: `/root/sintonia-relay/salida/arrancar.sh` (v0.1 en pausa) o `docker rm -f sintonia-salida`; en n8n, `salida_relay = false`.
+
+## En el servidor (29/11) · v0.1 instalada y en pausa (reemplazada por la v0.3 el 6/12)
 
 **En pausa:** `PAUSA=1` y nadie la llama: `SW · Enviar` sigue mandando directo a Evolution y `FIRMA_CLAVE` todavía no está en n8n. Instalada el 29/11 a las 13:34 UTC (Claude por la terminal de hPanel, con José).
 
