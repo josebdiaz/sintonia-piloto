@@ -1,4 +1,4 @@
-# Estado del proyecto · 4 dic 2026
+# Estado del proyecto · 5 dic 2026
 
 Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago): una persona opera todo desde la consola. **E1.5** (WhatsApp automatizado, valor interno `E2`): n8n interpreta, decide, redacta y envía; una persona entra solo con HUMANO o un error. E1.5 es el producto; el «aprueba y pega» del 24/10 era un Mago de Oz en la entrega, no la definición.
 
@@ -10,9 +10,9 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 
 - **Norte de la semana (dec. equipo, 30/11):** cerrar E1 con los hallazgos de Cali antes del 2/12 y correr E1.5 con un grupo real esta misma semana. Pitch el 12/12.
 - **Versiones:** frontend 2.17.0 (solo visual; las mediciones se separan por `consola_version`) · backend 2.12.0 desplegado (1/12); 2.13.0 sin desplegar (70) · aviso v2-2026-11 publicado; v3 aprobado por Néstor (29/11), sin publicar.
-- **Dónde estamos:** no hay resultados con personas reales. Cali confirmó el grupo de E1 (28/11); fecha del encuentro `[Dato pendiente]`. Motor de E1.5 en n8n e igual al repo con los ajustes del 3/12, interruptores apagados (Gemini; verificación técnica, n = 0). → `estado/motor.md`
-- **Camino crítico:** Cali (3) → cerrar E1 (31, 28) → pruebas del equipo (62) → ensayo de crear grupo (63) → migración del número (51) → aviso v3 (40) → grupo real de E1.5. → §4 «Ahora»
-- **Decidir esta semana:** frase del contexto temporal en el aviso v3 (65, Néstor) · regla de seguir o parar (25). Decididos el 3/12: d3.3 (mínimo de 10), desempate de 2 h y plan 1 al crear el grupo (49).
+- **Dónde estamos:** sin resultados con personas reales. E1 cerrado el 5/12 sin la hoja de Cali (dec. José; metas de E1 sin leer). PdC-0 montada el 5/12 (motor igual al repo, avisos prendidos; n = 0). Migración en pausa: WhatsApp no deja vincular dispositivos. → `estado/motor.md`
+- **Camino crítico:** PdC-1 (6/12) y PdC-2 (7/12) en el número de prueba (62) → migración del número antes del MVP (51) → aviso v3 (40) → MVP con un parche real (8–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
+- **Decidir esta semana:** frase del contexto temporal en el aviso v3 (65, Néstor) · regla de seguir o parar (25).
 - **Reglas fijas:** metas, descarte, métricas por fase y parada de E1.5 (40 %), escritas antes de los datos. Desde el 4/12 (José, post-datos) el modo prueba cuenta. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
 - **Riesgo de la semana:** poco margen antes del pitch; la pausa y la parada son la red. Un error visible del motor cuesta más confianza.
 
@@ -50,9 +50,9 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 | 3 | Grupo de Cali confirmado (28/11). Falta la fecha del encuentro (a más tardar el 30/11; se confirma el 29/11) y quién activa el modo piloto. Encuesta actual | Cali | Katherine | operacion |
 | 31 | **Cerrado el 5/12 (dec. José):** E1 se cierra sin la hoja de hallazgos de Cali; los hallazgos dejan de bloquear y el feedback se recoge en E1.5. Las metas de E1 no se leen. Abre la migración (51) | E1.5 y pitch | Katherine y José | investigacion |
 | 28 | Aplicar las reglas a los resultados (30/11). Hoja para llenar en `claude/hallazgos-e1-cali.md` (Proyecto, 28/11, noche): fases, metas, descarte y lo que va a Néstor | Pitch | Katherine y José | investigacion |
-| 62 | Ola del 29/11, tarde: publicada en n8n (30/11) e igual al repo en los nodos Code (n = 0); `SW · Reloj` sin publicar. Grupo del equipo fuera de la pausa (1/12, 22:01). Ajustes de nodo devueltos (68, cerrado el 2/12: Gemini y Claude; huella con ajustes, 354 de 354 en los 22 flujos que los tienen, n = 0). Falta: bloques 2 y 4. Recorrido: `claude/prueba-e15-recorrido.md` | E1.5 con personas | José; pruebas, Claude por el navegador | motor |
+| 62 | Pruebas del equipo (PdC, `claude/plan-pruebas-poc-mvp.md`). **PdC-0 ✓ (5/12):** 5 flujos importados desde `pdc-0` (Code 27/27 iguales; E15-00 en entrada v0.8) y avisos a quien atiende probados (5.8, n = 0). Sigue PdC-1 (6/12) y PdC-2 (7/12), en el número de prueba | E1.5 con personas | José; pruebas, Claude por el navegador | motor |
 | 63 | Ensayo de crear grupo con el equipo: `n8n/PRUEBA-grupos.md` (grp.V1–grp.V4 y grp.T1–T8); guía para el teléfono con quién hace qué en `docs/prueba-grupos.html` (29/11, noche). grp.V3 decide si B sigue con gente real; con grp.V1–grp.V2 se fija `relay.D3` | E1.5 con personas | José y Kathe (Néstor y Juan José si faltan teléfonos) | motor |
-| 51 | Migración al número de Sintonía con `n8n/PROTOCOLO-migracion-numero.md`. **5/12:** E1 cerrado, 2 grupos de E1 con despedida, 4.1–4.3 hechos (instancia `sintonia` creada sin historial, webhook 5/5); el QR falló: WhatsApp no deja vincular dispositivos al número. Se reintenta antes del MVP (G4, a más tardar el 8/12); la PdC corre en el número de prueba (dec. José). Al migrar: 4.4 en adelante y §5 completo. m4 espera el aviso v3 | E1.5 con personas | Equipo; ejecución, José con Claude | motor |
+| 51 | Migración al número de Sintonía (`n8n/PROTOCOLO-migracion-numero.md`, registro en §10). 5/12: hasta 4.3 ✓ (instancia `sintonia` sin historial); el QR falló porque WhatsApp no deja vincular dispositivos. Reintento antes del MVP (G4, a más tardar 8/12), desde 4.4 y con §5 completo. m4 espera el aviso v3 | E1.5 con personas | Equipo; ejecución, José con Claude | motor |
 | 40 | Después de cerrar E1: publicar el aviso v3 (§3.4). Néstor lo aprobó el 29/11 (d5); con la opción A de ética (29/11); listo en la rama `aviso-v3` (frontend 2.18.0, 3/12). Antes de fusionar: OK de Néstor a los 3 bloques nuevos, lo `[Por validar]` y cómo acepta la v3 quien aceptó la v2 | E1.5 | Equipo, con Claude | motor |
 | 70 | Feedback abierto: desplegar el backend 2.13.0 (`probarMontaje()` crea `feedback_abierto`) y después publicar `piloto/opina.html` (push a `main`). Enlace: `sintonia.my/piloto/opina.html` (`?o=` marca el origen) | Feedback abierto | José | plataforma |
 

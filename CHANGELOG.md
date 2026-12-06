@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-05 · E1 cerrado, PdC-0 montada y migración del número en pausa
+- **E1 cerrado (dec. José, 5/12):** sin la hoja de hallazgos de Cali; los hallazgos dejan de bloquear y el feedback se recoge en E1.5. Las metas de E1 no se leen.
+- **Migración (51):** 2 grupos de E1 con despedida; por el Evolution Manager, instancia `sintonia` creada sin historial, con llamadas rechazadas y el webhook de 5 eventos. El QR falló: WhatsApp no deja vincular dispositivos al número. Se devolvió sin borrar la instancia (`close`, 0 mensajes); reintento antes del MVP. La PdC corre en el número de prueba (dec. José). Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
+- **PdC-0 (motor E1.5, verificación técnica, n = 0):** `w1.js` v0.3 (conteos de disponibilidad), `registro.js` v0.3 (`delGrupo`) y `eco = false` importados a n8n en 5 flujos; nodos Code iguales al repo (27 de 27). E15-00 sube a entrada v0.8 (en n8n seguía v0.7). Avisos a quien atiende prendidos y probados con el flujo de errores (5.8).
+- `prueba-registro.js`: los JID ficticios usan el de ejemplo del revisor de datos.
+
 ### 2026-12-04 · Indicativo 1.1.0: el campo de WhatsApp se ve como un solo campo
 - En sintonia.my el selector salía roto (bandera encima del +57 y el select nativo a la vista): el HTML nuevo llegó con la `sintonia.css` vieja en caché. Ahora `indicativo.js` trae sus propios estilos y arma el campo; se cargan con `?v=1.1.0`. Se quitan las reglas `.prefix .pais` de `sintonia.css` y `.tel` de la landing.
 - Diseño: el indicativo vive dentro del borde izquierdo del campo, con flecha dibujada y un divisor fino; hereda borde, fondo, radio y foco del campo de cada página. Sin bandera (en Windows sale como letras); el código ISO aparece solo cuando el indicativo es compartido (US +1, CA +1). Foco de teclado de 3 px dentro del campo. Verificado a 390 px en `unirse.html`, `piloto/index.html` y la landing.
