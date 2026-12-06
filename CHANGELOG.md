@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · PdC de E1.5 demostrada (dec. José, 16:06)
+- PdC-0 a PdC-3 en el grupo del equipo (verificación técnica, n = 1): el motor llevó planes completos sin consola. Sale el pendiente 62 de ESTADO §4; G2 del MVP cubierta. Siguen G3 (aviso v3, 40), G4 (5.10 de la migración, 51) y G6 (contarle a Néstor el cambio del cuadre).
+
 ### 2026-12-06 · PdC-3: ronda 2 de punta a punta y /salida; la ronda 2 sale sola (verificación técnica, n = 1)
 - **`w1.js` v0.5 (hallazgo de la PdC-2):** las restricciones de la ronda 2 se cuentan por votante seudonimizado (su último voto reemplaza al anterior, como en `cierre.js`); el agregado de cada voto queda de respaldo. Antes decía «1 de 1» porque, sin historial en el conector, cada voto trae un conteo parcial. `prueba-w1.js` 32 ✓ (2 casos nuevos). En n8n: W1 (4 nodos Code con la huella del repo).
 - **PdC-3 en el grupo del equipo** (15:46–16:00, 3 teléfonos, relojes cortos, reloj cada minuto), plan `pl_a679b2f170` para el mismo día: ronda 1 con 2 «Ninguna» (uno después de cambiar su voto) y 1 opción → W3 abrió la ronda 2 y «Limpiar t_publicado» corrió solo ✓; restricciones «Route 66 (0); La Iguana (1); Billar (0). «Ninguna me sirve»: 2 de 3 que votaron», sin nombres ni números ✓; la ronda 2 se publicó con opciones distintas y el reloj pasó durante la publicación sin escalar (`cierre.js` v0.4) ✓; `/horario`, 3 `/confirmado` y `/salida` una vez, 12 s después (encuentro a menos de 2 h) ✓; aviso de `/evento` a quien atiende (por diseño).
