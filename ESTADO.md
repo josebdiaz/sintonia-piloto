@@ -11,8 +11,8 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 - **Norte de la semana (dec. equipo, 30/11; E1 cerrado el 5/12):** correr E1.5 con un grupo real antes del corte del 11/12. Pitch el 12/12.
 - **Versiones:** frontend 2.18.0 (aviso v3; consola sin cambios desde la 2.17.0, solo visual) · backend 2.12.0 desplegado (1/12); 2.13.0 sin desplegar (70) · aviso v3-2026-12 publicado el 6/12 (OK de Néstor).
 - **Dónde estamos:** sin resultados con personas reales. E1 cerrado el 5/12 sin la hoja de Cali (dec. José; metas de E1 sin leer). Número de Sintonía en el motor desde el 6/12. **PdC demostrada el 6/12** (dec. José; PdC-0 a PdC-3, n = 1, verificación técnica). → `estado/motor.md`
-- **Camino crítico:** prueba 5.10 de la migración (7/12, 51) → MVP con un parche real (8–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
-- **Decidir esta semana:** cómo se crea el grupo del MVP (relay o una persona) · regla de seguir o parar (25).
+- **Camino crítico:** 5.10 de la migración (7/12, 51) · relay B3 y ensayo de crear grupo (38, 63) → MVP con un parche real (8–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
+- **Decidir esta semana:** regla de seguir o parar (25). El grupo del MVP lo crea el relay, sin plan B (José, 6/12).
 - **Reglas fijas:** metas, descarte, métricas por fase y parada de E1.5 (40 %), escritas antes de los datos. Desde el 4/12 (José, post-datos) el modo prueba cuenta. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
 - **Riesgo de la semana:** poco margen antes del pitch; la pausa y la parada son la red. Un error visible del motor cuesta más confianza.
 

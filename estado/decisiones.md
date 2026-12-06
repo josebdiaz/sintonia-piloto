@@ -4,6 +4,7 @@
 
 ## Desde el 30/11
 
+- **06/12 · José (16:20, sabiendo el riesgo de bloqueo del número nuevo):** el grupo del MVP lo crea el número de Sintonía por el relay (`grp.G1` = B), sin plan B: el MVP espera a que el relay y el ensayo de crear grupo (63) pasen. La regla de corte del 4/12 no cambia: lo que no esté registrado el 11/12 a las 3:00 a. m. va como anexo. → `n8n/PRUEBA-grupos.md`
 - **06/12 · Néstor (lo informa José, 16:12):** OK para publicar el aviso v3 (G3) con sus tres bloques nuevos, lo que estaba por validar y la frase del contexto temporal (65); Néstor también quedó informado del cambio del cuadre de votos, `parada.js` v0.4 (G6). → `CHANGELOG.md` 6/12 (frontend 2.18.0)
 - **06/12 · José (16:06):** la PdC de E1.5 queda demostrada (PdC-0 a PdC-3 en el grupo del equipo, verificación técnica, n = 1). Se dice «construido y verificado técnicamente de punta a punta»; no es resultado. La puerta G2 del MVP queda cubierta. → `claude/plan-pruebas-poc-mvp.md` (Proyecto), `CHANGELOG.md` 6/12
 - **06/12 · José (después de la PdC-3, verificación técnica):** cuando el grupo dice «Ninguna me sirve», el motor lanza la ronda 2 solo (W3 llama a W1 «Desde el motor») y ya no le avisa a quien atiende. En E1 la ronda 2 la armaba el mago: es una diferencia de operación declarada entre condiciones, no de lógica ni de textos (las restricciones salen igual, por conteo). → `CHANGELOG.md` 6/12 (PdC-3)
