@@ -201,7 +201,8 @@ caso('6. Mayoría «Ninguna me sirve» en ronda 1 → ronda_2 (reabrir_opciones)
 });
 
 caso('7. «Ninguna» en ronda 2 (ya sin rondas) → escala al revisor', () => {
-  const planR2 = Object.assign({}, PLAN_VOTANDO, { ronda: 2 });
+  // v0.3: la ronda de votación llega en ronda_votacion (e15_planes.ronda_publicada); plan.ronda es el número del plan en el grupo
+  const planR2 = PLAN_VOTANDO;
   const entradas = [
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v1', hora: '2026-12-01T15:05:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v2', hora: '2026-12-01T15:06:00Z', opciones: JSON.stringify(['Ninguna me sirve']) },
@@ -209,11 +210,26 @@ caso('7. «Ninguna» en ronda 2 (ya sin rondas) → escala al revisor', () => {
     { accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: 'v4', hora: '2026-12-01T15:08:00Z', opciones: JSON.stringify(['Ninguna me sirve']) }
   ];
   const r = CIERRE.decidir({
-    plan_id: 'p_001', respuesta: planR2, encuestas: ENC_PLAN,
+    plan_id: 'p_001', respuesta: planR2, encuestas: ENC_PLAN, ronda_votacion: '2',
     t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
   });
   assert.strictEqual(r.accion, 'error');
   assert.strictEqual(r.codigo, 'ninguna_sin_rondas');
+});
+
+caso('7b. PdC-2 (6/12): plan 4 del grupo (plan.ronda = 4) en su primera votación con «Ninguna» → ronda_2, no escala', () => {
+  const plan4 = Object.assign({}, PLAN_VOTANDO, { ronda: 4 });
+  const entradas = ['v1', 'v2', 'v3', 'v4'].map((v, k) => ({ accion: 'voto_encuesta', encuesta_id: 'enc_1', votante: v, hora: '2026-12-01T15:0' + (5 + k) + ':00Z', opciones: JSON.stringify(['Ninguna me sirve']) }));
+  const r = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: plan4, encuestas: ENC_PLAN, ronda_votacion: '1',
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(r.accion, 'ronda_2');
+  const sinDato = CIERRE.decidir({
+    plan_id: 'p_001', respuesta: plan4, encuestas: ENC_PLAN,
+    t_publicado: '2026-12-01T15:00:00.000Z', ahora_iso: '2026-12-01T15:15:00.000Z', fechas: '2026-12-05', entradas
+  });
+  assert.strictEqual(sinDato.accion, 'ronda_2');   // sin ronda_votacion = ronda 1
 });
 
 caso('8. Quitar voto (selección vacía) descuenta al votante', () => {

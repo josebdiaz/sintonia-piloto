@@ -1,4 +1,7 @@
-// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.2, 3/12/2026; v0.1, 28/11/2026).
+// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.3, 6/12/2026; v0.2, 3/12/2026; v0.1, 28/11/2026).
+// v0.3 (6/12, hallazgo de la PdC-2): la ronda de votación sale de `ronda_votacion` (e15_planes.ronda_publicada, la que publicó W1),
+//   no de `plan.ronda` del backend, que es el número del plan dentro del grupo (plan 1, plan 2 de continuidad…). Con plan.ronda,
+//   el plan 2 de un parche leía «ronda 2» y con «Ninguna me sirve» escalaba (`ninguna_sin_rondas`) en vez de abrir la ronda 2.
 // v0.2 (3/12, pendiente 69, dec. equipo 3/12): el desempate tiene plazo propio (`plazo_desempate_min`, 2 h por defecto) contado
 //   desde que salió la encuesta `/empate`, y cada mensaje al grupo lleva `req_envio` fijo (plan, ronda, paso, orden) para que
 //   un reintento no lo mande dos veces (n8n.N20; el relay responde 409 al mismo req_id).
@@ -342,7 +345,7 @@ const CIERRE = (() => {
    *   opcion_ganadora_manual? (1..3), fecha_hora_encuentro?, hora_salida_manual?, causa_caida?,
    *   ahora_iso?, plazo_min? (minutos para cerrar por reloj sin todos los votos; default 1440 = 24 h),
    *   plazo_desempate_min? (v0.2: minutos del desempate desde que salió `/empate`; default 120 = 2 h),
-   *   max_rondas? (default 2), redactar? (bool)
+   *   max_rondas? (default 2), redactar? (bool), ronda_votacion? (v0.3: e15_planes.ronda_publicada; default 1)
    * }
    */
   function decidir(x) {
@@ -367,7 +370,7 @@ const CIERRE = (() => {
     const estado = String(p.estado || '').toLowerCase();
     const ops = p.opciones || [];
     const nInv = Number(p.n_invitados) || 0;
-    const ronda = Number(p.ronda) || 1;
+    const ronda = Math.max(1, Number(x.ronda_votacion) || 1);   // v0.3: nunca p.ronda (número del plan en el grupo)
     const maxRondas = Number(x.max_rondas) || 2;
 
     if (estado === 'caido') return Object.assign(base, { accion: 'omitir', codigo: 'plan_ya_caido', n_invitados: nInv });
@@ -618,6 +621,6 @@ const CIERRE = (() => {
     });
   }
 
-  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.2' };
+  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.3' };
 })();
 if (typeof module !== 'undefined') module.exports = CIERRE;

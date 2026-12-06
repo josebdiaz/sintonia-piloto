@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2, relojes cortos (v0.1), crear el plan por el motor (v0.2, 29/11/2026) y conteos para el cruce de agendas (v0.3, 4/12/2026).
+// Sintonía · E1.5 · W1: deduplicar por plan y ronda, restricciones de la ronda 2, relojes cortos (v0.1), crear el plan por el motor (v0.2, 29/11/2026) y conteos para el cruce de agendas (v0.3, 4/12/2026). v0.4 (6/12/2026): `leerCrearPlan` da ronda 1 y deja el número del plan en `plan_n`.
 //   · crear_plan (B4, pendiente 49; backend 2.11.0): la entrada «Desde el motor» con grupo_id y sin plan_id crea el plan con view=motor
 //     (quien organiza por rol, sin nombres) y `crear_plan` con req_id. Las fechas las elige SINTONIA.fechasPlan como la consola (n8n.N12).
 //   · dedup (n8n.N7): W1 publica una vez por plan_id + ronda. Una fila con t_publicado y sin ronda_publicada cuenta como ronda 1.
@@ -111,9 +111,10 @@ const W1 = (() => {
   }
   function leerCrearPlan(resp) {
     const j = typeof resp === 'string' ? parse(resp, {}) : (resp && typeof resp.data === 'string' ? parse(resp.data, {}) : resp || {});
-    if (j && j.ok && /^pl_[0-9a-z]{10}$/.test(String(j.plan_id || ''))) return { ok: true, plan_id: j.plan_id, ronda: String(j.ronda || '1') };
+    // v0.4 (6/12, PdC-2): el backend devuelve en `ronda` el número del plan en el grupo; un plan recién creado va en la ronda de votación 1
+    if (j && j.ok && /^pl_[0-9a-z]{10}$/.test(String(j.plan_id || ''))) return { ok: true, plan_id: j.plan_id, ronda: '1', plan_n: String(j.ronda || '1') };
     return { ok: false, error: 'crear_plan_' + String((j && j.error) || 'sin_respuesta') };
   }
-  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, pedirPlan, leerCrearPlan, conteos, franjasDe, version: '0.3' };
+  return { dedup, restricciones, relojes, modoDe, acortar, limpiar, pedirPlan, leerCrearPlan, conteos, franjasDe, version: '0.4' };
 })();
 if (typeof module !== 'undefined') module.exports = W1;

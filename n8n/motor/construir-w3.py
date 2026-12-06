@@ -147,7 +147,7 @@ nodos = [
                   "={{ " + E + ".plan_id }}",
                   "={{ $('Buscar plan en tabla').first().json.pid_organizador || " + E + ".pid_organizador || '' }}"),
     code("Decidir ronda", [1760, 260],
-         "// cierre.js v0.1 sobre sintonia-e1.js (consola 2.16.0). Cuenta votos de e15_entrada sin tocar `votar`.\n"
+         "// cierre.js v0.3 sobre sintonia-e1.js (consola 2.16.0). Cuenta votos de e15_entrada sin tocar `votar`.\n"
          "const e = " + E + ";\n"
          "const cfg = $('Config').first().json || {};\n"
          "const fila = $('Buscar plan en tabla').first().json || {};\n"
@@ -157,6 +157,8 @@ nodos = [
          "  plan_id: e.plan_id, grupo_wa: fila.grupo_wa || e.grupo_wa,\n"
          "  respuesta: $input.first().json, encuestas, entradas,\n"
          "  t_publicado: fila.t_publicado || e.t_publicado, fechas: fila.fechas || e.fechas,\n"
+         "  // cierre.js v0.3 (PdC-2, 6/12): la ronda de votación es la que publicó W1, no plan.ronda del backend\n"
+         "  ronda_votacion: fila.ronda_publicada || '1',\n"
          "  modo_entrada: e.modo_entrada, resultado_manual: e.resultado_manual,\n"
          "  opcion_ganadora_manual: e.opcion_ganadora_manual, fecha_hora_encuentro: e.fecha_hora_encuentro,\n"
          "  hora_salida_manual: e.hora_salida_manual, causa_caida: e.causa_caida,\n"
