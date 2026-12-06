@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · PdC-1: un plan completo del motor en el grupo del equipo (verificación técnica, n = 1)
+- Plan `pl_082fed2099` creado por el motor y llevado sin consola por las tres fases: opciones y encuesta, votos de 3 personas, texto libre (señal), HUMANO con pausa y aviso a quien atiende, `/horario`, `/confirmado` (3 mensajes, un aviso de `/evento`), «¿Ya llegaron?», aviso de llegada (2 de 3), `/todos`, «¿Ya en casa?», «Toca /retro» y «todavía no en casa» (1 de 2). Cada mensaje salió una vez.
+- **Ajustes de prueba (revertidos al terminar):** anticipación del cruce en 0 h (d7 pide 24 h); conteos de disponibilidad pasados a mano («hoy 3 de 3, mañana 2 de 3»), porque el registro solo los toma al inscribirse; encuentro movido de 5:00 p. m. a 12:35 en `e15_planes` y espera de `/salida` cancelada; `pid_organizador` completado a mano (lo omitió el flujo de prueba). Relojes cortos, `crear_plan_motor`, `senales`, W4 `ventana_h` y W5 `casa_h` volvieron a su valor; `SW · Reloj` apagado (30 min, `w2 = true`).
+- **Hallazgo y arreglo:** al prender el reloj, el plan del 4/12 recibió «¿Ya en casa?» 19 h tarde. `continuidad.js` v0.3: `/en_casa` no sale al grupo más de 12 h después de su hora y pasa a una persona (`en_casa_tarde`); en n8n en W2, W4 y W5 (Code 12 de 12 iguales). `prueba-continuidad.js` 41 ✓.
+- Sin probar: `/salida` (cancelada por el ajuste de hora) y `/hoy` con un encuentro real a más de 2 h.
+
 ### 2026-12-06 · El motor de E1.5 ya usa el número de Sintonía (migración 51, verificación técnica)
 - Instancia `sintonia` vinculada (sin historial) y en uso en los 8 nodos que nombraban la de prueba; la de prueba, desvinculada. El número de Sintonía está solo en el grupo del equipo `g_5697542268`.
 - Pruebas de §5 en el grupo del equipo: 9 de 10 (n = 0); falta 5.10 (7/12). Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
