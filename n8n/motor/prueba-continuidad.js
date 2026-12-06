@@ -195,6 +195,12 @@ caso('W5.2 encuentro desde las 8:00 p. m.: /en_casa al día siguiente a las 10:0
   assert.strictEqual(C.momentoCasa(C.tEnc('2026-12-05 20:30'), C.DEF), Date.parse('2026-12-06T10:00:00-05:00'));
   assert.strictEqual(C.momentoCasa(C.tEnc('2026-12-05 19:59'), C.DEF), Date.parse('2026-12-05T22:59:00-05:00'));
 });
+caso('W5.2b v0.3: 12 h después de su hora, /en_casa no sale al grupo y pasa a una persona (6/12)', () => {
+  assert.strictEqual(w5(FILA5, '2026-12-06T06:00').paso, '/en_casa');   // justo en la ventana: sale
+  const r = w5(FILA5, '2026-12-06T12:06');
+  assert.strictEqual(r.accion, 'avisar'); assert.strictEqual(r.codigo, 'en_casa_tarde'); assert.ok(!r.paso);
+  assert.ok(r.marcas.en_casa_enviado && r.marcas.aviso_casa_enviado);
+});
 const F5c = Object.assign({}, FILA5, { en_casa_enviado: hora('2026-12-05T18:00') });
 caso('W5.3 /retro: por defecto lo hace una persona (sin enlaces personales, n8n.N18)', () => {
   const r = w5(F5c, '2026-12-05T18:15');

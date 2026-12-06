@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
+// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.3, 6/12/2026: ventana de 12 h para /en_casa; v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
 // Decide, por plan y en cada vuelta del reloj, qué toca y arma el mensaje con los textos de la consola 2.16.0
 // (SINTONIA.texto): /recordatorio · /hoy · /checkpoint · /todos · /en_casa · /retro. Nada inventado: si un dato falta,
 // no sale (corchetes) y avisa a una persona. Los conteos de llegada y de «en casa» salen de las encuestas nativas que manda
@@ -17,6 +17,7 @@ const CONTINUIDAD = (() => {
     casa_h: 3,               // N5: /en_casa 3 h después del encuentro…
     noche_desde: 20,         // …o, si el encuentro es desde las 8:00 p. m., al día siguiente a las 10:00
     casa_manana_h: 10,
+    casa_ventana_h: 12,      // v0.3 (6/12): /en_casa no sale al grupo más de 12 h después de su hora; pasa a una persona
     casa_revisar_min: 120,   // piso de seguridad: si 2 h después de /en_casa faltan respuestas, avisa a una persona
     retro_tras_min: 15,      // N5: el pulso va con /en_casa; sale en la vuelta siguiente del reloj
   };
@@ -218,6 +219,13 @@ const CONTINUIDAD = (() => {
     if (!L.enc) return error(L, 'sin_hora_encuentro', 'W5 no encuentra la hora del encuentro');
     const f = L.f, ahora = L.ahora, k = ctx(L, 'cerrado'), tCasa = momentoCasa(L.enc, c);
     if (ahora < tCasa) return base(L, { motivo: 'aun_no', t_casa: iso(tCasa) });
+    // v0.3 (6/12, PdC-1, n = 1): con el reloj apagado y vuelto a prender, un plan del 5/12 recibió «¿Ya en casa?» 19 h tarde.
+    // Fuera de la ventana no se pregunta al grupo: el piso de seguridad pasa a una persona, una sola vez
+    if (!f.en_casa_enviado && ahora > tCasa + c.casa_ventana_h * H) {
+      return base(L, { accion: 'avisar', codigo: 'en_casa_tarde', marcas: { en_casa_enviado: iso(ahora), aviso_casa_enviado: iso(ahora) },
+        motivo: 'En casa: /en_casa no salió a su hora (' + iso(tCasa) + ') y ya pasaron más de ' + c.casa_ventana_h + ' h. No se mandó al grupo: '
+          + 'revisa con quien organiza si todos llegaron bien' });
+    }
     // 1 · /en_casa al grupo (d4: sale sola, como encuesta)
     if (!f.en_casa_enviado) return mensaje(L, '/en_casa', k, { en_casa_enviado: iso(ahora) }, {})
       || error(L, 'en_casa_sin_texto', '/en_casa no se pudo armar');
