@@ -2,9 +2,9 @@
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
 
-## 6 dic 2026, tarde (2) · cierre.js v0.4: carrera de la ronda 2 (Claude por el navegador, n = 0)
+## 6 dic 2026, tarde (2) · cierre.js v0.4 publicado: carrera de la ronda 2 (Claude por el navegador, n = 0)
 
-- `cierre.js` v0.4 en borrador en W2 (`Decidir`), W3 (`Decidir ronda`, con `gracia_encuesta_min`), W4 (`Decidir`) y W5 (`Decidir` y «Enlaces personales»): huellas exactas iguales al repo (`5520691122`, `d8f7e3ca14`, `c43e8541e4`, `daa14a3679`, `e626d8cd41`). Borradores `925ca7ac`, `382525cc`, `3a37dfba` y `320f49e8`; lo publicado sigue en la versión de la PdC-2. Sin publicar (lo hace José). Sin ejecuciones.
+- `cierre.js` v0.4 en borrador en W2 (`Decidir`), W3 (`Decidir ronda`, con `gracia_encuesta_min`), W4 (`Decidir`) y W5 (`Decidir` y «Enlaces personales»): huellas exactas iguales al repo (`5520691122`, `d8f7e3ca14`, `c43e8541e4`, `daa14a3679`, `e626d8cd41`). Borradores `925ca7ac`, `382525cc`, `3a37dfba` y `320f49e8`; publicados el 6/12 a las 14:01 con OK de José («claude · cierre v0.4 carrera ronda 2»); lo publicado tiene la misma huella. Sin ejecuciones.
 
 ## 6 dic 2026, tarde · PdC-2 y ronda de votación (Claude por el navegador, grupo del equipo, n = 1)
 
