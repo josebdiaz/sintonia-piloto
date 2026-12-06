@@ -8,6 +8,7 @@ Las fechas son de 2026 (hora de Colombia).
 ### 2026-12-06 · El motor de E1.5 ya usa el número de Sintonía (migración 51, verificación técnica)
 - Instancia `sintonia` vinculada (sin historial) y en uso en los 8 nodos que nombraban la de prueba; la de prueba, desvinculada. El número de Sintonía está solo en el grupo del equipo `g_5697542268`.
 - Pruebas de §5 en el grupo del equipo: 9 de 10 (n = 0); falta 5.10 (7/12). Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
+- **Entrada v0.9** (lo que salió de las pruebas, en n8n y en el repo; `prueba-entrada.js` 81 ✓): un mensaje de solo emojis se anota como `solo_emoji` y ya no se escala como «vacío»; el mapa de stickers de Sintonía se lee de la Config (`stickers`), con la huella de «Hay que vernos, y esta vez sí». Protocolo de migración v0.3: escanear solo con los envíos pausados, desvincular el número de prueba antes de agregar el nuevo al mismo grupo y qué esperar de 5.1 y 5.2.
 - **Arreglo:** los avisos de E15-00 (HUMANO, lo sensible, lo no entendido) iban al grupo por una regla de pruebas del 27/11; ahora van a `revisor_wa`, el teléfono de quien atiende (dec. equipo 4/12, decisión 2). `construir.py` y n8n.
 
 ### 2026-12-05 · E1 cerrado, PdC-0 montada y migración del número en pausa
