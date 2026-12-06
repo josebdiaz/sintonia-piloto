@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Mapa: el estado de carga usa el logo animado del home (High-5)
+- `mapa/<n>/index.html` lleva el mismo SVG y la misma entrada del glifo de `index.html` (la piedra cae, las ondas se abren y los anillos se asientan); a los 3,3 s, como en el home, corre el saludo de `piloto/assets/marca/saludo.js` y se repite mientras la página siga abierta. Con movimiento reducido, el glifo queda quieto. Revisado cuadro a cuadro en el navegador, sin errores.
+
 ### 2026-12-06 · Enlace del mapa con vista previa propia (motor, sin tocar la consola ni el relay)
 - **Problema (José, 6/12):** el enlace «Mapa» / «Cómo llegar» buscaba el título del plan en Google Maps y no el punto de encuentro, y la vista previa la armaba el conector desde el servidor (un mapa genérico de Brasil).
 - **Ajuste del motor:** `mapaDe()` pasa a `https://sintonia.my/mapa/<1|2|3|fijado>/?ll=lat,lng` (coordenadas si están en Cali; si no, `?q=` con dirección + Cali). Se aplica en `n8n/snippets/construir.py` (`MAPA_MOTOR`, `ajustar_motor`) sobre la copia de la consola 2.16.0; el texto de los mensajes no cambia. La consola sigue congelada con el enlace viejo.

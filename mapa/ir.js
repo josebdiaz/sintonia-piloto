@@ -11,24 +11,13 @@
   raiz.SintoniaMapa = { destino: destino };
   if (typeof document === 'undefined') return;
 
-  // Estado de carga: el logo animado de Sintonía (el saludo de la S, piloto/assets/marca/saludo.js), en bucle mientras redirige.
+  // Estado de carga: el logo animado del home (entrada de la piedra en el agua por CSS y luego el saludo, High-5,
+  // de piloto/assets/marca/saludo.js). Como en el home, el saludo arranca a los 3,3 s; mientras siga aquí, se repite.
   function logoAnimado(host) {
-    var S = raiz.SintoniaSaludo; if (!S || !host) return;
-    var c = S.colores, s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    s.setAttribute('viewBox', '-40 -40 280 280'); s.setAttribute('aria-hidden', 'true');
-    s.innerHTML =
-      '<circle class="s-r1" cx="100" cy="100" r="99" fill="none" stroke="' + c.RED + '" opacity="0"/>' +
-      '<circle class="s-r2" cx="100" cy="100" r="99" fill="none" stroke="' + c.RED + '" opacity="0"/>' +
-      '<g class="s-cuerpo"><circle cx="100" cy="100" r="99" fill="' + c.GOLD + '"/>' +
-      '<circle cx="100" cy="100" r="95.55" fill="none" stroke="' + c.INK + '" stroke-width="8.9"/>' +
-      '<circle cx="100" cy="100" r="87.65" fill="none" stroke="' + c.RED + '" stroke-width="7.05"/>' +
-      '<g transform="translate(-0.221 -0.221) scale(0.20145)"><path class="s-h" d="' + S.HULL + '" fill="' + c.INK + '"/>' +
-      '<path class="s-au" fill="' + c.GOLD + '" d="' + S.ARM_U + '"/><path class="s-al" fill="' + c.GOLD + '" d="' + S.ARM_L + '"/>' +
-      '<g class="s-sp" stroke="' + c.GOLD + '" stroke-width="15" stroke-linecap="round">' + new Array(S.SPARKS + 1).join('<line opacity="0"/>') + '</g></g></g>';
-    host.innerHTML = ''; host.appendChild(s);
-    var quieto = raiz.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    (function otra() { if (document.body.classList.contains('parado') || quieto) { S.reposo(S.refs(s)); return; }
-      S.reproducir(s, { retraso: 150 }).then(function () { setTimeout(otra, 500); }); })();
+    var S = raiz.SintoniaSaludo, svg = host && host.querySelector('svg'); if (!S || !svg) return;
+    if (raiz.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (function otra(retraso) { if (document.body.classList.contains('parado')) return;
+      S.reproducir(svg, { retraso: retraso }).then(function () { otra(1200); }); })(3300);
   }
   var u = destino(location.search), a = document.getElementById('ir'), t = document.getElementById('msg');
   logoAnimado(document.getElementById('logo'));
