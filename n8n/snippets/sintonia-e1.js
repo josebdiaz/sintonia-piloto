@@ -44,7 +44,7 @@ const SINTONIA = (() => {
   function encQ(s) { return encodeURIComponent(s).replace(/[!'()~]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%20/g, '+'); }
   function link(page, params) { var q = Object.keys(params || {}).filter(function (k) { return params[k] !== undefined && params[k] !== ''; }).map(function (k) { return encQ(k) + '=' + encQ(String(params[k])); }).join('&'); return BASE.replace(/[^/]*$/, '') + String(page) + (q ? '?' + q : ''); }
 
-  /* ---- Copiado de la consola (sin cambios salvo new Date → new DL) ---- */
+  /* ---- Copiado de la consola (sin cambios salvo new Date → new DL y el enlace del mapa: mapaDe, ajuste del motor del 6/12) ---- */
 var DIAS = { entre_semana: 'entre semana', viernes: 'viernes', sabado: 'sábado', domingo: 'domingo' }, FRANJAS = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };
 var DOW = { 'viernes': [5], 'sábado': [6], 'domingo': [0], 'entre semana': [1, 2, 3, 4] };
 var DSL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MSL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -107,7 +107,7 @@ function ubicacionDe(s) {
   if (la !== null && lo !== null) return { ok: true, q: la + ',' + lo, coords: true };
   return { ok: false };
 }
-function mapaDe(s) { var u = ubicacionDe(s); return u.ok ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.q.replace(/, Valle del Cauca$/, '')).replace(/%2C%20/g, ',').replace(/%20/g, '+').replace(/%2C/g, ',') : ''; }
+function mapaDe(s, n) { var u = ubicacionDe(s); if (!u.ok) return ''; var la = coordCali(s.latitud, 3.2, 3.6), lo = coordCali(s.longitud, -76.7, -76.3), dir = String(s.direccion || '').trim(); var q = la !== null && lo !== null ? 'll=' + la + ',' + lo : 'q=' + encodeURIComponent(dir ? dir + ', Cali' : u.q.replace(/, Valle del Cauca$/, '')).replace(/%20/g, '+').replace(/%2C/g, ','); return 'https://sintonia.my/mapa/' + (n || 'fijado') + '/?' + q; }
 function mezcla(a, b) { var o = Object.assign({}, a || {}); Object.keys(b || {}).forEach(function (k) { if (b[k] !== '' && b[k] !== null && b[k] !== undefined) o[k] = b[k]; }); return o; }
 function horasFranja(g) { var f = dispoDe(g).franjas[0] || 'tarde'; return f === 'mañana' ? ['9:00 a. m.', '10:00 a. m.', '11:00 a. m.'] : f === 'noche' ? ['7:00 p. m.', '8:00 p. m.', '9:00 p. m.'] : ['3:00 p. m.', '4:00 p. m.', '5:00 p. m.']; }
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -117,7 +117,7 @@ function linkRetro(pid, planId) { return S.link('retro.html', { pid: pid, plan_i
 function opcionTxt(d, i) {
   var o = d.ops[i]; if (!o) return null; var ps = o.paradas || [], s0 = ps[0];
   var donde = dondeTxt(ps), precio = precioUno(o.presupuesto_aprox);
-  var mapa = s0 ? mapaDe(mezcla(invById(s0.id), s0)) : '';
+  var mapa = s0 ? mapaDe(mezcla(invById(s0.id), s0), i + 1) : '';
   return 'Opción ' + (i + 1) + ' · ' + corto(o.titulo) + (o.por_que ? '\n' + o.por_que : '') + '\nDónde: ' + donde + (precio ? ' · aprox. ' + precio + ' por persona' : '') + (mapa ? '\nMapa: ' + mapa : '');
 }
 function dondeTxt(ps) {
@@ -147,7 +147,7 @@ function tplData(forzar) {
     salida: w.hora_salida || (hd ? salidaDe(hd) : '[hora de salida]'), dir: dir, presupuesto: w.presupuesto_aprox || '',
     aviso: S.link('aviso.html', {}), humano: S.LS.get('sintonia_mago_nombre') || '[tu nombre]',
     n: ops.length || 3, plan: w.titulo || '[plan elegido]', lugar: (w.paradas || []).map(function (s) { return s.nombre + (s.zona ? ' (' + s.zona + ')' : ''); }).join(' → ') || '[lugar]',
-    lugarCorto: s0 ? s0.nombre : '[lugar]', mapa: s0 ? mapaDe(mezcla(i0, s0)) : '',
+    lugarCorto: s0 ? s0.nombre : '[lugar]', mapa: s0 ? mapaDe(mezcla(i0, s0), 'fijado') : '',
     hora: hd ? S.fecha(hd) : '[día y hora]', horaSola: hd ? horaTxt(hd) : '[hora]', fecha: hd ? hd.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }) : '[fecha]',
     retro: persona && p ? linkRetro(persona.pid, p.plan_id) : '', apuntados: apuntados || '[n]', apuntadosN: apuntados, dia: g ? cuandoTxt(g) : '', dias: dispoDe(g).dias,
     fechas: g ? fechasDe(g).lista : [], plazo: p && p.hora_encuentro ? plazoTxt(plazoDe(p)) : '[plazo]', lugarZ: w.paradas ? dondeTxt(w.paradas) : '[lugar]', precio1: precioUno(w.presupuesto_aprox), planCorto: w.titulo ? corto(w.titulo) : '[plan elegido]', votando: !!(p && p.estado === 'votando'),   // 2.8.0 (ola A, prompts 3 y 4)

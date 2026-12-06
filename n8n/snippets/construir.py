@@ -3,7 +3,8 @@
 
 Fuente: el tag del congelamiento (por defecto piloto/v2.16.0), no la copia de trabajo, para que E1.5 use
 exactamente lo que ve el grupo en E1. Las funciones se copian tal cual; solo se cambia `new Date(` por `new DL(`,
-una fecha fija en la hora de Cali (UTC-5, sin horario de verano), porque n8n corre en UTC.
+una fecha fija en la hora de Cali (UTC-5, sin horario de verano), porque n8n corre en UTC,
+y el enlace del mapa (ajuste del motor, ver MAPA_MOTOR).
 
 Uso:
   python3 n8n/snippets/construir.py            # escribe sintonia-e1.js
@@ -45,6 +46,33 @@ def funcion(src, nombre):
     return bloque(src, r'^\s*function ' + nombre + r'\(', r'\}')
 
 
+# Ajuste del motor (dec. José, 6/12): el enlace del mapa va a sintonia.my/mapa/<n>/, que muestra una vista previa propia
+# (Plan 1, 2, 3 o «Hay plan») y lleva a Google Maps en el punto: coordenadas si las hay; si no, dirección + Cali.
+# Solo cambia la URL, no el texto: E1.5 sigue diciendo lo mismo que E1. La consola queda congelada con el enlace viejo.
+# La prueba de equivalencia (prueba.js) compara todo lo demás igual y revisa aparte los enlaces (prueba-mapa.js).
+MAPA_MOTOR = ("function mapaDe(s, n) { var u = ubicacionDe(s); if (!u.ok) return ''; "
+              "var la = coordCali(s.latitud, 3.2, 3.6), lo = coordCali(s.longitud, -76.7, -76.3), dir = String(s.direccion || '').trim(); "
+              "var q = la !== null && lo !== null ? 'll=' + la + ',' + lo : 'q=' + encodeURIComponent(dir ? dir + ', Cali' : u.q.replace(/, Valle del Cauca$/, '')).replace(/%20/g, '+').replace(/%2C/g, ','); "
+              "return 'https://sintonia.my/mapa/' + (n || 'fijado') + '/?' + q; }")
+AJUSTES = [
+    (r"function mapaDe(s) {", None),   # la función completa se reemplaza abajo
+    ("mapaDe(mezcla(invById(s0.id), s0))", "mapaDe(mezcla(invById(s0.id), s0), i + 1)"),   # opcionTxt: Plan 1, 2, 3
+    ("mapa: s0 ? mapaDe(mezcla(i0, s0)) : ''", "mapa: s0 ? mapaDe(mezcla(i0, s0), 'fijado') : ''"),   # tplData: /confirmado y /evento
+]
+
+
+def ajustar_motor(cuerpo, mago):
+    vieja = funcion(mago, 'mapaDe')
+    if cuerpo.count(vieja) != 1:
+        raise SystemExit('ajuste del motor: no encontré mapaDe una sola vez')
+    cuerpo = cuerpo.replace(vieja, MAPA_MOTOR)
+    for a, b in AJUSTES[1:]:
+        if cuerpo.count(a) != 1:
+            raise SystemExit(f'ajuste del motor: «{a}» aparece {cuerpo.count(a)} veces (se esperaba 1)')
+        cuerpo = cuerpo.replace(a, b)
+    return cuerpo
+
+
 def generar(tag, ref=False):
     mago = git_show(tag, 'piloto/mago.html')
     sjs = git_show(tag, 'piloto/assets/sintonia.js')
@@ -56,6 +84,7 @@ def generar(tag, ref=False):
     cuerpo = '\n'.join(partes)
     if not ref:
         cuerpo = re.sub(r'\bnew Date\(', 'new DL(', cuerpo)
+        cuerpo = ajustar_motor(cuerpo, mago)
     plantilla = (AQUI / 'plantilla.js').read_text(encoding='utf-8')
     return (plantilla.replace('/*@@TAG@@*/', tag).replace('/*@@VERSION@@*/', ver.group(1) if ver else '?')
             .replace('/*@@DL@@*/', 'Date' if ref else 'DL').replace('/*@@CUERPO@@*/', cuerpo))

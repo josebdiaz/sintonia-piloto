@@ -5,6 +5,13 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Enlace del mapa con vista previa propia (motor, sin tocar la consola ni el relay)
+- **Problema (José, 6/12):** el enlace «Mapa» / «Cómo llegar» buscaba el título del plan en Google Maps y no el punto de encuentro, y la vista previa la armaba el conector desde el servidor (un mapa genérico de Brasil).
+- **Ajuste del motor:** `mapaDe()` pasa a `https://sintonia.my/mapa/<1|2|3|fijado>/?ll=lat,lng` (coordenadas si están en Cali; si no, `?q=` con dirección + Cali). Se aplica en `n8n/snippets/construir.py` (`MAPA_MOTOR`, `ajustar_motor`) sobre la copia de la consola 2.16.0; el texto de los mensajes no cambia. La consola sigue congelada con el enlace viejo.
+- **Páginas nuevas:** `mapa/1/`, `mapa/2/`, `mapa/3/` y `mapa/fijado/` con `og:image` fijo (PNG de 600 × 175: Plan 1 mostaza, Plan 2 vitral, Plan 3 crema, «Hay plan» noche, glifo con ondas) y `mapa/ir.js`, que solo lleva a Google Maps (coordenadas dentro de Cali o una búsqueda de máx. 160 caracteres) y no guarda nada. Mientras redirige muestra un estado de carga con el logo animado (el saludo de la S, `piloto/assets/marca/saludo.js`, en bucle) y «Abriendo el mapa…»; si en 2,5 s sigue ahí, aparece el botón «Abrir en Google Maps».
+- **Pruebas:** `node n8n/snippets/prueba.js` 753 ✓ (compara todo igual salvo la URL del mapa); `node n8n/snippets/prueba-mapa.js` ✓ (nuevo: motor y página); `construir-todo.py --revisar` ✓; pruebas del motor (opciones, cierre, guardas, continuidad, evento, encuesta) ✓. Verificación técnica, n = 0.
+- **Falta:** push a `main` para que sintonia.my sirva las páginas, reimportar W1 y W3 en n8n (W2, W4 y W5 solo cambian el snippet embebido) y ver la vista previa en WhatsApp en el ensayo de crear grupo (63).
+
 ### 2026-12-06 · Relay B3 en uso: salida v0.3 y filtro v0.4; el motor sale por el relay
 - Servidor: `/root/sintonia-relay-b3/` (commit `8a4a574`), HTTPS en `relay-sintonia.srv2205093.hstgr.cloud` (solo `/out`, `/grupo*`, `/salud`), `GRUPOS_ARCHIVO` compartido, `INSTANCIA = sintonia`. Pruebas T2, T3 y T6–T11 ✓ con `n8n/relay/salida/prueba-b3-servidor.js` (verificación técnica, n = 1, grupo del equipo).
 - n8n: `relay_url`, `relay_base` y `firma_clave` en los 3 flujos; bearer corregida y enlazada; `SW · Enviar mensaje` publicado con `salida_relay = true` (`47af7345`). Pendiente 38 pasa a «Ahora» (falta `relay.D1`); 51 sin `INSTANCIA`.

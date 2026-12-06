@@ -1031,6 +1031,13 @@
       "nota": "Nuevo (4/12): feedback abierto en piloto/opina.html; desplegar backend 2.13.0 y publicar",
       "nivel": "adyacente",
       "epica": "in-cierre"
+    },
+    "71": {
+      "frente": "motor",
+      "nota": "Nuevo (6/12): enlace del mapa con vista previa propia en sintonia.my/mapa; push, reimportar W1 y W3, ver en el ensayo",
+      "nivel": "adyacente",
+      "epica": "m4",
+      "fecha": "2026-12-07"
     }
   },
   "hitos": [

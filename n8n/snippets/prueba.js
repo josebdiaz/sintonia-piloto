@@ -66,11 +66,14 @@ const ref = path.join(os.tmpdir(), 'sintonia-e1-ref-' + process.pid + '.js');
 fs.writeFileSync(ref, execFileSync('python3', [path.join(AQUI, 'construir.py'), '--ref'], { encoding: 'utf8' }));
 const correr = (mod, tz) => JSON.parse(execFileSync(process.execPath, [__filename, '--hijo', mod], { env: Object.assign({}, process.env, { TZ: tz, FIXT }), encoding: 'utf8', maxBuffer: 64e6 }));
 const base = correr(ref, 'America/Bogota');
+// Ajuste del motor (6/12): el enlace del mapa cambia de google.com/maps a sintonia.my/mapa/<n>/. Aquí se compara todo lo
+// demás igual; que haya un enlace en el mismo lugar y que sea del motor lo revisa prueba-mapa.js.
+const sinMapa = (t) => t.replace(/https:\/\/(www\.google\.com\/maps\/search\/\?api=1&query=|sintonia\.my\/mapa\/)[^\s"\\]*/g, '«mapa»');
 let fallas = 0, total = Object.keys(base).length, conTexto = 0;
 for (const tz of (process.env.SOLO_TZ?[process.env.SOLO_TZ]:["UTC","Asia/Tokyo","America/Bogota"])) {
   const r = correr(path.join(AQUI, 'sintonia-e1.js'), tz);
   for (const k of Object.keys(base)) {
-    const a = JSON.stringify(base[k]), b = JSON.stringify(r[k]);
+    const a = sinMapa(JSON.stringify(base[k])), b = sinMapa(JSON.stringify(r[k]));
     if (a !== b) { fallas++; if (fallas <= 15) console.log('✗ [' + tz + '] ' + k + '\n   consola: ' + a + '\n   n8n:     ' + b); }
   }
 }

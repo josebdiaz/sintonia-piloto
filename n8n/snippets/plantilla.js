@@ -44,7 +44,7 @@ const SINTONIA = (() => {
   function encQ(s) { return encodeURIComponent(s).replace(/[!'()~]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%20/g, '+'); }
   function link(page, params) { var q = Object.keys(params || {}).filter(function (k) { return params[k] !== undefined && params[k] !== ''; }).map(function (k) { return encQ(k) + '=' + encQ(String(params[k])); }).join('&'); return BASE.replace(/[^/]*$/, '') + String(page) + (q ? '?' + q : ''); }
 
-  /* ---- Copiado de la consola (sin cambios salvo new Date → new /*@@DL@@*/) ---- */
+  /* ---- Copiado de la consola (sin cambios salvo new Date → new /*@@DL@@*/ y el enlace del mapa: mapaDe, ajuste del motor del 6/12) ---- */
 /*@@CUERPO@@*/
 
   const S = { precioUno: precioUno, fecha: fecha, link: link, LS: { get: function (k) { return k === 'sintonia_mago_nombre' ? HUMANO : ''; } } };
