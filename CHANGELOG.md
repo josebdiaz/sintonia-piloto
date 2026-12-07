@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-07 · Migración al número de Sintonía cerrada (51)
+- §7 con OK de José: la instancia `sintonia-prueba` (unos 23.800 mensajes del número de prueba) se borró del conector a las 10:58; queda solo `sintonia`, conectada. Ningún flujo activo la usaba (solo «Prueba · flujo de errores», apagado). Sale el pendiente 51 de ESTADO §4. Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
+
 ### 2026-12-07 · Migración: 5.10 ✓, §5 en 10 de 10 (51, verificación técnica, n = 0)
 - A las 8:41 (tarea programada, solo lectura por el Evolution Manager): `connectionState` de la instancia `sintonia` = `open`; `sintonia-prueba` sigue desconectada. José confirmó (9:30) que el teléfono de Sintonía no mostró avisos de WhatsApp: §5 en 10 de 10. Borrar `sintonia-prueba` (§7) espera su OK. Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
 
