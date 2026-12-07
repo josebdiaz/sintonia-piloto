@@ -12,7 +12,7 @@ Documento dueño del ámbito `rec`: decisiones (D) y lecturas (L). Fuera de aqu�
 | Para qué | Aprender si el producto funciona con un parche y cuántos minutos humanos cuesta | Usabilidad en volumen: SEQ por momento y SUS |
 | Quién | Un parche que no sabe que es una prueba de usabilidad | Parches que aceptan ser testers y lo saben |
 | Modo en el backend | Piloto | Prueba (cuenta y se marca: dec. José, 4/12) |
-| Lo que no permite decir | Que E1.5 logra lo mismo que E1 | Nada de llegadas, intención de repetir ni disposición a pagar como resultado |
+| Lo que no permite decir | Que E1.5 logra lo mismo que E1 | Nada de llegadas ni intención de repetir como resultado. La disposición a pagar orienta el precio como fuente propia (rec.L4, ajustada el 6/12), no valida |
 
 Las dos cosas corren en paralelo del 8 al 10/12 y **no se suman**: el recorrido no reemplaza al MVP ni cuenta como su segundo parche.
 
@@ -39,7 +39,7 @@ Los testers no van al lugar ni pagan nada. Responden las encuestas del día «co
 | rec.L1 | Condición propia: **«E1.5 · recorrido acelerado»**. Se reporta aparte del MVP, de E1 y del feedback abierto (`opina.html`), con su n de personas y de parches. Nunca se mezcla sin decirlo |
 | rec.L2 | **SEQ activación** («unirte y elegir el plan») viene de una experiencia vivida: se lee como usabilidad de la fase de decisión de E1.5, Emergente con su n |
 | rec.L3 | **SEQ interacción** («coordinar el día del encuentro») y **SUS** salen de un recorrido con una mitad simulada: se leen como usabilidad de la interfaz del flujo, no de la experiencia del encuentro. Siempre con la etiqueta «recorrido acelerado» |
-| rec.L4 | Llegadas, intención de repetir, A3, satisfacción del plan y disposición a pagar: se guardan (la encuesta no cambia), pero **no** alimentan las metas del 27/11 ni la señal del pagador único. Si se citan, van como «declarado después de un recorrido simulado» |
+| rec.L4 | Llegadas, intención de repetir, A3 y satisfacción del plan: se guardan (la encuesta no cambia), pero **no** alimentan las metas del 27/11. **Disposición a pagar (ajustada por José el 6/12, 23:56, antes de los datos):** el recorrido sí la mide y se reporta como fuente propia que orienta el precio (los cuatro precios, «¿la pagarías?», `quien_paga` y preventa), por rol, con su n, el sesgo de rec.L5 y la etiqueta «declarado después de un recorrido acelerado». No se mezcla con el MVP ni con E1 sin decirlo y no decide la señal del pagador único, que sigue la regla del 28/11 (E1 y E1.5) |
 | rec.L5 | Sesgo declarado: los testers saben que es una prueba y se ofrecieron (early adopters), así que la SUS puede salir más alta que con usuarios que no se ofrecieron. Se dice cada vez que se cite el número |
 | rec.L6 | Volumen: meta del equipo, no resultado. Al menos **4 parches de testers y 12 encuestas con SUS completa** antes del corte. La literatura sugiere que la SUS se estabiliza alrededor de 12 a 14 respuestas (Tullis y Stetson, 2004); su aplicación a parches de WhatsApp es Pendiente. Si no se llega, se reporta lo que haya con su n |
 | rec.L7 | Una persona cuenta una vez. Si alguien de un parche de testers ya estuvo en E1 o en el MVP, `paso_por_e1` se marca (pendiente 66) y su encuesta se lee aparte |

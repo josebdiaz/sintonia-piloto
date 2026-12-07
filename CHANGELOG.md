@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Recorrido acelerado: rec.L4 ajustada, el recorrido mide disposición a pagar (72)
+- Dec. José (6/12, 23:56, antes de los datos; el recorrido no ha corrido, n = 0): la disposición a pagar del recorrido se reporta como fuente propia que orienta el precio, con su n, el sesgo de `rec.L5` y la etiqueta «declarado después de un recorrido acelerado». No entra a las metas del 27/11 ni decide la señal del pagador único. Sin cambios en la encuesta, el motor ni la guía de testers. → `n8n/PRUEBA-recorrido.md` §1 y §4, `estado/decisiones.md`
+
 ### 2026-12-06 · Backend 2.13.0 desplegado: feedback abierto en marcha (70)
 - José desplegó el backend 2.13.0 el 6/12 a las 22:00 (pegar, `probarMontaje()` con la hoja `feedback_abierto` y «Nueva versión»). Verificado sin escribir nada: `feedback_abierto` sin autorizaciones responde `faltan_autorizaciones` (la 2.12.0 respondía `accion_desconocida`). QA del backend en el repo: 153 OK.
 - `piloto/opina.html` (opina 1.1.1) ya está en `main` desde el 4/12 y sintonia.my la sirve (200, `noindex`); enlace `sintonia.my/piloto/opina.html` (`?o=` marca el origen; la guía de testers usa `?o=testers`). Sin respuestas todavía: n = 0. El feedback abierto es una fuente aparte, con su n, y no se suma a E1 ni a E1.5.
