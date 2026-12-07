@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Motor: enlace del mapa publicado en n8n (W1 y W3)
+- Traspaso de Gemini `2026-12-06-motor-mapa-enlace` (base `35a417c`): `Pedir plan (w1.js)` y `Armar mensajes` en W1, y `Decidir ronda` en W3, publicados como «gemini · mapa · enlace sintonia.my/mapa». Detalle en `n8n/CHANGELOG.md`.
+- Huellas sha-256 de los 3 nodos iguales al repo (revisado por Claude). Pendiente 71: solo falta ver la vista previa en WhatsApp (63). Verificación técnica, n = 0.
+
 ### 2026-12-06 · Mapa: el estado de carga usa el logo animado del home (High-5)
 - `mapa/<n>/index.html` lleva el mismo SVG y la misma entrada del glifo de `index.html` (la piedra cae, las ondas se abren y los anillos se asientan); a los 3,3 s, como en el home, corre el saludo de `piloto/assets/marca/saludo.js` y se repite mientras la página siga abierta. Con movimiento reducido, el glifo queda quieto. Revisado cuadro a cuadro en el navegador, sin errores.
 

@@ -1,6 +1,10 @@
 # Changelog · n8n E1.5
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
+## 6 dic 2026, noche · Enlace del mapa en W1 y W3 (Gemini por MCP; integrado por Claude, n = 0)
+- Traspaso `2026-12-06-motor-mapa-enlace` (base `35a417c`). W1 (`I79tvrKvhyZr8rbo`): `Pedir plan (w1.js)` (`b150a13341`) y `Armar mensajes` (`a631c71b8f`), versión `3e74759c` → `d7bd333f`. W3 (`FJWe5nW8N3D29QUi`): `Decidir ronda` (`b590d3b9be`), versión `5c7686d2` → `18d0042b`. Publicados como «gemini · mapa · enlace sintonia.my/mapa».
+- Huellas iguales al repo (Claude). Según Gemini, diff sin cambios en `Config`, credenciales ni otros nodos; `.gemini/n8n-en-uso.md` borrado. Sin ejecuciones: la vista previa en WhatsApp se ve en el ensayo (63).
+
 ## 6 dic 2026, tarde (3) · PdC-3: W1 v0.5 y ronda 2 automática en W3 (Claude por el navegador, grupo del equipo, n = 1)
 - W1: `w1.js` v0.5 en los 4 nodos Code (`a30820a32f`, `0cfc355e8c`, `fa811fa7fa`, `22896461bf`, iguales al repo), publicado como «claude · w1 v0.5 restricciones por votante». W3: «Avisar revisor: ronda 2» reemplazado por «Lanzar ronda 2 (W1 · Desde el motor)» (sin esperar al subflujo), publicado como «claude · ronda 2 automática (dec. José 6/12)»; los nodos Code no cambian.
 - Interruptores de prueba de vuelta: cruce 24 h, W1 sin relojes cortos ni `crear_plan_motor`, `SW · Reloj` apagado (30 min, `w2`, `w4` y `w5` en `true`). Las ediciones se hicieron por `/rest/` desde la página (sin cierre de sesión esta vez).
