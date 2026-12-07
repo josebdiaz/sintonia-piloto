@@ -82,6 +82,11 @@
           "href": "piloto/panel.html"
         },
         {
+          "texto": "Prueba de crear grupo",
+          "href": "docs/prueba-grupos.html",
+          "nota": "7 dic · ensayo con los teléfonos del equipo"
+        },
+        {
           "texto": "Prueba de entrada del motor",
           "href": "docs/prueba-entrada.html",
           "nota": "27 nov · mensajes para copiar y pegar"

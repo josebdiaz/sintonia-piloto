@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sintonía · Prueba de crear grupo</title>
+<meta name="description" content="Guía paso a paso para el equipo: crear grupo, aceptación sola y entrega del relay del motor E1.5 (verificación técnica, n = 0).">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* 29/11, noche · capa de frontend 2.17.0: titulares en Graphik Semibold, barra superior fija y grano */
+@font-face{font-family:'Graphik';font-style:normal;font-weight:600;font-display:swap;
+  src:url('../Brand%20assets/Graphik-Semibold.woff2') format('woff2')}
+:root{
+  --f-head:'Graphik','Inter',system-ui,sans-serif; --lado:clamp(20px,5.5vw,32px); --barra-h:60px;
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:light; font-synthesis-weight:none;
+  --papel-0:#ffffff; --papel-50:#faf9f6; --papel-100:#efede7; --papel-300:#dad6cc; --papel-700:#47494d; --papel-900:#1f2226;
+  --noche:#0e1116; --naranja:#ff4f00; --naranja-700:#c23a00; --mostaza:#ebc46a; --crema:#f3e9b8; --vitral:#2c6a86;
+  --f:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --ok:#1d6b45;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--crema);color:var(--noche);font-family:var(--f);-webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:calc(640px + 2 * var(--lado));margin:0 auto;padding-block:0 96px;padding-left:max(var(--lado),env(safe-area-inset-left,0px));padding-right:max(var(--lado),env(safe-area-inset-right,0px))}
+html,body{overflow-x:clip}
+body{background-image:var(--grano);background-size:240px 240px}
+h1,h2,h3{font-family:var(--f-head);font-weight:600}
+.top{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--barra-h);
+  margin:0 calc(50% - 50vw) 28px;padding:env(safe-area-inset-top,0px) calc(50vw - 50%) 0;
+  background:rgba(243,233,184,.84);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid rgba(14,17,22,.1)}
+.top .marca{display:inline-flex;align-items:center;min-height:44px}
+.top .marca img{display:block;width:104px;height:auto}
+.wm{font-weight:800;letter-spacing:-.045em;display:inline-block;line-height:1;font-size:26px;color:var(--noche);text-decoration:none}
+.wm .i{position:relative;display:inline-block}
+.wm .i::after{content:"";position:absolute;width:.30em;height:.10em;border-radius:.05em;left:.02em;top:.2em;transform:rotate(-40deg);transform-origin:left center;background:var(--naranja-700)}
+.n0{font:700 13px/1 var(--f);background:var(--noche);color:var(--papel-50);padding:8px 12px;border-radius:999px;white-space:nowrap}
+h1{font-weight:600;font-size:clamp(36px,9.5vw,56px);letter-spacing:-.045em;line-height:1;margin:0;text-wrap:balance}
+.lede{font-size:18px;line-height:1.5;margin:14px 0 0;color:var(--papel-900);max-width:36ch}
+.antes{margin:28px 0 0;background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:18px 18px 8px}
+.antes h2{font-size:17px;margin:0 0 10px}
+.antes ol{margin:0;padding-left:22px}
+.antes li{margin:0 0 10px;font-size:16px}
+.progreso{position:sticky;top:var(--barra-h);z-index:5;margin:28px calc(-1 * var(--lado)) 0;padding:12px var(--lado);background:var(--crema);border-bottom:2px solid var(--noche);display:flex;align-items:center;gap:12px}
+.barra{flex:1;height:10px;background:var(--papel-50);border:2px solid var(--noche);border-radius:999px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--naranja-700);transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.cuenta{font:700 15px/1 var(--f);min-width:56px;text-align:right}
+section{margin-top:32px}
+section > h2{font-size:26px;letter-spacing:-.035em;line-height:1.05;margin:0 0 6px}
+section > p.ayuda{margin:0 0 14px;color:var(--papel-900);font-size:15px}
+code{font-family:var(--mono);font-size:.92em;background:var(--papel-100);padding:1px 6px;border-radius:6px}
+.paso{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:18px;margin:0 0 12px}
+.paso.hecho{background:var(--papel-100);box-shadow:none}
+.num{width:40px;height:40px;border-radius:50%;background:var(--noche);color:var(--papel-50);display:grid;place-items:center;font:600 17px/1 var(--f-head)}
+.paso.hecho .num{background:var(--ok)}
+.ya{display:inline-block;margin:6px 0 0;font:700 14px/1.2 var(--f);color:var(--ok)}
+.paso[data-hecho] .btns{display:none}
+.cuerpo{min-width:0}
+.msj{font:700 20px/1.4 var(--mono);color:var(--noche);margin:6px 0 4px;word-break:break-word}
+.accion{font-size:17px;font-weight:600;margin:6px 0 4px}
+.espera{font-size:14px;color:var(--papel-700);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:700 16px/1 var(--f);min-height:44px;padding:12px 18px;border-radius:999px;cursor:pointer;border:2px solid var(--noche)}
+.copiar{background:var(--noche);color:var(--papel-50)}
+.copiar.ok{background:var(--ok);border-color:var(--ok)}
+.listo{background:var(--papel-0);color:var(--noche)}
+.paso.hecho .listo{background:var(--noche);color:var(--papel-50)}
+button:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
+.fuera{background:var(--papel-0);border:1.5px dashed rgba(14,17,22,.4);border-radius:20px;padding:16px;margin:0 0 12px}
+.fin{margin-top:36px;background:var(--noche);color:var(--papel-50);border-radius:20px;padding:22px 20px}
+.fin h2{margin:0 0 8px;font-size:22px}
+.fin p{margin:0;font-size:16px;color:var(--papel-100)}
+.reiniciar{margin-top:16px;background:transparent;color:var(--papel-50);border-color:var(--papel-50)}
+footer{margin-top:28px;font-size:14px;color:var(--papel-700)}
+footer a{color:var(--noche)}
+@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+
+/* guía de crear grupo: roles, Config y códigos */
+.quien{display:inline-block;font:600 12px/1 var(--f-head);letter-spacing:.02em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--papel-100);border:1.5px solid var(--noche);margin:0 6px 4px 0}
+.quien.jose{background:var(--noche);color:var(--papel-50)}
+.quien.kathe{background:var(--mostaza)}
+.quien.nestor{background:#cfe3ec}
+.quien.juanjo{background:#f6d3c2}
+.quien.claude{background:var(--papel-0);border-style:dashed}
+.roles{margin:28px 0 0;display:grid;gap:10px}
+.rol{background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:14px 16px}
+.rol p{margin:6px 0 0;font-size:15px}
+.tabla{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:14px}
+.tabla th,.tabla td{text-align:left;vertical-align:top;padding:7px 6px;border-bottom:1px solid var(--papel-300)}
+.tabla th{font-weight:700}
+.det{font-size:15px;margin:6px 0 0;color:var(--papel-900)}
+.det ul{margin:6px 0 0;padding-left:20px}
+.det li{margin:0 0 6px}
+.cita{font-size:16px;background:var(--papel-0);border-left:4px solid var(--naranja-700);padding:8px 12px;margin:8px 0;border-radius:0 10px 10px 0}
+.alto{background:#fff3ee;border:2px solid var(--naranja-700);border-radius:16px;padding:14px 16px;margin:0 0 12px;font-size:15px}
+.alto strong{color:var(--naranja-700)}
+.cfg{display:grid;gap:8px;margin:10px 0 4px}
+.cfg-f{background:var(--papel-0);border:1.5px solid var(--papel-300);border-radius:12px;padding:10px 12px}
+.cfg-t{margin:0 0 4px;font-weight:700}
+.cfg-l{margin:2px 0;font-size:14px;overflow-wrap:anywhere}
+.codigo{display:inline-block;font:700 12px/1 var(--mono);color:var(--papel-700);margin-left:4px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <a class="marca" href="../#equipo" aria-label="Sintonía · menú del equipo"><img src="../piloto/assets/marca/logo-noche.svg" alt="" width="104" height="23"></a>
+    <span class="n0">Prueba · n = 0</span>
+  </div>
+
+  <h1>Prueba de crear grupo</h1>
+  <p class="lede"><strong>Ensayo del 7/12, después de la 5.10 de la migración.</strong> El número de Sintonía crea el grupo del parche cuando todos aceptan, le recuerda a quien organiza cuántos faltan y avisa cada mensaje que entrega; a quien no puede agregar le manda el enlace. Lo probamos con los teléfonos del equipo antes del parche real del MVP.</p>
+
+  <div class="antes">
+    <h2>Lo que hay que saber</h2>
+    <ol>
+      <li>Es <strong>verificación técnica</strong>: no son resultados del piloto y no cuenta para E1 ni para E1.5.</li>
+      <li>Todo pasa con el <strong>número de Sintonía</strong> (vinculado el 6/12) y un parche en <strong>modo prueba</strong>. La consola no se toca.</li>
+      <li>Vas a aparecer en un grupo creado por un número que quizás no tienes guardado. Es justo lo que queremos ver: <strong>no lo reportes ni lo bloquees</strong>.</li>
+      <li>Toma captura de pantalla cuando la tarjeta lo pida y mándasela <strong>a José por privado</strong>. Las capturas no se suben al repositorio, porque muestran números.</li>
+      <li>Si algo no pasa como dice la tarjeta, para y avisa en el grupo del equipo con el número de la tarjeta.</li>
+    </ol>
+  </div>
+
+  <div class="roles">
+    <div class="rol"><span class="quien jose">José</span><p>Prepara el servidor y n8n (fases 0 y 1.4–1.5), lanza los formularios y lleva la hora. Tiene el teléfono con el número de Sintonía.</p></div>
+    <div class="rol"><span class="quien kathe">Kathe</span><p>Es <strong>quien organiza</strong> el parche de prueba: lo crea, comparte la invitación y recibe los recordatorios por privado.</p></div>
+    <div class="rol"><span class="quien nestor">Néstor</span><p>Miembro del parche. Ideal si tiene <strong>iPhone</strong> y no tiene guardado el número de Sintonía (teléfono B).</p></div>
+    <div class="rol"><span class="quien juanjo">Juan José</span><p>Miembro del parche. Pone la privacidad de grupos en «Mis contactos» para probar el enlace de respaldo (teléfono C).</p></div>
+    <div class="rol"><span class="quien claude">Claude</span><p>Lee las tablas de n8n y el relay después de cada fase y dice si pasó.</p></div>
+  </div>
+
+  <div class="progreso" aria-live="polite">
+    <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+    <span class="cuenta" id="cuenta">0 de 0</span>
+  </div>
+
+  <section aria-labelledby="f0">
+    <h2 id="f0">Fase 0 · Revisar el número y dejar listo el relay</h2>
+    <p class="ayuda">José en la Terminal de su Mac por SSH al servidor, con Claude. Unos 20 minutos. Nadie más escribe todavía.</p>
+
+    <div class="paso" data-n="0a"><span class="num">0.1</span><div class="cuerpo"><span class="quien jose">José</span>
+      <p class="accion">Avisar que n8n está en uso</p>
+      <p class="det">Si existe <code>.gemini/n8n-en-uso.md</code>, Gemini está trabajando y se espera. Si no, se crea con la hora y «ensayo de crear grupo»; se borra en la 6.1.</p>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+
+    <div class="paso" data-n="0b"><span class="num">0.2</span><div class="cuerpo"><span class="quien jose">José</span> <span class="quien claude">Claude</span>
+      <p class="accion">5.10 de la migración: el número sigue conectado</p>
+      <p class="det"><code>connectionState</code> de la instancia <code>sintonia</code> en <code>open</code> y el teléfono de Sintonía sin avisos de WhatsApp. <strong>Si falla o hay una advertencia, se para todo y no hay ensayo</strong> (<code>n8n/PROTOCOLO-migracion-numero.md</code> §6); se le cuenta al equipo antes de seguir.</p>
+      <div class="btns"><button class="listo">Pasó</button></div></div></div>
+
+    <div class="paso" data-n="0c"><span class="num">0.3</span><div class="cuerpo"><span class="quien jose">José</span> <span class="quien claude">Claude</span>
+      <p class="accion"><code>relay.D1</code>: el relay reconoce el grupo del equipo</p>
+      <p class="det">En los dos <code>.env</code> de <code>/root/sintonia-relay-b3/</code>: <code>GRUPOS</code> con <code>jid=g_5697542268</code> y sin los 2 grupos del número viejo. Reiniciar con los <code>arrancar.sh</code> de <code>-b3</code> y reanudar con <code>docker exec sintonia-salida …/reanudar</code> (<code>/reanudar</code> y <code>/pausa</code> no salen por internet). Sin esto no salen ni el recordatorio por privado (fase 2) ni el enlace de respaldo (fase 4).</p>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+
+    <div class="paso" data-n="0d"><span class="num">0.4</span><div class="cuerpo"><span class="quien claude">Claude</span>
+      <p class="accion">Mirar que el relay responda</p>
+      <p class="det"><code>GET /salud</code> da 200 con «salida v0.3», <code>pausado: false</code> y <code>en_cola: 0</code>. El 6/12 a las 19:35 marcaba <code>ultimo_error: corchetes</code> (un mensaje frenado por llevar <code>[corchetes]</code>): se busca en el registro cuál fue antes de seguir.</p>
+      <div class="btns"><button class="listo">Revisado</button></div></div></div>
+  </section>
+
+  <section aria-labelledby="f1">
+    <h2 id="f1">Fase 1 · Armar el parche de prueba</h2>
+    <p class="ayuda">Kathe crea el parche con 3 personas y solo 2 aceptan por ahora. Así probamos primero los recordatorios.</p>
+
+    <div class="paso" data-n="1a"><span class="num">1.1</span><div class="cuerpo"><span class="quien kathe">Kathe</span>
+      <p class="accion">Inscribir el parche de prueba en E1.5</p>
+      <p class="det">Por la landing con el enlace de E1.5 (<code>exp=E2</code>), en <strong>modo prueba</strong>, con Néstor y Juan José y sus teléfonos reales. Pásale a José el código <code>g_…</code> que sale al final.</p>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+
+    <div class="paso" data-n="1b"><span class="num">1.2</span><div class="cuerpo"><span class="quien nestor">Néstor</span>
+      <p class="accion">Aceptar la invitación</p>
+      <p class="det">Abre el enlace que te manda Kathe y acepta. Juan José <strong>todavía no</strong>.</p>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+
+    <div class="paso" data-n="1c"><span class="num">1.3</span><div class="cuerpo"><span class="quien juanjo">Juan José</span>
+      <p class="accion">Poner la privacidad de grupos en «Mis contactos»</p>
+      <p class="det">WhatsApp → Ajustes → Privacidad → Grupos → «Mis contactos». Revisa que <strong>no</strong> tengas guardado el número de Sintonía. Lo devuelves a como estaba al final.</p>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+  
+    <div class="paso" data-n="1d"><span class="num">1.4</span><div class="cuerpo"><span class="quien jose">José</span>
+      <p class="accion">Llenar el nodo «Config» con el <code>g_…</code> de Kathe</p>
+      <p class="det">El relay ya está en los 3 Config desde el 6/12 (<code>relay_url</code>, <code>relay_base</code>, <code>firma_clave</code>, <code>salida_relay = true</code>). Las claves se pegan solo en n8n, nunca en el repo ni en el chat.</p>
+      <div class="cfg"><div class="cfg-f"><p class="cfg-t"><code>SW · Crear grupo</code></p><p class="cfg-l"><code>solo_grupos</code> → el <code>g_…</code> de la 1.1</p><p class="cfg-l"><code>activo</code> → <code>false</code> hasta la tarjeta 2.1</p></div><div class="cfg-f"><p class="cfg-t"><code>SW · Enviar a una persona</code></p><p class="cfg-l"><code>activo</code> → <code>true</code> (después de la 0.3)</p></div><div class="cfg-f"><p class="cfg-t"><code>SW · Aceptación</code></p><p class="cfg-l"><code>grupos_prueba</code> → el <code>g_…</code></p><p class="cfg-l"><code>intervalo_min</code> → <code>1</code></p><p class="cfg-l"><code>enviar_solo</code> → <code>true</code></p></div><div class="cfg-f"><p class="cfg-t"><code>E15-00</code></p><p class="cfg-l"><code>grupos_motor</code> → <code>true</code></p></div></div>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+
+    <div class="paso" data-n="1e"><span class="num">1.5</span><div class="cuerpo"><span class="quien jose">José</span>
+      <p class="accion">Publicar desde el editor, en este orden</p>
+      <p class="det">n8n no publica un flujo si uno de sus subflujos no está publicado: por eso el orden.</p>
+      <div class="det"><ul>
+        <li><code>SW · Enviar a una persona</code> → <code>SW · Aceptación</code> → <code>SW · Crear grupo</code> → E15-00</li>
+        <li><code>SW · Reloj</code> sigue <strong>inactivo</strong> (<span class="codigo">G8</span> va en otra sesión)</li>
+      </ul></div>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+  </section>
+
+  <section aria-labelledby="f2">
+    <h2 id="f2">Fase 2 · Recordatorio a quien organiza</h2>
+    <p class="ayuda">El parche tiene 2 de 3. El motor no crea nada y le escribe a Kathe por privado. <span class="codigo">G2 · acep.M2</span></p>
+
+    <div class="paso" data-n="2a"><span class="num">2.1</span><div class="cuerpo"><span class="quien jose">José</span>
+      <p class="accion">Lanzar el formulario de <code>SW · Crear grupo</code> con el <code>g_…</code></p>
+      <p class="det">Con <code>activo = true</code> solo para esta prueba. Se espera: <strong>no se crea ningún grupo</strong> y llega a una persona el aviso «faltan_1». El parche sigue en «reclutando».</p>
+      <div class="btns"><button class="listo">Pasó</button></div></div></div>
+
+    <div class="paso" data-n="2b"><span class="num">2.2</span><div class="cuerpo"><span class="quien kathe">Kathe</span>
+      <p class="accion">Esperar el mensaje por privado del número de Sintonía</p>
+      <p class="det">Puede tardar hasta un par de minutos (se revisa cada minuto en la prueba). Debe decir, con tu nombre y el enlace:</p>
+      <p class="cita">«Hola, Kathe. Ya casi: en tu parche falta 1 de 3 por aceptar. Si le reenvías este enlace, lo hace en 2 minutos: …»</p>
+      <p class="espera">Toma captura. Si llega dos veces seguidas, avisa: no debería repetirse antes del intervalo.</p>
+      <div class="btns"><button class="listo">Llegó</button></div></div></div>
+
+    <div class="paso" data-n="2c"><span class="num">2.3</span><div class="cuerpo"><span class="quien claude">Claude</span>
+      <p class="accion">Revisar <code>e15_aceptacion</code>, <code>e15_acciones</code> y <code>recordatorio_org</code> en el backend</p>
+      <p class="espera">Una fila por recordatorio, sin nombres ni números.</p>
+      <div class="btns"><button class="listo">Revisado</button></div></div></div>
+  </section>
+
+  <section aria-labelledby="f3">
+    <h2 id="f3">Fase 3 · El motor crea el grupo</h2>
+    <p class="ayuda">Juan José acepta, el parche queda en 3 de 3 y el motor crea el grupo de WhatsApp. <span class="codigo">G1 · V1 · V3 · V4</span></p>
+
+    <div class="paso" data-n="3a"><span class="num">3.1</span><div class="cuerpo"><span class="quien juanjo">Juan José</span> <span class="quien jose">José</span>
+      <p class="accion">Juan José acepta; después José lanza otra vez el formulario</p>
+      <p class="det">Se espera: reclutamiento cerrado por el motor, un grupo nuevo de WhatsApp, una fila en <code>e15_grupos</code> con <code>origen = motor</code> y el aviso «3 de 3 agregados, 0 por enlace» (o «2 y 1 por enlace», si la privacidad de Juan José frena el agregado: eso es la fase 4).</p>
+      <div class="btns"><button class="listo">Pasó</button></div></div></div>
+
+    <div class="paso" data-n="3b"><span class="num">3.2</span><div class="cuerpo"><span class="quien nestor">Néstor</span> <span class="quien kathe">Kathe</span>
+      <p class="accion">Captura apenas aparezca el grupo, <strong>antes y después</strong> de la bienvenida</p>
+      <p class="det">Esto decide si el motor puede crear grupos con gente real <span class="codigo">grp.V3</span>. Fíjate en:</p>
+      <div class="det"><ul>
+        <li>¿WhatsApp muestra «número desconocido» o «no está en tus contactos»?</li>
+        <li>¿Aparece un botón de «Reportar» o «Salir»? ¿Qué se lee primero?</li>
+        <li>¿Se entiende quién te agregó y para qué, antes de leer la bienvenida?</li>
+      </ul></div>
+      <p class="espera">Anota tu teléfono (Android o iPhone). Queremos al menos uno de cada uno.</p>
+      <div class="btns"><button class="listo">Mandé las capturas</button></div></div></div>
+
+    <div class="paso" data-n="3c"><span class="num">3.3</span><div class="cuerpo"><span class="quien kathe">Kathe</span>
+      <p class="accion">Leer la bienvenida</p>
+      <p class="det">Debe llegar <strong>una sola vez</strong> y decir que en este piloto los mensajes los escribe una IA y otra los revisa.</p>
+      <div class="btns"><button class="listo">Llegó una vez</button></div></div></div>
+
+    <div class="paso" data-n="3d"><span class="num">3.4</span><div class="cuerpo"><span class="quien nestor">Néstor</span>
+      <p class="accion">Mirar la info del grupo</p>
+      <p class="det">Toca el nombre del grupo y anota <span class="codigo">grp.V4</span>:</p>
+      <div class="det"><ul>
+        <li>¿Solo los administradores pueden cambiar el nombre, la foto y la descripción?</li>
+        <li>¿Los mensajes temporales están apagados?</li>
+        <li>¿Quién puede agregar personas?</li>
+      </ul></div>
+      <div class="btns"><button class="listo">Anotado</button></div></div></div>
+
+    <div class="paso" data-n="3e"><span class="num">3.5</span><div class="cuerpo"><span class="quien nestor">Néstor</span>
+      <p class="accion">Escribir en el grupo nuevo</p>
+      <p class="msj">2</p>
+      <p class="det">Se espera que el motor lo lea aunque nadie haya agregado el grupo a mano a la lista <span class="codigo">G5</span>.</p>
+      <div class="btns"><button class="copiar" data-copiar="2">Copiar</button><button class="listo">Lo mandé</button></div></div></div>
+
+    <div class="paso" data-n="3f"><span class="num">3.6</span><div class="cuerpo"><span class="quien jose">José</span>
+      <p class="accion">Lanzar el formulario otra vez con el mismo <code>g_…</code>, y después con un <code>g_…</code> que no esté en <code>solo_grupos</code></p>
+      <p class="det">Las dos veces: <strong>nada nuevo</strong>. Ni un segundo grupo de WhatsApp para el mismo parche <span class="codigo">G3</span>, ni un grupo para un parche fuera de la lista <span class="codigo">G4</span>.</p>
+      <div class="btns"><button class="listo">Pasó</button></div></div></div>
+  </section>
+
+  <section aria-labelledby="f4">
+    <h2 id="f4">Fase 4 · Enlace de respaldo</h2>
+    <p class="ayuda">A quien no se puede agregar por su privacidad, el motor le escribe una sola vez por privado. <span class="codigo">V2 · G6</span></p>
+
+    <div class="paso" data-n="4a"><span class="num">4.1</span><div class="cuerpo"><span class="quien juanjo">Juan José</span>
+      <p class="accion">Esperar el mensaje privado con el enlace</p>
+      <p class="det">Llega entre 8 y 25 segundos después de crear el grupo, con tu nombre de pila y el enlace para entrar. Es el mismo texto que manda el mago en E1.</p>
+      <p class="espera">Toma captura del mensaje y entra al grupo con el enlace. Si te agregaron directo (sin enlace), anótalo: quiere decir que «Mis contactos» no frenó el agregado.</p>
+      <div class="btns"><button class="listo">Entré</button></div></div></div>
+
+    <div class="paso" data-n="4b"><span class="num">4.2</span><div class="cuerpo"><span class="quien juanjo">Juan José</span>
+      <p class="accion">Responder por privado al número de Sintonía</p>
+      <p class="msj">SALIR</p>
+      <p class="det">Hoy esto lo atiende una persona: la respuesta privada al enlace todavía no pasa por el motor <span class="codigo">G7</span>. José confirma que le llegó.</p>
+      <div class="btns"><button class="copiar" data-copiar="SALIR">Copiar</button><button class="listo">Lo mandé</button></div></div></div>
+  </section>
+
+  <section aria-labelledby="f5">
+    <h2 id="f5">Fase 5 · El relay avisa cada entrega</h2>
+    <p class="ayuda">Antes, cada mensaje del motor que salía por el relay pausaba el grupo a los 10 segundos. Ahora el relay avisa la entrega y el grupo sigue andando. <span class="codigo">relay.D4</span></p>
+
+    <div class="paso" data-n="5a"><span class="num">5.1</span><div class="cuerpo"><span class="quien kathe">Kathe</span>
+      <p class="accion">Un minuto después de la bienvenida, escribir en el grupo</p>
+      <p class="msj">ME APUNTO</p>
+      <p class="det">Si el grupo quedó en pausa por error, el motor no responde y le llega un aviso a una persona. Si no está en pausa, lo anota como siempre.</p>
+      <div class="btns"><button class="copiar" data-copiar="ME APUNTO">Copiar</button><button class="listo">Lo mandé</button></div></div></div>
+
+    <div class="paso" data-n="5b"><span class="num">5.2</span><div class="cuerpo"><span class="quien claude">Claude</span>
+      <p class="accion">Revisar <code>e15_enviados</code> y la pausa del grupo</p>
+      <p class="espera">La bienvenida tiene su id de mensaje anotado por <code>SW · Entregado</code>, <code>e15_grupos.pausa</code> está vacío y las métricas del relay no muestran <code>relay_entrega_sin_aviso</code>.</p>
+      <div class="btns"><button class="listo">Revisado</button></div></div></div>
+  
+    <div class="paso" data-n="5c"><span class="num">5.3</span><div class="cuerpo"><span class="quien kathe">Kathe</span> <span class="quien claude">Claude</span>
+      <p class="accion">Votar en la primera encuesta que mande el motor</p>
+      <p class="det">Si el motor manda opciones en este ensayo, Kathe vota una. Se espera una fila en <code>e15_encuestas</code> y el voto en <code>e15_entrada</code> (<span class="codigo">relay.T12</span>). Si el mensaje trae el enlace del mapa, mirar si WhatsApp muestra la vista previa y tomar captura (pendiente 71). Si no llega encuesta, se anota «no corrió».</p>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+  </section>
+
+  <section aria-labelledby="f6">
+    <h2 id="f6">Fase 6 · Cerrar y dejar todo como estaba</h2>
+    <p class="ayuda">No se deja nada encendido sin dueño.</p>
+
+    <div class="paso" data-n="6a"><span class="num">6.1</span><div class="cuerpo"><span class="quien jose">José</span>
+      <p class="accion">Apagar lo de la prueba</p>
+      <div class="det"><ul>
+        <li><code>activo = false</code> en <code>SW · Crear grupo</code> y <code>enviar_solo = false</code> en <code>SW · Aceptación</code></li>
+        <li><code>SW · Reloj</code> sigue inactivo (la prueba con reloj, <span class="codigo">G8</span>, va en otra sesión)</li>
+        <li>Si algo salió mal en el relay: <code>docker exec sintonia-salida …/pausa</code> por la Terminal</li>
+        <li><code>SW · Enviar a una persona</code> queda encendido solo si José lo decide para el MVP; si no, <code>activo = false</code></li>
+        <li>Borrar <code>.gemini/n8n-en-uso.md</code> y dejar el <code>n8n-libre</code> del día con lo que quedó encendido</li>
+      </ul></div>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+
+    <div class="paso" data-n="6b"><span class="num">6.2</span><div class="cuerpo"><span class="quien nestor">Néstor</span> <span class="quien juanjo">Juan José</span>
+      <p class="accion">Salir del grupo de prueba y devolver la privacidad</p>
+      <p class="det">Juan José vuelve a poner su privacidad de grupos como la tenía. El grupo de WhatsApp lo borra José y su entrada sale de <code>GRUPOS_ARCHIVO</code>.</p>
+      <div class="btns"><button class="listo">Listo</button></div></div></div>
+  </section>
+
+  <section id="hechos" aria-labelledby="sh" hidden>
+    <h2 id="sh">Hechos</h2>
+    <p class="ayuda">Lo que ya pasó baja aquí. Si marcaste uno por error, tócalo otra vez y vuelve arriba.</p>
+    <div id="lista-hechos"></div>
+  </section>
+
+  <div class="fin">
+    <h2>¿Terminaron?</h2>
+    <p>José escribe «terminamos» con la hora de inicio y de fin, y qué teléfono era Android, cuál iPhone y cuál tenía «Mis contactos». Claude revisa las tablas y el relay, y deja el resultado de cada caso en <code>n8n/PRUEBA-grupos.md</code> (sin nombres ni números). Si las capturas de 3.2 muestran que WhatsApp invita a reportar sin contexto, el equipo decide si se vuelve a que quien organiza crea el grupo.</p>
+    <button class="reiniciar" id="reiniciar">Empezar de nuevo</button>
+  </div>
+
+  <footer>Verificación técnica del motor E1.5 con teléfonos del equipo (n = 0; n = 1 por caso). Guion completo: <a href="https://github.com/josebdiaz/sintonia-piloto/blob/main/n8n/PRUEBA-grupos.md">PRUEBA-grupos.md</a>. Prueba anterior: <a href="prueba-entrada.html">prueba de entrada</a>.</footer>
+</main>
+<script>
+(function () {
+  var CLAVE = 'sintonia_prueba_grupos';
+  var pasos = Array.prototype.slice.call(document.querySelectorAll('.paso'));
+  pasos.forEach(function (p) { p._sec = p.parentNode; });
+  var secciones = [];
+  pasos.forEach(function (p) { if (secciones.indexOf(p._sec) < 0) secciones.push(p._sec); });
+  var hechos = {};
+  try { hechos = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { hechos = {}; }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(hechos)); } catch (e) {} }
+  function pintar() {
+    var n = 0;
+    pasos.forEach(function (p) {
+      var h = !!hechos[p.dataset.n] || p.hasAttribute('data-hecho');
+      p.classList.toggle('hecho', h);
+      var b = p.querySelector('.listo');
+      if (b) b.setAttribute('aria-pressed', h ? 'true' : 'false');
+      if (h) n++;
+    });
+    var lista = document.getElementById('lista-hechos');
+    pasos.forEach(function (p) { (p.classList.contains('hecho') ? lista : p._sec).appendChild(p); });
+    secciones.forEach(function (sec) { sec.hidden = !sec.querySelector('.paso'); });
+    document.getElementById('hechos').hidden = !lista.querySelector('.paso');
+    document.getElementById('cuenta').textContent = n + ' de ' + pasos.length;
+    document.getElementById('barra').style.width = (100 * n / pasos.length) + '%';
+  }
+  pasos.forEach(function (p) {
+    if (p.hasAttribute('data-hecho')) { var y = document.createElement('p'); y.className = 'ya'; y.textContent = '✓ Hecho el ' + p.getAttribute('data-hecho'); p.querySelector('.cuerpo').appendChild(y); }
+    var b = p.querySelector('.listo');
+    b.addEventListener('click', function () {
+      hechos[p.dataset.n] = !hechos[p.dataset.n]; guardar(); pintar();
+      if (hechos[p.dataset.n]) {
+        var sig = pasos.filter(function (q) { return !q.classList.contains('hecho'); })[0];
+        if (sig) sig.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+  });
+  document.querySelectorAll('.copiar').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.dataset.copiar, ok = function () { b.textContent = 'Copiado'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { respaldo(t); ok(); });
+      else { respaldo(t); ok(); }
+    });
+  });
+  function respaldo(t) {
+    var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(a);
+  }
+  document.getElementById('reiniciar').addEventListener('click', function () { hechos = {}; guardar(); pintar(); window.scrollTo(0, 0); });
+  pintar();
+})();
+</script>
+</body>
+</html>
