@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-07 · Las reglas del equipo se pueden mover con registro
+- Dec. José (7/12, 00:14): metas, descarte, métricas por fase y lecturas del recorrido dejan de ser fijas para poder iterar y cocrear con usuarios. Cada cambio se registra en `estado/decisiones.md` con fecha, quién, si fue antes o después de ver datos y qué lo motivó, y se reporta como iteración. Cambian `ESTADO.md` §0, `estado/decisiones.md`, `docs/metricas-por-fase.md` y `n8n/PRUEBA-recorrido.md` §4. Prompt maestro v4.0 en el Proyecto.
+
 ### 2026-12-06 · Recorrido acelerado: rec.L4 ajustada, el recorrido mide disposición a pagar (72)
 - Dec. José (6/12, 23:56, antes de los datos; el recorrido no ha corrido, n = 0): la disposición a pagar del recorrido se reporta como fuente propia que orienta el precio, con su n y el sesgo de `rec.L5`, sin etiqueta aparte (José, 7/12, 00:12). No entra a las metas del 27/11 ni decide la señal del pagador único. Sin cambios en la encuesta, el motor ni la guía de testers. → `n8n/PRUEBA-recorrido.md` §1 y §4, `estado/decisiones.md`
 

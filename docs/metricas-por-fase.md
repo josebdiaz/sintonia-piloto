@@ -1,4 +1,6 @@
-# Métricas por fase · fijadas antes de los datos
+# Métricas por fase
+
+> Desde el 7/12 (dec. José) estas reglas se pueden mover para iterar con usuarios; cada cambio se registra en `estado/decisiones.md` con fecha, quién y qué lo motivó.
 
 Decisión del equipo del 28/11/2026, antes del encuentro de Cali. Valen igual en E1 y E1.5. **No son resultados:** no hay datos del piloto (n = 0).
 

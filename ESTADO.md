@@ -1,4 +1,4 @@
-# Estado del proyecto · 6 dic 2026
+# Estado del proyecto · 7 dic 2026
 
 Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago): una persona opera todo desde la consola. **E1.5** (WhatsApp automatizado, valor interno `E2`): n8n interpreta, decide, redacta y envía; una persona entra solo con HUMANO o un error. E1.5 es el producto; el «aprueba y pega» del 24/10 era un Mago de Oz en la entrega, no la definición.
 
@@ -13,7 +13,7 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 - **Dónde estamos:** sin resultados con personas reales. E1 cerrado el 5/12 sin la hoja de Cali (dec. José; metas de E1 sin leer). Número de Sintonía en el motor desde el 6/12. **PdC demostrada el 6/12** (dec. José; PdC-0 a PdC-3, n = 1, verificación técnica). → `estado/motor.md`
 - **Camino crítico:** 5.10 de la migración (7/12, 51) · ensayo de crear grupo (63; relay B3 en uso desde el 6/12) · relay.D1 (38) → MVP con el parche que espera (7–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
 - **Decidir esta semana:** regla de seguir o parar (25). El grupo del MVP lo crea el relay; si alguien no entra, el relay le manda el enlace (José, 6/12).
-- **Reglas fijas:** metas, descarte y métricas por fase, escritas antes de los datos. La parada del 40 % sale del MVP (José, 6/12, con Néstor). Desde el 4/12 (José, post-datos) el modo prueba cuenta. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
+- **Reglas del equipo:** se pueden mover para iterar (José, 7/12), con registro de fecha, quién y qué lo motivó. Sin parada del 40 % en el MVP. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
 - **Riesgo de la semana:** poco margen antes del pitch; la pausa del relay y la del grupo son la red. Un error visible del motor cuesta más confianza.
 
 ## 1. Versiones

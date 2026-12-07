@@ -32,7 +32,7 @@ El recorrido arranca solo si el ensayo de crear grupo pasa: grp.V1–grp.V4 y, s
 
 Los testers no van al lugar ni pagan nada. Responden las encuestas del día «como si» estuvieran allá. La guía se los dice en una línea, y el mensaje del salto también.
 
-## 4. Reglas de lectura (fijadas el 6/12, antes de los datos)
+## 4. Reglas de lectura (6/12; se pueden mover con registro en `estado/decisiones.md`, dec. José, 7/12)
 
 | # | Regla |
 |---|---|
