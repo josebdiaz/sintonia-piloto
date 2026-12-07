@@ -104,6 +104,15 @@ footer a{color:var(--noche)}
 .cfg-f{background:var(--papel-0);border:1.5px solid var(--papel-300);border-radius:12px;padding:10px 12px}
 .cfg-t{margin:0 0 4px;font-weight:700}
 .cfg-l{margin:2px 0;font-size:14px;overflow-wrap:anywhere}
+.vistas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.vistas a{font:600 14px/1 var(--f-head);color:var(--noche);text-decoration:none;padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:999px;border:1.5px solid var(--noche);background:var(--papel-50)}
+.vistas a[aria-current="page"]{background:var(--noche);color:var(--papel-50)}
+.paso.ajeno{display:flex;gap:10px;align-items:center;background:transparent;border:1.5px dashed rgba(14,17,22,.25);box-shadow:none;padding:8px 12px;border-radius:14px}
+.paso.ajeno .num{width:28px;height:28px;font-size:13px;background:var(--papel-300);color:var(--noche)}
+.paso.ajeno .cuerpo > :not(.accion):not(.turno){display:none}
+.paso.ajeno .accion{font-size:14px;font-weight:500;margin:0;color:var(--papel-900)}
+.turno{display:block;font:600 11px/1.2 var(--f-head);text-transform:uppercase;letter-spacing:.04em;color:var(--papel-700);margin:0 0 3px}
+.roles.solo .rol:not(.mio){display:none}
 .codigo{display:inline-block;font:700 12px/1 var(--mono);color:var(--papel-700);margin-left:4px}
 </style>
 </head>
@@ -114,8 +123,10 @@ footer a{color:var(--noche)}
     <span class="n0">Prueba · n = 0</span>
   </div>
 
-  <h1>Prueba de crear grupo</h1>
-  <p class="lede"><strong>Ensayo del 7/12, después de la 5.10 de la migración.</strong> El número de Sintonía crea el grupo del parche cuando todos aceptan, le recuerda a quien organiza cuántos faltan y avisa cada mensaje que entrega; a quien no puede agregar le manda el enlace. Lo probamos con los teléfonos del equipo antes del parche real del MVP.</p>
+  <nav class="vistas" aria-label="Vista por persona"><a href="?p=jose">José</a><a href="?p=kathe">Kathe</a><a href="?p=juanjo">Juan José</a><a href="?">Todo</a></nav>
+
+  <h1 id="titulo">Prueba de crear grupo</h1>
+  <p class="lede" id="lede"><strong>Ensayo del 7/12, después de la 5.10 de la migración.</strong> El número de Sintonía crea el grupo del parche cuando todos aceptan, le recuerda a quien organiza cuántos faltan y avisa cada mensaje que entrega; a quien no puede agregar le manda el enlace. Lo probamos con los teléfonos del equipo antes del parche real del MVP.</p>
 
   <div class="antes">
     <h2>Lo que hay que saber</h2>
@@ -129,9 +140,8 @@ footer a{color:var(--noche)}
   </div>
 
   <div class="roles">
-    <div class="rol"><span class="quien jose">José</span><p>Prepara el servidor y n8n (fases 0 y 1.4–1.5), lanza los formularios y lleva la hora. Tiene el teléfono con el número de Sintonía.</p></div>
+    <div class="rol"><span class="quien jose">José</span><p>Prepara el servidor y n8n, lanza los formularios y lleva la hora. Usa <strong>dos teléfonos</strong>: el de Sintonía y el suyo, que entra al parche como miembro (teléfono B, ideal iPhone).</p></div>
     <div class="rol"><span class="quien kathe">Kathe</span><p>Es <strong>quien organiza</strong> el parche de prueba: lo crea, comparte la invitación y recibe los recordatorios por privado.</p></div>
-    <div class="rol"><span class="quien nestor">Néstor</span><p>Miembro del parche. Ideal si tiene <strong>iPhone</strong> y no tiene guardado el número de Sintonía (teléfono B).</p></div>
     <div class="rol"><span class="quien juanjo">Juan José</span><p>Miembro del parche. Pone la privacidad de grupos en «Mis contactos» para probar el enlace de respaldo (teléfono C).</p></div>
     <div class="rol"><span class="quien claude">Claude</span><p>Lee las tablas de n8n y el relay después de cada fase y dice si pasó.</p></div>
   </div>
@@ -172,12 +182,12 @@ footer a{color:var(--noche)}
 
     <div class="paso" data-n="1a"><span class="num">1.1</span><div class="cuerpo"><span class="quien kathe">Kathe</span>
       <p class="accion">Inscribir el parche de prueba en E1.5</p>
-      <p class="det">Por la landing con el enlace de E1.5 (<code>exp=E2</code>), en <strong>modo prueba</strong>, con Néstor y Juan José y sus teléfonos reales. Pásale a José el código <code>g_…</code> que sale al final.</p>
+      <p class="det">Por la landing con el enlace de E1.5 (<code>exp=E2</code>), en <strong>modo prueba</strong>, con José y Juan José y sus teléfonos reales. Pásale a José el código <code>g_…</code> que sale al final.</p>
       <div class="btns"><button class="listo">Listo</button></div></div></div>
 
-    <div class="paso" data-n="1b"><span class="num">1.2</span><div class="cuerpo"><span class="quien nestor">Néstor</span>
-      <p class="accion">Aceptar la invitación</p>
-      <p class="det">Abre el enlace que te manda Kathe y acepta. Juan José <strong>todavía no</strong>.</p>
+    <div class="paso" data-n="1b"><span class="num">1.2</span><div class="cuerpo"><span class="quien jose">José</span>
+      <p class="accion">Aceptar la invitación desde tu teléfono personal</p>
+      <p class="det">Abre el enlace que te manda Kathe y acepta. Antes, borra de tus contactos el número de Sintonía si lo guardaste: el ensayo necesita verlo como desconocido. Juan José <strong>todavía no</strong> acepta.</p>
       <div class="btns"><button class="listo">Listo</button></div></div></div>
 
     <div class="paso" data-n="1c"><span class="num">1.3</span><div class="cuerpo"><span class="quien juanjo">Juan José</span>
@@ -232,7 +242,7 @@ footer a{color:var(--noche)}
       <p class="det">Se espera: reclutamiento cerrado por el motor, un grupo nuevo de WhatsApp, una fila en <code>e15_grupos</code> con <code>origen = motor</code> y el aviso «3 de 3 agregados, 0 por enlace» (o «2 y 1 por enlace», si la privacidad de Juan José frena el agregado: eso es la fase 4).</p>
       <div class="btns"><button class="listo">Pasó</button></div></div></div>
 
-    <div class="paso" data-n="3b"><span class="num">3.2</span><div class="cuerpo"><span class="quien nestor">Néstor</span> <span class="quien kathe">Kathe</span>
+    <div class="paso" data-n="3b"><span class="num">3.2</span><div class="cuerpo"><span class="quien jose">José</span> <span class="quien kathe">Kathe</span>
       <p class="accion">Captura apenas aparezca el grupo, <strong>antes y después</strong> de la bienvenida</p>
       <p class="det">Esto decide si el motor puede crear grupos con gente real <span class="codigo">grp.V3</span>. Fíjate en:</p>
       <div class="det"><ul>
@@ -248,7 +258,7 @@ footer a{color:var(--noche)}
       <p class="det">Debe llegar <strong>una sola vez</strong> y decir que en este piloto los mensajes los escribe una IA y otra los revisa.</p>
       <div class="btns"><button class="listo">Llegó una vez</button></div></div></div>
 
-    <div class="paso" data-n="3d"><span class="num">3.4</span><div class="cuerpo"><span class="quien nestor">Néstor</span>
+    <div class="paso" data-n="3d"><span class="num">3.4</span><div class="cuerpo"><span class="quien jose">José</span>
       <p class="accion">Mirar la info del grupo</p>
       <p class="det">Toca el nombre del grupo y anota <span class="codigo">grp.V4</span>:</p>
       <div class="det"><ul>
@@ -258,7 +268,7 @@ footer a{color:var(--noche)}
       </ul></div>
       <div class="btns"><button class="listo">Anotado</button></div></div></div>
 
-    <div class="paso" data-n="3e"><span class="num">3.5</span><div class="cuerpo"><span class="quien nestor">Néstor</span>
+    <div class="paso" data-n="3e"><span class="num">3.5</span><div class="cuerpo"><span class="quien jose">José</span>
       <p class="accion">Escribir en el grupo nuevo</p>
       <p class="msj">2</p>
       <p class="det">Se espera que el motor lo lea aunque nadie haya agregado el grupo a mano a la lista <span class="codigo">G5</span>.</p>
@@ -323,7 +333,7 @@ footer a{color:var(--noche)}
       </ul></div>
       <div class="btns"><button class="listo">Listo</button></div></div></div>
 
-    <div class="paso" data-n="6b"><span class="num">6.2</span><div class="cuerpo"><span class="quien nestor">Néstor</span> <span class="quien juanjo">Juan José</span>
+    <div class="paso" data-n="6b"><span class="num">6.2</span><div class="cuerpo"><span class="quien jose">José</span> <span class="quien juanjo">Juan José</span>
       <p class="accion">Salir del grupo de prueba y devolver la privacidad</p>
       <p class="det">Juan José vuelve a poner su privacidad de grupos como la tenía. El grupo de WhatsApp lo borra José y su entrada sale de <code>GRUPOS_ARCHIVO</code>.</p>
       <div class="btns"><button class="listo">Listo</button></div></div></div>
@@ -345,11 +355,51 @@ footer a{color:var(--noche)}
 </main>
 <script>
 (function () {
-  var CLAVE = 'sintonia_prueba_grupos';
-  var pasos = Array.prototype.slice.call(document.querySelectorAll('.paso'));
-  pasos.forEach(function (p) { p._sec = p.parentNode; });
+  var P = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
+  var GENTE = {
+    jose: { nombre: 'José',
+      h1: 'José: llevas el ensayo donde Sintonía crea su primer grupo',
+      lede: '<strong>7/12, después de la 5.10.</strong> Hoy el número de Sintonía crea solo el grupo de un parche, por primera vez. Tú preparas el servidor y n8n, entras al parche con tu teléfono personal y lanzas los formularios. Lo que veas en tu pantalla al entrar decide si el motor puede crear grupos con gente real. Tienes <strong>{n} tarjetas</strong>; las de los demás aparecen en gris para que sepas cuándo esperar.' },
+    kathe: { nombre: 'Kathe',
+      h1: 'Kathe: organizas el parche y Sintonía arma el grupo por ti',
+      lede: '<strong>7/12, después de la 5.10.</strong> Hoy eres quien organiza. Inscribes el parche, recibes por privado el recordatorio de cuántos faltan y lees la bienvenida en el grupo que crea el número de Sintonía, sin que tengas que crearlo. Tienes <strong>{n} tarjetas</strong>; las grises son de los demás: mientras, esperas.' },
+    juanjo: { nombre: 'Juan José',
+      h1: 'Juan José: tu privacidad pone a prueba el enlace de respaldo',
+      lede: '<strong>7/12, después de la 5.10.</strong> Tu teléfono es el caso difícil. Con la privacidad de grupos en «Mis contactos», WhatsApp no deja que un número desconocido te agregue, así que Sintonía tiene que mandarte el enlace por privado. Si te llega y entras con él, el respaldo funciona para el parche real. Tienes <strong>{n} tarjetas</strong>; las grises son de los demás.' }
+  };
+  var g = GENTE[P];
+  document.querySelectorAll('.vistas a').forEach(function (a) {
+    var q = new URLSearchParams(a.getAttribute('href').slice(1)).get('p') || '';
+    if (q === P) a.setAttribute('aria-current', 'page');
+  });
+  if (!g) return;
+  window.SINTONIA_VISTA = P;
+  var mios = 0;
+  document.querySelectorAll('.paso').forEach(function (p) {
+    var q = p.querySelectorAll('.cuerpo > .quien');
+    var es = Array.prototype.some.call(q, function (s) { return s.classList.contains(P); });
+    if (es) { mios++; return; }
+    p.classList.add('ajeno');
+    var quien = Array.prototype.map.call(q, function (s) { return s.textContent; }).join(' y ');
+    var t = document.createElement('span'); t.className = 'turno'; t.textContent = 'Turno de ' + quien;
+    var acc = p.querySelector('.accion'); acc.parentNode.insertBefore(t, acc);
+    var b = p.querySelector('.listo'); if (b) b.remove();
+  });
+  document.getElementById('titulo').textContent = g.h1;
+  document.getElementById('lede').innerHTML = g.lede.replace('{n}', mios);
+  document.title = 'Sintonía · Ensayo de crear grupo · ' + g.nombre;
+  var roles = document.querySelector('.roles'); roles.classList.add('solo');
+  roles.querySelectorAll('.rol').forEach(function (r) { if (r.querySelector('.quien.' + P)) r.classList.add('mio'); });
+})();
+</script>
+<script>
+(function () {
+  var CLAVE = 'sintonia_prueba_grupos' + (window.SINTONIA_VISTA ? '_' + window.SINTONIA_VISTA : '');
+  var todos = Array.prototype.slice.call(document.querySelectorAll('.paso'));
+  var pasos = todos.filter(function (p) { return !p.classList.contains('ajeno'); });
+  todos.forEach(function (p) { p._sec = p.parentNode; });
   var secciones = [];
-  pasos.forEach(function (p) { if (secciones.indexOf(p._sec) < 0) secciones.push(p._sec); });
+  todos.forEach(function (p) { if (secciones.indexOf(p._sec) < 0) secciones.push(p._sec); });
   var hechos = {};
   try { hechos = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { hechos = {}; }
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(hechos)); } catch (e) {} }
@@ -363,7 +413,7 @@ footer a{color:var(--noche)}
       if (h) n++;
     });
     var lista = document.getElementById('lista-hechos');
-    pasos.forEach(function (p) { (p.classList.contains('hecho') ? lista : p._sec).appendChild(p); });
+    todos.forEach(function (p) { (p.classList.contains('hecho') ? lista : p._sec).appendChild(p); });
     secciones.forEach(function (sec) { sec.hidden = !sec.querySelector('.paso'); });
     document.getElementById('hechos').hidden = !lista.querySelector('.paso');
     document.getElementById('cuenta').textContent = n + ' de ' + pasos.length;

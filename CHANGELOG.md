@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Ensayo de crear grupo: una vista por persona y José con las tareas de Néstor (63)
+- `docs/prueba-grupos.html?p=jose|kathe|juanjo`: cada enlace muestra completas solo las tarjetas de esa persona (José 14, Kathe 6, Juan José 5) y las demás en gris como «Turno de…», con su propio progreso guardado en el navegador. Sin `?p=` se ve todo.
+- Las tareas de Néstor pasan a José (dec. José, 6/12): entra al parche con su teléfono personal como teléfono B y borra el número de Sintonía de sus contactos antes de aceptar.
+- Titulares y entradas de cada vista redactados con la skill «ogilvy» (a quién le habla, qué gana y los hechos de su papel). Revisado en 390 px, sin errores. Verificación técnica, n = 0.
+
 ### 2026-12-06 · Guía del ensayo de crear grupo al día para el 7/12 (63)
 - `docs/prueba-grupos.html` entra a `main` (venía de la rama `claude/2026-11-29-guia-pruebas`, commit `419ec90`, nunca integrada) y se pone al día: número de Sintonía en vez del de prueba; fase 0 nueva con el aviso `n8n-en-uso`, la 5.10 de la migración como condición (si falla, no hay ensayo), `relay.D1` **antes** del ensayo (lo piden el recordatorio por privado y el respaldo por enlace, dec. José 6/12, 17:31) y `/salud`; Config y publicación después de inscribir el parche (1.4–1.5); voto por el relay (`relay.T12`) y vista previa del mapa (71) en la 5.3; `/pausa` y `/reanudar` por `docker exec`. Capa visual 2.17.0 como la guía de entrada. Tarjeta en el home.
 - Hallazgo sin resolver: `/salud` de la salida marcaba `ultimo_error: corchetes` el 6/12 a las 19:35 (un mensaje frenado por R5). Se revisa en la 0.4 del ensayo. Sin ensayo todavía: n = 0.
