@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sintonía · Guía para testers</title>
+<meta name="description" content="Guía para los parches que prueban Sintonía primero: ponerse de acuerdo de verdad, simular el día del plan y responder la encuesta.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* 29/11, noche · capa de frontend 2.17.0: titulares en Graphik Semibold, barra superior fija y grano */
+@font-face{font-family:'Graphik';font-style:normal;font-weight:600;font-display:swap;
+  src:url('../Brand%20assets/Graphik-Semibold.woff2') format('woff2')}
+:root{
+  --f-head:'Graphik','Inter',system-ui,sans-serif; --lado:clamp(20px,5.5vw,32px); --barra-h:60px;
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .08 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:light; font-synthesis-weight:none;
+  --papel-0:#ffffff; --papel-50:#faf9f6; --papel-100:#efede7; --papel-300:#dad6cc; --papel-700:#47494d; --papel-900:#1f2226;
+  --noche:#0e1116; --naranja:#ff4f00; --naranja-700:#c23a00; --mostaza:#ebc46a; --crema:#f3e9b8; --vitral:#2c6a86;
+  --f:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --ok:#1d6b45;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--crema);color:var(--noche);font-family:var(--f);-webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:calc(640px + 2 * var(--lado));margin:0 auto;padding-block:0 96px;padding-left:max(var(--lado),env(safe-area-inset-left,0px));padding-right:max(var(--lado),env(safe-area-inset-right,0px))}
+html,body{overflow-x:clip}
+body{background-image:var(--grano);background-size:240px 240px}
+h1,h2,h3{font-family:var(--f-head);font-weight:600}
+.top{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--barra-h);
+  margin:0 calc(50% - 50vw) 28px;padding:env(safe-area-inset-top,0px) calc(50vw - 50%) 0;
+  background:rgba(243,233,184,.84);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid rgba(14,17,22,.1)}
+.top .marca{display:inline-flex;align-items:center;min-height:44px}
+.top .marca img{display:block;width:104px;height:auto}
+.wm{font-weight:800;letter-spacing:-.045em;display:inline-block;line-height:1;font-size:26px;color:var(--noche);text-decoration:none}
+.wm .i{position:relative;display:inline-block}
+.wm .i::after{content:"";position:absolute;width:.30em;height:.10em;border-radius:.05em;left:.02em;top:.2em;transform:rotate(-40deg);transform-origin:left center;background:var(--naranja-700)}
+.n0{font:700 13px/1 var(--f);background:var(--noche);color:var(--papel-50);padding:8px 12px;border-radius:999px;white-space:nowrap}
+h1{font-weight:600;font-size:clamp(36px,9.5vw,56px);letter-spacing:-.045em;line-height:1;margin:0;text-wrap:balance}
+.lede{font-size:18px;line-height:1.5;margin:14px 0 0;color:var(--papel-900);max-width:36ch}
+.antes{margin:28px 0 0;background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:18px 18px 8px}
+.antes h2{font-size:17px;margin:0 0 10px}
+.antes ol{margin:0;padding-left:22px}
+.antes li{margin:0 0 10px;font-size:16px}
+.progreso{position:sticky;top:var(--barra-h);z-index:5;margin:28px calc(-1 * var(--lado)) 0;padding:12px var(--lado);background:var(--crema);border-bottom:2px solid var(--noche);display:flex;align-items:center;gap:12px}
+.barra{flex:1;height:10px;background:var(--papel-50);border:2px solid var(--noche);border-radius:999px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--naranja-700);transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.cuenta{font:700 15px/1 var(--f);min-width:56px;text-align:right}
+section{margin-top:32px}
+section > h2{font-size:26px;letter-spacing:-.035em;line-height:1.05;margin:0 0 6px}
+section > p.ayuda{margin:0 0 14px;color:var(--papel-900);font-size:15px}
+code{font-family:var(--mono);font-size:.92em;background:var(--papel-100);padding:1px 6px;border-radius:6px}
+.paso{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:18px;margin:0 0 12px}
+.paso.hecho{background:var(--papel-100);box-shadow:none}
+.num{width:40px;height:40px;border-radius:50%;background:var(--noche);color:var(--papel-50);display:grid;place-items:center;font:600 17px/1 var(--f-head)}
+.paso.hecho .num{background:var(--ok)}
+.ya{display:inline-block;margin:6px 0 0;font:700 14px/1.2 var(--f);color:var(--ok)}
+.paso[data-hecho] .btns{display:none}
+.cuerpo{min-width:0}
+.msj{font:700 20px/1.4 var(--mono);color:var(--noche);margin:6px 0 4px;word-break:break-word}
+.accion{font-size:17px;font-weight:600;margin:6px 0 4px}
+.espera{font-size:14px;color:var(--papel-700);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:700 16px/1 var(--f);min-height:44px;padding:12px 18px;border-radius:999px;cursor:pointer;border:2px solid var(--noche)}
+.copiar{background:var(--noche);color:var(--papel-50)}
+.copiar.ok{background:var(--ok);border-color:var(--ok)}
+.listo{background:var(--papel-0);color:var(--noche)}
+.paso.hecho .listo{background:var(--noche);color:var(--papel-50)}
+button:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
+.fuera{background:var(--papel-0);border:1.5px dashed rgba(14,17,22,.4);border-radius:20px;padding:16px;margin:0 0 12px}
+.fin{margin-top:36px;background:var(--noche);color:var(--papel-50);border-radius:20px;padding:22px 20px}
+.fin h2{margin:0 0 8px;font-size:22px}
+.fin p{margin:0;font-size:16px;color:var(--papel-100)}
+.reiniciar{margin-top:16px;background:transparent;color:var(--papel-50);border-color:var(--papel-50)}
+footer{margin-top:28px;font-size:14px;color:var(--papel-700)}
+footer a{color:var(--noche)}
+@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+
+/* roles */
+.quien{display:inline-block;font:600 12px/1 var(--f-head);letter-spacing:.02em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--papel-100);border:1.5px solid var(--noche);margin:0 6px 4px 0}
+.quien.jose{background:var(--noche);color:var(--papel-50)}
+.quien.kathe{background:var(--mostaza)}
+.quien.nestor{background:#cfe3ec}
+.quien.juanjo{background:#f6d3c2}
+.quien.claude{background:var(--papel-0);border-style:dashed}
+.roles{margin:28px 0 0;display:grid;gap:10px}
+.rol{background:var(--papel-50);border:1px solid rgba(14,17,22,.1);border-radius:20px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);padding:14px 16px}
+.rol p{margin:6px 0 0;font-size:15px}
+.tabla{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:14px}
+.tabla th,.tabla td{text-align:left;vertical-align:top;padding:7px 6px;border-bottom:1px solid var(--papel-300)}
+.tabla th{font-weight:700}
+.det{font-size:15px;margin:6px 0 0;color:var(--papel-900)}
+.det ul{margin:6px 0 0;padding-left:20px}
+.det li{margin:0 0 6px}
+.cita{font-size:16px;background:var(--papel-0);border-left:4px solid var(--naranja-700);padding:8px 12px;margin:8px 0;border-radius:0 10px 10px 0}
+.alto{background:#fff3ee;border:2px solid var(--naranja-700);border-radius:16px;padding:14px 16px;margin:0 0 12px;font-size:15px}
+.alto strong{color:var(--naranja-700)}
+.cfg{display:grid;gap:8px;margin:10px 0 4px}
+.cfg-f{background:var(--papel-0);border:1.5px solid var(--papel-300);border-radius:12px;padding:10px 12px}
+.cfg-t{margin:0 0 4px;font-weight:700}
+.cfg-l{margin:2px 0;font-size:14px;overflow-wrap:anywhere}
+.vistas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.vistas a{font:600 14px/1 var(--f-head);color:var(--noche);text-decoration:none;padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:999px;border:1.5px solid var(--noche);background:var(--papel-50)}
+.vistas a[aria-current="page"]{background:var(--noche);color:var(--papel-50)}
+.paso.ajeno{display:flex;gap:10px;align-items:center;background:transparent;border:1.5px dashed rgba(14,17,22,.25);box-shadow:none;padding:8px 12px;border-radius:14px}
+.paso.ajeno .num{width:28px;height:28px;font-size:13px;background:var(--papel-300);color:var(--noche)}
+.paso.ajeno .cuerpo > :not(.accion):not(.turno){display:none}
+.paso.ajeno .accion{font-size:14px;font-weight:500;margin:0;color:var(--papel-900)}
+.turno{display:block;font:600 11px/1.2 var(--f-head);text-transform:uppercase;letter-spacing:.04em;color:var(--papel-700);margin:0 0 3px}
+.roles.solo .rol:not(.mio){display:none}
+.codigo{display:inline-block;font:700 12px/1 var(--mono);color:var(--papel-700);margin-left:4px}
+/* guía de testers: gracias y momentos */
+.gracias{margin:28px 0 0;background:var(--noche);color:var(--papel-50);border-radius:20px;padding:22px 20px}
+.gracias p{margin:0;font-size:17px;line-height:1.5;color:var(--papel-100)}
+.gracias p + p{margin-top:10px}
+.gracias strong{color:var(--mostaza);font-weight:600}
+.momento{display:inline-block;font:600 12px/1 var(--f-head);letter-spacing:.04em;text-transform:uppercase;color:var(--naranja-700);margin:0 0 6px}
+.quien.org{background:var(--mostaza)}
+.quien.todos{background:var(--papel-0)}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:12px 18px;border-radius:999px;background:var(--noche);color:var(--papel-50);font:700 16px/1 var(--f);text-decoration:none;border:2px solid var(--noche)}
+a.btn:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
+.opciones{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.opciones li{font-size:14px;background:var(--papel-0);border:1.5px solid var(--papel-300);border-radius:999px;padding:6px 10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <a class="marca" href="../" aria-label="Sintonía · inicio"><img src="../piloto/assets/marca/logo-noche.svg" alt="" width="104" height="23"></a>
+    <span class="n0">Testers</span>
+  </div>
+
+  <nav class="vistas" aria-label="Tu papel en el parche"><a href="?p=organiza">Organizo el parche</a><a href="?p=parche">Soy del parche</a><a href="?">Todo</a></nav>
+
+  <h1 id="titulo">Gracias por llegar primero</h1>
+  <p class="lede" id="lede">Tú y tu parche son de los primeros en usar Sintonía, su +1 de confianza en el WhatsApp. Lo que nos cuenten hoy decide cómo será para los parches que vienen después.</p>
+
+  <div class="antes">
+    <h2>Lo que hay que saber</h2>
+    <ol>
+      <li><b>Ponerse de acuerdo es de verdad.</b> Voten y escriban como lo harían en cualquier plan.</li>
+      <li><b>El día del plan lo simulamos.</b> Cuando lleguen al plan, Sintonía adelanta el reloj y el día pasa en unos minutos. No tienen que ir ni pagar nada.</li>
+      <li><b>Al final hay una encuesta corta.</b> Es lo que más nos ayuda: cada respuesta cuenta.</li>
+      <li>Los mensajes de Sintonía los escribe una inteligencia artificial y otra los revisa antes de enviarlos. Si quieres hablar con una persona, escribe <b>HUMANO</b> en el grupo.</li>
+      <li>Puedes salir cuando quieras: escribe <b>SALIR</b> o sal del grupo. Lee el <a href="../piloto/aviso.html">aviso de privacidad</a>.</li>
+    </ol>
+  </div>
+
+  <div class="progreso" aria-live="polite"><div class="barra"><i id="barra"></i></div><span class="cuenta" id="cuenta">0 de 0</span></div>
+
+  <section>
+    <span class="momento">Antes</span>
+    <h2>Armar el parche</h2>
+    <p class="ayuda">De 3 a 6 personas que ya hacen planes juntas, todas mayores de 18 y en Cali.</p>
+
+    <article class="paso" data-n="1" data-quien="organiza"><span class="num">1</span><div class="cuerpo">
+      <span class="quien org">Quien organiza</span>
+      <p class="accion">Inscribe a tu parche</p>
+      <p class="det">Llena el formulario con los nombres de tu parche. Al final te sale un enlace de invitación: compártelo con cada persona por privado.</p>
+      <div class="btns"><a class="btn" href="../piloto/index.html?exp=E2&amp;modo=prueba">Inscribir mi parche</a><button class="listo" type="button">Listo</button></div>
+    </div></article>
+
+    <article class="paso" data-n="2" data-quien="todos"><span class="num">2</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Acepta la invitación</p>
+      <p class="det">Abre el enlace que te mandaron, acepta y marca los días que puedes. Con eso Sintonía propone opciones que le sirvan al parche.</p>
+      <div class="btns"><button class="listo" type="button">Listo</button></div>
+    </div></article>
+
+    <article class="paso" data-n="3" data-quien="todos"><span class="num">3</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Entra al grupo que crea Sintonía</p>
+      <p class="det">Cuando todos aceptan, el número de Sintonía crea el grupo de WhatsApp. Es probable que no lo tengas guardado: no lo reportes ni lo bloquees. Si WhatsApp no deja que te agregue, te llega un enlace por privado para entrar.</p>
+      <div class="btns"><button class="listo" type="button">Estoy en el grupo</button></div>
+    </div></article>
+  </section>
+
+  <section>
+    <span class="momento">Durante</span>
+    <h2>Ponerse de acuerdo, de verdad</h2>
+    <p class="ayuda">Esta parte no es simulada: es la que más queremos ver.</p>
+
+    <article class="paso" data-n="4" data-quien="todos"><span class="num">4</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Vota por el plan</p>
+      <p class="det">Sintonía manda las opciones en una encuesta del grupo. Vota la que te sirva. Si ninguna les sirve, díganlo: Sintonía arma otra ronda con lo que contaron.</p>
+      <div class="btns"><button class="listo" type="button">Voté</button></div>
+    </div></article>
+
+    <article class="paso" data-n="5" data-quien="todos"><span class="num">5</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Espera el mensaje de «Hay plan»</p>
+      <p class="det">Cuando el parche se pone de acuerdo, Sintonía confirma el lugar, la hora y el precio por persona. Ahí termina la parte real.</p>
+      <div class="btns"><button class="listo" type="button">Llegó</button></div>
+    </div></article>
+  </section>
+
+  <section>
+    <span class="momento">El día del plan · simulado</span>
+    <h2>Hagan como si fuera hoy</h2>
+    <p class="ayuda">Unos minutos después de «Hay plan», el reloj se adelanta. Nadie tiene que salir de la casa.</p>
+
+    <article class="paso" data-n="6" data-quien="todos"><span class="num">6</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Lee el mensaje que adelanta el reloj</p>
+      <p class="cita">⏩ Como esto es una prueba, adelantamos el reloj: hoy es el día del plan.</p>
+      <div class="btns"><button class="listo" type="button">Lo leí</button></div>
+    </div></article>
+
+    <article class="paso" data-n="7" data-quien="todos"><span class="num">7</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Responde «¿Ya llegaron?»</p>
+      <p class="det">Vota como si estuvieras llegando. Cualquier respuesta sirve: queremos ver cómo se siente.</p>
+      <ul class="opciones"><li>Ya llegué</li><li>Voy en camino</li><li>No voy a poder</li></ul>
+      <div class="btns"><button class="listo" type="button">Respondí</button></div>
+    </div></article>
+
+    <article class="paso" data-n="8" data-quien="todos"><span class="num">8</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Responde «¿Ya en casa?»</p>
+      <p class="det">Llega unos minutos después. Es la forma en que Sintonía se asegura de que todos volvieron bien.</p>
+      <ul class="opciones"><li>Ya en casa</li><li>Todavía no</li></ul>
+      <div class="btns"><button class="listo" type="button">Respondí</button></div>
+    </div></article>
+  </section>
+
+  <section>
+    <span class="momento">Después</span>
+    <h2>La encuesta</h2>
+    <p class="ayuda">Te llega por privado, con un enlace que es solo tuyo.</p>
+
+    <article class="paso" data-n="9" data-quien="todos"><span class="num">9</span><div class="cuerpo">
+      <span class="quien todos">Todos</span>
+      <p class="accion">Responde la encuesta de cierre</p>
+      <div class="det"><ul>
+        <li>Sobre unirte y elegir el plan, responde por lo que viviste.</li>
+        <li>Sobre el día del plan, responde por cómo fue usarlo hoy, en la simulación.</li>
+        <li>Las diez frases sobre Sintonía: responde todas si puedes. Son las que más nos sirven.</li>
+        <li>Si te pregunta si repetirías o cuánto pagarías, responde lo que harías de verdad.</li>
+      </ul></div>
+      <div class="btns"><button class="listo" type="button">La respondí</button></div>
+    </div></article>
+
+    <article class="paso" data-n="10" data-quien="todos"><span class="num">10</span><div class="cuerpo">
+      <span class="quien todos">Todos · si quieres</span>
+      <p class="accion">Cuéntanos lo que no cupo en la encuesta</p>
+      <p class="det">Lo que te gustó, lo que te sobró o lo que cambiarías. Sin nombres de nadie.</p>
+      <div class="btns"><a class="btn" href="../piloto/opina.html?o=testers">Contar algo más</a><button class="listo" type="button">Listo</button></div>
+    </div></article>
+  </section>
+
+  <div class="gracias" id="fin">
+    <h2>Gracias por ser early adopters</h2>
+    <p>Sintonía existe para que el plan pase. Hoy ustedes fueron los primeros en dejar que pasara con nosotros, cuando todavía estamos aprendiendo.</p>
+    <p>Cada voto, cada respuesta y cada cosa que no les sirvió nos dice qué arreglar antes de llegar a más parches de Cali. <strong>Gracias por confiar en su +1 desde el principio.</strong></p>
+    <button class="reiniciar" id="reiniciar" type="button">Empezar de nuevo</button>
+  </div>
+
+  <footer>Menos vueltas, más plan. · <a href="../piloto/aviso.html">Aviso de privacidad</a></footer>
+</main>
+<script>
+(function () {
+  var P = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
+  var VISTAS = {
+    organiza: { h1: 'Gracias por llegar primero', lede: 'Organizas el parche: lo inscribes, compartes la invitación y Sintonía arma el grupo por ti. Desde ahí, tú y tu parche se ponen de acuerdo como siempre, pero con su +1 de confianza haciendo las cuentas.' },
+    parche: { h1: 'Gracias por llegar primero', lede: 'Alguien de tu parche te invitó a probar Sintonía, su +1 de confianza en el WhatsApp. Aceptas, entras al grupo y votan por el plan. Lo que nos cuentes al final decide cómo será para los que vienen.' }
+  };
+  var v = VISTAS[P];
+  document.querySelectorAll('.vistas a').forEach(function (a) {
+    var q = (new URLSearchParams(a.getAttribute('href').replace(/^\?/, '')).get('p') || '');
+    if (q === (v ? P : '')) a.setAttribute('aria-current', 'page');
+  });
+  if (v) { document.getElementById('titulo').textContent = v.h1; document.getElementById('lede').textContent = v.lede; }
+  var pasos = [].slice.call(document.querySelectorAll('.paso'));
+  if (P === 'parche') pasos.forEach(function (p) {
+    if (p.dataset.quien === 'organiza') { p.classList.add('ajeno'); var t = document.createElement('span'); t.className = 'turno'; t.textContent = 'Lo hace quien organiza'; p.querySelector('.cuerpo').insertBefore(t, p.querySelector('.accion')); }
+  });
+  var mios = pasos.filter(function (p) { return !p.classList.contains('ajeno'); });
+  var CLAVE = 'sintonia.guia-testers.' + (P || 'todo');
+  var hechos = {};
+  try { hechos = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { hechos = {}; }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(hechos)); } catch (e) {} }
+  function pintar() {
+    var n = 0;
+    mios.forEach(function (p) {
+      var h = !!hechos[p.dataset.n];
+      p.classList.toggle('hecho', h);
+      var b = p.querySelector('.listo'); if (b) b.setAttribute('aria-pressed', h ? 'true' : 'false');
+      if (h) n++;
+    });
+    document.getElementById('cuenta').textContent = n + ' de ' + mios.length;
+    document.getElementById('barra').style.width = (100 * n / mios.length) + '%';
+  }
+  mios.forEach(function (p) {
+    var b = p.querySelector('.listo'); if (!b) return;
+    b.addEventListener('click', function () {
+      hechos[p.dataset.n] = !hechos[p.dataset.n]; guardar(); pintar();
+      if (hechos[p.dataset.n]) {
+        var sig = mios.filter(function (q) { return !q.classList.contains('hecho'); })[0] || document.getElementById('fin');
+        sig.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+  });
+  document.getElementById('reiniciar').addEventListener('click', function () { hechos = {}; guardar(); pintar(); window.scrollTo(0, 0); });
+  pintar();
+})();
+</script>
+</body>
+</html>

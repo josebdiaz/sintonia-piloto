@@ -87,6 +87,11 @@
           "nota": "7 dic · ensayo con los teléfonos del equipo"
         },
         {
+          "texto": "Guía para testers",
+          "href": "docs/guia-testers.html",
+          "nota": "8–10 dic · recorrido acelerado, después del ensayo"
+        },
+        {
           "texto": "Prueba de entrada del motor",
           "href": "docs/prueba-entrada.html",
           "nota": "27 nov · mensajes para copiar y pegar"

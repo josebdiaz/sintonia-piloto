@@ -47,6 +47,7 @@ Hasta el 26/11 cada documento numeraba desde 1 con letras sueltas, y luego se ci
 | `grp` | `n8n/PLAN-grupos.md` · creación de los grupos de WhatsApp: decisiones (G) y verificaciones (V); pruebas (T) en `n8n/PRUEBA-grupos.md` | G, V, T | `grp.G1`, `grp.V3` |
 | `resto` | `claude/prompt-motor-construir-resto.md` (Proyecto) · tareas del frente del 29/11 que construyó el resto del motor: bloque A (A1–A8) y bloque B (B1–B5) | A, B | `resto.A3`. No confundir con los criterios globales A1–A6 |
 | `ola` | `ESTADO.md` §0 · decisiones del equipo del 29/11, tarde (D1 entrega del relay … D8 aceptación sola) | D | `ola.D1`. No confundir con `relay.D1` ni `aud.D1` |
+| `rec` | `n8n/PRUEBA-recorrido.md` · recorrido acelerado con testers: decisiones (D) y reglas de lectura (L) | D, L | `rec.D1`, `rec.L3`. No confundir con `relay.D1` ni `ola.D1` |
 
 **Cerrados (solo historia, no se crean códigos nuevos):** `fix281` (plan 2.8.1: G, M, B), `p7` (Decisiones del Periodo 7: C, D), `f05` (plan F0–F5 de la 2.7.0), `be225` (backend 2.2.5: R), `p4` (hipótesis H1–H4).
 

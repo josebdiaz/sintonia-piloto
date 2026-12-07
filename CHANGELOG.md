@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Recorrido acelerado con testers: diseño y guía (72)
+- `n8n/PRUEBA-recorrido.md` (dueño del ámbito `rec`, nuevo en `docs/convenciones.md` y `tools/codigos.json`): después del ensayo de crear grupo (63), parches de testers viven de verdad la activación y la decisión; al salir `/confirmado`, el motor anuncia que adelanta el reloj y recorre el día del plan en minutos hasta `/retro`. Reglas de lectura `rec.L1`–`rec.L8` fijadas antes de los datos: condición propia «E1.5 · recorrido acelerado», SEQ activación vivida, SEQ interacción y SUS como usabilidad del flujo, y llegadas, repetir y precio fuera de las metas. Especificación del salto (§5, sin construir) y decisiones `rec.D1`–`rec.D4` abiertas.
+- `docs/guia-testers.html?p=organiza|parche`: guía para los testers con el agradecimiento a los early adopters, los cuatro momentos (antes, durante, el día simulado y la encuesta) y el progreso guardado en el navegador. Tarjeta en el home. Revisada en 390 px, sin errores. Sin testers todavía: n = 0.
+
 ### 2026-12-06 · Ensayo de crear grupo: una vista por persona y José con las tareas de Néstor (63)
 - `docs/prueba-grupos.html?p=jose|kathe|juanjo`: cada enlace muestra completas solo las tarjetas de esa persona (José 14, Kathe 6, Juan José 5) y las demás en gris como «Turno de…», con su propio progreso guardado en el navegador. Sin `?p=` se ve todo.
 - Las tareas de Néstor pasan a José (dec. José, 6/12): entra al parche con su teléfono personal como teléfono B y borra el número de Sintonía de sus contactos antes de aceptar.

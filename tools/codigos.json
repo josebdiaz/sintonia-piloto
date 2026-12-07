@@ -228,6 +228,19 @@
         "D"
       ],
       "vivo": true
+    },
+    "rec": {
+      "nombre": "Recorrido acelerado con testers (D decisiones, L lecturas)",
+      "dueno": "n8n/PRUEBA-recorrido.md",
+      "archivos": [
+        "n8n/PRUEBA-recorrido.md",
+        "docs/guia-testers.html"
+      ],
+      "letras": [
+        "D",
+        "L"
+      ],
+      "vivo": true
     }
   },
   "nombres_no_codigos": [

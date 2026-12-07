@@ -1,0 +1,96 @@
+# Recorrido acelerado con testers · E1.5 (diseño, 6/12/2026)
+
+Etapa que sigue al ensayo de crear grupo (pendiente 63, `n8n/PRUEBA-grupos.md`). Parches reales que se ofrecen como testers (early adopters) viven con el motor la parte real del plan, **hasta ponerse de acuerdo**; ahí el motor anuncia que adelanta el reloj al día del plan y recorre el resto del journey en minutos, hasta la encuesta de cierre. Sirve para juntar SEQ y SUS en volumen antes del corte de la evidencia (11/12, 3:00 a. m.).
+
+Documento dueño del ámbito `rec`: decisiones (D) y lecturas (L). Fuera de aquí se escriben `rec.D1`, `rec.L2`. Guía para los testers: [`docs/guia-testers.html`](../docs/guia-testers.html). Las reglas de la §4 se fijan **hoy, antes de los datos**, y no se mueven después.
+
+## 1. Qué es y qué no es
+
+| | MVP (parche de la lista de espera) | Recorrido acelerado (testers) |
+|---|---|---|
+| Plan | Real de punta a punta: se ven, llegan y vuelven a casa | Real hasta `/confirmado`; después, simulado en unos 15 minutos |
+| Para qué | Aprender si el producto funciona con un parche y cuántos minutos humanos cuesta | Usabilidad en volumen: SEQ por momento y SUS |
+| Quién | Un parche que no sabe que es una prueba de usabilidad | Parches que aceptan ser testers y lo saben |
+| Modo en el backend | Piloto | Prueba (cuenta y se marca: dec. José, 4/12) |
+| Lo que no permite decir | Que E1.5 logra lo mismo que E1 | Nada de llegadas, intención de repetir ni disposición a pagar como resultado |
+
+Las dos cosas corren en paralelo del 8 al 10/12 y **no se suman**: el recorrido no reemplaza al MVP ni cuenta como su segundo parche.
+
+## 2. Puerta
+
+El recorrido arranca solo si el ensayo de crear grupo pasa: grp.V1–grp.V4 y, sobre todo, grp.V3 (las capturas no muestran una invitación a reportar sin contexto). Si grp.V3 falla, el recorrido usa el mismo respaldo que el MVP (enlace por el relay) o espera la decisión del equipo; no se corre con un grupo creado de otra forma sin decirlo.
+
+## 3. Cómo corre
+
+| Tramo | Qué pasa | Relojes | Qué se mide de verdad |
+|---|---|---|---|
+| Activación (real) | Quien organiza inscribe el parche (`index.html?exp=E2&modo=prueba`); cada persona acepta; el número de Sintonía crea el grupo y manda la bienvenida | Normales | Aceptación, grupo creado, minutos humanos |
+| Decisión (real) | Disponibilidad, opciones, votos, desempate o ronda 2 si toca, cierre de W3 y `/confirmado` | Normales | Rondas de votación, HUMANO, errores, mensajes sin intervención |
+| **Salto** | Si el grupo está en `recorrido_grupos`, apenas sale `/confirmado` el motor manda una sola vez el mensaje del salto (§5) | — | — |
+| Día del plan (simulado) | «¿Ya llegaron?» → `/todos` o aviso a una persona → «¿Ya en casa?» | Cortos, desde el salto | Si cada mensaje sale una vez y se entiende (usabilidad, no llegada real) |
+| Cierre | `/retro` con el enlace personal de cada persona (por `SW · Enviar a una persona`) y la encuesta de cierre (`piloto/retro.html`) | Cortos | **SEQ activación, SEQ interacción y SUS** |
+
+Los testers no van al lugar ni pagan nada. Responden las encuestas del día «como si» estuvieran allá. La guía se los dice en una línea, y el mensaje del salto también.
+
+## 4. Reglas de lectura (fijadas el 6/12, antes de los datos)
+
+| # | Regla |
+|---|---|
+| rec.L1 | Condición propia: **«E1.5 · recorrido acelerado»**. Se reporta aparte del MVP, de E1 y del feedback abierto (`opina.html`), con su n de personas y de parches. Nunca se mezcla sin decirlo |
+| rec.L2 | **SEQ activación** («unirte y elegir el plan») viene de una experiencia vivida: se lee como usabilidad de la fase de decisión de E1.5, Emergente con su n |
+| rec.L3 | **SEQ interacción** («coordinar el día del encuentro») y **SUS** salen de un recorrido con una mitad simulada: se leen como usabilidad de la interfaz del flujo, no de la experiencia del encuentro. Siempre con la etiqueta «recorrido acelerado» |
+| rec.L4 | Llegadas, intención de repetir, A3, satisfacción del plan y disposición a pagar: se guardan (la encuesta no cambia), pero **no** alimentan las metas del 27/11 ni la señal del pagador único. Si se citan, van como «declarado después de un recorrido simulado» |
+| rec.L5 | Sesgo declarado: los testers saben que es una prueba y se ofrecieron (early adopters), así que la SUS puede salir más alta que con usuarios que no se ofrecieron. Se dice cada vez que se cite el número |
+| rec.L6 | Volumen: meta del equipo, no resultado. Al menos **4 parches de testers y 12 encuestas con SUS completa** antes del corte. La literatura sugiere que la SUS se estabiliza alrededor de 12 a 14 respuestas (Tullis y Stetson, 2004); su aplicación a parches de WhatsApp es Pendiente. Si no se llega, se reporta lo que haya con su n |
+| rec.L7 | Una persona cuenta una vez. Si alguien de un parche de testers ya estuvo en E1 o en el MVP, `paso_por_e1` se marca (pendiente 66) y su encuesta se lee aparte |
+| rec.L8 | Los errores del motor en el tramo simulado se describen con las definiciones de d3 (sin parada, como el MVP) y se separan de los del tramo real |
+
+## 5. Lo que el motor necesita (pendiente 72; se construye después de que pase el ensayo)
+
+Hoy los relojes cortos (`n8n.N23`) se deciden al crear el plan en W1 y acortan también los plazos de la votación. Para los testers la decisión tiene que correr a tiempo real y solo el día del plan se acelera. Se propone:
+
+1. **Config de W3 y de `SW · Reloj`:** `recorrido_grupos` (lista de `g_…`, vacía por defecto) y `recorrido_min = 3` (minutos entre el salto y el encuentro simulado). Solo vale si el backend dice `modo = prueba` (como `relojes`).
+2. **Salto en W3, después de `/confirmado`:** si el grupo está en la lista, el motor
+   - guarda en `e15_planes` la hora acordada en `hora_encuentro_real` y escribe en `hora_encuentro` la hora del salto + `recorrido_min`;
+   - marca `relojes = cortos` y `recorrido = si` en esa fila;
+   - manda una sola vez, con evento `msg_salto` y por la plantilla (sin texto libre de Gemini):
+
+   > ⏩ Como esto es una prueba, adelantamos el reloj: hoy es el día del plan.
+
+   Es un texto que E1 no tiene: diferencia de operación declarada, solo para el recorrido.
+3. **W5 con `recorrido = si`:** `/en_casa` sale 6 minutos después del encuentro simulado y no se pasa al día siguiente aunque sean más de las 8:00 p. m. (`noche_desde` no aplica). `/hoy` se omite, como ya pasa cuando faltan menos de 2 h.
+4. **`/retro` con `retro_al_grupo = true`** solo para estos grupos (`SW · Enviar a una persona` encendido): cada persona recibe su enlace por privado sin que una persona lo pegue. Si el relay no puede, el aviso va a quien atiende y sus minutos cuentan en «Mago in».
+5. **El backend no cambia.** El plan del backend guarda la hora real; la simulada vive solo en `e15_planes`. `retro.html` no se toca (consola congelada): la etiqueta «recorrido» se lee del `plan_id` cruzado con `e15_planes`.
+6. **Pruebas sin red** en `prueba-continuidad.js` y `prueba-cierre.js` (salto una sola vez, sin salto fuera de la lista o en modo piloto, `/en_casa` de noche) y una vuelta con el grupo del equipo antes del primer parche de testers (verificación técnica, n = 1).
+
+## 6. Calendario
+
+| Cuándo | Qué |
+|---|---|
+| Lun 7/12 | Ensayo de crear grupo (63). Si pasa, se abre la convocatoria de testers con la guía |
+| Mar 8/12, mañana | Construir el salto (§5), pruebas sin red y una vuelta con el grupo del equipo |
+| Mar 8 a jue 10/12 | Parches de testers. Cada uno, idealmente en una sola tarde: inscripción, votación y salto el mismo día |
+| Jue 10/12, 11:00 p. m. | Último salto que alcanza a cerrar la encuesta antes del corte |
+| Vie 11/12, 3:00 a. m. | Corte de la evidencia. Lo de después va como anexo |
+
+## 7. Decisiones para el equipo (antes del primer tester)
+
+| # | Tema | Propuesta |
+|---|---|---|
+| rec.D1 | ¿Quiénes son los testers? | **A (recomendada):** parches reales de 3 a 6 personas, amigos que ya hacen planes juntos, mayores de 18 y en Cali, como pide el foco. B: grupos armados por el equipo con conocidos que no son un parche. B da volumen más rápido, pero mide un grupo que Sintonía no atiende y se tendría que reportar aparte |
+| rec.D2 | ¿Qué partes de la encuesta se muestran? | **A (recomendada):** la encuesta completa, sin cambios (consola congelada), y lo que no se lee se separa con rec.L4. B: pedir que se salten las preguntas del plan. B confunde a los testers y cambia el instrumento |
+| rec.D3 | ¿Quién convoca y cuántos parches? | Meta de la rec.L6. La convocatoria la hace el equipo por sus redes, con la guía; cada parche entra por su propio quien organiza |
+| rec.D4 | ¿Se cuenta como aprendizaje del MVP? | **A (recomendada):** sí, como aprendizaje de usabilidad con su n y su etiqueta (regla 8 del prompt maestro), no como validación de E1.5 frente a E1 |
+
+## 8. Implicaciones
+
+- **Activación → interacción → continuidad:** el recorrido mide bien la activación (vivida) y la usabilidad de la interacción (simulada). No dice nada de la continuidad real: eso sigue en el MVP y en el plan 2.
+- **JTBD:** da la primera señal en volumen de si «coordinar sin desgaste» se siente fácil en la fase de decisión, que es donde los parches de Mateo se traban. Emergente, con su n.
+- **Matriz de oportunidades:** una SUS alta con testers es condición necesaria, no suficiente, para la ventaja frente a las soluciones parciales: el white space sigue siendo que el plan pase, y eso no se mide aquí.
+- **Siguiente fase:** con SEQ y SUS del recorrido y el MVP real, la siguiente iteración sabe qué arreglar en la fase de decisión y qué falta probar en vivo (llegada y continuidad).
+
+## Referencias
+
+- Brooke, J. (1996). SUS: A «quick and dirty» usability scale. En P. W. Jordan, B. Thomas, B. A. Weerdmeester y I. L. McClelland (Eds.), *Usability evaluation in industry* (pp. 189–194). Taylor & Francis.
+- Sauro, J., y Dumas, J. S. (2009). Comparison of three one-question, post-task usability questionnaires. En *Proceedings of the SIGCHI Conference on Human Factors in Computing Systems* (pp. 1599–1608). ACM. https://doi.org/10.1145/1518701.1518946
+- Tullis, T. S., y Stetson, J. N. (2004). *A comparison of questionnaires for assessing website usability*. Usability Professionals Association Conference, Minneapolis. [Referencia por verificar: actas sin DOI]

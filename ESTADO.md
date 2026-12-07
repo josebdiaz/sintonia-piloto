@@ -51,6 +51,7 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 | 38 | Relay: salida v0.3 y filtro v0.4 en uso desde el 6/12 (B3; T2, T3 y T6–T11 ✓, n = 1); `SW · Enviar mensaje` sale por el relay. Falta: `relay.D1` (`GRUPOS` con `jid=g_código`) y encender `SW · Enviar a una persona`; B1, B2, B4, B5 y T12. Detalle: `estado/motor.md` §4 | E1.5 con personas | Equipo, con Claude | motor |
 | 70 | Feedback abierto: desplegar el backend 2.13.0 (`probarMontaje()` crea `feedback_abierto`) y después publicar `piloto/opina.html` (push a `main`). Enlace: `sintonia.my/piloto/opina.html` (`?o=` marca el origen) | Feedback abierto | José | plataforma |
 | 71 | Mapa con vista previa propia (6/12; en `main` y en n8n W1 y W3, huellas iguales al repo, n = 0): ver la vista previa en WhatsApp durante el ensayo (63) | Mensajes de opciones y `/confirmado` de E1.5 | José, con Claude | motor |
+| 72 | Recorrido acelerado con testers (`n8n/PRUEBA-recorrido.md`, guía `docs/guia-testers.html`): después del ensayo (63), parches de testers deciden de verdad y el motor simula el día hasta la encuesta (SEQ y SUS). Falta: construir el salto (§5) y decidir `rec.D1`–`rec.D4` | SEQ y SUS en volumen antes del corte | Equipo; motor, Claude o Gemini | motor |
 
 ### Siguiente · antes del grupo real de E1.5 y del pitch
 
