@@ -29,7 +29,7 @@ d["nodes"] = [n for n in d["nodes"] if n["name"] not in NUEVOS]
 for k in NUEVOS: d["connections"].pop(k, None)
 cred_qs = {"httpCustomAuth": {"id": "wENvHiRm2KwdjAQ2", "name": "Sintonia MOTOR_KEY (qs)"}}
 d["nodes"] += [
-  si("¿Retro personal?", [3960, -160], "String($('Config').first().json.retro_al_grupo) === 'true' && $('Mensaje a enviar').item.json.paso === '/retro'"),
+  si("¿Retro personal?", [3960, -160], "$('Decidir').item.json.retro_personal === true && $('Mensaje a enviar').item.json.paso === '/retro'"),   # rec (pendiente 72): por plan; continuidad.js v0.4 lo pone con retro_al_grupo de Config o con recorrido = si
   {"id": nid('motor'), "name": "Miembros (view=motor)", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [4180, -240],
    "parameters": {"method": "GET", "url": "={{ $('Config').first().json.backend_url }}", "authentication": "genericCredentialType", "genericAuthType": "httpCustomAuth",
      "sendQuery": True, "queryParameters": {"parameters": [{"name": "view", "value": "motor"}]},

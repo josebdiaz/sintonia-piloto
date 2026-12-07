@@ -366,4 +366,40 @@ caso('14. Modo Ruta B (redactar = true) incluye payload de SW · Redactar en /co
   assert.strictEqual(r.mensajes[0].redactar.flujo, 'W3');
 });
 
+
+// ── rec · pendiente 72: salto del recorrido acelerado (n8n/PRUEBA-recorrido.md §5). Datos ficticios, n = 0 ──
+const MOTOR_REC = (modo) => ({ grupos: [{ grupo_id: 'g_0a1b2c3d4e', modo }], planes: [{ plan_id: 'p_001', grupo_id: 'g_0a1b2c3d4e' }] });
+const SALTO = (x) => CIERRE.salto(Object.assign({ plan_id: 'p_001', grupo_id: 'g_0a1b2c3d4e', lista: 'g_0a1b2c3d4e', recorrido_min: '3',
+  motor: MOTOR_REC('prueba'), fila: { plan_id: 'p_001', hora_encuentro: '2026-12-12 19:00' }, hora_encuentro: '2026-12-12 19:00',
+  ahora_iso: '2026-12-09T02:30:00.000Z' }, x || {}));   // 9:30 p. m. del 8/12 en Cali
+caso('REC.1 Grupo en la lista y modo prueba: salta con la hora simulada, guarda la real y deja el mensaje fijo', () => {
+  const r = SALTO();
+  assert.strictEqual(r.accion, 'saltar');
+  assert.strictEqual(r.marcas.hora_encuentro_real, '2026-12-12 19:00');
+  assert.strictEqual(r.marcas.hora_encuentro, '2026-12-08 21:33');
+  assert.strictEqual(r.marcas.t_encuentro, '2026-12-09T02:33:00.000Z');
+  assert.strictEqual(r.marcas.relojes, 'cortos'); assert.strictEqual(r.marcas.recorrido, 'si'); assert.strictEqual(r.marcas.evento_salto, 'msg_salto');
+  assert.strictEqual(r.mensaje.texto, '⏩ Como esto es una prueba, adelantamos el reloj: hoy es el día del plan.');
+  assert.strictEqual(r.mensaje.paso, '/salto'); assert.strictEqual(r.mensaje.evento_msg, '');   // el backend no conoce msg_salto
+  assert.ok(!/\[[^\]]+\]/.test(r.mensaje.texto)); assert.ok(r.mensaje.req_envio);
+  assert.strictEqual((r.mensaje.texto.match(/\p{Extended_Pictographic}/gu) || []).length, 1);   // máximo un emoji
+});
+caso('REC.2 Una sola vez: con recorrido = si o salto_enviado en e15_planes no vuelve a saltar', () => {
+  assert.strictEqual(SALTO({ fila: { recorrido: 'si' } }).motivo, 'ya_salto');
+  assert.strictEqual(SALTO({ fila: { salto_enviado: '2026-12-09T02:30:00.000Z' } }).motivo, 'ya_salto');
+  const r = SALTO(); assert.strictEqual(SALTO({ fila: r.marcas }).accion, 'seguir');
+});
+caso('REC.3 Nada fuera de la lista: lista vacía (por defecto) u otro grupo siguen normal, sin aviso', () => {
+  assert.strictEqual(SALTO({ lista: '' }).motivo, 'lista_vacia');
+  assert.strictEqual(SALTO({ lista: 'g_9999999999' }).motivo, 'no_en_lista');
+  assert.strictEqual(SALTO({ lista: 'g_9999999999' }).accion, 'seguir');
+  assert.strictEqual(SALTO({ lista: 'g_9999999999, g_0A1B2C3D4E' }).accion, 'saltar');   // varios códigos, sin importar mayúsculas
+  assert.strictEqual(SALTO({ grupo_id: '' }).accion, 'saltar');   // sin grupo_id en view=plan, lo toma de view=motor por plan_id
+});
+caso('REC.4 Modo piloto (o sin dato del backend): no salta y avisa a una persona; el plan sigue con /salida', () => {
+  const r = SALTO({ motor: MOTOR_REC('piloto') });
+  assert.strictEqual(r.accion, 'avisar'); assert.strictEqual(r.codigo, 'recorrido_no_prueba'); assert.ok(!r.marcas);
+  assert.strictEqual(SALTO({ motor: { data: 'no es json' } }).accion, 'avisar');
+  assert.strictEqual(SALTO({ motor: { data: JSON.stringify(MOTOR_REC('prueba')) } }).accion, 'saltar');
+});
 console.log(process.exitCode ? '✗ Fallaron pruebas' : '✓ ' + ok + ' casos pasaron');

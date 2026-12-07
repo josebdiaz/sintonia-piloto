@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.4, 6/12/2026; v0.3, 6/12/2026; v0.2, 3/12/2026; v0.1, 28/11/2026).
+// Sintonía · E1.5 · W3: cierre automático de ronda y salida (v0.5, 6/12/2026: salto del recorrido acelerado, rec, pendiente 72; v0.4, 6/12/2026; v0.3, 6/12/2026; v0.2, 3/12/2026; v0.1, 28/11/2026).
 // v0.4 (6/12, hallazgo de la PdC-2, carrera de la ronda 2): W1 guarda `t_publicado` y la ronda nueva ANTES de mandar la encuesta.
 //   En ese hueco W3 contaba la encuesta de la ronda anterior (sus «Ninguna») y escalaba `ninguna_sin_rondas`. Ahora solo cuentan
 //   las encuestas enviadas desde `t_publicado` (con 30 s de tolerancia); si hay encuestas viejas y ninguna nueva, W3 espera
@@ -646,6 +646,41 @@ const CIERRE = (() => {
     });
   }
 
-  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, version: '0.4' };
+  // ── rec · pendiente 72 (6/12): recorrido acelerado con testers (n8n/PRUEBA-recorrido.md §5) ──
+  // Después de /confirmado, para un grupo de `recorrido_grupos` y solo con modo = prueba en el backend: guarda la hora acordada en
+  // `hora_encuentro_real`, mueve `hora_encuentro` al salto + recorrido_min, marca `relojes = cortos` y `recorrido = si`, y deja listo
+  // el mensaje del salto (plantilla fija, sin texto libre de Gemini). Una sola vez por plan. W3 no espera /salida en ese caso.
+  const TEXTO_SALTO = '⏩ Como esto es una prueba, adelantamos el reloj: hoy es el día del plan.';
+  function salto(x) {
+    x = x || {};
+    const codigos = (v) => String(v || '').toLowerCase().split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+    const fila = x.fila || {};
+    const no = (motivo, extra) => Object.assign({ accion: 'seguir', motivo }, extra || {});
+    const lista = codigos(x.lista);
+    if (!lista.length) return no('lista_vacia');   // por defecto: nada cambia
+    let m = x.motor;
+    if (m && typeof m.data === 'string') { try { m = JSON.parse(m.data); } catch (e) { m = {}; } }
+    else if (typeof m === 'string') { try { m = JSON.parse(m); } catch (e) { m = {}; } }
+    const pm = ((m && m.planes) || []).find((y) => String(y.plan_id) === String(x.plan_id));
+    const g = String(x.grupo_id || (pm && pm.grupo_id) || '').toLowerCase();
+    if (!g || !lista.includes(g)) return no('no_en_lista');
+    if (String(fila.recorrido || '') === 'si' || fila.salto_enviado) return no('ya_salto');
+    const gr = ((m && m.grupos) || []).find((y) => String(y.grupo_id || '').toLowerCase() === g);
+    const modo = gr ? String(gr.modo || '').toLowerCase() : '';
+    if (modo !== 'prueba') return no('modo_no_prueba', { accion: 'avisar', codigo: 'recorrido_no_prueba',
+      motivo: 'W3: el grupo está en recorrido_grupos pero el backend no lo tiene en modo prueba (' + (modo || 'sin dato') + '). No se adelantó el reloj: el plan sigue normal' });
+    const min = Math.max(1, Number(x.recorrido_min) || 3);
+    const ahora = x.ahora_iso ? ts(x.ahora_iso) : Date.now();
+    const enc = ahora + min * 60e3;
+    const d = new Date(enc - 5 * 3600e3), q = (n) => String(n).padStart(2, '0');
+    const txtEnc = d.getUTCFullYear() + '-' + q(d.getUTCMonth() + 1) + '-' + q(d.getUTCDate()) + ' ' + q(d.getUTCHours()) + ':' + q(d.getUTCMinutes());
+    const marcas = { plan_id: x.plan_id, hora_encuentro_real: String(x.hora_encuentro || fila.hora_encuentro || ''), hora_encuentro: txtEnc,
+      t_encuentro: new Date(enc).toISOString(), relojes: 'cortos', recorrido: 'si', salto_enviado: new Date(ahora).toISOString(), evento_salto: 'msg_salto' };
+    // evento_msg vacío a propósito: el backend no conoce `msg_salto` (TIPOS_EVENTO) y el backend no se toca; el evento queda en e15_planes
+    const mensaje = { paso: '/salto', texto: TEXTO_SALTO, encuesta: '', evento_msg: '', req_envio: SINTONIA.reqId(x.plan_id, 'envio', 1, 'salto') };
+    return { accion: 'saltar', motivo: '', marcas, mensaje };
+  }
+
+  return { contarVotos, decidir, normalizarPlan, seleccionarEncuestas, resolverHorario, bloque, salto, TEXTO_SALTO, version: '0.5' };
 })();
 if (typeof module !== 'undefined') module.exports = CIERRE;

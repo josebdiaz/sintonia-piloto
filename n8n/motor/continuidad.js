@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.3, 6/12/2026: ventana de 12 h para /en_casa; v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
+// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.4, 6/12/2026: recorrido acelerado, rec, pendiente 72; v0.3, 6/12/2026: ventana de 12 h para /en_casa; v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
 // Decide, por plan y en cada vuelta del reloj, qué toca y arma el mensaje con los textos de la consola 2.16.0
 // (SINTONIA.texto): /recordatorio · /hoy · /checkpoint · /todos · /en_casa · /retro. Nada inventado: si un dato falta,
 // no sale (corchetes) y avisa a una persona. Los conteos de llegada y de «en casa» salen de las encuestas nativas que manda
@@ -18,7 +18,8 @@ const CONTINUIDAD = (() => {
     noche_desde: 20,         // …o, si el encuentro es desde las 8:00 p. m., al día siguiente a las 10:00
     casa_manana_h: 10,
     casa_ventana_h: 12,      // v0.3 (6/12): /en_casa no sale al grupo más de 12 h después de su hora; pasa a una persona
-    casa_revisar_min: 120,   // piso de seguridad: si 2 h después de /en_casa faltan respuestas, avisa a una persona
+    casa_revisar_min: 120,
+    recorrido_casa_min: 6,   // v0.4 · rec (pendiente 72): con `recorrido = si`, /en_casa 6 min después del encuentro simulado, sin noche_desde   // piso de seguridad: si 2 h después de /en_casa faltan respuestas, avisa a una persona
     retro_tras_min: 15,      // N5: el pulso va con /en_casa; sale en la vuelta siguiente del reloj
   };
   const ES_HUELLA = /^[A-Za-z0-9+/]{43}=$/;
@@ -43,6 +44,10 @@ const CONTINUIDAD = (() => {
     }
     r.redactar = String(c && c.redactar) === 'true';
     r.retro_al_grupo = String(c && c.retro_al_grupo) === 'true';
+    // v0.4 · rec: el recorrido acelerado (W3 marcó `recorrido = si` después del salto) manda /retro con los enlaces personales
+    // solo para ese plan; el `retro_al_grupo` de Config sigue igual para los demás
+    r.recorrido = !!(fila && String(fila.recorrido || '') === 'si');
+    if (r.recorrido) r.retro_al_grupo = true;
     r.casa_revisar_min = Math.max(r.casa_revisar_min, r.retro_tras_min);   // /retro primero: el aviso de «en casa» saca el plan de W5
     return r;
   }
@@ -208,6 +213,7 @@ const CONTINUIDAD = (() => {
 
   // ── W5 · /en_casa (encuesta nativa) → aviso si faltan → /retro ──
   function momentoCasa(enc, c) {
+    if (c && c.recorrido) return enc + c.recorrido_casa_min * M;   // v0.4 · rec: sin pasar al día siguiente de noche
     const d = pared(enc);
     if (d.getUTCHours() >= c.noche_desde) return aCali(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, c.casa_manana_h);
     return enc + c.casa_h * H;
@@ -236,8 +242,8 @@ const CONTINUIDAD = (() => {
       if (!c.retro_al_grupo) return base(L, { accion: 'avisar', codigo: 'retro_por_persona', marcas,
         motivo: 'Toca /retro: el aviso al grupo y los enlaces personales (retro.html con pid y plan_id) los manda una persona desde la consola, como en E1. '
           + 'Con retro_al_grupo = true (y SW · Enviar a una persona encendido), el motor manda los dos (n8n.N18)' });
-      return mensaje(L, '/retro', k, marcas, { evento_msg: 'msg_retro', redactar: c.redactar, flujo: 'W5' })
-        || error(L, 'retro_sin_texto', '/retro no se pudo armar');
+      const mr = mensaje(L, '/retro', k, marcas, { evento_msg: 'msg_retro', redactar: c.redactar, flujo: 'W5' });
+      return mr ? Object.assign(mr, { retro_personal: true }) : error(L, 'retro_sin_texto', '/retro no se pudo armar');
     }
     // 3 · piso de seguridad: si a las 2 h faltan «Ya en casa», una persona pregunta (conteos, nunca nombres)
     if (!f.aviso_casa_enviado && ahora >= tEnv + c.casa_revisar_min * M) {
@@ -275,6 +281,6 @@ const CONTINUIDAD = (() => {
     return { ok: true, personas, ya_respondieron: ya.size };
   }
 
-  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, retroPersonal, DEF, version: '0.2' };
+  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, retroPersonal, DEF, version: '0.4' };
 })();
 if (typeof module !== 'undefined') module.exports = CONTINUIDAD;

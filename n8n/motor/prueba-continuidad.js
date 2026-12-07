@@ -248,4 +248,41 @@ caso('B2 /retro personal: un enlace por pid que falta, con @@NOMBRE@@ y sin núm
   assert.ok(!r.personas.some((x) => x.pid === PB)); assert.notStrictEqual(r.personas[0].req_id, r.personas[1].req_id);
   assert.strictEqual(C.retroPersonal({ plan_id: 'otro', motor }).error, 'plan_no_en_view_motor');
 });
+
+// ── rec · pendiente 72: recorrido acelerado (n8n/PRUEBA-recorrido.md §5). Datos ficticios, n = 0 ──
+// Salto a las 9:30 p. m. con recorrido_min = 3: W3 dejó hora_encuentro = 21:33 (simulada), relojes = cortos y recorrido = si
+const FREC = { plan_id: 'p_001', grupo_wa: GRUPO, estado: 'confirmado', hora_encuentro: '2026-12-08 21:33', hora_encuentro_real: '2026-12-12 19:00',
+  relojes: 'cortos', recorrido: 'si', salto_enviado: hora('2026-12-08T21:30'), t_confirmado: hora('2026-12-08T21:30') };
+const CREAL = Object.assign({}, CERRADO, { hora_encuentro: '2026-12-12 19:00' });   // el backend guarda la hora real (no se toca)
+const ENC_REC = [{ encuesta_id: 'cpr', plan_id: 'p_001', paso: '/checkpoint', t_envio: hora('2026-12-08T21:33'), opciones: JSON.stringify(['Ya llegué', 'Voy en camino', 'No voy a poder']) }];
+caso('REC.1 W4 usa la hora simulada de e15_planes, no la real del backend: /checkpoint a los 3 min del salto, sin /hoy', () => {
+  const w = (f, a) => C.diaDelPlan({ fila: f, respuesta: CREAL, encuestas: ENC_REC, entradas: [], ahora_iso: hora(a) });
+  const antes = w(FREC, '2026-12-08T21:31');
+  assert.notStrictEqual(antes.paso, '/hoy');
+  const r = w(Object.assign({}, FREC, antes.marcas || {}), '2026-12-08T21:33');
+  assert.strictEqual(r.paso, '/checkpoint');
+});
+caso('REC.2 W5 con recorrido = si: /en_casa 6 min después del encuentro simulado, aunque sea de noche (sin noche_desde)', () => {
+  const w = (f, a, x) => C.enCasa(Object.assign({ fila: f, respuesta: CREAL, encuestas: ENC_REC, entradas: [], ahora_iso: hora(a) }, x || {}));
+  assert.strictEqual(w(FREC, '2026-12-08T21:38').motivo, 'aun_no');
+  const r = w(FREC, '2026-12-08T21:39');
+  assert.strictEqual(r.paso, '/en_casa');
+  // el mismo plan sin recorrido = si (y también de noche) pasa al día siguiente a las 10:00, como siempre
+  const sin = Object.assign({}, FREC, { recorrido: '' });
+  assert.strictEqual(w(sin, '2026-12-08T21:39').motivo, 'aun_no');
+  assert.strictEqual(C.momentoCasa(C.tEnc('2026-12-08 21:33'), C.DEF), Date.parse('2026-12-09T10:00:00-05:00'));
+});
+caso('REC.3 /retro personal solo para el plan en recorrido (Config retro_al_grupo = false); los demás siguen por una persona', () => {
+  const w = (f, a, x) => C.enCasa(Object.assign({ fila: f, respuesta: CREAL, encuestas: ENC_REC, entradas: [], ahora_iso: hora(a) }, x || {}));
+  const f = Object.assign({}, FREC, { en_casa_enviado: hora('2026-12-08T21:39') });
+  const r = w(f, '2026-12-08T21:40', { cfg: { retro_al_grupo: 'false' } });
+  assert.strictEqual(r.paso, '/retro'); assert.strictEqual(r.retro_personal, true); assert.strictEqual(r.evento_msg, 'msg_retro');
+  const otro = Object.assign({}, F5c, { relojes: 'cortos' });   // plan normal en modo prueba con relojes cortos
+  const o = w5(otro, '2026-12-05T18:15', [], { cfg: { retro_al_grupo: 'false' } });
+  assert.strictEqual(o.codigo, 'retro_por_persona'); assert.ok(!o.retro_personal);
+});
+caso('REC.4 con retro_al_grupo = true en Config, /retro también marca retro_personal (lo que hoy lee «¿Retro personal?»)', () => {
+  const r = w5(F5c, '2026-12-05T18:15', [], { cfg: { retro_al_grupo: 'true' } });
+  assert.strictEqual(r.retro_personal, true);
+});
 console.log(process.exitCode ? '✗ falló algún caso' : '✓ ' + ok + ' casos');

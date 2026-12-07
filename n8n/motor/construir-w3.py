@@ -127,7 +127,11 @@ nodos = [
             {"id": "c4", "name": "max_rondas", "value": "2", "type": "string"},
             {"id": "c5", "name": "pausa_s", "value": "3", "type": "string"},
             {"id": "c6", "name": "factor_corto", "value": "60", "type": "string"},
-            {"id": "c12", "name": "plazo_desempate_min", "value": "120", "type": "string"}]}, "options": {}}),
+            {"id": "c12", "name": "plazo_desempate_min", "value": "120", "type": "string"},
+            # rec (pendiente 72): recorrido acelerado con testers. Vacía por defecto = nada cambia. Solo vale con modo = prueba
+            {"id": "c13", "name": "recorrido_grupos", "value": "", "type": "string"},
+            {"id": "c14", "name": "recorrido_min", "value": "3", "type": "string"}]}, "options": {}},
+        notes="recorrido_grupos: códigos g_… de parches de testers (n8n/PRUEBA-recorrido.md). Solo valen si view=motor dice modo = prueba. No los pongas también en relojes_cortos_grupos de W1: la decisión corre a tiempo real."),
     nodo("Buscar plan en tabla", "n8n-nodes-base.dataTable", 1.1, [880, 260], {
         "resource": "row", "operation": "get",
         "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
@@ -376,6 +380,45 @@ nodos.append(nodo("Marcar recordatorio de /horario", "n8n-nodes-base.dataTable",
             "defaultMatch": False, "display": True, "type": "string", "canBeUsedToMatch": True}]}, "options": {}},
     onError="continueRegularOutput", notes="Columna nueva de e15_planes (texto): t_recordatorio_horario. Sin ella, a las 4 h sin votos se repite el recordatorio en vez de escalar."))
 
+# rec · pendiente 72 (6/12): salto del recorrido acelerado (n8n/PRUEBA-recorrido.md §5). Después de guardar la confirmación:
+# grupo de `recorrido_grupos` + modo = prueba → marcas en e15_planes PRIMERO (si fallan, no sale nada) → mensaje del salto por plantilla,
+# una sola vez, sin esperar /salida (el día simulado lo recorren W4 y W5 con relojes cortos). Si no, sigue igual que antes.
+nodos.append(code("Salto del recorrido (cierre.js)", [3520, -560],
+    "const cfg = $('Config').first().json || {};\n"
+    "const fila = $('Buscar plan en tabla').first().json || {};\n"
+    "const vp = CIERRE.normalizarPlan($('Ver plan').first().json);\n"
+    "const r = CIERRE.salto({ plan_id: " + A + ".plan_id, grupo_id: (vp.plan || {}).grupo_id || '', lista: cfg.recorrido_grupos,\n"
+    "  recorrido_min: cfg.recorrido_min, motor: $('Disponibilidad (view=motor)').first().json, fila,\n"
+    "  hora_encuentro: " + A + ".hora_encuentro, ahora_iso: new Date().toISOString() });\n"
+    "return [{ json: r }];", lib=True))
+nodos.append(switch_accion("¿Salto?", [3740, -560], ["saltar", "avisar"]))
+for n in nodos:
+    if n["name"] == "¿Salto?": n["parameters"]["options"] = {"fallbackOutput": "extra"}
+COLS_SALTO = ["plan_id", "hora_encuentro_real", "hora_encuentro", "t_encuentro", "relojes", "recorrido", "salto_enviado", "evento_salto"]
+nodos.append(nodo("Guardar salto", "n8n-nodes-base.dataTable", 1.1, [3960, -660], {
+    "resource": "row", "operation": "update",
+    "dataTableId": {"__rl": True, "mode": "id", "value": T_PLANES, "cachedResultName": "e15_planes"},
+    "matchType": "allConditions",
+    "filters": {"conditions": [{"keyName": "plan_id", "condition": "eq", "keyValue": "={{ " + A + ".plan_id }}"}]},
+    "columns": {"mappingMode": "defineBelow", "value": {k: "={{ $('Salto del recorrido (cierre.js)').first().json.marcas." + k + " }}" for k in COLS_SALTO},
+        "matchingColumns": [], "schema": [{"id": k, "displayName": k, "required": False, "defaultMatch": False, "display": True,
+            "type": "dateTime" if k in ("t_encuentro", "salto_enviado") else "string", "canBeUsedToMatch": True} for k in COLS_SALTO]}, "options": {}},
+    onError="continueErrorOutput",
+    notes="Columnas nuevas de e15_planes (texto): hora_encuentro_real, recorrido, evento_salto; (fecha): salto_enviado. relojes, hora_encuentro y t_encuentro ya existen."))
+nodos.append(sub("Enviar salto", [4180, -700], SW_ENVIAR, "SW · Enviar mensaje", {
+    "paso": "/salto", "texto": "={{ $('Salto del recorrido (cierre.js)').first().json.mensaje.texto }}", "encuesta": "",
+    "plan_id": "={{ " + A + ".plan_id }}", "evento_msg": "", "grupo_wa": "={{ " + A + ".grupo_wa }}",
+    "req_id": "={{ $('Salto del recorrido (cierre.js)').first().json.mensaje.req_envio }}"}))
+nodos.append(si("¿Salto enviado?", [4400, -700], "={{ $json.ok === true }}"))
+nodos.append(avisar("Avisar revisor: salto no salió", [4620, -620], "={{ " + A + ".plan_id }}",
+    "={{ 'Recorrido: el reloj ya se adelantó en e15_planes, pero el mensaje del salto no salió al grupo (no se reintenta). Mándalo desde la consola o el teléfono de Sintonía' }}",
+    "={{ String($json.error || 'salto_no_enviado') }}"))
+nodos.append(avisar("Avisar revisor: salto sin marca", [4180, -540], "={{ " + A + ".plan_id }}",
+    "={{ 'Recorrido: no se pudo guardar el salto en e15_planes (revisa las columnas hora_encuentro_real, recorrido, salto_enviado, evento_salto). No se envió nada al grupo y el plan sigue normal' }}",
+    "salto_sin_marca"))
+nodos.append(avisar("Avisar revisor: recorrido", [3960, -460], "={{ " + A + ".plan_id }}",
+    "={{ $('Salto del recorrido (cierre.js)').first().json.motivo }}", "={{ $('Salto del recorrido (cierre.js)').first().json.codigo }}"))
+
 # D6 (dec. equipo 29/11): /evento lo hace una persona (Baileys espera prueba.E1) y /asistencia también: «debería funcionar como HUMANO».
 # Desde el 3/12, W3 llama a `SW · Enviar evento` (construir-evento.py). Con `activo = false` (hoy) ese subflujo manda a quien atiende
 # el mismo aviso de antes, con el texto listo de la consola 2.16.0; encendido, crea el evento por el servicio de eventos. «Mago in».
@@ -399,7 +442,8 @@ for a, b in [
     ("cerrar_plan (elegida)", "¿Cierre ok?"), ("Mensajes de /confirmado", "Uno por uno"),
     ("SW · Redactar", "Mensaje a enviar"), ("Mensaje a enviar", "Enviar /confirmado"),
     ("Enviar /confirmado", "¿Confirmado enviado?"), ("Pausa corta", "Uno por uno"),
-    ("Guardar confirmación", "Esperar hasta 2 h antes"), ("Esperar hasta 2 h antes", "Releer plan en tabla"),
+    ("Guardar confirmación", "Salto del recorrido (cierre.js)"), ("Salto del recorrido (cierre.js)", "¿Salto?"),   # rec (pendiente 72)
+    ("Esperar hasta 2 h antes", "Releer plan en tabla"),
     ("Releer plan en tabla", "Ver plan antes de salida"), ("Ver plan antes de salida", "Decidir salida"),
     ("Decidir salida", "¿Enviar salida?"), ("Enviar /salida", "¿Salida enviada?"),
     ("reabrir_opciones (ronda 2)", "¿Reabierto ok?"), ("Limpiar t_publicado (ronda 2)", "Lanzar ronda 2 (W1 · Desde el motor)"),
@@ -430,6 +474,12 @@ con("¿Redactar?", "SW · Redactar", 0)
 con("¿Redactar?", "Mensaje a enviar", 1)
 con("¿Confirmado enviado?", "Pausa corta", 0)
 con("¿Confirmado enviado?", "Avisar revisor: /confirmado cortado", 1)
+
+con("¿Salto?", "Guardar salto", 0); con("¿Salto?", "Avisar revisor: recorrido", 1); con("¿Salto?", "Esperar hasta 2 h antes", 2)
+con("Avisar revisor: recorrido", "Esperar hasta 2 h antes", 0)
+con("Guardar salto", "Enviar salto", 0); con("Guardar salto", "Avisar revisor: salto sin marca", 1)
+con("Avisar revisor: salto sin marca", "Esperar hasta 2 h antes", 0)
+con("Enviar salto", "¿Salto enviado?", 0); con("¿Salto enviado?", "Avisar revisor: salto no salió", 1)
 
 con("¿Enviar salida?", "Enviar /salida", 0)
 con("¿Enviar salida?", "Avisar revisor: salida bloqueada", 1)

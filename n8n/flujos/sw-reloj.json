@@ -73,6 +73,18 @@
               "type": "string"
             },
             {
+              "id": "cadee66c-c7ea-57fe-a648-0c48dd7be5e0",
+              "name": "recorrido_grupos",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "790fd248-0cf9-55cd-beb8-1426563fd3b7",
+              "name": "recorrido_min",
+              "value": "3",
+              "type": "string"
+            },
+            {
               "id": "16a2392b-880d-57c3-9d31-04857391f21c",
               "name": "aceptacion",
               "value": "false",
@@ -88,7 +100,7 @@
         },
         "options": {}
       },
-      "notes": "Un interruptor por paso (true/false). Para pruebas con relojes cortos se cambia el intervalo del disparador, no los flujos."
+      "notes": "Un interruptor por paso (true/false). Para pruebas con relojes cortos se cambia el intervalo del disparador, no los flujos. recorrido_grupos y recorrido_min: iguales a los de W3 (n8n/PRUEBA-recorrido.md); con la lista llena, al final de la vuelta W4 y W5 corren cada minuto mientras haya un plan en recorrido."
     },
     {
       "id": "66a83545-3de5-5e35-8aef-0d9cb792bca9",
@@ -676,6 +688,228 @@
       "alwaysOutputData": true
     },
     {
+      "id": "0d8fd5ca-258c-510a-acdb-10c36fb19512",
+      "name": "¿Recorrido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d581956e-3012-5d65-bf8e-5c7975c87eae",
+              "leftValue": "={{ String($('Config').first().json.recorrido_grupos || '').trim() !== '' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "e3222f5b-5b88-560c-b97e-1c0623f139b7",
+      "name": "Esperar 1 min (recorrido)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3520,
+        -100
+      ],
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "webhookId": "8a281866-0d1c-53a9-9bd7-394d766b85d7",
+      "executeOnce": true
+    },
+    {
+      "id": "020b4029-383e-54d1-949f-668db9d5aaec",
+      "name": "W4 · Día del plan (recorrido)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3740,
+        -100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9t0tnr9joYVHyuk7",
+          "cachedResultName": "W4 · Día del plan"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origen": "reloj"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "76a95b42-fe45-5792-8b76-eb4355876b13",
+      "name": "W5 · En casa y pulso (recorrido)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3960,
+        -100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Zbw7kUrEgrIZjAMJ",
+          "cachedResultName": "W5 · En casa y pulso"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origen": "reloj"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "dab780c8-a7aa-5d1e-9ff2-de4bacc474ad",
+      "name": "Planes en recorrido",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4180,
+        -100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Y4jUSn8qX988jY2A",
+          "cachedResultName": "e15_planes"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "recorrido",
+              "condition": "eq",
+              "keyValue": "si"
+            },
+            {
+              "keyName": "aviso_casa_enviado",
+              "condition": "isEmpty"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7263ecda-dc1d-52bd-ae45-4e0d76afca3c",
+      "name": "¿Otra vuelta? (recorrido)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "// Sigue si hay planes en recorrido (o en las 2 primeras vueltas: W3 corre sin esperar y su salto puede llegar tarde).\nconst c = $('Config').first().json || {};\nconst tope = Math.min(25, (Number(c.recorrido_min) || 3) + 12);\nconst vuelta = $runIndex + 1;\nconst activos = $('Planes en recorrido').all().filter((i) => i.json && i.json.plan_id).length;\nreturn [{ json: { vuelta, tope, activos, seguir: vuelta < tope && (activos > 0 || vuelta < 2) } }];"
+      }
+    },
+    {
+      "id": "f37f239d-c7d9-5198-a37b-56b940079c4a",
+      "name": "¿Seguir? (recorrido)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4620,
+        -100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1ef316c3-b3cd-5383-8c6b-8c16f949d76c",
+              "leftValue": "={{ $json.seguir === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
       "id": "cec90c1f-a558-5e48-aa33-0e58b4b1f42b",
       "name": "Nota",
       "type": "n8n-nodes-base.stickyNote",
@@ -1035,6 +1269,11 @@
         ],
         [
           {
+            "node": "¿Recorrido?",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "¿Aceptación?",
             "type": "main",
             "index": 0
@@ -1046,7 +1285,89 @@
       "main": [
         [
           {
+            "node": "¿Recorrido?",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "¿Aceptación?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Recorrido?": {
+      "main": [
+        [
+          {
+            "node": "Esperar 1 min (recorrido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 1 min (recorrido)": {
+      "main": [
+        [
+          {
+            "node": "W4 · Día del plan (recorrido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "W4 · Día del plan (recorrido)": {
+      "main": [
+        [
+          {
+            "node": "W5 · En casa y pulso (recorrido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "W5 · En casa y pulso (recorrido)": {
+      "main": [
+        [
+          {
+            "node": "Planes en recorrido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planes en recorrido": {
+      "main": [
+        [
+          {
+            "node": "¿Otra vuelta? (recorrido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Otra vuelta? (recorrido)": {
+      "main": [
+        [
+          {
+            "node": "¿Seguir? (recorrido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Seguir? (recorrido)": {
+      "main": [
+        [
+          {
+            "node": "Esperar 1 min (recorrido)",
             "type": "main",
             "index": 0
           }
