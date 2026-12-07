@@ -45,7 +45,7 @@ Los testers no van al lugar ni pagan nada. Responden las encuestas del día «co
 | rec.L7 | Una persona cuenta una vez. Si alguien de un parche de testers ya estuvo en E1 o en el MVP, `paso_por_e1` se marca (pendiente 66) y su encuesta se lee aparte |
 | rec.L8 | Los errores del motor en el tramo simulado se describen con las definiciones de d3 (sin parada, como el MVP) y se separan de los del tramo real |
 
-## 5. Lo que el motor necesita (pendiente 72; se construye después de que pase el ensayo)
+## 5. Lo que el motor necesita (pendiente 72; construido el 6/12 y publicado apagado, ver §5.1)
 
 Hoy los relojes cortos (`n8n.N23`) se deciden al crear el plan en W1 y acortan también los plazos de la votación. Para los testers la decisión tiene que correr a tiempo real y solo el día del plan se acelera. Se propone:
 
@@ -63,6 +63,20 @@ Hoy los relojes cortos (`n8n.N23`) se deciden al crear el plan en W1 y acortan t
 5. **El backend no cambia.** El plan del backend guarda la hora real; la simulada vive solo en `e15_planes`. `retro.html` no se toca (consola congelada): la etiqueta «recorrido» se lee del `plan_id` cruzado con `e15_planes`.
 6. **Pruebas sin red** en `prueba-continuidad.js` y `prueba-cierre.js` (salto una sola vez, sin salto fuera de la lista o en modo piloto, `/en_casa` de noche) y una vuelta con el grupo del equipo antes del primer parche de testers (verificación técnica, n = 1).
 
+### 5.1 Cómo quedó construido (6/12, noche, Claude; n = 0, verificación técnica sin red)
+
+| Pieza | Qué hace |
+|---|---|
+| `cierre.js` v0.5 · `CIERRE.salto` | Después de «Guardar confirmación» en W3: con el grupo en `recorrido_grupos` (lista vacía = nada cambia) y `modo = prueba` en `view=motor`, guarda las marcas en `e15_planes` **antes** de enviar (si fallan, no sale nada y el plan sigue normal) y manda el mensaje del salto una sola vez (`paso = /salto`). En modo piloto no salta y avisa a quien atiende |
+| W3 sin `/salida` | Con salto, W3 termina ahí y no espera la hora real para mandar `/salida`: en el día simulado no se sugiere hora de salida. Diferencia de operación declarada, solo para el recorrido |
+| `msg_salto` | Queda en n8n (`e15_planes.evento_salto` y `salto_enviado`), no en el backend: su lista `TIPOS_EVENTO` no lo conoce y el backend no se toca. Si se quiere en el backend, se agrega en una 2.13.x |
+| `continuidad.js` v0.4 | W4 lee la hora simulada de `e15_planes` (`/hoy` se omite porque faltan menos de 2 h). W5 con `recorrido = si`: `/en_casa` 6 min después del encuentro simulado, sin `noche_desde`, y `/retro` con los enlaces personales **solo para ese plan** (`retro_personal`; el `retro_al_grupo` de Config sigue igual para los demás) |
+| `SW · Reloj` | Con `recorrido_grupos` lleno, al final de cada vuelta da vueltas de 1 min (W4 → W5) mientras haya planes con `recorrido = si` sin terminar W5; tope `recorrido_min` + 12 vueltas (máx. 25). Sigue siendo una ejecución en el cupo de n8n. Hoy el reloj está apagado |
+| Columnas nuevas de `e15_planes` | `hora_encuentro_real`, `recorrido`, `evento_salto` (texto) y `salto_enviado` (fecha), creadas el 6/12 |
+| Para correrlo | El mismo `g_…` en `recorrido_grupos` de W3 y de `SW · Reloj`, el grupo en modo prueba en el backend y **no** en `relojes_cortos_grupos` de W1 (la decisión corre a tiempo real). `SW · Enviar a una persona` encendido para los enlaces de `/retro` |
+
+Pruebas sin red: `prueba-cierre.js` (REC.1–REC.4: salto una vez, nada fuera de la lista, modo piloto) y `prueba-continuidad.js` (REC.1–REC.4: W4 con la hora simulada, `/en_casa` de noche, `/retro` por plan). Falta la vuelta con el grupo del equipo (§6, después del ensayo 63).
+
 ## 6. Calendario
 
 | Cuándo | Qué |
@@ -73,14 +87,14 @@ Hoy los relojes cortos (`n8n.N23`) se deciden al crear el plan en W1 y acortan t
 | Jue 10/12, 11:00 p. m. | Último salto que alcanza a cerrar la encuesta antes del corte |
 | Vie 11/12, 3:00 a. m. | Corte de la evidencia. Lo de después va como anexo |
 
-## 7. Decisiones para el equipo (antes del primer tester)
+## 7. Decisiones para el equipo (decididas por José el 6/12, 21:40, antes de los datos: D1 = A, D2 = A, D3 como se propone y D4 ajustada, abajo)
 
 | # | Tema | Propuesta |
 |---|---|---|
 | rec.D1 | ¿Quiénes son los testers? | **A (recomendada):** parches reales de 3 a 6 personas, amigos que ya hacen planes juntos, mayores de 18 y en Cali, como pide el foco. B: grupos armados por el equipo con conocidos que no son un parche. B da volumen más rápido, pero mide un grupo que Sintonía no atiende y se tendría que reportar aparte |
 | rec.D2 | ¿Qué partes de la encuesta se muestran? | **A (recomendada):** la encuesta completa, sin cambios (consola congelada), y lo que no se lee se separa con rec.L4. B: pedir que se salten las preguntas del plan. B confunde a los testers y cambia el instrumento |
 | rec.D3 | ¿Quién convoca y cuántos parches? | Meta de la rec.L6. La convocatoria la hace el equipo por sus redes, con la guía; cada parche entra por su propio quien organiza |
-| rec.D4 | ¿Se cuenta como aprendizaje del MVP? | **A (recomendada):** sí, como aprendizaje de usabilidad con su n y su etiqueta (regla 8 del prompt maestro), no como validación de E1.5 frente a E1 |
+| rec.D4 | ¿Se cuenta como aprendizaje del MVP? | **Decidido (ajustada):** la SEQ y la SUS del recorrido son el KPI de facilidad de Sintonía (el diseño como facilitador, «Menos vueltas, más plan») y se reportan como aprendizaje de usabilidad del MVP, con su n, la etiqueta «recorrido acelerado» y el sesgo de rec.L5; no como validación de E1.5 frente a E1. «Menos vueltas» se lee junto con lo medido en el tramo real: rondas de votación, veces HUMANO y mensajes sin intervención |
 
 ## 8. Implicaciones
 

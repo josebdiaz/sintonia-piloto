@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Recorrido acelerado: salto construido y publicado apagado; rec.D1–rec.D4 decididos (72)
+- Motor: `cierre.js` v0.5 (`CIERRE.salto`), `continuidad.js` v0.4 (`/en_casa` a los 6 min sin `noche_desde`, `/retro` personal por plan), W3 con el salto después de `/confirmado` (sin `/salida` en el recorrido) y `SW · Reloj` con vueltas de 1 min. `recorrido_grupos` vacía por defecto; solo vale con modo prueba. `msg_salto` queda en `e15_planes` (el backend no se toca). Detalle en `n8n/PRUEBA-recorrido.md` §5.1 y `n8n/CHANGELOG.md`.
+- Pruebas sin red: `prueba-cierre.js` 30 ✓ y `prueba-continuidad.js` 45 ✓ (8 casos nuevos), `construir-todo.py --revisar` ✓, `revisar-flujos.py` sin bloqueos. Verificación técnica, n = 0.
+- Decisiones (José, 6/12, antes de los datos): `rec.D1` = A, `rec.D2` = A, `rec.D3` como se propuso, `rec.D4` ajustada (SEQ y SUS como KPI de facilidad, reportadas como aprendizaje). → `estado/decisiones.md`
+
 ### 2026-12-06 · Recorrido acelerado con testers: diseño y guía (72)
 - `n8n/PRUEBA-recorrido.md` (dueño del ámbito `rec`, nuevo en `docs/convenciones.md` y `tools/codigos.json`): después del ensayo de crear grupo (63), parches de testers viven de verdad la activación y la decisión; al salir `/confirmado`, el motor anuncia que adelanta el reloj y recorre el día del plan en minutos hasta `/retro`. Reglas de lectura `rec.L1`–`rec.L8` fijadas antes de los datos: condición propia «E1.5 · recorrido acelerado», SEQ activación vivida, SEQ interacción y SUS como usabilidad del flujo, y llegadas, repetir y precio fuera de las metas. Especificación del salto (§5, sin construir) y decisiones `rec.D1`–`rec.D4` abiertas.
 - `docs/guia-testers.html?p=organiza|parche`: guía para los testers con el agradecimiento a los early adopters, los cuatro momentos (antes, durante, el día simulado y la encuesta) y el progreso guardado en el navegador. Tarjeta en el home. Revisada en 390 px, sin errores. Sin testers todavía: n = 0.
