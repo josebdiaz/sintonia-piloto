@@ -227,6 +227,11 @@
           "t": "Hoja de hallazgos para llenar (claude/hallazgos-e1-cali.md)",
           "fecha": "2026-11-28",
           "estado": "hecho"
+        },
+        {
+          "t": "Feedback abierto en marcha: backend 2.13.0 desplegado y piloto/opina.html servida (70)",
+          "fecha": "2026-12-06",
+          "estado": "hecho"
         }
       ],
       "pendientes": [

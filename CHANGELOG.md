@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-06 · Backend 2.13.0 desplegado: feedback abierto en marcha (70)
+- José desplegó el backend 2.13.0 el 6/12 a las 22:00 (pegar, `probarMontaje()` con la hoja `feedback_abierto` y «Nueva versión»). Verificado sin escribir nada: `feedback_abierto` sin autorizaciones responde `faltan_autorizaciones` (la 2.12.0 respondía `accion_desconocida`). QA del backend en el repo: 153 OK.
+- `piloto/opina.html` (opina 1.1.1) ya está en `main` desde el 4/12 y sintonia.my la sirve (200, `noindex`); enlace `sintonia.my/piloto/opina.html` (`?o=` marca el origen; la guía de testers usa `?o=testers`). Sin respuestas todavía: n = 0. El feedback abierto es una fuente aparte, con su n, y no se suma a E1 ni a E1.5.
+
 ### 2026-12-06 · Recorrido acelerado: salto construido y publicado apagado; rec.D1–rec.D4 decididos (72)
 - Motor: `cierre.js` v0.5 (`CIERRE.salto`), `continuidad.js` v0.4 (`/en_casa` a los 6 min sin `noche_desde`, `/retro` personal por plan), W3 con el salto después de `/confirmado` (sin `/salida` en el recorrido) y `SW · Reloj` con vueltas de 1 min. `recorrido_grupos` vacía por defecto; solo vale con modo prueba. `msg_salto` queda en `e15_planes` (el backend no se toca). Detalle en `n8n/PRUEBA-recorrido.md` §5.1 y `n8n/CHANGELOG.md`.
 - Pruebas sin red: `prueba-cierre.js` 30 ✓ y `prueba-continuidad.js` 45 ✓ (8 casos nuevos), `construir-todo.py --revisar` ✓, `revisar-flujos.py` sin bloqueos. Verificación técnica, n = 0.
