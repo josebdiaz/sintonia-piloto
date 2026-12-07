@@ -5,8 +5,8 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
-### 2026-12-07 · Migración: 5.10 en el conector (51, verificación técnica, n = 0)
-- A las 8:41 (tarea programada, solo lectura por el Evolution Manager): `connectionState` de la instancia `sintonia` = `open`; `sintonia-prueba` sigue desconectada. Falta la confirmación de José de que el teléfono de Sintonía no mostró avisos de WhatsApp; con ella, §5 queda en 10 de 10. Borrar `sintonia-prueba` (§7) espera su OK. Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
+### 2026-12-07 · Migración: 5.10 ✓, §5 en 10 de 10 (51, verificación técnica, n = 0)
+- A las 8:41 (tarea programada, solo lectura por el Evolution Manager): `connectionState` de la instancia `sintonia` = `open`; `sintonia-prueba` sigue desconectada. José confirmó (9:30) que el teléfono de Sintonía no mostró avisos de WhatsApp: §5 en 10 de 10. Borrar `sintonia-prueba` (§7) espera su OK. Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
 
 ### 2026-12-07 · Las reglas del equipo se pueden mover con registro
 - Dec. José (7/12, 00:14): metas, descarte, métricas por fase y lecturas del recorrido dejan de ser fijas para poder iterar y cocrear con usuarios. Cada cambio se registra en `estado/decisiones.md` con fecha, quién, si fue antes o después de ver datos y qué lo motivó, y se reporta como iteración. Cambian `ESTADO.md` §0, `estado/decisiones.md`, `docs/metricas-por-fase.md` y `n8n/PRUEBA-recorrido.md` §4. Prompt maestro v4.0 en el Proyecto.
