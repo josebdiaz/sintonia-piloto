@@ -7,6 +7,7 @@ Las fechas son de 2026 (hora de Colombia).
 
 ### 2026-12-08 · Relay de salida v0.3.1: el respaldo por enlace sale aunque haya LID (73)
 - `grupo.mjs` v0.2: después de crear el grupo vuelve a pedir la lista de participantes (trae el número aunque haya LID) y manda el enlace a quien no aparece; si no se puede saber, igual se lo manda (OK de José, 8/12). 20 ✓ y 58 ✓ sin red.
+- Desplegada el 8/12 (José, por SSH): Sintonía le mandó el enlace a Kathe y entró (n = 1, verificación técnica).
 - Motivo: en el parche de prueba del 8/12 Kathe no quedó en el grupo y no le llegó el enlace (grp.V1: 1 agregado, 1 sin determinar; n = 1).
 
 ### 2026-12-08 · Backend 2.14.0: el grupo de E1.5 se crea solo (grp.G5; sale 63, nuevo 73)

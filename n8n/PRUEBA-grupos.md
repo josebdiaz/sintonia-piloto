@@ -58,5 +58,7 @@
 | relay.D4 | ✓ Sin pausa después de la bienvenida; ME APUNTO anotado |
 | grp.G5 | ✓ (8/12) Parche de prueba completo → grupo creado por el motor en segundos, sin tocar n8n; el correo dijo «el motor ya está creando el grupo» |
 
+| Respaldo v0.3.1 | ✓ (8/12) A Kathe no la agregaron; con la salida v0.3.1 Sintonía le mandó el enlace por privado y entró. El botón «Join group» de la vista previa no le funcionó; el enlace escrito sí. El nombre sale como lo escribió la persona («kathe») |
+
 Hallazgo para decidir: la descripción del grupo muestra el `g_…` a los participantes (así lo pide `grp.G1`).
 
