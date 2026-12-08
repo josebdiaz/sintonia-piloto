@@ -4,6 +4,7 @@
 
 ## Desde el 30/11
 
+- **08/12 · José:** el código `g_…` sigue visible en la descripción del grupo de WhatsApp, también con gente real (`grp.G1` sin cambios). → `n8n/PLAN-grupos.md` §6
 - **08/12 · José:** el grupo de E1.5 se crea solo cuando el parche queda completo: el backend avisa a n8n en ese momento (grp.G5, backend 2.14.0) en vez de esperar al reloj o al formulario. → `CHANGELOG.md` 8/12
 - **07/12 · José (22:06, después del ensayo, n = 1):** lo no probado del ensayo (respaldo por enlace, grp.V2 y G6, y el «sin determinar» de grp.V1) no bloquea el MVP; con el parche real se revisa a mano que entren todos. G2 (recordatorio con 2 de 3) se omitió. `SW · Enviar a una persona` queda encendido y `PAUSA` del relay pasa a 0. → `n8n/PRUEBA-grupos.md` §4
 - **07/12 · José (00:14):** las reglas del equipo (metas, descarte, métricas por fase y lecturas como `rec.L1`–`rec.L8`) dejan de ser fijas: se pueden mover para iterar y cocrear con usuarios. Cada cambio se registra aquí con fecha, quién, si fue antes o después de ver datos y qué lo motivó, y se reporta como iteración. Un número que se cita en el pitch dice con qué regla se calculó. Reemplaza «nada se mueve después de ver los datos» (prompt maestro v3.9 §3.4) → prompt maestro v4.0 (Proyecto)

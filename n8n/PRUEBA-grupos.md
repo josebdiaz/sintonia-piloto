@@ -60,5 +60,5 @@
 
 | Respaldo v0.3.1 | ✓ (8/12) A Kathe no la agregaron; con la salida v0.3.1 Sintonía le mandó el enlace por privado y entró. El botón «Join group» de la vista previa no le funcionó; el enlace escrito sí. El nombre sale como lo escribió la persona («kathe») |
 
-Hallazgo para decidir: la descripción del grupo muestra el `g_…` a los participantes (así lo pide `grp.G1`).
+La descripción del grupo muestra el `g_…` a los participantes: se queda así (dec. José, 8/12).
 
