@@ -56,7 +56,7 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 
 | # | Pendiente | Bloquea | Quién | Frente |
 |---|---|---|---|---|
-| 75 | Capacidad de E1.5 (`n8n/CAPACIDAD.md`). `reloj_auto` en n8n, apagado. RA1 no corrió (8/12: v0.1 tomaba `confirmado` como abierto). v0.2 en el repo; va a n8n con RA1–RA4 el 10/12 en la noche (`n8n/IMPORTAR-reloj-auto.md`) | 10 grupos y el pitch | Equipo, con Claude | motor |
+| 75 | Capacidad de E1.5 (`n8n/CAPACIDAD.md`). `reloj-auto` v0.2 en n8n y **encendido** el 8/12 (RA1, RA2 y RA4 pasaron, n = 1; RA3 por prueba sin red). Falta ver el aviso de RA4 y la prueba de carga (`n8n/IMPORTAR-reloj-auto.md`) | 10 grupos y el pitch | Equipo, con Claude | motor |
 | 59 | Lo que aprobó Néstor (29/11) está construido. d3.3 = 10 en el repo y en n8n (3/12). Falta: `enviar_solo` del cruce de agendas (d4.5), `/asistencia` con aviso y si el pulso de E1.5 va a `pulso_mago`. Detalle: `estado/motor.md` §4 | E1.5 con personas | Equipo; Claude | motor |
 | 65 | Contexto temporal (señales sin texto): decidido y construido el 29/11 en el repo, apagado (`n8n/agentes/contexto-temporal.md` v0.3, `senales.js` 68 ✓). Frase del aviso v3 aprobada (6/12). Falta: (importado y publicado con la tabla `e15_senales`, 30/11), encender `senales` en las pruebas del equipo y ampliar el Intérprete después de `prueba.P3` | E1.5 con personas | Equipo; Néstor (aviso v3) | motor |
 | 44 | `prueba.P1` en el grupo del equipo (Kathe, `sintonia.my/docs/prueba-entrada.html`): «2» y HUMANO, pasos 13–18. Ya pasaron 1–12, 19 y 20; la bienvenida al entrar el número se ve con el primer grupo nuevo. Detalle: `estado/motor.md` §4 | E1.5 (`tramo.T1–T2`) | Kathe escribe; Claude lee la tabla | motor |

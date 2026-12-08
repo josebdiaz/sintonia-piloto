@@ -73,10 +73,13 @@ Lee n8n/IMPORTAR-reloj-auto.md completo.
 
 | # | Fecha y hora | Resultado |
 |---|---|---|
-| RA1 | 8/12, 15:05 (Claude) | **No se corrió: la precondición falla.** En `e15_planes` no hay planes votando, pero los 6 planes terminados están en `estado = confirmado` (más 1 `caido`). `pendiente()` de `reloj-auto.js` v0.1 solo da por terminado `cerrado`, así que cuenta los 6 como abiertos (`planes_abiertos`, comprobado con `node` sobre la misma regla) y el reloj nunca se apagaría. Falla segura: no rompe nada, pero no ahorra |
-| RA2–RA4 | — | No se corrieron: dependen de RA1. `reloj_auto` sigue en `false` |
+| RA1 | 8/12, 15:05 (Claude) | No se corrió con v0.1: la regla tomaba `confirmado` como abierto (`planes_abiertos`) |
+| RA1 | 8/12, 15:42 (Claude, v0.2) | **Pasó.** Primera corrida: `abiertos = 0`, no apaga por `grupo_reciente` (el grupo de prueba del equipo tenía menos de 6 h). Con `gracia_h = 0.01` solo en el borrador: guardó `reloj_version` en `e15_motor` y se despublicó (`ok`, `apagar`) |
+| RA2 | 8/12, 15:46 (José llama el webhook de grp.G5 con un código inválido) | **Pasó.** SW · Reloj volvió a publicarse solo, con la versión guardada («gemini · reloj-auto v0.1»); no se creó ningún grupo |
+| RA3 | — | No se corrió: pide un plan votando en el grupo del equipo. Cubierto por la prueba sin red (`prueba-reloj-auto.js`, «un plan votando lo mantiene prendido»); se verá con el primer parche (n = 0) |
+| RA4 | 8/12, 15:51 (clave de `e15_motor` renombrada un momento, reloj despublicado a mano) | **Pasó:** el reloj no se publicó sin versión guardada. Falta confirmar que llegó el aviso a `SW · Errores del motor` (José) |
 
-**v0.2 en el repo (8/12, Claude; José confirma que el apagado sin trabajo se queda):** `reloj-auto.js` trata `confirmado` como `cerrado` (28 ✓ en `prueba-reloj-auto.js`, n = 0) y las huellas de abajo cambiaron. Falta llevarlo a n8n y correr RA1–RA4. Recomendado: el jueves 10/12 en la noche, después de procesar los datos; con testers activos no ahorra y n8n queda congelado hasta entonces.
+**v0.2 en n8n y encendido (8/12, 15:55, Claude; dec. José):** los 5 nodos con las huellas de abajo; SW · Reloj publicado con `reloj_auto = true` («claude · reloj-auto v0.2 encendido (RA1, RA2, RA4)») y SW · Crear grupo con v0.2. El prompt de abajo queda como respaldo si hay que reimportar.
 
 Prompt para Gemini (v0.2):
 

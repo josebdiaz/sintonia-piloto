@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Motor: reloj-auto v0.2 en n8n y encendido (75)
+- SW · Reloj y SW · Crear grupo con `reloj-auto.js` v0.2 (Claude por el navegador); SW · Reloj publicado con `reloj_auto = true` (dec. José, 8/12).
+- RA1, RA2 y RA4 pasaron (verificación técnica, n = 1); RA3 cubierta por la prueba sin red. Registro en `n8n/IMPORTAR-reloj-auto.md`.
+
 ### 2026-12-08 · Guía de testers: botón grande «Registra tu parche aquí» arriba (72)
 - `docs/guia-testers.html`: botón de ancho completo bajo la entrada, con el `origen` del enlace; oculto en la vista «Soy del parche» (Playwright, 390 px, n = 0).
 
