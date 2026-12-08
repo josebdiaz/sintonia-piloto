@@ -31,14 +31,14 @@ const evo = {
     const ps = participants.map((n, i) => modo === 'lid' ? { id: String(100000 + i) + AT + 'lid' } : modo === 'uno_falla' && i === 1 ? { id: n + AT + 's.whatsapp.net', status: '403' } : { id: n + AT + 's.whatsapp.net' });
     return { status: 201, json: { id: jid, subject, participants: ps } }; },
   ajuste: async () => ({ status: 201, json: {} }), efimeros: async () => ({ status: 201, json: {} }),
-  participantes: async () => ({ status: 200, json: { participants: [] } }),
+  participantes: async (jid) => ({ status: 200, json: { participants: modo === 'lid' ? [0, 2].map((i) => ({ id: String(100000 + i) + AT + 'lid', phoneNumber: '57' + N(i + 1) + AT + 's.whatsapp.net' })) : [] } }),
   enlace: async () => ({ status: 200, json: { inviteUrl: 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOp' } }),
 };
 const cfg = { token: TOKEN, admin: ADMIN, clave: CLAVE, grupos: gruposVivos(G1 + '=g_0000000001', archivo, { ttlMs: 0 }), archivo: path.join(dir, 'cola.json'),
   pausaMs: 10, porMinuto: 50, esperaAviso: () => espera(1), entregado: async () => ({ status: 200 }), avisar: async () => {},
   enviar: async (m) => { enviados.push({ req_id: m.req_id, destino: m.destino || m.grupo, texto: m.cuerpo.text }); return { status: 201, id: '3EB0' + enviados.length }; },
   resolver: async (gid, pid) => { const v = await miembros(gid); const x = v.miembros.find((y) => y.pid === pid); return x ? { numero: '57' + x.whatsapp.slice(3), nombre: x.nombre_pila } : ''; },
-  gruposMotor: { archivo, evo, miembros, azar: () => 0, respaldo: { max: 5, pausaMinMs: 20, pausaMaxMs: 40 } } };
+  gruposMotor: { archivo, evo, miembros, azar: () => 0, esperar: async () => {}, respaldo: { max: 5, pausaMinMs: 20, pausaMaxMs: 40 } } };
 const s = crearSalida(cfg);
 await new Promise((r) => s.server.listen(0, r));
 const post = async (ruta, cuerpo, token = TOKEN) => { const r = await fetch('http://127.0.0.1:' + s.server.address().port + ruta, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(cuerpo) }); return { status: r.status, j: await r.json() }; };
@@ -71,11 +71,17 @@ const inv = enviados.find((x) => x.req_id.includes('_inv_'));
 ok('le llega el texto de E1 con su nombre y el enlace (grp.G4)', inv && inv.destino === '57' + N(2) && inv.texto === invitaTxt('https://chat.whatsapp.com/AbCdEfGhIjKlMnOp').replace('@@NOMBRE@@', 'Beto'), inv);
 ok('el número del respaldo no queda en la cola', !fs.readFileSync(cfg.archivo, 'utf8').includes(N(2)));
 
-// LID: no se sabe quién quedó → no se manda enlace a ciegas
-modo = 'lid'; const antes = enviados.length;
+// v0.2 · LID en la respuesta de crear: se pregunta la lista de participantes, que trae el número (grp.V1, 8/12)
+modo = 'lid'; let antes = enviados.length;
 const r3 = await post('/grupo', firmar('crear', { req_id: 'e15_grp_' + GID3, grupo_id: GID3 }));
 await espera(150);
-ok('con LID sin número: n_sin_determinar y ningún enlace', r3.j.n_sin_determinar === 3 && r3.j.n_por_enlace === 0 && enviados.length === antes, r3);
+const inv3 = enviados.slice(antes).filter((x) => x.req_id.includes('_inv_'));
+ok('con LID: la lista de participantes dice quién falta y solo a esa persona le llega el enlace', r3.j.n_agregados === 2 && r3.j.n_por_enlace === 1 && r3.j.n_sin_determinar === 0 && inv3.length === 1 && inv3[0].destino === '57' + N(2), [r3, inv3]);
+// v0.2 · sin números en ninguna parte: enlace a todos los que no aparecen, contados como sin determinar
+backend.g_00000000c4 = true; modo = 'lid'; evo.participantes = async () => ({ status: 200, json: { participants: [] } }); antes = enviados.length;
+const r4 = await post('/grupo', firmar('crear', { req_id: 'e15_grp_g_00000000c4', grupo_id: 'g_00000000c4' }));
+await espera(200);
+ok('sin números en ninguna parte: enlace a todos y n_sin_determinar', r4.j.n_por_enlace === 3 && r4.j.n_sin_determinar === 3 && enviados.slice(antes).filter((x) => x.req_id.includes('_inv_')).length === 3, r4);
 
 s.pausar(true);
 ok('con la salida en pausa, /grupo responde 503', (await post('/grupo', firmar('crear', { req_id: 'e15_grp_x_000001', grupo_id: 'g_00000000ee' }))).status === 503);

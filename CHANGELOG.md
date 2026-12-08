@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Relay de salida v0.3.1: el respaldo por enlace sale aunque haya LID (73)
+- `grupo.mjs` v0.2: después de crear el grupo vuelve a pedir la lista de participantes (trae el número aunque haya LID) y manda el enlace a quien no aparece; si no se puede saber, igual se lo manda (OK de José, 8/12). 20 ✓ y 58 ✓ sin red.
+- Motivo: en el parche de prueba del 8/12 Kathe no quedó en el grupo y no le llegó el enlace (grp.V1: 1 agregado, 1 sin determinar; n = 1).
+
 ### 2026-12-08 · Backend 2.14.0: el grupo de E1.5 se crea solo (grp.G5; sale 63, nuevo 73)
 - `registrar_` avisa a n8n cuando un parche de E1.5 queda completo; `SW · Crear grupo` v0.2 tiene la entrada «Backend: parche completo» (webhook con cabecera) y `todos = true`. QA del backend 159 ✓. Verificado el 8/12 con un parche de prueba (n = 1).
 - Ensayo de crear grupo (7/12, n = 1, verificación técnica): G1, G3, G4, G5, grp.V3 (Android) y relay.D4 ✓; G2 omitido; grp.V1 con 1 «sin determinar»; grp.V2 y G6 sin probar (no bloquea, dec. José). Registro en `n8n/PRUEBA-grupos.md` §4.

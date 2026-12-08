@@ -30,7 +30,7 @@ import { gruposVivos } from '../pid.mjs';
 import { crearGrupos, evolutionGrupos } from './grupo.mjs';
 
 const FIRMA = createRequire(import.meta.url)('../firma.js');
-export const VERSION = 'salida v0.3';
+export const VERSION = 'salida v0.3.1';
 const PASO = /^\/?[\w-]{1,40}$/;
 const GID_RE = /^g_[0-9a-f]{10}$/;              // v0.3: el paso viaja de ida y vuelta (no lleva texto)
 const PID = /^p_[0-9a-z]{10}$/;

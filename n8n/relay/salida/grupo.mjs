@@ -1,4 +1,7 @@
-// Sintonía · E1.5 · crear el grupo de WhatsApp desde el relay (grp.G1 = B, PLAN-grupos §8, v0.1, 29/11/2026). n = 0.
+// Sintonía · E1.5 · crear el grupo de WhatsApp desde el relay (grp.G1 = B, PLAN-grupos §8, v0.1, 29/11/2026; v0.2, 8/12). n = 0.
+// v0.2 (8/12, grp.V1 con el equipo, n = 1): con LID, la respuesta de crear no trae números y el respaldo no salía. Ahora se vuelve a
+// preguntar la lista de participantes y, si aun así no se sabe quién quedó, se manda el enlace a quien no aparece con su número
+// (8/12, con el OK de José: mejor un enlace de más a alguien que ya está, que nadie le avise a quien quedó afuera).
 // Decidido (equipo, José, 28/11 y 29/11): el motor crea el grupo y agrega a todo el parche; a quien no pueda agregar le manda por
 // privado el texto de E1 con el enlace y su nombre de pila (grp.G4). Se arma completo para el grupo del equipo; con gente real
 // solo después de V1–V4 (PRUEBA-grupos.md) y de migrar el número.
@@ -72,7 +75,8 @@ export function guardarGrupo(archivo, gid, datos) {
  *   encolarPersona({ req_id, jid, grupo_id, pid, texto, t_proximo }), azar(), ahora(), respaldo: { max, pausaMinMs, pausaMaxMs } }
  */
 export function crearGrupos(ctx) {
-  const c = Object.assign({ azar: Math.random, ahora: () => Date.now(), respaldo: { max: 5, pausaMinMs: 8000, pausaMaxMs: 25000 } }, ctx);
+  const c = Object.assign({ azar: Math.random, ahora: () => Date.now(), respaldo: { max: 5, pausaMinMs: 8000, pausaMaxMs: 25000 },
+    esperaParticipantesMs: 4000, esperar: (ms) => new Promise((r) => setTimeout(r, ms)) }, ctx);
   if (!c.archivo) throw new Error('GRUPOS_ARCHIVO es obligatorio para crear grupos');
   const enCurso = new Set();
 
@@ -102,12 +106,16 @@ export function crearGrupos(ctx) {
       const ajustes_ok = aj.every((x) => x.status === 'fulfilled' && x.value.status < 300);
       // Quién quedó adentro: primero la respuesta de crear; si no trae participantes, se pregunta [Por verificar V1]
       let a = agregadosDe(r.json);
-      if (!a.numeros.size && !a.sinNumero) a = agregadosDe((await c.evo.participantes(jid).catch(() => ({ json: {} }))).json);
+      if (lista.some((x) => !a.numeros.has(x.num))) {   // v0.2: la lista del grupo sí trae el número (phoneNumber) aunque haya LID
+        await c.esperar(c.esperaParticipantesMs);
+        const b = agregadosDe((await c.evo.participantes(jid).catch(() => ({ json: {} }))).json);
+        a = { numeros: new Set([...a.numeros, ...b.numeros]), sinNumero: b.numeros.size || b.sinNumero ? b.sinNumero : a.sinNumero };
+      }
       const faltan = lista.filter((x) => !a.numeros.has(x.num));
-      // Con LID puede que no se sepa quién quedó: no se manda enlace a ciegas, se avisa a una persona (n_sin_determinar)
-      const indeterminado = a.sinNumero > 0 && a.numeros.size + a.sinNumero >= lista.length;
+      // Si aun así hay LID sin número, no se sabe si quien falta ya está: igual se le manda el enlace (v0.2) y se cuenta como sin determinar
+      const indeterminado = a.sinNumero > 0 && faltan.length > 0;
       let n_por_enlace = 0;
-      if (!indeterminado && faltan.length) {
+      if (faltan.length) {
         const e = await c.evo.enlace(jid).catch(() => ({ json: {} }));
         const enlace = String((e.json && (e.json.inviteUrl || (e.json.inviteCode && 'https://chat.whatsapp.com/' + e.json.inviteCode))) || '');
         if (/^https:\/\/chat\.whatsapp\.com\/[\w-]{10,}$/.test(enlace)) {
@@ -120,7 +128,7 @@ export function crearGrupos(ctx) {
         }
       }
       const res = { n_miembros: lista.length, n_agregados: lista.length - faltan.length, n_por_enlace,
-        n_sin_determinar: indeterminado ? lista.length - a.numeros.size : 0, ajustes_ok };
+        n_sin_determinar: indeterminado ? faltan.length : 0, ajustes_ok };
       guardarGrupo(c.archivo, gid, res);
       return Object.assign({ status: 200, ok: true, ya_existia: false, grupo_id: gid, jid }, res);
     } finally { enCurso.delete(gid); }
