@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Decisión: RA1–RA4 ya y reloj_auto encendido al pasar (75)
+- Decisión de José (8/12, 14:40): pruebas en el grupo del equipo, sin planes vivos del MVP; encender al pasar. Línea en `estado/decisiones.md`; fila 75 del §4.
+
 ### 2026-12-08 · Motor: reloj-auto v0.1 en n8n, apagado (75)
 - Gemini lo importó y publicó en `SW · Reloj` y `SW · Crear grupo` («gemini · reloj-auto v0.1»), 6 de 6 huellas iguales al repo; tabla `e15_motor` y credencial «Sintonia n8n API» (José). `reloj_auto = false`.
 - Lo publicado de `SW · Reloj` tenía el `const c` repetido: el bucle de 1 min del recorrido fallaba; ya corregido en n8n. Traspaso `2026-12-08-motor-reloj-auto-v01`.

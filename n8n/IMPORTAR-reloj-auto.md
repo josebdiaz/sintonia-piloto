@@ -69,4 +69,4 @@ Lee n8n/IMPORTAR-reloj-auto.md completo.
 | RA3 | Con un plan votando, ejecutar SW · Reloj | No se apaga (`planes_abiertos`) |
 | RA4 | Sin fila en `e15_motor` y el reloj despublicado, llamar el webhook | Error en `SW · Errores del motor` («prenderlo a mano»); el grupo se crea igual |
 
-Encender `reloj_auto = true` solo después de RA1–RA4. Mientras dure la convocatoria de testers (`recorrido_grupos` lleno), el reloj no se apaga.
+Encender `reloj_auto = true` solo después de RA1–RA4 (dec. José, 8/12: se corren ya, en una ventana sin planes vivos del parche del MVP, y se enciende al pasar). Mientras dure la convocatoria de testers (`recorrido_grupos` lleno), el reloj no se apaga.
