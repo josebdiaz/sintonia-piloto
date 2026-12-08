@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.5, 8/12/2026: orden del día simulado y salto con /checkpoint, vuelta 72; v0.4, 6/12/2026: recorrido acelerado, rec, pendiente 72; v0.3, 6/12/2026: ventana de 12 h para /en_casa; v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
+// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.6, 8/12/2026: «¿Ya en casa?» se dirige a quienes fueron, vuelta 72; v0.5, 8/12/2026: orden del día simulado y salto con /checkpoint, vuelta 72; v0.4, 6/12/2026: recorrido acelerado, rec, pendiente 72; v0.3, 6/12/2026: ventana de 12 h para /en_casa; v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
 // Decide, por plan y en cada vuelta del reloj, qué toca y arma el mensaje con los textos de la consola 2.16.0
 // (SINTONIA.texto): /recordatorio · /hoy · /checkpoint · /todos · /en_casa · /retro. Nada inventado: si un dato falta,
 // no sale (corchetes) y avisa a una persona. Los conteos de llegada y de «en casa» salen de las encuestas nativas que manda
@@ -33,6 +33,9 @@ const CONTINUIDAD = (() => {
   };
   const CARRIL = { '/recordatorio': 'datos', '/hoy': 'datos', '/todos': 'social', '/retro': 'social' };
   const PERSONA = 'Usa «Pasar al mago» en la consola';
+  // v0.6 · vuelta 72 (dec. José 8/12): la encuesta de /en_casa va al grupo entero y quien marcó «No voy a poder» sentía que se le esperaba.
+  // Solo cambia la pregunta (diferencia declarada frente a la consola 2.16.0); las opciones quedan iguales para no tocar el conteo.
+  const PREGUNTA_CASA = 'Para quienes fueron: ¿ya en casa?';
 
   function cfgDe(c, fila) {
     const r = Object.assign({}, DEF);
@@ -248,8 +251,11 @@ const CONTINUIDAD = (() => {
           + 'revisa con quien organiza si todos llegaron bien' });
     }
     // 1 · /en_casa al grupo (d4: sale sola, como encuesta)
-    if (!f.en_casa_enviado) return mensaje(L, '/en_casa', k, { en_casa_enviado: iso(ahora) }, {})
-      || error(L, 'en_casa_sin_texto', '/en_casa no se pudo armar');
+    if (!f.en_casa_enviado) {
+      const mc = mensaje(L, '/en_casa', k, { en_casa_enviado: iso(ahora) }, {});
+      if (mc && mc.accion === 'enviar' && mc.encuesta) { const q = JSON.parse(mc.encuesta); q.q = PREGUNTA_CASA; mc.encuesta = JSON.stringify(q); }
+      return mc || error(L, 'en_casa_sin_texto', '/en_casa no se pudo armar');
+    }
     const tEnv = ts(f.en_casa_enviado);
     // 2 · /retro: el aviso al grupo promete enlaces por privado; mientras no existan (n8n.N18) lo hace una persona
     if (!f.retro_enviado && ahora >= tEnv + c.retro_tras_min * M) {
@@ -296,6 +302,6 @@ const CONTINUIDAD = (() => {
     return { ok: true, personas, ya_respondieron: ya.size };
   }
 
-  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, retroPersonal, DEF, version: '0.5' };
+  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, retroPersonal, DEF, PREGUNTA_CASA, version: '0.6' };
 })();
 if (typeof module !== 'undefined') module.exports = CONTINUIDAD;

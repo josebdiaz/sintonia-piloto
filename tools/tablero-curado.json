@@ -1049,6 +1049,12 @@
       "nivel": "adyacente",
       "epica": "m4"
     },
+    "74": {
+      "frente": "motor",
+      "nota": "Nuevo (8/12): candado del backend en retros simultáneas (backend 2.14.1 propuesto)",
+      "nivel": "adyacente",
+      "epica": "m4"
+    },
     "75": {
       "frente": "motor",
       "nota": "Nuevo (8/12): diagnóstico de capacidad de E1.5 (n8n/CAPACIDAD.md)",

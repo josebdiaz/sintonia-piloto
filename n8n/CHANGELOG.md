@@ -1,6 +1,9 @@
 # Changelog · n8n E1.5
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
+## 8 dic 2026, tarde · continuidad.js v0.6 en W2, W4 y W5 (Gemini por MCP, n = 0)
+- Publicados con «gemini · vuelta 72 · continuidad v0.6»: W2 `32cf79aa` → `f1cbf7e3`, W4 `3598be0b` → `ecfdc8f3`, W5 `5c4a5693` → `d78cdba8`; activos y `sameAsDraft = true`. Los 4 nodos Code (3 «Decidir» y «Enlaces personales») tienen el mismo sha-256 que `n8n/flujos/` (revisado por Claude).
+- W1 sin publicar: publicado `d7bd333f` (7/12), borrador `a7fd57ea` (autoguardado 8/12) sin diferencias de nodos ni conexiones; `sameAsDraft = false` sin explicar (¿datos fijados?): revisarlo en la interfaz. Traspaso `2026-12-08-vuelta72b-continuidad`.
 ## 6 dic 2026, noche · Recorrido acelerado: salto publicado con la lista vacía (Claude por el navegador, n = 0)
 - Repo `c4cfac2`: W3 (salto después de «Guardar confirmación», 8 nodos nuevos, Config `recorrido_grupos` vacía y `recorrido_min = 3`), W5 («¿Retro personal?» lee `retro_personal` por plan), W2, W4 y W5 con `cierre.js` v0.5 y `continuidad.js` v0.4 (y el enlace del mapa que les faltaba desde el 6/12) y `SW · Reloj` con las vueltas de 1 min del recorrido.
 - Publicados el 6/12 por `/rest/` desde la página: W2 `925ca7ac` → `4ed690ad`, W3 `18d0042b` → `53c1fa44`, W4 `3a37dfba` → `5ec8a011`, W5 `320f49e8` → `738bbbb7` («claude · recorrido 72 …»). `SW · Reloj` guardado como `16846338`, sigue inactivo. Huellas exactas de los 20 nodos Code iguales a `qa/huella.js` sobre el repo (`Salto del recorrido` `b2b52319da`, `Decidir ronda` `9de8802513`, W5 `Decidir` `17202fdafc`, `¿Otra vuelta? (recorrido)` `8dbec90ef3`).

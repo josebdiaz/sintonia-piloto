@@ -94,6 +94,23 @@ Parche de prueba «Esta vez si que si» (3 personas del equipo, modo prueba, gru
 
 **Arreglos (dec. José, 8/12, antes de datos de testers; `estado/decisiones.md`):** `continuidad.js` v0.5 (sin `/hoy` en el recorrido, el aviso del salto va como texto de `/checkpoint`, `/en_casa` espera a `/checkpoint` + 3 min, `/retro` 4 min después de `/en_casa`; 49 casos sin red, REC.5–REC.8 nuevos), W3 sin «Enviar salto» (el nodo queda sin entrada), `SW · Reloj` cada 5 min con `intervalo_min = 5` (la ejecución termina 1,5 min antes de la siguiente vuelta) y vistas previas de 1200 × 630 (`mapa/*-og.jpg`, `piloto/assets/retro-og.jpg`, frontend 2.18.1).
 
+### 5.3 Segunda vuelta con el grupo del equipo (8/12, 12:08–12:43; verificación técnica, n = 1)
+
+Mismo parche de prueba, plan 2 (`pl_609c95662e`). Sin intervención después de lanzar el plan: ni W3 ni W4/W5 a mano. Horas de `e15_enviados` (Cali). La SEQ y la SUS de esta vuelta no cuentan como testers.
+
+| Verificación | Qué pasó | Lectura |
+|---|---|---|
+| 1 · Plan 2 por «Desde el motor» de W1 | 12:08, Execute → «From Desde el motor (automático)» (`crear_plan_motor = true` solo en el borrador): `crear_plan` → `proponer_ia` (44,9 s) → opciones → encuesta, 5 mensajes, una vez | Segunda corrida de la entrada del motor (pendiente 49) ✓ |
+| 2 · El reloj cierra solo | Votos 12:15–12:16 → 12:18 `/empate` (2 mensajes) → 12:23 `/horario` (2) → 12:28 `/confirmado` (3) | Cada puerta en la vuelta siguiente del reloj (≤ 5 min) ✓ |
+| 3 · Sin salto suelto | Después de `/confirmado` no hubo `/salto`. 12:32:55 y 12:32:58: dos envíos de `/checkpoint` (aviso «⏩ …» y «¿Ya llegaron?») | ✓ según la tabla; el orden en pantalla lo confirma el equipo |
+| 4 · Orden del día simulado | `/checkpoint` 12:32:55 → `/todos` 12:37:58 → `/en_casa` 12:38:03 (+5 min) → `/retro` 12:42:56 (+4 min 53 s), una vez cada uno | ✓. Ejecuciones exitosas del reloj no se guardan (solo canceladas o con error), así que `pasado_min` no se pudo leer; nunca hubo dos ejecuciones del reloj a la vez en la lista |
+| 5 · Enlace personal de `/retro` | `SW · Enviar a una persona` encendido | [Dato pendiente: confirmación del equipo] |
+| 6 · Vistas previas (1200 × 630) | En Android no se ven las de los planes 2 y 3; la imagen grande va arriba del texto y alarga la conversación | El servidor sirve las tres igual (200, unos 50 KB, 0,26 s): la diferencia está en el envío (hipótesis: el conector no alcanza a meter la miniatura en 3 s). Arreglo abajo |
+| Retro | Al enviar: «El tiempo de espera de la solicitud para obtener el candado ha expirado» | El backend espera el candado 10 s (`doPost`) y `retro.html` manda 3 `POST` seguidos; con varias personas a la vez, o con el motor en una llamada larga (`proponer_ia` tiene Gemini dentro del candado), se pasa. Reintentar en la misma página no duplica. Riesgo para el MVP: pendiente nuevo |
+| «¿Ya en casa?» | Quien marcó «No voy a poder» sintió que la encuesta lo esperaba | El motor no lo espera (`/retro` no depende de la encuesta y el piso cuenta solo a quienes llegaron), pero la pregunta va a todo el grupo |
+
+**Arreglos (dec. José, 8/12, antes de datos de testers; `estado/decisiones.md`):** vistas previas cuadradas de 400 × 400 (recorte del centro de las de 1200 × 630) para la miniatura baja con el texto al lado, con `?v=2.18.2` en la URL (frontend 2.18.2); `continuidad.js` v0.6: la encuesta de `/en_casa` pregunta «Para quienes fueron: ¿ya en casa?» (mismas opciones; diferencia declarada con la consola 2.16.0). En n8n quedan por pegar (Gemini, `Claude outputs/pegar-vuelta72b/`). `SW · Reloj` se queda publicado cada 5 min, con `recorrido_grupos` vacío.
+
 ## 6. Calendario
 
 | Cuándo | Qué |

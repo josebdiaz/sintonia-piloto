@@ -189,7 +189,7 @@ const w5 = (fila, ahora, entradas, extra) => C.enCasa(Object.assign({ fila, resp
 caso('W5.1 encuentro a las 3:00 p. m.: /en_casa a las 6:00 p. m.', () => {
   assert.strictEqual(w5(FILA5, '2026-12-05T17:59').motivo, 'aun_no');
   const r = w5(FILA5, '2026-12-05T18:00');
-  assert.strictEqual(r.paso, '/en_casa'); assert.deepStrictEqual(JSON.parse(r.encuesta), { q: '¿Ya en casa?', ops: ['Ya en casa', 'Todavía no'], multi: false });
+  assert.strictEqual(r.paso, '/en_casa'); assert.deepStrictEqual(JSON.parse(r.encuesta), { q: 'Para quienes fueron: ¿ya en casa?', ops: ['Ya en casa', 'Todavía no'], multi: false });
 });
 caso('W5.2 encuentro desde las 8:00 p. m.: /en_casa al día siguiente a las 10:00 (N5)', () => {
   assert.strictEqual(C.momentoCasa(C.tEnc('2026-12-05 20:30'), C.DEF), Date.parse('2026-12-06T10:00:00-05:00'));

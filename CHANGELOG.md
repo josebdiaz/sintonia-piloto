@@ -5,10 +5,21 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Motor: continuidad.js v0.6 publicado en W2, W4 y W5 (72)
+- Gemini lo pegó y publicó en n8n («gemini · vuelta 72 · continuidad v0.6»); sha-256 de los 4 nodos Code igual a `Claude outputs/pegar-vuelta72b/` y a `n8n/flujos/` (revisado por Claude). Traspaso `2026-12-08-vuelta72b-continuidad`.
+- W1 sin publicar: borrador sin diferencias de nodos ni conexiones con lo publicado, aunque n8n marca `sameAsDraft = false` (falta revisarlo en la interfaz).
+- Sin ejecuciones ni mensajes (verificación técnica, n = 0).
+
 ### 2026-12-08 · Motor: diagnóstico de capacidad de E1.5 (nuevo 75)
 - `n8n/CAPACIDAD.md`: límites por componente (backend, n8n, reloj, conector, relay, Gemini), cuello de botella para 3, 10 y 50 grupos, ajuste mínimo para el MVP, prueba de carga ficticia y uso de la inversión para el pitch.
 - Pendiente nuevo: 75. Sin cambios de versión ni de decisión; 2.14.1 queda como propuesta del pendiente 74.
 - Evidencia: vuelta 72 (n = 1, verificación técnica) y documentación oficial; cálculos con supuestos declarados (n = 0).
+
+### 2026-12-08 · Recorrido acelerado, segunda vuelta: el día simulado corre solo (72; frontend 2.18.2, continuidad.js v0.6)
+- **Vuelta** (12:08–12:43, parche de prueba «Esta vez si que si», plan 2 `pl_609c95662e`; verificación técnica, n = 1; la SEQ y la SUS del equipo no cuentan como testers): el plan nace por «Desde el motor» de W1 (segunda corrida, pendiente 49) y desde ahí nadie toca nada. El reloj de 5 min cierra `/empate` (12:18), `/horario` (12:23) y `/confirmado` (12:28); sin salto suelto; `/checkpoint` con el aviso (12:32) → `/todos` → `/en_casa` (12:38, +5 min) → `/retro` (12:42, +4 min 53 s), una vez cada uno. Registro en `n8n/PRUEBA-recorrido.md` §5.3.
+- **Hallazgos:** en Android no se ven las vistas previas de los planes 2 y 3, y las de 1200 × 630 alargan la conversación; quien dijo «No voy a poder» sintió que «¿Ya en casa?» lo esperaba; al enviar la retro salió el error del candado del backend (`doPost` espera 10 s; pendiente 74 nuevo). Las ejecuciones exitosas del reloj no se guardan en n8n: `pasado_min` no se pudo leer.
+- **Arreglos (dec. José 8/12, antes de datos de testers):** frontend 2.18.2, vistas previas cuadradas de 400 × 400 en `mapa/*-og.jpg` y `piloto/assets/retro-og.jpg` (recorte del centro), con `?v=2.18.2` en `og:image`; `continuidad.js` v0.6, la encuesta de `/en_casa` pregunta «Para quienes fueron: ¿ya en casa?» (mismas opciones; diferencia declarada con la consola 2.16.0). `prueba-continuidad.js` 49 ✓; `construir-todo.py --revisar` ✓. Código para pegar en W2, W4 y W5: `Claude outputs/pegar-vuelta72b/` (Gemini).
+- **n8n (Claude, en el editor):** `recorrido_grupos` vacío en W3 («claude · vuelta 72 · recorrido_grupos vacío») y en `SW · Reloj` («… vacío, 5 min»), los dos publicados; `SW · Reloj` sigue cada 5 min (dec. José). Datos fijados quitados en W1 y W3; `crear_plan_motor = false` en el borrador de W1, sin publicar.
 
 ### 2026-12-08 · Recorrido acelerado: vuelta con el grupo del equipo y arreglos del día simulado (72; frontend 2.18.1)
 - **Vuelta** (10:30–11:05, parche de prueba «Esta vez si que si», verificación técnica, n = 1; la SEQ y la SUS del equipo no cuentan como testers): plan 1 por la entrada «Desde el motor» de W1 (`crear_plan_motor = true` solo en el borrador, ejecución manual; pendiente 49, una corrida) → opciones y encuesta una vez → 3 de 3 votos → `/horario` (franjas sin acuerdo) → `/confirmado` × 3 → salto → día simulado → `/retro` con enlace personal por privado ✓. Claude corrió W3 a mano dos veces para no esperar al reloj de 30 min (intervención declarada). Registro en `n8n/PRUEBA-recorrido.md` §5.2.
