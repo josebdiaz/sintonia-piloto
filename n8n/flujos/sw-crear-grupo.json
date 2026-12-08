@@ -61,6 +61,30 @@
    }
   },
   {
+   "id": "476daba7-f25c-5043-ae82-a66408460fe6",
+   "name": "Backend: parche completo",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    500
+   ],
+   "webhookId": "463e398c-fa40-5b26-b2cf-cea5fffeacaa",
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "sintonia-e15-parche-completo",
+    "authentication": "headerAuth",
+    "responseMode": "onReceived",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Sintonia backend parche completo (header)"
+    }
+   },
+   "notes": "Credencial Header Auth: nombre X-Sintonia-Hook, valor = MOTOR_HOOK_KEY del backend (solo en n8n y en las propiedades del script). Responde al instante; el backend no espera."
+  },
+  {
    "id": "d3bcd502-faf3-587f-8198-e736aab4c27b",
    "name": "Normalizar entrada",
    "type": "n8n-nodes-base.code",
@@ -70,7 +94,7 @@
     200
    ],
    "parameters": {
-    "jsCode": "\n// Una sola forma para las dos entradas (regla de PRUEBA-E2E.md §5)\nconst reloj = $('Desde SW · Reloj').isExecuted, f = $('Formulario (pruebas)').isExecuted ? $('Formulario (pruebas)').first().json : {};\nreturn [{ json: { origen: reloj ? 'reloj' : 'formulario', pedido: String(f.grupo_id || '').trim().toLowerCase() } }];"
+    "jsCode": "\n// Una sola forma para las dos entradas (regla de PRUEBA-E2E.md §5)\nconst reloj = $('Desde SW · Reloj').isExecuted, f = $('Formulario (pruebas)').isExecuted ? $('Formulario (pruebas)').first().json : {};\nconst h = $('Backend: parche completo').isExecuted ? ($('Backend: parche completo').first().json.body || {}) : null;   // v0.2 · grp.G5\nconst pedido = String((h ? h.grupo_id : f.grupo_id) || '').trim().toLowerCase();\nreturn [{ json: { origen: reloj ? 'reloj' : h ? 'backend' : 'formulario', pedido: /^g_[0-9a-f]{10}$/.test(pedido) ? pedido : (h ? 'g_invalido' : pedido) } }];"
    }
   },
   {
@@ -306,7 +330,7 @@
      "conditions": [
       {
        "id": "2e54f110-b6dd-505e-ae42-c22f002f3517",
-       "leftValue": "={{ $json.origen === 'formulario' }}",
+       "leftValue": "={{ $json.origen === 'formulario' || $json.origen === 'backend' }}",
        "rightValue": true,
        "operator": {
         "type": "boolean",
@@ -1248,6 +1272,17 @@
    ]
   },
   "Formulario (pruebas)": {
+   "main": [
+    [
+     {
+      "node": "Normalizar entrada",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Backend: parche completo": {
    "main": [
     [
      {

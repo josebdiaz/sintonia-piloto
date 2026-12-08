@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Backend 2.14.0: el grupo de E1.5 se crea solo (grp.G5; sale 63, nuevo 73)
+- `registrar_` avisa a n8n cuando un parche de E1.5 queda completo; `SW · Crear grupo` v0.2 tiene la entrada «Backend: parche completo» (webhook con cabecera) y `todos = true`. QA del backend 159 ✓. Verificado el 8/12 con un parche de prueba (n = 1).
+- Ensayo de crear grupo (7/12, n = 1, verificación técnica): G1, G3, G4, G5, grp.V3 (Android) y relay.D4 ✓; G2 omitido; grp.V1 con 1 «sin determinar»; grp.V2 y G6 sin probar (no bloquea, dec. José). Registro en `n8n/PRUEBA-grupos.md` §4.
+- `relay.D1` (7/12): `GRUPOS` con el `g_…` del grupo del equipo en los dos `.env`, `PAUSA=0`; `SW · Enviar a una persona` encendido. Pendiente 63 sale; 73 = MVP con el parche real.
+
 ### 2026-12-07 · Migración al número de Sintonía cerrada (51)
 - §7 con OK de José: la instancia `sintonia-prueba` (unos 23.800 mensajes del número de prueba) se borró del conector a las 10:58; queda solo `sintonia`, conectada. Ningún flujo activo la usaba (solo «Prueba · flujo de errores», apagado). Sale el pendiente 51 de ESTADO §4. Registro en `n8n/PROTOCOLO-migracion-numero.md` §10.
 

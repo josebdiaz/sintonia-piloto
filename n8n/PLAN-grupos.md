@@ -94,6 +94,7 @@
 | `grp.G2` | ¿Quién cierra el reclutamiento? | (a) El motor, cuando `n_consentidos = n_invitados`, con la guarda del §5 | **(a) El motor** |
 | `grp.G3` | ¿Con qué llave lee números el relay? | (a) `RELAY_KEY` aparte | **(a) `RELAY_KEY`** |
 | `grp.G4` | ¿La invitación privada lleva el nombre de pila? | (a) Sí, igual que `invitaTxt` de E1 | **(a) Sí** (solo en el respaldo por enlace) |
+| `grp.G5` | ¿Qué dispara la creación del grupo? (8/12) | (a) El backend avisa a n8n cuando el parche queda completo · (b) `SW · Reloj` cada 30 min · (c) el formulario | **(a)** (José, 7/12; backend 2.14.0 y `SW · Crear grupo` v0.2). El formulario queda de respaldo; el reloj, apagado |
 
 ## 7. Qué hay que verificar con el número de prueba antes de construir (n = 0)
 

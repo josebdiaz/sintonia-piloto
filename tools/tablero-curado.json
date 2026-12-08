@@ -658,6 +658,11 @@
           "t": "/horario sin acuerdo construido en W3 (ola.D5)",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "Ensayo de crear grupo y grupo automático al completar el parche (grp.G5)",
+          "fecha": "2026-12-08",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
@@ -665,7 +670,7 @@
         54,
         56,
         62,
-        63
+        73
       ]
     },
     {
@@ -999,12 +1004,6 @@
       "nivel": "adyacente",
       "epica": "m4"
     },
-    "63": {
-      "frente": "motor",
-      "nota": "Nuevo (29/11): ensayo del equipo con n8n/PRUEBA-grupos.md; grp.V3 decide si B sigue con gente real",
-      "nivel": "adyacente",
-      "epica": "m4"
-    },
     "65": {
       "frente": "motor",
       "nota": "Construido el 29/11, apagado: señales sin texto (senales.js). Falta la frase del aviso v3 con Néstor e importarlo",
@@ -1043,6 +1042,12 @@
       "nivel": "adyacente",
       "epica": "m4",
       "fecha": "2026-12-07"
+    },
+    "73": {
+      "frente": "motor",
+      "nota": "Nuevo (8/12): MVP con el parche real; el grupo lo crea el motor al completarse (grp.G5)",
+      "nivel": "adyacente",
+      "epica": "m4"
     }
   },
   "hitos": [

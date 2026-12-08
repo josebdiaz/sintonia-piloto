@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.13.0 — backend en Google Apps Script
+ * Sintonía · Piloto v2.14.0 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -274,13 +274,36 @@ function registrar_(d) {
     var gg = findOne_('grupos', 'grupo_id', grupo.grupo_id), van = gg ? activos_(gg.grupo_id).length : 0, nombreG = gg ? (gg.nombre || gg.tipo_grupo) : '';
     if (gg && van < Number(gg.n_invitados) && String(prop_('AVISO_POR_ACEPTACION', 'si')).toLowerCase() !== 'no')
       avisarEquipo_('Sintonía · aceptó 1 persona más (' + van + ' de ' + gg.n_invitados + ')', 'Aceptó 1 persona más en «' + nombreG + '»: ' + van + ' de ' + gg.n_invitados + '. Consola del mago: https://sintonia.my/piloto/mago.html');
-    if (gg && van >= Number(gg.n_invitados)) avisarEquipo_('Sintonía · ya aceptaron todos', 'Ya aceptaron todas las personas del grupo «' + (gg.nombre || gg.tipo_grupo) + '». Cierra el reclutamiento y crea el grupo de WhatsApp: https://sintonia.my/piloto/mago.html');
+    if (gg && van >= Number(gg.n_invitados)) {
+      var hook = gg.experimento === 'E2' ? avisarMotorParche_(gg.grupo_id) : '';   // v2.14.0 · grp.G5: E1.5 crea el grupo sin esperar a nadie
+      avisarEquipo_('Sintonía · ya aceptaron todos', 'Ya aceptaron todas las personas del grupo «' + (gg.nombre || gg.tipo_grupo) + '». ' +
+        (hook === 'ok' ? 'El motor ya está creando el grupo de WhatsApp; revisa que lleguen todos.' :
+         gg.experimento === 'E2' ? 'El motor no recibió el aviso (' + (hook || 'sin_hook') + '): crea el grupo con el formulario de SW · Crear grupo.' :
+         'Cierra el reclutamiento y crea el grupo de WhatsApp: https://sintonia.my/piloto/mago.html'));
+    }
   }
   var dispo = limpiar_(str_(d.disponibilidad, 300));   // la disponibilidad de cada persona, no solo la de quien organiza
   if (int_(d.fatiga_previa) !== '' || dispo) append_('linea_base', { pid: pid, grupo_id: grupo.grupo_id, fatiga_previa: int_(d.fatiga_previa), disponibilidad: dispo });
   if (d.preferencias) append_('preferencias', { pid: pid, grupo_id: grupo.grupo_id, resumen: quitarSensibles_(limpiar_(str_(d.preferencias, 400))) });   // + datos sensibles
   return { ok: true, pid: pid, rol: rol, grupo_id: grupo.grupo_id, experimento: grupo.experimento,
     codigo_invitacion: rol === 'organizador' ? grupo.codigo_invitacion : undefined };
+}
+
+/** v2.14.0 · grp.G5 (dec. José, 7/12): cuando un parche de E1.5 queda completo, avisa a n8n (SW · Crear grupo) para que cree el grupo
+ *  de WhatsApp sin que nadie intervenga. Solo viaja el código del parche: sin nombres ni números. MOTOR_HOOK_URL (webhook de n8n) y
+ *  MOTOR_HOOK_KEY (cabecera X-Sintonia-Hook, distinta de las otras llaves) van en las propiedades del script. Si falla, el correo al
+ *  equipo lo dice y el grupo se crea con el formulario: el registro de la persona nunca falla por esto. */
+function avisarMotorParche_(gid) {
+  var url = prop_('MOTOR_HOOK_URL', ''), key = prop_('MOTOR_HOOK_KEY', '');
+  if (!url || !key) return 'sin_hook';
+  if (!/^https:\/\//.test(url) || key === prop_('ADMIN_KEY', '') || key === prop_('MOTOR_KEY', '') || key === prop_('RELAY_KEY', '')) return 'hook_mal_configurado';
+  try { SpreadsheetApp.flush(); } catch (e0) {}   // que n8n ya vea la última aceptación cuando lea view=motor
+  try {
+    var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: { 'X-Sintonia-Hook': key },
+      payload: JSON.stringify({ grupo_id: gid, evento: 'parche_completo' }), muteHttpExceptions: true, followRedirects: false });
+    var c = r.getResponseCode();
+    return c >= 200 && c < 300 ? 'ok' : 'http_' + c;
+  } catch (e) { return 'error'; }
 }
 
 /** I9: el grupo entra al piloto solo si TODOS los invitados dieron consentimiento; si no, queda desestimado. */
@@ -1150,6 +1173,7 @@ function probarMontaje() {
     r.push((prop_(k, '') ? '✅ ' : '❌ falta ') + k);
   });
   r.push(prop_('MOTOR_KEY', '') ? (prop_('MOTOR_KEY', '') === prop_('ADMIN_KEY', '') ? '❌ MOTOR_KEY no puede ser igual a ADMIN_KEY' : '✅ MOTOR_KEY (motor n8n)') : '⚠️ sin MOTOR_KEY: el motor de E1.5 no puede escribir');
+  r.push(prop_('MOTOR_HOOK_URL', '') && prop_('MOTOR_HOOK_KEY', '') ? '✅ MOTOR_HOOK (E1.5 crea el grupo al completar el parche)' : '⚠️ sin MOTOR_HOOK_URL / MOTOR_HOOK_KEY: el grupo de E1.5 se crea con el formulario');
   var rk = prop_('RELAY_KEY', '');
   r.push(rk ? ((rk === prop_('ADMIN_KEY', '') || rk === prop_('MOTOR_KEY', '')) ? '❌ RELAY_KEY no puede ser igual a ADMIN_KEY ni a MOTOR_KEY' : '✅ RELAY_KEY (relay de E1.5)') : 'ℹ️ sin RELAY_KEY: el relay no puede crear grupos de E1.5 (opcional)');
   try { var ss = ss_(); r.push('✅ Hoja: ' + ss.getName()); } catch (x) { r.push('❌ No abre la hoja (revisa SHEET_ID): ' + x); Logger.log(r.join('\n')); return; }

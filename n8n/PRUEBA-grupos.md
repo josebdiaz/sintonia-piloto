@@ -41,3 +41,22 @@
 - `relay.D3` con lo que muestren V1–V2 (`RESPALDO_MAX`, `RESPALDO_PAUSA_MIN_MS`, `RESPALDO_PAUSA_MAX_MS`; hoy 5 y 8–25 s, provisionales).
 - Respuestas privadas del respaldo (SALIR o una pregunta) durante 72 h por el filtro, con `pid` (`PLAN-grupos.md` §8.2).
 - Con gente real: el número dedicado (`PROTOCOLO-migracion-numero.md`), el aviso v3 con el texto de B (`PLAN-grupos.md` §4.1) y `todos = true` o el `g_…` del grupo real en `solo_grupos`.
+
+## 4. Resultado del ensayo (7–8/12, verificación técnica, n = 1, teléfonos del equipo)
+
+| Caso | Resultado |
+|---|---|
+| G1 | ✓ Grupo creado por el motor (21:50), `origen = motor`, bienvenida una sola vez |
+| G2 | Omitido: los tres aceptaron antes del formulario (dec. José) |
+| G3 · G4 | ✓ Nada nuevo con el mismo `g_…` ni con uno fuera de la lista |
+| G5 | ✓ El «2» llegó a `e15_entrada` sin agregar el grupo a mano |
+| G6 · grp.V2 | Sin probar: el teléfono C no tenía «Mis contactos». No bloquea el MVP (dec. José, 7/12) |
+| G7 | SALIR por privado llegó al teléfono de Sintonía (lo atiende una persona) |
+| grp.V1 | 1 agregado, 0 por enlace, 1 «sin determinar» de 2: Evolution no siempre devuelve el número; el respaldo podría no dispararse |
+| grp.V3 | Android: «Sintonía added you · Group created today by Sintonía», sin aviso de número desconocido ni botón de reportar. iPhone sin captura |
+| grp.V4 | Sintonía es el único administrador; temporales y quién agrega, sin anotar |
+| relay.D4 | ✓ Sin pausa después de la bienvenida; ME APUNTO anotado |
+| grp.G5 | ✓ (8/12) Parche de prueba completo → grupo creado por el motor en segundos, sin tocar n8n; el correo dijo «el motor ya está creando el grupo» |
+
+Hallazgo para decidir: la descripción del grupo muestra el `g_…` a los participantes (así lo pide `grp.G1`).
+

@@ -59,10 +59,17 @@ nodos = [
      "formFields": {"values": [{"fieldLabel": "grupo_id", "placeholder": "g_0000000000", "requiredField": True}]},
      "authentication": "basicAuth", "options": {"path": "sintonia-e15-crear-grupo", "respondWithOptions": {"values": {"formSubmittedText": "Listo. Si el grupo_id está en solo_grupos y su parche está completo, el motor crea el grupo; el resultado llega como aviso."}}}},
    "credentials": instancia.CRED["form_basic"]},
+  # v0.2 · grp.G5 (dec. José, 7/12): el backend 2.14.0 avisa cuando un parche de E1.5 queda completo y el grupo se crea solo
+  {"id": nid('hook'), "name": "Backend: parche completo", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 500], "webhookId": nid('hook_id'),
+   "parameters": {"httpMethod": "POST", "path": "sintonia-e15-parche-completo", "authentication": "headerAuth", "responseMode": "onReceived", "options": {}},
+   "credentials": {"httpHeaderAuth": {"name": "Sintonia backend parche completo (header)"}},
+   "notes": "Credencial Header Auth: nombre X-Sintonia-Hook, valor = MOTOR_HOOK_KEY del backend (solo en n8n y en las propiedades del script). Responde al instante; el backend no espera."},
   code("Normalizar entrada", [220, 200], """
 // Una sola forma para las dos entradas (regla de PRUEBA-E2E.md §5)
 const reloj = $('Desde SW · Reloj').isExecuted, f = $('Formulario (pruebas)').isExecuted ? $('Formulario (pruebas)').first().json : {};
-return [{ json: { origen: reloj ? 'reloj' : 'formulario', pedido: String(f.grupo_id || '').trim().toLowerCase() } }];"""),
+const h = $('Backend: parche completo').isExecuted ? ($('Backend: parche completo').first().json.body || {}) : null;   // v0.2 · grp.G5
+const pedido = String((h ? h.grupo_id : f.grupo_id) || '').trim().toLowerCase();
+return [{ json: { origen: reloj ? 'reloj' : h ? 'backend' : 'formulario', pedido: /^g_[0-9a-f]{10}$/.test(pedido) ? pedido : (h ? 'g_invalido' : pedido) } }];"""),
   {"id": nid('cfg'), "name": "Config", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [440, 200], "executeOnce": True,
    "parameters": {"mode": "manual", "includeOtherFields": True, "assignments": {"assignments": [
      {"id": nid('c/' + k), "name": k, "value": v, "type": "string"} for k, v in CFG]}, "options": {}},
@@ -84,7 +91,7 @@ const r = CREAR_GRUPO.candidatos({ motor: $('Grupos (view=motor)').first().json,
 if (!r.out.length) return [{ json: { saltar: true, fuera: r.fuera, origen: $('Normalizar entrada').first().json.origen } }];
 return r.out.map(x => ({ json: x }));""", LIB),
   si("¿Hay a quién?", [1540, 100], "$json.saltar !== true"),
-  si("¿Formulario sin candidato?", [1760, 300], "$json.origen === 'formulario'"),
+  si("¿Formulario sin candidato?", [1760, 300], "$json.origen === 'formulario' || $json.origen === 'backend'"),
   sub("Avisar: formulario sin candidato", [1980, 300], "SW · Avisar revisor",
       {"plan_id": "", "codigo": "crear_grupo_sin_candidato", "motivo": "={{ 'Crear grupo (formulario): nada que crear. ' + ($json.fuera || []).map(f => f.grupo_id + ' → ' + f.motivo).join(' · ') }}"}),
   si("¿Cerrar reclutamiento?", [1760, 0], "$json.cerrar === true"),
@@ -147,7 +154,7 @@ def con(a, b, s=0):
     C.setdefault(a, {"main": []}); m = C[a]["main"]
     while len(m) <= s: m.append([])
     m[s].append({"node": b, "type": "main", "index": 0})
-for a, b, s in [("Desde SW · Reloj", "Normalizar entrada", 0), ("Formulario (pruebas)", "Normalizar entrada", 0), ("Normalizar entrada", "Config", 0),
+for a, b, s in [("Desde SW · Reloj", "Normalizar entrada", 0), ("Formulario (pruebas)", "Normalizar entrada", 0), ("Backend: parche completo", "Normalizar entrada", 0), ("Normalizar entrada", "Config", 0),
                 ("Config", "¿Activo?", 0), ("¿Activo?", "Grupos (view=motor)", 0), ("Grupos (view=motor)", "Leer e15_grupos", 0),
                 ("Leer e15_grupos", "Candidatos (crear-grupo.js)", 0), ("Candidatos (crear-grupo.js)", "¿Hay a quién?", 0),
                 ("¿Hay a quién?", "¿Cerrar reclutamiento?", 0), ("¿Hay a quién?", "¿Formulario sin candidato?", 1),

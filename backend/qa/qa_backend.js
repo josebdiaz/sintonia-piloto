@@ -372,6 +372,31 @@ chk('2.5.0 ?view=mago&inv=0 no envía el inventario y sí cuántos hay', liv.ok 
   PROPS.RELAY_KEY = R;
 }
 
+// 2.14.0 (grp.G5): parche de E1.5 completo → aviso a n8n con solo el código; E1 y parches incompletos no avisan
+{ const fx = ctx.UrlFetchApp.fetch, hooks = [], c14 = []; ctx.MailApp = { sendEmail: (to, a, b) => c14.push([a, b]), getRemainingDailyQuota: () => 100 }; PROPS.NOTIFICAR_A = 'equipo@qa';
+  ctx.UrlFetchApp.fetch = (u, o) => { if (/hook-qa/.test(u)) { hooks.push([u, o]); return { getResponseCode: () => 200, getContentText: () => '{}' }; } return fx(u, o); };
+  PROPS.MOTOR_HOOK_URL = 'https://n8n.qa/webhook/hook-qa'; PROPS.MOTOR_HOOK_KEY = 'hook-key-qa-1234567890';
+  const h1 = post(Object.assign({ action: 'registrar', experimento: 'E2', modo: 'prueba', tipo_grupo: 'amigos', n_invitados: 3, nombre_pila: 'Hana', whatsapp: '+573009990071' }, cons));
+  post(Object.assign({ action: 'registrar', codigo_invitacion: h1.codigo_invitacion, nombre_pila: 'Hugo', whatsapp: '+573009990072' }, cons));
+  chk('2.14.0 parche E1.5 incompleto (2 de 3) no avisa al motor', hooks.length === 0, hooks.length);
+  post(Object.assign({ action: 'registrar', codigo_invitacion: h1.codigo_invitacion, nombre_pila: 'Hilda', whatsapp: '+573009990073' }, cons));
+  const b14 = hooks[0] && JSON.parse(hooks[0][1].payload);
+  chk('2.14.0 parche E1.5 completo avisa una vez al motor con solo el código y la cabecera', hooks.length === 1 && b14.grupo_id === h1.grupo_id && Object.keys(b14).sort().join() === 'evento,grupo_id' && hooks[0][1].headers['X-Sintonia-Hook'] === PROPS.MOTOR_HOOK_KEY && !/Hana|Hugo|Hilda|300999/.test(hooks[0][1].payload), hooks.map(h => h[1].payload));
+  chk('2.14.0 el correo de «ya aceptaron todos» dice que el motor está creando el grupo', /motor ya está creando/.test(c14[c14.length - 1][1]), c14.map(c => c[1]));
+  const e14 = post(Object.assign({ action: 'registrar', experimento: 'E1', modo: 'prueba', tipo_grupo: 'amigos', n_invitados: 2, nombre_pila: 'Ines', whatsapp: '+573009990074' }, cons));
+  post(Object.assign({ action: 'registrar', codigo_invitacion: e14.codigo_invitacion, nombre_pila: 'Ivan', whatsapp: '+573009990075' }, cons));
+  chk('2.14.0 un parche de E1 completo no avisa al motor', hooks.length === 1, hooks.length);
+  ctx.UrlFetchApp.fetch = (u, o) => { if (/hook-qa/.test(u)) throw new Error('caido'); return fx(u, o); };
+  const h2 = post(Object.assign({ action: 'registrar', experimento: 'E2', modo: 'prueba', tipo_grupo: 'amigos', n_invitados: 2, nombre_pila: 'Jaz', whatsapp: '+573009990076' }, cons));
+  const y2 = post(Object.assign({ action: 'registrar', codigo_invitacion: h2.codigo_invitacion, nombre_pila: 'Jon', whatsapp: '+573009990077' }, cons));
+  chk('2.14.0 si n8n no responde, la aceptación igual queda y el correo pide el formulario', y2.ok && /no recibió el aviso \(error\)/.test(c14[c14.length - 1][1]), [y2, c14[c14.length - 1]]);
+  PROPS.MOTOR_HOOK_KEY = PROPS.MOTOR_KEY;
+  const h3 = post(Object.assign({ action: 'registrar', experimento: 'E2', modo: 'prueba', tipo_grupo: 'amigos', n_invitados: 2, nombre_pila: 'Kai', whatsapp: '+573009990078' }, cons));
+  post(Object.assign({ action: 'registrar', codigo_invitacion: h3.codigo_invitacion, nombre_pila: 'Kim', whatsapp: '+573009990079' }, cons));
+  chk('2.14.0 MOTOR_HOOK_KEY igual a MOTOR_KEY no se usa', /hook_mal_configurado/.test(c14[c14.length - 1][1]), c14[c14.length - 1]);
+  ctx.UrlFetchApp.fetch = fx; delete PROPS.MOTOR_HOOK_URL; delete PROPS.MOTOR_HOOK_KEY; delete PROPS.NOTIFICAR_A;
+}
+
 const opPre = SHEETS.operacion.rows.length, sesPre = SHEETS.sesiones.rows.length;
 const lim = post({ action: 'limpiar_registros', key: A, confirmar: 'EMPEZAR PILOTO' });
 chk('2.7.2 Empezar piloto real conserva minutos y sesiones del mago', lim.ok && opPre > 2 && sesPre > 2 && SHEETS.operacion.rows.length === opPre && SHEETS.sesiones.rows.length === sesPre && !('operacion' in lim.borradas), [opPre, sesPre, SHEETS.operacion.rows.length, SHEETS.sesiones.rows.length]);
