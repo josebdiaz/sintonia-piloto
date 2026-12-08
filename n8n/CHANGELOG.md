@@ -1,6 +1,9 @@
 # Changelog · n8n E1.5
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
+## 8 dic 2026, tarde · reloj-auto v0.1 en el repo, sin importar (Claude, n = 0)
+- `construir-reloj-auto.py` parcha `SW · Reloj` (10 nodos al final de la vuelta, Config `reloj_auto = false`) y `SW · Crear grupo` (6 nodos desde «Backend: parche completo»). Tabla nueva `e15_motor` (clave, valor, t). Credencial nueva «Sintonia n8n API» (Header Auth `X-N8N-API-KEY`).
+- `construir-reloj.py`: se quita el `const c` repetido de «¿Otra vuelta? (recorrido)». `construir-todo.py --revisar` ✓. Huellas en `n8n/IMPORTAR-reloj-auto.md`.
 ## 8 dic 2026, tarde · continuidad.js v0.6 en W2, W4 y W5 (Gemini por MCP, n = 0)
 - Publicados con «gemini · vuelta 72 · continuidad v0.6»: W2 `32cf79aa` → `f1cbf7e3`, W4 `3598be0b` → `ecfdc8f3`, W5 `5c4a5693` → `d78cdba8`; activos y `sameAsDraft = true`. Los 4 nodos Code (3 «Decidir» y «Enlaces personales») tienen el mismo sha-256 que `n8n/flujos/` (revisado por Claude).
 - W1 sin publicar: publicado `d7bd333f` (7/12), borrador `a7fd57ea` (autoguardado 8/12) sin diferencias de nodos ni conexiones; `sameAsDraft = false` sin explicar (¿datos fijados?): revisarlo en la interfaz. Traspaso `2026-12-08-vuelta72b-continuidad`.

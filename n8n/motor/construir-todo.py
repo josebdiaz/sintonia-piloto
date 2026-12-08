@@ -12,6 +12,7 @@ ORDEN = ["construir-interprete.py", "construir.py",                       # SW �
          "construir-entregado.py",                                       # relay.D4: SW · Entregado (aviso de entrega del relay)
          "construir-reloj.py", "construir-aceptacion.py",                 # SW · Reloj → paso de la aceptación
          "construir-crear-grupo.py",                                     # grp.G1 = B: SW · Crear grupo y su paso en SW · Reloj
+         "construir-reloj-auto.py",                                      # opción A (8/12): el reloj se prende y se apaga solo
          "construir-persona.py",
          "construir-evento.py",
          "construir-w0.py"]                                              # pendiente 69 y 49: req_id de /ingreso y plan 1 por el motor (3/12)                                          # /evento y /asistencia: SW · Enviar evento y SW · Respuestas al evento

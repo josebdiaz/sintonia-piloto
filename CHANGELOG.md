@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Motor: el reloj se prende y se apaga solo (opción A, 75)
+- `n8n/motor/reloj-auto.js` v0.1 (27 ✓ en `prueba-reloj-auto.js`) y `construir-reloj-auto.py`: `SW · Reloj` se despublica sin trabajo pendiente y `SW · Crear grupo` lo publica al llegar el aviso de grp.G5, con la versión guardada en `e15_motor`. Llega con `reloj_auto = false`.
+- Arreglado en el repo: «¿Otra vuelta? (recorrido)» declaraba `const c` dos veces (error de sintaxis); falta ver la versión publicada.
+- Decisión de José (8/12). Pasos de José, prompt para Gemini y pruebas RA1–RA4: `n8n/IMPORTAR-reloj-auto.md` (n = 0).
+
 ### 2026-12-08 · Backend 2.14.1: candado de 30 s y Gemini fuera del candado (74)
 - `doPost` espera el candado 30 s (antes 10); `gemini_` lo suelta mientras espera la respuesta y lo vuelve a tomar para escribir; `proponer_ia` relee el plan y no escribe si cambió (`plan_cambio`).
 - Si el candado vence, la respuesta es `{ ok: false, error: 'ocupado', reintentar: true }` en vez del texto de Apps Script. QA 163 ✓ (4 casos nuevos). Sin hojas nuevas.

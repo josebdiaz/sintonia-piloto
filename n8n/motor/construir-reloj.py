@@ -84,7 +84,6 @@ nodos = [
    "alwaysOutputData": True, "executeOnce": True, "onError": "continueRegularOutput"},
   {"id": nid('rec_seguir'), "name": "¿Otra vuelta? (recorrido)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [4400, -100],
    "parameters": {"jsCode": "// Sigue si hay planes en recorrido (o en las 2 primeras vueltas: W3 corre sin esperar y su salto puede llegar tarde).\n"
-     "const c = $('Config').first().json || {};\n"
      "// v0.2 · vuelta 72 (8/12): con el reloj cada `intervalo_min` (5), esta ejecución termina antes de la siguiente vuelta (1,5 min de margen),\n"
      "// así dos ejecuciones no llaman a W4 y W5 a la vez; la siguiente vuelta sigue con el día simulado donde quedó (todo vive en e15_planes)\n"
      "const c = $('Config').first().json || {};\n"

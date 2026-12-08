@@ -4,6 +4,7 @@
 
 ## Desde el 30/11
 
+- **08/12 · José (tarde, después del diagnóstico de capacidad y antes de datos de testers):** opción A para el reloj: se prende cuando el backend avisa un parche completo y se apaga solo sin trabajo pendiente (llega apagado, `reloj_auto = false`; se enciende después de RA1–RA4). Motivo: con el reloj a 5 min el cupo de n8n se acaba en unos 8 días. → `n8n/IMPORTAR-reloj-auto.md`
 - **08/12 · José (11:00, después de la vuelta del equipo y antes de datos de testers):** reloj del motor cada **5 min** (antes 30) mientras dure la convocatoria de testers, con guarda para que dos vueltas no se monten (`intervalo_min` en `SW · Reloj`). Motivo: en la vuelta del equipo (n = 1) cada puerta de decisión esperaba hasta 30 min al reloj. Cupo: 338 de 2.500 ejecuciones en diciembre (José). → `n8n/PRUEBA-recorrido.md` §5.2
 - **08/12 · José (11:02, después de la vuelta, n = 1):** el aviso del salto («⏩ … hoy es el día del plan») ya no sale suelto después de `/confirmado`: va justo antes de «¿Ya llegaron?» (opción a). Y en el recorrido, «¿Ya en casa?» espera a «¿Ya llegaron?» y `/retro` sale 4 min después (antes 1). Motivo: en la vuelta salieron en desorden. → `n8n/PRUEBA-recorrido.md` §5.2
 - **08/12 · José (11:06):** las vistas previas de WhatsApp (mapa y encuesta de cierre) se arreglan para la siguiente ronda: imagen propia de 1200 × 630 en cada página. Motivo: plan 2 y «Hay plan» no cargaban bien y la de `/retro` salía pixelada (n = 1). → `CHANGELOG.md` 8/12
