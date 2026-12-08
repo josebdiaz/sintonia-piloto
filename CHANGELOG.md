@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Frontend 2.18.3: retro del recorrido, espera al enviar y `ocupado` (72, 74)
+- `piloto/retro.html`: en el recorrido (modo prueba y hora real sin llegar, o `?recorrido=1`) se ocultan las 4 preguntas del plan vivido; llegan vacías al backend (dec. José 8/12, `estado/decisiones.md`; ajusta rec.L4).
+- Al enviar: High-5 simplificado (`assets/marca/saludo.js`, sin piedra ni ondas), «Gracias por participar» → «Ya puedes cerrar esta pantalla», con `aria-live` y glifo quieto con movimiento reducido. Con `ocupado`, 3 reintentos solos (1,5, 3 y 6 s); texto nuevo en `ERR.ocupado` de `sintonia.js`. Enunciados de las preguntas en peso regular (dec. José 8/12).
+- Verificado con Playwright en Pixel 7, recorrido y parche real, con y sin movimiento reducido, backend simulado (2 `ocupado` y éxito; 4 `ocupado` y vuelta al formulario). Verificación técnica, n = 0.
+
 ### 2026-12-08 · Motor: el reloj se prende y se apaga solo (opción A, 75)
 - `n8n/motor/reloj-auto.js` v0.1 (27 ✓ en `prueba-reloj-auto.js`) y `construir-reloj-auto.py`: `SW · Reloj` se despublica sin trabajo pendiente y `SW · Crear grupo` lo publica al llegar el aviso de grp.G5, con la versión guardada en `e15_motor`. Llega con `reloj_auto = false`.
 - Arreglado en el repo: «¿Otra vuelta? (recorrido)» declaraba `const c` dos veces (error de sintaxis); falta ver la versión publicada.

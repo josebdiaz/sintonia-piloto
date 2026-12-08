@@ -20,7 +20,7 @@
   var CONFIG = {
     BACKEND_URL: LS.get('SINTONIA_BACKEND_URL') || DEFAULT_BACKEND,
     BASE_PUBLICA: 'https://josebdiaz.github.io/sintonia-piloto/piloto/',
-    FRONTEND_VERSION: '2.18.2',     // SemVer; debe coincidir con el tag piloto/vX.Y.Z y con CHANGELOG.md
+    FRONTEND_VERSION: '2.18.3',     // SemVer; debe coincidir con el tag piloto/vX.Y.Z y con CHANGELOG.md
     CONTACTO_EMAIL: 'jbolanos.dmi@gmail.com',   // canal de consultas y reclamos (Ley 1581); aviso.html lo muestra
     AVISO_VERSION: 'v3-2026-12',
     TARJETAS_MOVIL: false,        // 2.17.0 (propuesta): inscripción, unirse y encuesta de cierre en tarjetas en el celular. Se enciende solo con decisión del equipo: cambia cómo se presentan los instrumentos (línea base, SEQ, SUS)
@@ -69,6 +69,7 @@
     plan_no_existe: 'No encontramos este plan.',
     plan_no_votable: 'La votación de este plan ya no está abierta.',
     retro_ya_enviada: 'Ya habías enviado tu respuesta para este plan. ¡Gracias!',
+    ocupado: 'Muchas respuestas están llegando a la vez. Espera un minuto y vuelve a enviar.',
     solo_organizador: 'Esta parte es solo para quien organiza.',
     no_autorizado: 'Clave del equipo incorrecta.',
     accion_desconocida: 'El backend no reconoce esta acción: revisa que esté publicada la última versión (ver CHANGELOG).',

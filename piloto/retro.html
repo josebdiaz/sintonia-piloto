@@ -51,7 +51,7 @@ body.tarjetas .enc-barra { height: auto; background: none; border-radius: 0; ove
 body.tarjetas fieldset.paso > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* el momento va en la barra de avance */
 body.tarjetas #susCuenta { display: none; }
 body.tarjetas #susItems .field { margin: 0 0 14px; }
-body.tarjetas #susItems .field > .label { margin: 0 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+body.tarjetas #susItems .field > .label { margin: 0 0 8px; font-size: 1rem; font-weight: 400; line-height: 1.35; }
 body.tarjetas #susItems .scale button { min-height: 44px; font-size: 1rem; }
 body.tarjetas fieldset.paso:not(.t-uno) .field { margin-bottom: 22px; }
 body.tarjetas fieldset.paso .field > .label { transition: color .25s ease; }
@@ -63,6 +63,15 @@ body.tarjetas .scale button[aria-checked=true], body.tarjetas .chip input:checke
 body.tarjetas #bloqueSus > .check { margin: 22px 0 0; }
 body.tarjetas #bloquePrecios .field > label { margin: 0 0 6px; font: 600 1rem/1.35 var(--font-family-sans, inherit); letter-spacing: 0; }
 body.tarjetas #bloquePrecios > .label { display: block; margin: 0 0 4px; font-family: var(--font-family-display, inherit); font-size: clamp(1.3rem, 5.6vw, 1.6rem); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+/* 2.18.3 · los enunciados de las preguntas en peso regular (en negrita se hacía pesado); la frase clave marcada con <b> sigue resaltada */
+#form .field > .label, #form .field > label { font-weight: 400; }
+#form .field > .label b, #form .field > label b { font-weight: 650; }
+/* 2.18.3 · espera al enviar */
+.fin { text-align: center; }
+.fin:focus { outline: none; }
+.fin-glifo { width: 112px; height: 112px; margin: 4px auto 14px; }
+.fin-glifo svg { display: block; width: 100%; height: 100%; }
+#finT { margin: 0; min-height: 1.3em; }
 body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--t-fondo); }
 </style>
 </head>
@@ -91,8 +100,8 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
         <legend class="sr">Antes: armar el plan</legend>
         <h2>Armar el plan</h2>
         <p class="small muted enc-bajada">Desde la invitación hasta elegir qué hacer.</p>
-        <div class="field f-retro"><span class="label" id="l2">¿Qué tan desgastante fue cuadrarlo?</span><div id="fatiga" aria-labelledby="l2"></div></div>
-        <div class="field hidden" id="bloqueCarga"><span class="label" id="l3">¿Cuánto del trabajo de organizar recayó en ti?</span><span class="hint" style="margin:-2px 0 8px">Solo para quien organiza.</span><div id="carga" aria-labelledby="l3"></div></div>
+        <div class="field f-retro f-plan"><span class="label" id="l2">¿Qué tan desgastante fue cuadrarlo?</span><div id="fatiga" aria-labelledby="l2"></div></div>
+        <div class="field hidden f-plan" id="bloqueCarga"><span class="label" id="l3">¿Cuánto del trabajo de organizar recayó en ti?</span><span class="hint" style="margin:-2px 0 8px">Solo para quien organiza.</span><div id="carga" aria-labelledby="l3"></div></div>
         <div class="field f-usab"><span class="label" id="ls1">En general, ¿qué tan difícil o fácil fue <b>unirte y elegir el plan</b> con tu grupo (aceptar, ver las opciones y votar)?</span><div id="seqActivacion" aria-labelledby="ls1"></div></div>
         <!-- 2.16.0: la SEQ de continuidad (solo plan 2) pasa aquí; armar el plan 2 es «volver a armar» -->
         <div class="field f-usab hidden" id="bloqueSeqCont"><span class="label" id="ls3">En general, ¿qué tan difícil o fácil fue <b>volver a armar un plan con este mismo grupo</b>?</span><div id="seqContinuidad" aria-labelledby="ls3"></div>
@@ -102,9 +111,9 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
       <fieldset class="card paso" data-paso="durante" hidden>
         <legend class="sr">Durante: el día del plan</legend>
         <h2>El día del plan</h2>
-        <div class="field f-retro"><span class="label" id="l1">¿Qué tan bien les funcionó el plan?</span><div id="satisfaccion" aria-labelledby="l1"></div></div>
+        <div class="field f-retro f-plan"><span class="label" id="l1">¿Qué tan bien les funcionó el plan?</span><div id="satisfaccion" aria-labelledby="l1"></div></div>
         <div class="field f-usab"><span class="label" id="ls2">En general, ¿qué tan difícil o fácil fue <b>coordinar el día del encuentro</b> (confirmar si ibas, la hora de salida y avisar que llegaste)?</span><div id="seqInteraccion" aria-labelledby="ls2"></div></div>
-        <div class="field f-retro"><span class="label" id="l6">¿Cómo te sentiste? <span class="muted">(opcional)</span></span><div id="sentimiento" aria-labelledby="l6"></div></div>
+        <div class="field f-retro f-plan"><span class="label" id="l6">¿Cómo te sentiste? <span class="muted">(opcional)</span></span><div id="sentimiento" aria-labelledby="l6"></div></div>
       </fieldset>
 
       <!-- 2.16.0 (feedback de Katherine, 24/11): se elimina la página «Después». «¿Qué tan a gusto…?» pasa a la página de Sintonía y
@@ -162,16 +171,32 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   </section>
 
   <section id="vistaOk" class="hidden">
-    <div class="card soft empty">
-      <h2>¡Listo, gracias!</h2>
-      <p class="small">Tus respuestas quedaron guardadas. Con ellas, el próximo plan sale con menos vueltas.</p>
-      <div class="actions"><a class="btn btn-ghost btn-block" id="volverPlan" href="plan.html">Volver a mi plan</a></div>
+    <div class="card soft empty fin" id="finCard" tabindex="-1">
+      <!-- 2.18.3 · espera al enviar: High-5 simplificado (assets/marca/saludo.js), directo en el saludo, sin piedra ni ondas -->
+      <div class="fin-glifo" aria-hidden="true">
+        <svg viewBox="-6 -6 212 212">
+          <g class="s-cuerpo">
+            <circle cx="100" cy="100" r="99" fill="#ebc46a"/>
+            <circle cx="100" cy="100" r="87.65" fill="none" stroke="#ff2500" stroke-width="7.05"/>
+            <circle cx="100" cy="100" r="95.55" fill="none" stroke="#0e1116" stroke-width="8.9"/>
+            <g transform="translate(-0.221 -0.221) scale(0.20145)">
+              <path class="s-h" d="M 507.0 774.5 C 678.5 768.2 791.2 715.9 813.0 632.5 C 819.1 609.2 819.1 578.5 813.0 554.4 L 788.2 421.6 L 788.2 256.9 C 685.6 221.3 581.2 206.1 478.1 212.0 C 325.4 220.8 213.0 277.1 190.3 356.4 C 180.9 388.9 184.8 429.3 199.6 453.9 L 203.2 554.6 L 203.2 724.6 C 291.9 760.9 403.6 778.3 507.0 774.5 Z" fill="#0e1116"/>
+              <path class="s-au" d="M 813 554.4 C 799.4 500.7 747.8 467.5 662.8 457.5 C 644.5 455.4 630.9 454.3 608.1 453.2 C 604.7 453.1 581.4 452.9 549.9 452.8 C 495.7 452.6 495.1 452.5 487.5 451.5 C 469.6 449 459.4 439.9 458 425.2 C 456.7 411.7 464.6 399.4 479.4 391.8 C 534.5 363.7 689.3 377.4 788.2 421.6 L 880 421.6 L 880 554.4 L 813 554.4 Z" fill="#ebc46a"/>
+              <path class="s-al" d="M 199.6 453.9 C 227.4 500.2 287.4 523 395 528.1 C 419 529.2 432.5 529.5 472.2 529.5 C 511.4 529.5 514.8 529.6 522.4 531.4 C 536.2 534.7 543.5 542.9 543.9 555.8 C 545 588.1 506.9 604.2 429.4 604.2 C 348.9 604.2 262.7 586.2 203.2 554.6 L 120 554.6 L 120 453.9 L 199.6 453.9 Z" fill="#ebc46a"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <h2 id="finT" role="status" aria-live="polite"></h2>
+      <p class="small hidden" id="finP"></p>
+      <div class="actions hidden" id="finAcc"><a class="btn btn-ghost btn-block" id="volverPlan" href="plan.html">Volver a mi plan</a></div>
     </div>
   </section>
 
   <footer class="foot">Piloto académico · Universidad Icesi · <a href="aviso.html">Aviso de privacidad</a></footer>
 </main>
 <script src="assets/sintonia.js"></script>
+<script src="assets/marca/saludo.js"></script>
 <script>
 (function () {
   var pid = S.adoptPid(S.param('pid')), planId = S.param('plan_id') || '', rol = '';
@@ -222,7 +247,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   susBox.addEventListener('click', function () { setTimeout(contarSus, 0); });
   S.$('#susOmitir').addEventListener('change', function () { susBox.style.opacity = this.checked ? '.4' : ''; susBox.style.pointerEvents = this.checked ? 'none' : ''; S.$('#susCuenta').hidden = this.checked; if (this.checked) S.$$('#susItems .falta').forEach(function (f) { f.classList.remove('falta'); }); });
   S.$('#seqContNa').addEventListener('change', function () { var c = S.$('#seqContinuidad'); c.style.opacity = this.checked ? '.4' : ''; c.style.pointerEvents = this.checked ? 'none' : ''; });
-  var conUsab = false, soloUsab = false, ronda = 1;   // conUsab: el backend ya tiene la 2.2.6; soloUsab: complemento de W1 (la retro ya estaba)
+  var conUsab = false, soloUsab = false, ronda = 1, recorrido = false;   // 2.18.3: recorrido = el plan aún no ocurrió (recorrido acelerado con testers)   // conUsab: el backend ya tiene la 2.2.6; soloUsab: complemento de W1 (la retro ya estaba)
   function usabOk() {
     if (!seqA.value() || !seqI.value()) return 'Cuéntanos qué tan fácil fue unirte y coordinar el día (escalas de 1 a 7).';
     if (ronda >= 2 && !seqC.value() && !S.$('#seqContNa').checked) return 'Cuéntanos qué tan fácil fue volver a armar el plan, o marca que no participaste.';
@@ -335,10 +360,12 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   });
 
   function aplicarModo() {
+    if (recorrido && !soloUsab) S.$('#heroT').textContent = '¿Cómo te fue con Sintonía?';   // 2.18.3: en el recorrido no hay salida que contar
     S.$$('.f-retro').forEach(function (x) { S.show(x, !soloUsab); });
     S.$$('.f-usab').forEach(function (x) { S.show(x, conUsab); });
+    S.$$('.f-plan').forEach(function (x) { S.show(x, !soloUsab && !recorrido); });   // 2.18.3: en el recorrido no se evalúa un plan que no se vivió
     S.show('#bloqueSeqCont', conUsab && ronda >= 2);
-    S.show('#bloqueCarga', rol === 'organizador' && !soloUsab);
+    S.show('#bloqueCarga', rol === 'organizador' && !soloUsab && !recorrido);
     S.show('#bloqueWtp', !soloUsab);   // 2.16.0: todo el parche
     pasos = S.$$('fieldset.paso').filter(function (p) { return !p.classList.contains('hidden') && S.$$('.field', p).some(function (f) { var a = f; while (a && a !== p) { if (a.classList.contains('hidden')) return false; a = a.parentElement; } return true; }); });
     if (soloUsab && !S.$('#bloqueUsab').classList.contains('hidden') && pasos.indexOf(S.$('#bloqueUsab')) < 0) pasos.push(S.$('#bloqueUsab'));
@@ -388,11 +415,18 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   // 2.10.0 (sync P8d): vista de revisión. retro.html?revisar=organiza (o =miembro; &ronda=2 para el plan 2) muestra la encuesta completa
   // sin grupo ni backend: nada se guarda y al enviar se ve lo que se habría guardado. Sirve para revisar la disposición a pagar a mano.
   var revisar = S.param('revisar'), enviado = [];
-  var post = revisar ? function (o) { enviado.push(o); return Promise.resolve({ ok: true }); } : S.post;
+  var post0 = revisar ? function (o) { enviado.push(o); return Promise.resolve({ ok: true }); } : S.post;
+  // 2.18.3 · backend 2.14.1: si el candado vence responde { error: 'ocupado', reintentar: true }. Se reintenta solo, 3 veces con espera
+  // creciente (1,5 s, 3 s y 6 s), mientras sigue la animación. Reintentar no duplica (retro_ya_enviada, usabilidad_ya_enviada, wtp con req_id).
+  function post(o, k) { k = k || 0;
+    return post0(o).then(function (r) {
+      if (!r || r.error !== 'ocupado' || k >= 3) return r;
+      return new Promise(function (ok) { setTimeout(ok, 1500 * Math.pow(2, k) + Math.round(Math.random() * 400)); }).then(function () { return post(o, k + 1); });
+    }); }
   if (revisar) {
-    rol = revisar === 'miembro' ? 'miembro' : 'organizador'; conUsab = true; ronda = Number(S.param('ronda')) === 2 ? 2 : 1; planId = 'revision'; pid = pid || 'revision';
+    rol = revisar === 'miembro' ? 'miembro' : 'organizador'; conUsab = true; recorrido = S.param('recorrido') === '1'; ronda = Number(S.param('ronda')) === 2 ? 2 : 1; planId = 'revision'; pid = pid || 'revision';
     S.$('#tagDur').textContent = 'Vista de revisión';
-    S.$('#heroP').textContent = 'Vista de revisión, como ' + (rol === 'organizador' ? 'quien organiza' : 'miembro del parche') + (ronda === 2 ? ', en el plan 2' : '') + '. Nada de lo que marques se guarda.';
+    S.$('#heroP').textContent = 'Vista de revisión, como ' + (rol === 'organizador' ? 'quien organiza' : 'miembro del parche') + (ronda === 2 ? ', en el plan 2' : '') + (recorrido ? ', en el recorrido acelerado' : '') + '. Nada de lo que marques se guarda.';
     S.show(estado, false); S.show('#vistaForm', true); aplicarModo();
   }
   else if (!pid) return msg('', 'Abre tu enlace personal', 'Este formulario se abre desde el enlace del plan o desde el mensaje de Sintonía.');
@@ -414,6 +448,9 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     var he = r.hora_encuentro ? new Date(r.hora_encuentro) : null;   // 2.0.2: el pulso es sobre una salida que ya pasó
     if (r.modo !== 'prueba' && he && !isNaN(he) && Date.now() < he.getTime()) return msg('soft', 'Primero, a disfrutar el plan', 'La encuesta se abre después del encuentro. Vuelve después de ' + S.fecha(he) + ' y nos cuentas cómo les fue.');
     planId = r.plan_id; rol = r.rol;
+    // 2.18.3 · recorrido acelerado: el grupo está en modo prueba y la hora real del encuentro aún no llega (el plan no ha ocurrido).
+    // Sin cambios en el backend: las preguntas del plan vivido van vacías. ?recorrido=1 lo fuerza (revisión y QA).
+    recorrido = S.param('recorrido') === '1' || (r.modo === 'prueba' && !!he && !isNaN(he) && Date.now() < he.getTime());
     S.$('#canal').textContent = 'en el chat';   // 2.1.0: E1 y E1.5 van por WhatsApp
     S.$$('.canalU').forEach(function (x) { x.textContent = 'en el chat'; });
     ronda = Number(r.ronda) || 1;
@@ -433,11 +470,11 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     var fp = modoT ? faltaT(cur) : faltaEnPaso(pasos[idx]); if (fp) return S.toast(fp, true);
     if (soloUsab) {
       var f0 = usabOk(); if (f0) return S.toast(f0, true);
-      return S.busy(S.$('#enviar'), function () { return post(usabPayload(false)); }).then(fin_);
+      esperar_(); return S.busy(S.$('#enviar'), function () { return post(usabPayload(false)); }).then(fin_);
     }
     for (var k = 0; k < pasos.length; k++) { var fk = faltaEnPaso(pasos[k]); if (fk) { if (modoT) irT(visiblesT().filter(function (t) { return t.paso === pasos[k] && faltaT(t); })[0]); else ir(k); return S.toast(fk, true); } }   // red de seguridad
-    if (!sat.value() || !fat.value() || !con.value() || !rep.value()) return S.toast('Te falta alguna respuesta. Revisa los pasos anteriores.', true);
-    if (rol === 'organizador' && !car.value()) return S.toast('Te falta contarnos cuánto del trabajo recayó en ti.', true);
+    if ((!recorrido && (!sat.value() || !fat.value())) || !con.value() || !rep.value()) return S.toast('Te falta alguna respuesta. Revisa los pasos anteriores.', true);
+    if (rol === 'organizador' && !recorrido && !car.value()) return S.toast('Te falta contarnos cuánto del trabajo recayó en ti.', true);
     if (!sub.value() || !pag.value() || !par.value()) return S.toast('Te falta alguna respuesta en el paso del precio.', true);
     if (conUsab) { var fu = usabOk(); if (fu) return S.toast(fu, true); }
     var w = conPrecio() ? { muy_barato: n('#muyBarato'), barato: n('#barato'), caro: n('#caro'), muy_caro: n('#muyCaro') } : { muy_barato: '', barato: '', caro: '', muy_caro: '' };
@@ -446,10 +483,11 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
       if ([w.muy_barato, w.barato, w.caro, w.muy_caro].some(function (x) { return x === ''; })) return S.toast('Llena los 4 precios, o déjalos todos vacíos.', true);
       if (!(w.muy_barato <= w.barato && w.barato <= w.caro && w.caro <= w.muy_caro)) return S.toast('Revisa los precios: van del más bajo al más alto.', true);
     }
+    esperar_();
     S.busy(S.$('#enviar'), function () {
       // 2.16.0: «¿Qué tal terminó la salida?» se eliminó; valor_final va vacío para no romper las columnas de la hoja retro
-      return post({ action: 'retro', plan_id: planId, pid: pid, satisfaccion_plan: sat.value(), fatiga_post: fat.value(), carga_organizador: rol === 'organizador' ? car.value() : '',
-        valor_final: '', repetiria: rep.value(), confort_bot: con.value(), sentimiento: sen.value(),
+      return post({ action: 'retro', plan_id: planId, pid: pid, satisfaccion_plan: recorrido ? '' : sat.value(), fatiga_post: recorrido ? '' : fat.value(), carga_organizador: rol === 'organizador' && !recorrido ? car.value() : '',
+        valor_final: '', repetiria: rep.value(), confort_bot: con.value(), sentimiento: recorrido ? '' : sen.value(),
         que_agregaria: S.$('#agregaria').value.trim(), comentario: S.$('#comentario').value.trim() })
       .then(function (r) {   // 2.0.8: después de la retro va la usabilidad (si el backend la tiene); un reintento la tolera ya enviada
         if (!r || (!r.ok && r.error !== 'retro_ya_enviada') || !conUsab) return r;
@@ -463,16 +501,31 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
       });
     }).then(fin_);
   }); }
+  /* 2.18.3 · espera: el High-5 se repite mientras hay envíos (con movimiento reducido, el glifo queda quieto); el texto cambia al terminar.
+     Sin trampa de foco: el foco pasa a la tarjeta (tabindex=-1) y se puede seguir navegando. */
+  var glifo = S.$('.fin-glifo svg'), anim = false, desde = 0;
+  var quieto = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  function saludar() { if (!anim || !window.SintoniaSaludo) return; SintoniaSaludo.reproducir(glifo).then(function () { if (anim && !quieto()) setTimeout(saludar, 450); }); }
+  function esperar_() {
+    S.show('#toast', false); S.show('#vistaForm', false); S.show('#finAcc', false); S.show('#finP', false); S.show('#vistaOk', true); window.scrollTo(0, 0);
+    S.$('#finT').textContent = ''; setTimeout(function () { S.$('#finT').textContent = 'Gracias por participar'; }, 60);   // el cambio dentro de la región viva se anuncia
+    S.$('#finCard').focus({ preventScroll: true });
+    desde = Date.now(); anim = true; if (window.SintoniaSaludo) { if (quieto()) SintoniaSaludo.reposo(SintoniaSaludo.refs(glifo)); else saludar(); }
+  }
   function fin_(r) {
-    if (!r || (!r.ok && r.error !== 'usabilidad_ya_enviada')) return S.toast(S.errMsg(r), true);
-    if (revisar) {   // 2.10.0: lo que se habría guardado, por hoja
-      var c = S.$('#vistaOk .card'); c.querySelector('h2').textContent = 'Así quedaría la respuesta';
-      c.querySelector('p').textContent = 'Vista de revisión: no se guardó nada. Estas son las filas que irían a cada hoja.';
-      c.querySelector('.actions').innerHTML = '<a class="btn btn-ghost btn-block" href="' + S.esc(location.href) + '">Volver a empezar</a>';
-      c.insertAdjacentHTML('beforeend', enviado.map(function (o) { return '<h3 style="margin:16px 0 6px">' + S.esc(o.action === 'retro' ? 'retro (encuesta de cierre)' : o.action === 'wtp' ? 'wtp (disposición a pagar)' : o.action) + '</h3><table class="small" style="width:100%;text-align:left">' +
-        Object.keys(o).filter(function (k) { return ['action', 'pid', 'plan_id', 'junto_al_pulso'].indexOf(k) < 0; }).map(function (k) { return '<tr><td class="muted">' + S.esc(k) + '</td><td>' + S.esc(String(o[k])) + '</td></tr>'; }).join('') + '</table>'; }).join(''));
-    }
-    S.show('#vistaForm', false); S.show('#vistaOk', true); S.show('#toast', false); window.scrollTo(0, 0);
+    var ok = r && (r.ok || r.error === 'usabilidad_ya_enviada');
+    setTimeout(function () {   // «Gracias por participar» se alcanza a leer (mínimo 1,4 s)
+      anim = false;
+      if (!ok) { S.show('#vistaOk', false); S.show('#vistaForm', true); S.$('#enviar').focus(); return S.toast(S.errMsg(r), true); }
+      S.$('#finT').textContent = 'Ya puedes cerrar esta pantalla';
+      if (revisar) {   // 2.10.0: lo que se habría guardado, por hoja
+        var c = S.$('#finCard'), p = S.$('#finP'); p.textContent = 'Vista de revisión: no se guardó nada. Estas son las filas que irían a cada hoja.'; S.show(p, true);
+        S.$('#finAcc').innerHTML = '<a class="btn btn-ghost btn-block" href="' + S.esc(location.href) + '">Volver a empezar</a>';
+        c.insertAdjacentHTML('beforeend', '<div style="text-align:left">' + enviado.map(function (o) { return '<h3 style="margin:16px 0 6px">' + S.esc(o.action === 'retro' ? 'retro (encuesta de cierre)' : o.action === 'wtp' ? 'wtp (disposición a pagar)' : o.action) + '</h3><table class="small" style="width:100%;text-align:left">' +
+          Object.keys(o).filter(function (k) { return ['action', 'pid', 'plan_id', 'junto_al_pulso'].indexOf(k) < 0; }).map(function (k) { return '<tr><td class="muted">' + S.esc(k) + '</td><td>' + S.esc(String(o[k])) + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
+      }
+      S.show('#finAcc', true);
+    }, Math.max(0, 1400 - (Date.now() - desde)));
   }
 })();
 </script>
