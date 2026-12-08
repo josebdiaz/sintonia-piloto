@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.14.0 — backend en Google Apps Script
+ * Sintonía · Piloto v2.14.1 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -180,11 +180,27 @@ function fecha_(v) { if (!v) return ''; var d = new Date(String(v).trim().replac
 
 /* ============================== POST ============================== */
 
+/** v2.14.1 (pendiente 74): el candado de doPost se espera hasta 30 s y se suelta mientras se espera a Gemini. */
+var ESPERA_CANDADO_MS = 30000;
+var LOCK_ = null;
+function tomarCandado_(lock) { try { lock.waitLock(ESPERA_CANDADO_MS); return true; } catch (x) { return false; } }
+/** corre fn sin el candado (una llamada larga que no escribe, como Gemini) y lo vuelve a tomar antes de seguir.
+ *  Al volver, la memoria de hojas se descarta: quien llama debe releer lo que vaya a escribir. */
+function sinCandado_(fn) {
+  if (!LOCK_) return fn();
+  try { SpreadsheetApp.flush(); } catch (x) {}
+  LOCK_.releaseLock();
+  try { return fn(); }
+  finally { if (!tomarCandado_(LOCK_)) throw new Error('ocupado'); memoReset_(); }
+}
+var OCUPADO_ = { ok: false, error: 'ocupado', reintentar: true };
+
 function doPost(e) {
   memoReset_();
   var lock = LockService.getScriptLock();
+  LOCK_ = lock;
   try {
-    lock.waitLock(10000);
+    if (!tomarCandado_(lock)) return json_(OCUPADO_);   // antes: 10 s y el texto de Apps Script
     var d = JSON.parse(e.postData.contents || '{}');
     var H = {
       registrar: registrar_, cerrar_reclutamiento: cerrarReclutamiento_, crear_plan: crearPlan_,
@@ -205,8 +221,9 @@ function doPost(e) {
     if (rq && cache && res && res.ok) { try { var txt = JSON.stringify(res); if (txt.length < 90000) cache.put(rq, txt, 600); } catch (x) {} }
     return json_(res);
   } catch (err) {
+    if (err && err.message === 'ocupado') return json_(OCUPADO_);
     return json_({ ok: false, error: String(err) });
-  } finally { try { lock.releaseLock(); } catch (x) {} }
+  } finally { LOCK_ = null; try { lock.releaseLock(); } catch (x) {} }
 }
 
 /** acciones que escriben y que un reintento podría duplicar. */
@@ -406,7 +423,9 @@ function proponerIA_(d) {
         paradas: ids.map(function (x) { return parada_(byId[x]); }) };
     }).filter(function (o) { var k = o.paradas.map(function (q) { return q.id; }).join('+'); if (!o.paradas.length || vistos[k]) return false; vistos[k] = 1; return true; });
   }
-  updateRow_('planes', p._row, { estado: 'en_revision', opciones_json: JSON.stringify(ops), t_propuesto: new Date() });
+  var p2 = findOne_('planes', 'plan_id', p.plan_id);   // v2.14.1: Gemini corrió sin candado; se relee el plan antes de escribir
+  if (!p2 || p2.estado !== p.estado) return { ok: false, error: 'plan_cambio' };
+  updateRow_('planes', p2._row, { estado: 'en_revision', opciones_json: JSON.stringify(ops), t_propuesto: new Date() });
   return { ok: true, opciones: ops, ids_descartados: descartadas, tokens: usos };
 }
 
@@ -716,8 +735,10 @@ function gemini_(prompt, asJson, planId, grupoId, uso) {
   var model = prop_('GEMINI_MODEL', 'gemini-2.5-flash');
   var body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6 } };
   if (asJson) body.generationConfig.responseMimeType = 'application/json';
-  var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
-    { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+  var res = sinCandado_(function () {   // v2.14.1: la espera a Gemini (≈ 45 s en proponer_ia) ya no bloquea las demás escrituras
+    return UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+      { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+  });
   if (res.getResponseCode() !== 200) return { ok: false, error: 'gemini_' + res.getResponseCode(), detail: res.getContentText().slice(0, 300) };
   var j = JSON.parse(res.getContentText());
   var c = (j.candidates || [])[0];

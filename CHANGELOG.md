@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Backend 2.14.1: candado de 30 s y Gemini fuera del candado (74)
+- `doPost` espera el candado 30 s (antes 10); `gemini_` lo suelta mientras espera la respuesta y lo vuelve a tomar para escribir; `proponer_ia` relee el plan y no escribe si cambió (`plan_cambio`).
+- Si el candado vence, la respuesta es `{ ok: false, error: 'ocupado', reintentar: true }` en vez del texto de Apps Script. QA 163 ✓ (4 casos nuevos). Sin hojas nuevas.
+- Pendiente 74: falta desplegar (José) y repetir la retro con varias personas. Detalle del porqué: `n8n/CAPACIDAD.md`.
+
 ### 2026-12-08 · Motor: continuidad.js v0.6 publicado en W2, W4 y W5 (72)
 - Gemini lo pegó y publicó en n8n («gemini · vuelta 72 · continuidad v0.6»); sha-256 de los 4 nodos Code igual a `Claude outputs/pegar-vuelta72b/` y a `n8n/flujos/` (revisado por Claude). Traspaso `2026-12-08-vuelta72b-continuidad`.
 - W1 sin publicar: borrador sin diferencias de nodos ni conexiones con lo publicado, aunque n8n marca `sameAsDraft = false` (falta revisarlo en la interfaz).

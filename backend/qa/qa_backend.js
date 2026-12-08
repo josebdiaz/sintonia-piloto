@@ -397,6 +397,26 @@ chk('2.5.0 ?view=mago&inv=0 no envía el inventario y sí cuántos hay', liv.ok 
   ctx.UrlFetchApp.fetch = fx; delete PROPS.MOTOR_HOOK_URL; delete PROPS.MOTOR_HOOK_KEY; delete PROPS.NOTIFICAR_A;
 }
 
+// 2.14.1 (pendiente 74): candado de 30 s, Gemini fuera del candado y respuesta «ocupado»
+{ let held = false, falla = false, fetchConLock = null; const esperas = [];
+  const lk0 = ctx.LockService.getScriptLock, fx = ctx.UrlFetchApp.fetch;
+  ctx.LockService.getScriptLock = () => ({ waitLock: ms => { esperas.push(ms); if (falla) throw new Error('Lock timeout'); held = true; }, releaseLock: () => { held = false; } });
+  const tres = () => resp([{ tipo: 'exacta', titulo: 'A', paradas_ids: ['INV-01'] }, { tipo: 'intermedia', titulo: 'B', paradas_ids: ['INV-02'] }, { tipo: 'diferente', titulo: 'C', paradas_ids: ['INV-01', 'INV-02'] }]);
+  ctx.UrlFetchApp.fetch = () => { fetchConLock = held; return tres(); };
+  const r1 = post({ action: 'proponer_ia', key: A, plan_id: p4.plan_id, restricciones: 'x' });
+  chk('2.14.1 proponer_ia llama a Gemini sin el candado y lo espera 30 s', r1.ok && fetchConLock === false && esperas.length >= 2 && esperas.every(m => m === 30000), { r1, fetchConLock, esperas });
+  const P = SHEETS.planes, ie = P.rows[0].indexOf('estado'), fila = P.rows.find(r => r[P.rows[0].indexOf('plan_id')] === p4.plan_id), antes = fila[ie];
+  ctx.UrlFetchApp.fetch = () => { fila[ie] = 'cancelado'; return tres(); };
+  const r2 = post({ action: 'proponer_ia', key: A, plan_id: p4.plan_id, restricciones: 'x' });
+  chk('2.14.1 si el plan cambió mientras Gemini respondía, no escribe', !r2.ok && r2.error === 'plan_cambio' && fila[ie] === 'cancelado', r2);
+  fila[ie] = antes;
+  falla = true; const r3 = post({ action: 'feedback_abierto', texto: 'hola' });
+  chk('2.14.1 candado vencido responde «ocupado» y pide reintentar', r3.ok === false && r3.error === 'ocupado' && r3.reintentar === true, r3);
+  falla = false; ctx.UrlFetchApp.fetch = () => { falla = true; return tres(); };
+  const r4 = post({ action: 'proponer_ia', key: A, plan_id: p4.plan_id, restricciones: 'x' });
+  chk('2.14.1 si el candado no vuelve después de Gemini, responde «ocupado»', r4.error === 'ocupado' && r4.reintentar === true, r4);
+  falla = false; ctx.LockService.getScriptLock = lk0; ctx.UrlFetchApp.fetch = fx; }
+
 const opPre = SHEETS.operacion.rows.length, sesPre = SHEETS.sesiones.rows.length;
 const lim = post({ action: 'limpiar_registros', key: A, confirmar: 'EMPEZAR PILOTO' });
 chk('2.7.2 Empezar piloto real conserva minutos y sesiones del mago', lim.ok && opPre > 2 && sesPre > 2 && SHEETS.operacion.rows.length === opPre && SHEETS.sesiones.rows.length === sesPre && !('operacion' in lim.borradas), [opPre, sesPre, SHEETS.operacion.rows.length, SHEETS.sesiones.rows.length]);
