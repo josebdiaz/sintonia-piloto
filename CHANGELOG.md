@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Motor: reloj-auto v0.1 en n8n, apagado (75)
+- Gemini lo importó y publicó en `SW · Reloj` y `SW · Crear grupo` («gemini · reloj-auto v0.1»), 6 de 6 huellas iguales al repo; tabla `e15_motor` y credencial «Sintonia n8n API» (José). `reloj_auto = false`.
+- Lo publicado de `SW · Reloj` tenía el `const c` repetido: el bucle de 1 min del recorrido fallaba; ya corregido en n8n. Traspaso `2026-12-08-motor-reloj-auto-v01`.
+- Falta RA1–RA4 antes de encenderlo (n = 0).
+
 ### 2026-12-08 · Frontend 2.18.3: retro del recorrido, espera al enviar y `ocupado` (72, 74)
 - `piloto/retro.html`: en el recorrido (modo prueba y hora real sin llegar, o `?recorrido=1`) se ocultan las 4 preguntas del plan vivido; llegan vacías al backend (dec. José 8/12, `estado/decisiones.md`; ajusta rec.L4).
 - Al enviar: High-5 simplificado (`assets/marca/saludo.js`, sin piedra ni ondas), «Gracias por participar» → «Ya puedes cerrar esta pantalla», con `aria-live` y glifo quieto con movimiento reducido. Con `ocupado`, 3 reintentos solos (1,5, 3 y 6 s); texto nuevo en `ERR.ocupado` de `sintonia.js`. Enunciados de las preguntas en peso regular (dec. José 8/12).

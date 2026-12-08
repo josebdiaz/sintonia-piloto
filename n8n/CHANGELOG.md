@@ -1,6 +1,9 @@
 # Changelog · n8n E1.5
 
 Formato: lo más reciente arriba. Fechas en hora de Bogotá.
+## 8 dic 2026, tarde · reloj-auto v0.1 publicado en n8n (Gemini por MCP, n = 0)
+- `SW · Reloj` `0cfc91d3` → `45cc071d` y `SW · Crear grupo` `04649e04` → `44ca04fd` («gemini · reloj-auto v0.1»); 6 de 6 huellas iguales a `n8n/IMPORTAR-reloj-auto.md`. Tabla `e15_motor` (`xbb5IjFG11ZoH06d`, ya en `instancia.py`), credencial «Sintonia n8n API» en los 4 nodos HTTP, `reloj_auto = false`. Sin ejecuciones ni envíos.
+- Lo publicado de «¿Otra vuelta? (recorrido)» tenía `const c` dos veces (no compilaba): el bucle de 1 min del recorrido fallaba en producción; quedó igual al repo. Diferencias menores sin efecto: `minutesInterval` implícito, nombre de la nota y orden de la Config. Traspaso `2026-12-08-motor-reloj-auto-v01`.
 ## 8 dic 2026, tarde · reloj-auto v0.1 en el repo, sin importar (Claude, n = 0)
 - `construir-reloj-auto.py` parcha `SW · Reloj` (10 nodos al final de la vuelta, Config `reloj_auto = false`) y `SW · Crear grupo` (6 nodos desde «Backend: parche completo»). Tabla nueva `e15_motor` (clave, valor, t). Credencial nueva «Sintonia n8n API» (Header Auth `X-N8N-API-KEY`).
 - `construir-reloj.py`: se quita el `const c` repetido de «¿Otra vuelta? (recorrido)». `construir-todo.py --revisar` ✓. Huellas en `n8n/IMPORTAR-reloj-auto.md`.

@@ -1,5 +1,7 @@
 # Reloj que se prende y se apaga solo (opción A, 8/12/2026)
 
+> **Estado (8/12, tarde):** importado y publicado en n8n por Gemini (huellas 6 de 6 ✓, tabla `e15_motor` = `xbb5IjFG11ZoH06d`, credencial «Sintonia n8n API» creada por José). Falta RA1–RA4.
+>
 > Decisión: José, 8/12, después del diagnóstico de capacidad (`n8n/CAPACIDAD.md`) y antes de datos de testers. Construido en el repo con pruebas (n = 0, verificación técnica). **Llega apagado:** con `reloj_auto = false`, `SW · Reloj` hace exactamente lo de hoy.
 
 ## Qué hace
