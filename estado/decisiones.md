@@ -4,6 +4,9 @@
 
 ## Desde el 30/11
 
+- **08/12 · José (11:00, después de la vuelta del equipo y antes de datos de testers):** reloj del motor cada **5 min** (antes 30) mientras dure la convocatoria de testers, con guarda para que dos vueltas no se monten (`intervalo_min` en `SW · Reloj`). Motivo: en la vuelta del equipo (n = 1) cada puerta de decisión esperaba hasta 30 min al reloj. Cupo: 338 de 2.500 ejecuciones en diciembre (José). → `n8n/PRUEBA-recorrido.md` §5.2
+- **08/12 · José (11:02, después de la vuelta, n = 1):** el aviso del salto («⏩ … hoy es el día del plan») ya no sale suelto después de `/confirmado`: va justo antes de «¿Ya llegaron?» (opción a). Y en el recorrido, «¿Ya en casa?» espera a «¿Ya llegaron?» y `/retro` sale 4 min después (antes 1). Motivo: en la vuelta salieron en desorden. → `n8n/PRUEBA-recorrido.md` §5.2
+- **08/12 · José (11:06):** las vistas previas de WhatsApp (mapa y encuesta de cierre) se arreglan para la siguiente ronda: imagen propia de 1200 × 630 en cada página. Motivo: plan 2 y «Hay plan» no cargaban bien y la de `/retro` salía pixelada (n = 1). → `CHANGELOG.md` 8/12
 - **08/12 · José:** el código `g_…` sigue visible en la descripción del grupo de WhatsApp, también con gente real (`grp.G1` sin cambios). → `n8n/PLAN-grupos.md` §6
 - **08/12 · José:** el grupo de E1.5 se crea solo cuando el parche queda completo: el backend avisa a n8n en ese momento (grp.G5, backend 2.14.0) en vez de esperar al reloj o al formulario. → `CHANGELOG.md` 8/12
 - **07/12 · José (22:06, después del ensayo, n = 1):** lo no probado del ensayo (respaldo por enlace, grp.V2 y G6, y el «sin determinar» de grp.V1) no bloquea el MVP; con el parche real se revisa a mano que entren todos. G2 (recordatorio con 2 de 3) se omitió. `SW · Enviar a una persona` queda encendido y `PAUSA` del relay pasa a 0. → `n8n/PRUEBA-grupos.md` §4

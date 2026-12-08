@@ -477,7 +477,9 @@ con("¿Confirmado enviado?", "Avisar revisor: /confirmado cortado", 1)
 
 con("¿Salto?", "Guardar salto", 0); con("¿Salto?", "Avisar revisor: recorrido", 1); con("¿Salto?", "Esperar hasta 2 h antes", 2)
 con("Avisar revisor: recorrido", "Esperar hasta 2 h antes", 0)
-con("Guardar salto", "Enviar salto", 0); con("Guardar salto", "Avisar revisor: salto sin marca", 1)
+# vuelta 72 (dec. José 8/12, opción a): el aviso del salto ya no sale suelto; lo lleva /checkpoint (continuidad.js v0.5).
+# «Enviar salto» queda en el flujo sin entrada, para volver atrás con una conexión
+con("Guardar salto", "Avisar revisor: salto sin marca", 1)
 con("Avisar revisor: salto sin marca", "Esperar hasta 2 h antes", 0)
 con("Enviar salto", "¿Salto enviado?", 0); con("¿Salto enviado?", "Avisar revisor: salto no salió", 1)
 

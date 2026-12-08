@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.4, 6/12/2026: recorrido acelerado, rec, pendiente 72; v0.3, 6/12/2026: ventana de 12 h para /en_casa; v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
+// Sintonía · E1.5 · W2, W4 y W5: recordatorio de voto, día del plan y en casa (v0.5, 8/12/2026: orden del día simulado y salto con /checkpoint, vuelta 72; v0.4, 6/12/2026: recorrido acelerado, rec, pendiente 72; v0.3, 6/12/2026: ventana de 12 h para /en_casa; v0.2, 29/11/2026: relojes cortos por plan, n8n.N23; v0.1, 29/11).
 // Decide, por plan y en cada vuelta del reloj, qué toca y arma el mensaje con los textos de la consola 2.16.0
 // (SINTONIA.texto): /recordatorio · /hoy · /checkpoint · /todos · /en_casa · /retro. Nada inventado: si un dato falta,
 // no sale (corchetes) y avisa a una persona. Los conteos de llegada y de «en casa» salen de las encuestas nativas que manda
@@ -21,6 +21,8 @@ const CONTINUIDAD = (() => {
     casa_revisar_min: 120,
     recorrido_casa_min: 6,   // v0.4 · rec (pendiente 72): con `recorrido = si`, /en_casa 6 min después del encuentro simulado, sin noche_desde   // piso de seguridad: si 2 h después de /en_casa faltan respuestas, avisa a una persona
     retro_tras_min: 15,      // N5: el pulso va con /en_casa; sale en la vuelta siguiente del reloj
+    recorrido_casa_tras_cp_min: 3,   // v0.5 · vuelta 72 (8/12): en el recorrido, /en_casa nunca antes de /checkpoint + 3 min
+    recorrido_retro_min: 4,  // v0.5 · vuelta 72 (8/12): en el recorrido, /retro al menos 4 min después de /en_casa (antes, 1 min)
   };
   const ES_HUELLA = /^[A-Za-z0-9+/]{43}=$/;
   const DESCRIBE = {   // describe de cada comando en la consola 2.16.0 (columna 4 de TPL)
@@ -47,7 +49,7 @@ const CONTINUIDAD = (() => {
     // v0.4 · rec: el recorrido acelerado (W3 marcó `recorrido = si` después del salto) manda /retro con los enlaces personales
     // solo para ese plan; el `retro_al_grupo` de Config sigue igual para los demás
     r.recorrido = !!(fila && String(fila.recorrido || '') === 'si');
-    if (r.recorrido) r.retro_al_grupo = true;
+    if (r.recorrido) { r.retro_al_grupo = true; r.retro_tras_min = Math.max(r.retro_tras_min, r.recorrido_retro_min); }
     r.casa_revisar_min = Math.max(r.casa_revisar_min, r.retro_tras_min);   // /retro primero: el aviso de «en casa» saca el plan de W5
     return r;
   }
@@ -182,7 +184,8 @@ const CONTINUIDAD = (() => {
     // Fuera de la ventana: W4 deja de mirar este plan (w4_fin), así no consulta el backend cada 15 min para siempre
     if (ahora > fin) return base(L, { accion: 'marcar', motivo: 'fuera_de_ventana', marcas: { w4_fin: iso(ahora) } });
     // 1 · /hoy en la mañana del día, solo con el plazo para confirmar cumplido (n8n.N13) y si cabe antes de /salida (2 h antes)
-    if (!f.hoy_enviado && !f.checkpoint_enviado) {
+    // v0.5 · vuelta 72: en el recorrido no hay /hoy (el salto ya dice que hoy es el día); antes W4 gastaba una vuelta marcándolo
+    if (!c.recorrido && !f.hoy_enviado && !f.checkpoint_enviado) {
       const d = pared(enc), manana = aCali(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), c.hoy_hora);
       const pz = SINTONIA.plazo(k.plan), tPlazo = pz && pz.iso ? ts(pz.iso) : 0;
       if (ahora >= Math.max(manana, tPlazo)) {
@@ -193,8 +196,14 @@ const CONTINUIDAD = (() => {
     }
     if (ahora < enc) return base(L, { motivo: 'aun_no' });
     // 2 · /checkpoint (encuesta nativa) a la hora del encuentro
-    if (!f.checkpoint_enviado) return mensaje(L, '/checkpoint', k, { checkpoint_enviado: iso(ahora) }, {})
-      || error(L, 'checkpoint_sin_texto', '/checkpoint no se pudo armar');
+    if (!f.checkpoint_enviado) {
+      const cp = mensaje(L, '/checkpoint', k, { checkpoint_enviado: iso(ahora) }, {});
+      if (!cp) return error(L, 'checkpoint_sin_texto', '/checkpoint no se pudo armar');
+      // v0.5 · vuelta 72 (dec. José 8/12, opción a): el aviso del salto ya no sale suelto después de /confirmado; va justo antes de
+      // «¿Ya llegaron?», como texto de la misma salida (SW · Enviar manda el texto y después la encuesta)
+      if (c.recorrido && cp.accion === 'enviar' && f.salto_enviado) cp.texto = [CIERRE.TEXTO_SALTO, cp.texto].filter(Boolean).join('\n');
+      return cp;
+    }
     if (f.llegaron_enviado) return base(L, { motivo: 'ya_llegaron' });
     // 3 · conteo de la encuesta: «Ya llegué» frente a quienes siguen en el plan (n_invitados − «No voy a poder»)
     const cc = contarEncuesta(x.encuestas, x.entradas, L.plan_id, '/checkpoint');
@@ -223,7 +232,13 @@ const CONTINUIDAD = (() => {
     if (pre) return pre;
     if (String(L.p.estado || '').toLowerCase() !== 'cerrado') return base(L, { motivo: 'no_cerrado' });
     if (!L.enc) return error(L, 'sin_hora_encuentro', 'W5 no encuentra la hora del encuentro');
-    const f = L.f, ahora = L.ahora, k = ctx(L, 'cerrado'), tCasa = momentoCasa(L.enc, c);
+    const f = L.f, ahora = L.ahora, k = ctx(L, 'cerrado');
+    let tCasa = momentoCasa(L.enc, c);
+    // v0.5 · vuelta 72 (8/12): en el recorrido, «¿Ya en casa?» espera a «¿Ya llegaron?». Con el reloj atrasado salían al revés
+    if (c.recorrido && !f.en_casa_enviado) {
+      if (!f.checkpoint_enviado) return base(L, { motivo: 'esperando_checkpoint', t_casa: iso(tCasa) });
+      tCasa = Math.max(tCasa, ts(f.checkpoint_enviado) + c.recorrido_casa_tras_cp_min * M);
+    }
     if (ahora < tCasa) return base(L, { motivo: 'aun_no', t_casa: iso(tCasa) });
     // v0.3 (6/12, PdC-1, n = 1): con el reloj apagado y vuelto a prender, un plan del 5/12 recibió «¿Ya en casa?» 19 h tarde.
     // Fuera de la ventana no se pregunta al grupo: el piso de seguridad pasa a una persona, una sola vez
@@ -281,6 +296,6 @@ const CONTINUIDAD = (() => {
     return { ok: true, personas, ya_respondieron: ya.size };
   }
 
-  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, retroPersonal, DEF, version: '0.4' };
+  return { recordatorio, diaDelPlan, enCasa, contarEncuesta, momentoCasa, tEnc, txtCali, retroPersonal, DEF, version: '0.5' };
 })();
 if (typeof module !== 'undefined') module.exports = CONTINUIDAD;

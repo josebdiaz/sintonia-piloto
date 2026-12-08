@@ -77,6 +77,23 @@ Hoy los relojes cortos (`n8n.N23`) se deciden al crear el plan en W1 y acortan t
 
 Pruebas sin red: `prueba-cierre.js` (REC.1–REC.4: salto una vez, nada fuera de la lista, modo piloto) y `prueba-continuidad.js` (REC.1–REC.4: W4 con la hora simulada, `/en_casa` de noche, `/retro` por plan). Falta la vuelta con el grupo del equipo (§6, después del ensayo 63).
 
+### 5.2 Vuelta con el grupo del equipo (8/12, 10:30–11:05; verificación técnica, n = 1)
+
+Parche de prueba «Esta vez si que si» (3 personas del equipo, modo prueba, grupo creado por el motor el 8/12). La SEQ y la SUS de esta vuelta no cuentan como testers.
+
+| Tramo | Qué pasó | Lectura |
+|---|---|---|
+| Plan 1 | Nació por la entrada «Desde el motor» de W1 (`crear_plan_motor = true` solo en el borrador, ejecución manual de Claude): `crear_plan` → opciones → encuesta, una vez | La entrada del motor funciona (pendiente 49, una corrida) |
+| Votación | 3 de 3 por la encuesta. W3 corrido a mano dos veces por Claude, para no esperar al reloj de 30 min (intervención declarada) | Cada puerta espera al reloj: con 30 min, hasta 30 min por puerta |
+| `/horario` | Las franjas no coincidían: el motor preguntó la hora (2 mensajes) y cerró con 3 de 3 | Puerta que la PdC no había recorrido |
+| `/confirmado` y salto | 3 mensajes y el salto, una vez | — |
+| Día simulado | `/en_casa` (11:02) → `/checkpoint` (11:04) → `/retro` 6 s después. El reloj llegó 10 min tarde porque el salto salió del W3 manual | En desorden: W5 no esperaba a W4 y W4 gastaba una vuelta en `/hoy` |
+| Cierre | Enlace personal por privado (`SW · Enviar a una persona`) ✓ | — |
+| Vistas previas | Plan 2 y «Hay plan» no cargan bien; la de `/retro`, pixelada | `retro.html` no tenía `og:image` (WhatsApp tomaba el ícono de 180 px) y el conector manda una miniatura de 192 px con 3 s para traer la imagen |
+| Texto | En `/confirmado`: «5:00 p. m.» y «Salida sugerida: 16:00» | Dos formatos de hora en el mismo mensaje: pendiente |
+
+**Arreglos (dec. José, 8/12, antes de datos de testers; `estado/decisiones.md`):** `continuidad.js` v0.5 (sin `/hoy` en el recorrido, el aviso del salto va como texto de `/checkpoint`, `/en_casa` espera a `/checkpoint` + 3 min, `/retro` 4 min después de `/en_casa`; 49 casos sin red, REC.5–REC.8 nuevos), W3 sin «Enviar salto» (el nodo queda sin entrada), `SW · Reloj` cada 5 min con `intervalo_min = 5` (la ejecución termina 1,5 min antes de la siguiente vuelta) y vistas previas de 1200 × 630 (`mapa/*-og.jpg`, `piloto/assets/retro-og.jpg`, frontend 2.18.1).
+
 ## 6. Calendario
 
 | Cuándo | Qué |

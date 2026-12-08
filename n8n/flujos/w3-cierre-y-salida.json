@@ -3781,13 +3781,7 @@
     },
     "Guardar salto": {
       "main": [
-        [
-          {
-            "node": "Enviar salto",
-            "type": "main",
-            "index": 0
-          }
-        ],
+        [],
         [
           {
             "node": "Avisar revisor: salto sin marca",

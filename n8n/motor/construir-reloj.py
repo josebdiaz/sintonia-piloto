@@ -41,13 +41,15 @@ flag = lambda k: "String($('Config').first().json." + k + ") === 'true'"
 
 nodos = [
   {"id": nid('reloj'), "name": "Cada 30 minutos", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0],
-   "parameters": {"rule": {"interval": [{"field": "minutes", "minutesInterval": 30}]}}},
+   "parameters": {"rule": {"interval": [{"field": "minutes", "minutesInterval": 5}]}}},
   {"id": nid('cfg'), "name": "Config", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [220, 0], "executeOnce": True,
    "parameters": {"mode": "manual", "includeOtherFields": False, "assignments": {"assignments": [
      {"id": nid('c/' + k), "name": k, "value": "true", "type": "string"} for k in W] + [
      # rec (pendiente 72): recorrido acelerado. Vacía por defecto = el reloj hace lo mismo que antes. Los mismos códigos que en W3
      {"id": nid('c/recorrido_grupos'), "name": "recorrido_grupos", "value": "", "type": "string"},
-     {"id": nid('c/recorrido_min'), "name": "recorrido_min", "value": "3", "type": "string"}]}, "options": {}},
+     {"id": nid('c/recorrido_min'), "name": "recorrido_min", "value": "3", "type": "string"},
+     # vuelta 72 (dec. José 8/12): reloj cada 5 min para los parches de testers; el mismo número que el disparador
+     {"id": nid('c/intervalo_min'), "name": "intervalo_min", "value": "5", "type": "string"}]}, "options": {}},
    "notes": "Un interruptor por paso (true/false). Para pruebas con relojes cortos se cambia el intervalo del disparador, no los flujos. recorrido_grupos y recorrido_min: iguales a los de W3 (n8n/PRUEBA-recorrido.md); con la lista llena, al final de la vuelta W4 y W5 corren cada minuto mientras haya un plan en recorrido."},
   si("¿W2?", [440, 0], flag("w2"), executeOnce=True),
   llamar("W2 · Recordatorio de voto", [660, -100], "w2", entradas=RELOJ),
@@ -83,10 +85,17 @@ nodos = [
   {"id": nid('rec_seguir'), "name": "¿Otra vuelta? (recorrido)", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [4400, -100],
    "parameters": {"jsCode": "// Sigue si hay planes en recorrido (o en las 2 primeras vueltas: W3 corre sin esperar y su salto puede llegar tarde).\n"
      "const c = $('Config').first().json || {};\n"
+     "// v0.2 · vuelta 72 (8/12): con el reloj cada `intervalo_min` (5), esta ejecución termina antes de la siguiente vuelta (1,5 min de margen),\n"
+     "// así dos ejecuciones no llaman a W4 y W5 a la vez; la siguiente vuelta sigue con el día simulado donde quedó (todo vive en e15_planes)\n"
+     "const c = $('Config').first().json || {};\n"
      "const tope = Math.min(25, (Number(c.recorrido_min) || 3) + 12);\n"
      "const vuelta = $runIndex + 1;\n"
      "const activos = $('Planes en recorrido').all().filter((i) => i.json && i.json.plan_id).length;\n"
-     "return [{ json: { vuelta, tope, activos, seguir: vuelta < tope && (activos > 0 || vuelta < 2) } }];"}},
+     "const intervalo = Number(c.intervalo_min) || 30;\n"
+     "let inicio = 0; try { inicio = Date.parse(String($('Cada 30 minutos').first().json.timestamp || '')) || 0; } catch (e) { inicio = 0; }\n"
+     "const pasado = inicio ? (Date.now() - inicio) / 60000 : 0;\n"
+     "const a_tiempo = !inicio || pasado + 1.5 < intervalo;\n"
+     "return [{ json: { vuelta, tope, activos, intervalo, pasado_min: Math.round(pasado * 10) / 10, seguir: a_tiempo && vuelta < tope && (activos > 0 || vuelta < 2) } }];"}},
   si("¿Seguir? (recorrido)", [4620, -100], "$json.seguir === true"),
   {"id": nid('nota'), "name": "Nota", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -480],
    "parameters": {"width": 1260, "height": 330, "content":

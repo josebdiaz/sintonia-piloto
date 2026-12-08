@@ -15,7 +15,7 @@
           "interval": [
             {
               "field": "minutes",
-              "minutesInterval": 30
+              "minutesInterval": 5
             }
           ]
         }
@@ -82,6 +82,12 @@
               "id": "790fd248-0cf9-55cd-beb8-1426563fd3b7",
               "name": "recorrido_min",
               "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "5694c76f-d015-555f-a66a-82da5bc0f162",
+              "name": "intervalo_min",
+              "value": "5",
               "type": "string"
             },
             {
@@ -872,7 +878,7 @@
         -100
       ],
       "parameters": {
-        "jsCode": "// Sigue si hay planes en recorrido (o en las 2 primeras vueltas: W3 corre sin esperar y su salto puede llegar tarde).\nconst c = $('Config').first().json || {};\nconst tope = Math.min(25, (Number(c.recorrido_min) || 3) + 12);\nconst vuelta = $runIndex + 1;\nconst activos = $('Planes en recorrido').all().filter((i) => i.json && i.json.plan_id).length;\nreturn [{ json: { vuelta, tope, activos, seguir: vuelta < tope && (activos > 0 || vuelta < 2) } }];"
+        "jsCode": "// Sigue si hay planes en recorrido (o en las 2 primeras vueltas: W3 corre sin esperar y su salto puede llegar tarde).\nconst c = $('Config').first().json || {};\n// v0.2 · vuelta 72 (8/12): con el reloj cada `intervalo_min` (5), esta ejecución termina antes de la siguiente vuelta (1,5 min de margen),\n// así dos ejecuciones no llaman a W4 y W5 a la vez; la siguiente vuelta sigue con el día simulado donde quedó (todo vive en e15_planes)\nconst c = $('Config').first().json || {};\nconst tope = Math.min(25, (Number(c.recorrido_min) || 3) + 12);\nconst vuelta = $runIndex + 1;\nconst activos = $('Planes en recorrido').all().filter((i) => i.json && i.json.plan_id).length;\nconst intervalo = Number(c.intervalo_min) || 30;\nlet inicio = 0; try { inicio = Date.parse(String($('Cada 30 minutos').first().json.timestamp || '')) || 0; } catch (e) { inicio = 0; }\nconst pasado = inicio ? (Date.now() - inicio) / 60000 : 0;\nconst a_tiempo = !inicio || pasado + 1.5 < intervalo;\nreturn [{ json: { vuelta, tope, activos, intervalo, pasado_min: Math.round(pasado * 10) / 10, seguir: a_tiempo && vuelta < tope && (activos > 0 || vuelta < 2) } }];"
       }
     },
     {

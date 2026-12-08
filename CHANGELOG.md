@@ -5,6 +5,12 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Recorrido acelerado: vuelta con el grupo del equipo y arreglos del día simulado (72; frontend 2.18.1)
+- **Vuelta** (10:30–11:05, parche de prueba «Esta vez si que si», verificación técnica, n = 1; la SEQ y la SUS del equipo no cuentan como testers): plan 1 por la entrada «Desde el motor» de W1 (`crear_plan_motor = true` solo en el borrador, ejecución manual; pendiente 49, una corrida) → opciones y encuesta una vez → 3 de 3 votos → `/horario` (franjas sin acuerdo) → `/confirmado` × 3 → salto → día simulado → `/retro` con enlace personal por privado ✓. Claude corrió W3 a mano dos veces para no esperar al reloj de 30 min (intervención declarada). Registro en `n8n/PRUEBA-recorrido.md` §5.2.
+- **Hallazgos:** cada puerta de decisión espera al reloj (hasta 30 min); con el salto fuera del reloj el día simulado salió en desorden (`/en_casa` → `/checkpoint` → `/retro` en 6 s); vistas previas: plan 2 y «Hay plan» no cargan bien y la de `/retro` sale pixelada (`retro.html` sin `og:image`; el conector manda miniatura de 192 px con 3 s para traer la imagen); en `/confirmado` la hora sale en dos formatos («5:00 p. m.» y «16:00»), pendiente.
+- **Arreglos (dec. José 8/12, antes de datos de testers):** `continuidad.js` v0.5 (sin `/hoy` en el recorrido, aviso del salto como texto de `/checkpoint`, `/en_casa` espera a `/checkpoint` + 3 min, `/retro` 4 min después; 49 casos sin red, REC.5–REC.8 nuevos). W3 sin la conexión a «Enviar salto». `SW · Reloj` cada 5 min con `intervalo_min = 5` (la ejecución termina 1,5 min antes de la siguiente vuelta). Vistas previas de 1200 × 630 en JPEG: `mapa/*-og.jpg` y `piloto/assets/retro-og.jpg` con sus `og:*` (frontend 2.18.1, solo etiquetas de vista previa).
+- **n8n:** W3 publicado por Claude en el editor («claude · vuelta 72 · salto sin mensaje suelto»); W2 `4ed690ad` → `32cf79aa`, W4 `5ec8a011` → `3598be0b`, W5 `738bbbb7` → `5c4a5693` y `SW · Reloj` `3bbd4a13` → `61ebd3a9`, publicados por Gemini por MCP (traspaso `2026-12-08-vuelta72-publicar`), sha-256 de los 5 nodos Code igual al repo.
+
 ### 2026-12-08 · Relay de salida v0.3.1: el respaldo por enlace sale aunque haya LID (73)
 - `grupo.mjs` v0.2: después de crear el grupo vuelve a pedir la lista de participantes (trae el número aunque haya LID) y manda el enlace a quien no aparece; si no se puede saber, igual se lo manda (OK de José, 8/12). 20 ✓ y 58 ✓ sin red.
 - Desplegada el 8/12 (José, por SSH): Sintonía le mandó el enlace a Kathe y entró (n = 1, verificación técnica).
