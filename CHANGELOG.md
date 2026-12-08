@@ -5,8 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Guía de testers: individual con nombre, sin selector de papel (72)
+- `docs/guia-testers.html`: con `#hola=` la guía es de quien organiza sin pedir `?p=organiza`, oculta el selector de papel, guarda el avance por persona y recarga si cambia el enlace (Playwright, 390 px, n = 0).
+
 ### 2026-12-08 · Guía de testers: saludo por nombre y origen en el enlace (72)
-- `docs/guia-testers.html`: `#hola=<nombre de pila>` saluda en el título (vista de quien organiza) y `#o=<origen>` pasa al botón de inscripción (`origen` del backend). Va en el fragmento: el nombre no sale del teléfono ni queda en el repo.
+- `docs/guia-testers.html`: guía individual con `#hola=<nombre de pila>` (vista de quien organiza, sin selector de papel, avance propio) y `#o=<origen>` en el botón de inscripción. Va en el fragmento: el nombre no sale del teléfono ni queda en el repo.
 - Probado con Playwright (390 px): nombre con tilde, HTML escapado y `p=parche` sin saludo (verificación técnica, n = 0).
 
 ### 2026-12-08 · Decisión: techo de 12 parches de testers (72, 75)

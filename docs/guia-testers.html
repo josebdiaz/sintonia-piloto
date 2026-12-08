@@ -265,7 +265,13 @@ a.btn:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
 </main>
 <script>
 (function () {
-  var P = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
+  // Guía individual (8/12, lista de espera): #hola=<nombre de pila>&o=<origen>. Va en el fragmento, que no sale del teléfono:
+  // el nombre no llega al servidor ni queda en el repo; solo se muestra con textContent. Con nombre, la guía es de quien organiza.
+  var H = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var hola = (H.get('hola') || '').replace(/[^\p{L} '-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  var org = (H.get('o') || '').replace(/[^\w-]/g, '').slice(0, 20);
+  window.addEventListener('hashchange', function () { location.reload(); });   // otro enlace abierto en la misma pestaña
+  var P = hola ? 'organiza' : (new URLSearchParams(location.search).get('p') || '').toLowerCase();
   var VISTAS = {
     organiza: { h1: 'Gracias por llegar primero', lede: 'Organizas el parche: lo inscribes, compartes la invitación y Sintonía arma el grupo por ti. Desde ahí, tú y tu parche se ponen de acuerdo como siempre, pero con su +1 de confianza haciendo las cuentas.' },
     parche: { h1: 'Gracias por llegar primero', lede: 'Alguien de tu parche te invitó a probar Sintonía, su +1 de confianza en el WhatsApp. Aceptas, entras al grupo y votan por el plan. Lo que nos cuentes al final decide cómo será para los que vienen.' }
@@ -276,12 +282,8 @@ a.btn:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
     if (q === (v ? P : '')) a.setAttribute('aria-current', 'page');
   });
   if (v) { document.getElementById('titulo').textContent = v.h1; document.getElementById('lede').textContent = v.lede; }
-  // Invitación personal (8/12, lista de espera): #hola=<nombre de pila>&o=<origen>. Va en el fragmento, que no sale del teléfono:
-  // el nombre no llega al servidor ni queda en el repo. Solo se muestra con textContent. «o» marca la campaña en la inscripción.
-  var H = new URLSearchParams(location.hash.replace(/^#/, ''));
-  var hola = (H.get('hola') || '').replace(/[^\p{L} '-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
-  var org = (H.get('o') || '').replace(/[^\w-]/g, '').slice(0, 20);
-  if (hola && P !== 'parche') {
+  if (hola) {
+    var nav = document.querySelector('.vistas'); if (nav) nav.style.display = 'none';
     document.getElementById('titulo').textContent = 'Hola, ' + hola + ': ya hay lugar para tu parche';
     document.getElementById('lede').textContent = 'Te anotaste para probar Sintonía, su +1 de confianza en el WhatsApp. Hoy tu parche puede cuadrar un plan con ella y, cuando se pongan de acuerdo, verán el resto en unos minutos. No tienen que ir al lugar ni pagar nada.';
   }
@@ -291,7 +293,7 @@ a.btn:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
     if (p.dataset.quien === 'organiza') { p.classList.add('ajeno'); var t = document.createElement('span'); t.className = 'turno'; t.textContent = 'Lo hace quien organiza'; p.querySelector('.cuerpo').insertBefore(t, p.querySelector('.accion')); }
   });
   var mios = pasos.filter(function (p) { return !p.classList.contains('ajeno'); });
-  var CLAVE = 'sintonia.guia-testers.' + (P || 'todo');
+  var CLAVE = 'sintonia.guia-testers.' + (hola ? 'hola.' + hola.toLowerCase() : (P || 'todo'));
   var hechos = {};
   try { hechos = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { hechos = {}; }
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(hechos)); } catch (e) {} }
