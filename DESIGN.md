@@ -20,40 +20,35 @@ colors:
   error-sobre-vitral: "#ffd9cf"
 typography:
   display:
-    fontFamily: "Archivo, Inter, system-ui, sans-serif"
+    fontFamily: "Graphik, Inter, system-ui, sans-serif"
     fontSize: "clamp(64px, min(12vw, 17vh), 184px)"
-    fontWeight: 850
+    fontWeight: 600
     lineHeight: 0.9
     letterSpacing: "-0.02em"
-    fontVariation: "'wdth' 75"
   headline:
-    fontFamily: "Archivo, Inter, system-ui, sans-serif"
+    fontFamily: "Graphik, Inter, system-ui, sans-serif"
     fontSize: "clamp(44px, 7vw, 104px)"
-    fontWeight: 850
+    fontWeight: 600
     lineHeight: 0.9
     letterSpacing: "-0.02em"
-    fontVariation: "'wdth' 75"
   headline-portada:
-    fontFamily: "Archivo, Inter, system-ui, sans-serif"
+    fontFamily: "Graphik, Inter, system-ui, sans-serif"
     fontSize: "clamp(2.6rem, 12.5vw, 3.6rem)"
-    fontWeight: 850
+    fontWeight: 600
     lineHeight: 0.92
     letterSpacing: "-0.02em"
-    fontVariation: "'wdth' 75"
   title:
-    fontFamily: "Archivo, Inter, system-ui, sans-serif"
+    fontFamily: "Graphik, Inter, system-ui, sans-serif"
     fontSize: "clamp(1.45rem, 6vw, 1.75rem)"
-    fontWeight: 800
+    fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.015em"
-    fontVariation: "'wdth' 85"
   title-paso:
-    fontFamily: "Archivo, Inter, system-ui, sans-serif"
+    fontFamily: "Graphik, Inter, system-ui, sans-serif"
     fontSize: "clamp(24px, 2.3vw, 30px)"
-    fontWeight: 800
+    fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.015em"
-    fontVariation: "'wdth' 88"
   lede:
     fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "clamp(18px, 1.9vw, 24px)"
@@ -165,7 +160,7 @@ La pieza memorable es el boleto: el plan de ejemplo se cierra como una entrada c
 
 **Key Characteristics:**
 - Campos de color sólido de borde a borde que se turnan por sección; sin degradados de color.
-- Titulares de cartel en Archivo con eje de ancho (75–88 %, peso 800–850); cuerpo en Inter.
+- Titulares de cartel en Graphik Semibold (600); cuerpo en Inter.
 - Una píldora por acción: noche sobre campos claros, mostaza sobre noche.
 - Naranja solo como trazo y acento, nunca como campo.
 - Boleto con muescas para el plan; glifo como sello; onda como movimiento.
@@ -204,17 +199,17 @@ Una familia cálida y fija, de marca, con un negro azulado como tinta y como noc
 
 ## Typography
 
-**Display Font:** Archivo, eje de ancho 62–125 y peso 500–900 (con Inter y system-ui de respaldo)
+**Display Font:** Graphik Semibold, la fuente oficial de la marca (solo peso 600, `Brand assets/Graphik-Semibold.woff2`; con Inter y system-ui de respaldo)
 **Body Font:** Inter (con system-ui de respaldo)
 
-**Character:** Archivo condensado da la voz de cartel: compacto, pesado y directo, para que el qué, el cuándo y el dónde se lean de lejos. Inter carga todo lo demás con neutralidad, para leer y llenar en el celular sin esfuerzo.
+**Character:** Graphik Semibold da la voz de cartel: compacta, firme y directa, para que el qué, el cuándo y el dónde se lean de lejos. Inter carga todo lo demás con neutralidad, para leer y llenar en el celular sin esfuerzo.
 
 ### Hierarchy
-- **Display** (850, ancho 75 %, clamp(64px, min(12vw, 17vh), 184px); en celular clamp(60px, 19vw, 96px); interlínea 0,9): el lema de la portada del home, máximo 9ch.
-- **Headline** (850, ancho 75 %, clamp(44px, 7vw, 104px), 0,9): titular de cada sección del home, máximo 12ch. El qué del boleto usa el mismo registro a clamp(36px, 4.4vw, 60px).
-- **Headline de portada** (850, ancho 75 %, clamp(2.6rem, 12.5vw, 3.6rem), 0,92): titular del bloque mostaza en inscripción y unirse, máximo 11ch.
-- **Title** (800, ancho 85 %, clamp(1.45rem, 6vw, 1.75rem), 1,05): títulos de tarjeta y de estados en las páginas de participantes.
-- **Title de paso** (800, ancho 88 %, clamp(24px, 2.3vw, 30px), 1,05): títulos de los pasos, con el número del paso al lado en ancho 75 % y peso 900.
+- **Display** (600, clamp(64px, min(12vw, 17vh), 184px); en celular clamp(60px, 19vw, 96px); interlínea 0,9): el lema de la portada del home, máximo 9ch.
+- **Headline** (600, clamp(44px, 7vw, 104px), 0,9): titular de cada sección del home, máximo 12ch. El qué del boleto usa el mismo registro a clamp(36px, 4.4vw, 60px).
+- **Headline de portada** (600, clamp(2.6rem, 12.5vw, 3.6rem), 0,92): titular del bloque mostaza en inscripción y unirse, máximo 11ch.
+- **Title** (600, clamp(1.45rem, 6vw, 1.75rem), 1,05): títulos de tarjeta y de estados en las páginas de participantes.
+- **Title de paso** (600, clamp(24px, 2.3vw, 30px), 1,05): títulos de los pasos, con el número del paso al lado.
 - **Lede** (Inter 400, clamp(18px, 1.9vw, 24px), 1,4): bajada de la portada, máximo 34ch. Las bajadas de sección van a clamp(17px, 1.6vw, 21px), máximo 44ch.
 - **Body** (Inter 400, 17px, 1,5): texto de pasos y respuestas, 36–52ch.
 - **Label** (Inter 600, 16px): etiquetas de campo y preguntas del «Antes de empezar» (700, 19–23px).
@@ -222,7 +217,7 @@ Una familia cálida y fija, de marca, con un negro azulado como tinta y como noc
 - **Small** (Inter 400, 14–15px, 1,45): notas, ayudas, letra chica, pie.
 
 ### Named Rules
-**La regla del cartel.** Archivo condensado es solo para titulares, números de paso y el sello; nunca para párrafos, etiquetas ni botones, y nunca por debajo de unos 24px. Todo lo que se lee o se llena va en Inter.
+**La regla del cartel.** Graphik es solo para titulares, números de paso y el sello; nunca para párrafos, etiquetas ni botones, y nunca por debajo de unos 24px. Todo lo que se lee o se llena va en Inter. Graphik solo trae 600: va con `font-synthesis-weight: none` para que no haya negritas falsas. Las páginas de participantes (`piloto/`) todavía cargan Archivo y pasan a Graphik cuando se toquen.
 
 **La regla de la caja baja.** Los titulares van en caja de oración y con `text-wrap: balance`. No hay etiquetas en mayúsculas con espaciado sobre los titulares.
 
@@ -297,7 +292,7 @@ Formularios de una cosa a la vez en el celular, detrás de `CONFIG.TARJETAS_MOVI
 ### Do:
 - **Do** dar a cada sección un campo sólido de la familia (noche #0e1116, papel #faf9f6, mostaza #ebc46a, crema #f3e9b8, vitral #2c6a86) y cambiar de campo en vez de trazar divisores.
 - **Do** usar el naranja (#ff4f00, o #c23a00 sobre claros) solo como subrayado, trazo, acento o foco.
-- **Do** poner los titulares en Archivo condensado (ancho 75–88 %, peso 800–850) y todo lo que se lee o se llena en Inter a 17px o más en celular.
+- **Do** poner los titulares en Graphik Semibold (600) y todo lo que se lee o se llena en Inter a 17px o más en celular.
 - **Do** usar una píldora por acción principal: noche sobre campos claros, mostaza sobre noche.
 - **Do** marcar con la etiqueta de ejemplo cualquier plan, lugar o dato que no sea real.
 - **Do** mostrar el plan como boleto: qué, cuándo, dónde y cuántos van, con conteos y sin nombres.
@@ -309,6 +304,6 @@ Formularios de una cosa a la vez en el celular, detrás de `CONFIG.TARJETAS_MOVI
 - **Don't** redibujar, recolorear ni deformar el glifo, el isotipo o el wordmark; el rojo #ff2500 no sale de ellos.
 - **Don't** usar degradados de color en campos o fondos.
 - **Don't** poner etiquetas en mayúsculas con espaciado sobre los titulares.
-- **Don't** usar Archivo condensado en párrafos, etiquetas, botones o por debajo de unos 24px.
+- **Don't** usar Graphik en párrafos, etiquetas, botones o por debajo de unos 24px.
 - **Don't** usar sombras duras desplazadas; la profundidad es de campo, y la sombra difusa queda para la tarjeta y el boleto.
 - **Don't** armar la página como una fila de tarjetas de beneficios sobre crema con un acento naranja.

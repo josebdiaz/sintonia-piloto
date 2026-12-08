@@ -22,7 +22,7 @@
       "error-sobre-vitral": { "role": "neutral", "displayName": "Error sobre vitral", "canonical": "#ffd9cf" }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display · cartel", "purpose": "El lema de la portada del home. Archivo con font-stretch 75 %; en celular clamp(60px, 19vw, 96px)." },
+      "display": { "displayName": "Display · cartel", "purpose": "El lema de la portada del home. Graphik Semibold; en celular clamp(60px, 19vw, 96px)." },
       "headline": { "displayName": "Headline · cartel", "purpose": "Titular de cada sección del home y el qué del boleto (a clamp(36px, 4.4vw, 60px))." },
       "headline-portada": { "displayName": "Headline de portada", "purpose": "Titular del bloque mostaza en inscripción y unirse." },
       "title": { "displayName": "Title", "purpose": "Títulos de tarjeta y de estado en las páginas de participantes (font-stretch 85 %)." },
@@ -95,7 +95,7 @@
       "refersTo": "card-papel",
       "description": "Tarjeta de formulario sobre papel, con título de cartel compacto.",
       "html": "<div class=\"ds-piso\"><section class=\"ds-card\"><h2>¿Cómo es tu parche?</h2><p>Con esto sabemos cómo arrancan. No hay respuestas buenas ni malas.</p></section></div>",
-      "css": ".ds-piso{background:#faf9f6;padding:16px}.ds-card{background:#ffffff;border:1px solid rgba(14,17,22,.1);border-radius:22px;padding:18px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);color:#0e1116}.ds-card h2{margin:0 0 8px;font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:85%;font-weight:800;font-size:clamp(1.45rem,6vw,1.75rem);line-height:1.05;letter-spacing:-.015em;text-wrap:balance}.ds-card p{margin:0;font:400 16px/1.45 Inter,system-ui,sans-serif;color:#47494d}"
+      "css": ".ds-piso{background:#faf9f6;padding:16px}.ds-card{background:#ffffff;border:1px solid rgba(14,17,22,.1);border-radius:22px;padding:18px;box-shadow:0 1px 0 rgba(14,17,22,.04),0 14px 30px -22px rgba(14,17,22,.35);color:#0e1116}.ds-card h2{margin:0 0 8px;font-family:Graphik,Inter,system-ui,sans-serif;font-weight:600;font-size:clamp(1.45rem,6vw,1.75rem);line-height:1.05;letter-spacing:-.015em;text-wrap:balance}.ds-card p{margin:0;font:400 16px/1.45 Inter,system-ui,sans-serif;color:#47494d}"
     },
     {
       "name": "Portada mostaza",
@@ -103,7 +103,7 @@
       "refersTo": "portada-mostaza",
       "description": "Bloque que nombra el momento en inscripción y unirse; el resaltado se subraya en naranja tostado.",
       "html": "<div class=\"ds-portada\"><h1>Inscribe a <span class=\"ds-hl\">tu parche.</span></h1><p>Tú nos cuentas cómo es tu parche; Sintonía les propone opciones reales en Cali.</p></div>",
-      "css": ".ds-portada{background:#ebc46a;color:#0e1116;border-radius:24px;padding:26px 22px 24px;max-width:360px}.ds-portada h1{margin:0 0 12px;font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:75%;font-weight:850;font-size:clamp(2.6rem,12.5vw,3.6rem);line-height:.92;letter-spacing:-.02em;max-width:11ch;text-wrap:balance}.ds-hl{text-decoration:underline;text-decoration-color:#c23a00;text-decoration-thickness:.09em;text-underline-offset:.1em}.ds-portada p{margin:0;font:400 1.02rem/1.45 Inter,system-ui,sans-serif}"
+      "css": ".ds-portada{background:#ebc46a;color:#0e1116;border-radius:24px;padding:26px 22px 24px;max-width:360px}.ds-portada h1{margin:0 0 12px;font-family:Graphik,Inter,system-ui,sans-serif;font-weight:600;font-size:clamp(2.6rem,12.5vw,3.6rem);line-height:.92;letter-spacing:-.02em;max-width:11ch;text-wrap:balance}.ds-hl{text-decoration:underline;text-decoration-color:#c23a00;text-decoration-thickness:.09em;text-underline-offset:.1em}.ds-portada p{margin:0;font:400 1.02rem/1.45 Inter,system-ui,sans-serif}"
     },
     {
       "name": "Boleto del plan",
@@ -111,7 +111,7 @@
       "refersTo": "boleto",
       "description": "El componente firma: el plan cerrado como entrada con muescas, talón punteado, conteo y sello.",
       "html": "<figure class=\"ds-boleto\"><span class=\"ds-ej\">Ejemplo</span><p class=\"ds-que\">Caminata al cerro</p><dl class=\"ds-datos\"><div><dt>Cuándo</dt><dd>Sábado, 7:00 a. m.</dd></div><div><dt>Votación</dt><dd>Ganó con 4 de 5</dd></div></dl><div class=\"ds-talon\"><div><p class=\"ds-cuenta\">4 de 5 van</p><div class=\"ds-puntos\"><i></i><i></i><i></i><i></i><i class=\"no\"></i></div></div><svg class=\"ds-sello\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"#ebc46a\"/><circle cx=\"50\" cy=\"50\" r=\"40.5\" fill=\"none\" stroke=\"#ff2500\" stroke-width=\"3.5\"/><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"#0e1116\" stroke-width=\"4\"/></svg></div></figure>",
-      "css": ".ds-boleto{position:relative;margin:0;max-width:420px;background:#f3e9b8;color:#0e1116;border-radius:24px;padding:28px;box-shadow:0 1px 0 rgba(14,17,22,.06),0 24px 48px -28px rgba(14,17,22,.45);font-family:Inter,system-ui,sans-serif;-webkit-mask:radial-gradient(circle 14px at 0 calc(100% - 92px),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - 92px),#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 14px at 0 calc(100% - 92px),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - 92px),#0000 98%,#000) right/51% 100% no-repeat}.ds-ej{display:inline-block;margin:0 0 18px;font:700 13px/1 Inter,system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:#0e1116;color:#faf9f6}.ds-que{margin:0;font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:75%;font-weight:850;font-size:44px;line-height:.9;letter-spacing:-.02em}.ds-datos{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin:22px 0 0}.ds-datos div{margin:0}.ds-datos dt{font-size:14px;color:#47494d;margin:0 0 4px}.ds-datos dd{margin:0;font-size:18px;font-weight:700;line-height:1.25}.ds-talon{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0 0;padding:20px 0 0;border-top:2px dashed rgba(14,17,22,.28)}.ds-cuenta{margin:0;font-size:17px;font-weight:700}.ds-puntos{display:flex;gap:6px;margin:10px 0 0}.ds-puntos i{width:22px;height:22px;border-radius:50%;border:2px solid #0e1116;background:#0e1116}.ds-puntos i.no{background:transparent}.ds-sello{width:78px;height:78px;transform:rotate(-8deg);flex:none}"
+      "css": ".ds-boleto{position:relative;margin:0;max-width:420px;background:#f3e9b8;color:#0e1116;border-radius:24px;padding:28px;box-shadow:0 1px 0 rgba(14,17,22,.06),0 24px 48px -28px rgba(14,17,22,.45);font-family:Inter,system-ui,sans-serif;-webkit-mask:radial-gradient(circle 14px at 0 calc(100% - 92px),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - 92px),#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 14px at 0 calc(100% - 92px),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - 92px),#0000 98%,#000) right/51% 100% no-repeat}.ds-ej{display:inline-block;margin:0 0 18px;font:700 13px/1 Inter,system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:#0e1116;color:#faf9f6}.ds-que{margin:0;font-family:Graphik,Inter,system-ui,sans-serif;font-weight:600;font-size:44px;line-height:.9;letter-spacing:-.02em}.ds-datos{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin:22px 0 0}.ds-datos div{margin:0}.ds-datos dt{font-size:14px;color:#47494d;margin:0 0 4px}.ds-datos dd{margin:0;font-size:18px;font-weight:700;line-height:1.25}.ds-talon{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0 0;padding:20px 0 0;border-top:2px dashed rgba(14,17,22,.28)}.ds-cuenta{margin:0;font-size:17px;font-weight:700}.ds-puntos{display:flex;gap:6px;margin:10px 0 0}.ds-puntos i{width:22px;height:22px;border-radius:50%;border:2px solid #0e1116;background:#0e1116}.ds-puntos i.no{background:transparent}.ds-sello{width:78px;height:78px;transform:rotate(-8deg);flex:none}"
     },
     {
       "name": "Avance por segmentos",
@@ -127,7 +127,7 @@
     "overview": "Sintonía se ve como un cartel de fiesta de barrio caleño: lo que importa del plan (qué, cuándo, dónde, cuántos van) va grande y sin rodeos, sobre campos de color sólido que ocupan la sección de borde a borde. Los titulares son de cartel, condensados y pesados; todo lo que se lee o se llena está en Inter, tranquilo y legible al sol. La energía está en la invitación; la calma, en el consentimiento, los datos y el retiro.\n\nEl sistema es plano por campos, no por tarjetas: cada sección del home toma un color entero de la familia fija (noche, papel, mostaza, crema, vitral) y la siguiente cambia de color en vez de dibujar una línea. En las páginas de participantes, el papel es el piso y un solo bloque de color (la portada mostaza) nombra el momento. El naranja, que en la primera versión era campo, quedó como trazo: subrayado, foco, marcas pequeñas. Esa reducción la pidió el equipo después del primer build y es parte del sistema.\n\nLa pieza memorable es el boleto: el plan de ejemplo se cierra como una entrada con muescas, talón punteado, puntos de asistencia y el glifo como sello. El glifo (la S como piedra que cae al agua, con anillos) es el sello de la marca y su onda es la única gramática de movimiento decorativo.",
     "keyCharacteristics": [
       "Campos de color sólido de borde a borde que se turnan por sección; sin degradados de color.",
-      "Titulares de cartel en Archivo con eje de ancho (75–88 %, peso 800–850); cuerpo en Inter.",
+      "Titulares de cartel en Graphik Semibold (600); cuerpo en Inter.",
       "Una píldora por acción: noche sobre campos claros, mostaza sobre noche.",
       "Naranja solo como trazo y acento, nunca como campo.",
       "Boleto con muescas para el plan; glifo como sello; onda como movimiento.",
@@ -137,14 +137,14 @@
       { "name": "La regla del trazo naranja", "body": "El naranja (#ff4f00 y #c23a00) no es campo de página, de sección ni de tarjeta. Aparece como subrayado, trazo, acento del wordmark, caret o foco, y en ninguna pantalla ocupa más que eso.", "section": "colors" },
       { "name": "La regla del campo por sección", "body": "Cada sección es un solo color sólido de borde a borde, y la siguiente cambia de color en vez de dibujar un divisor. El orden del home es noche, papel, mostaza, crema, vitral y noche en el pie; una superficie nueva elige de la misma familia y no repite el color de la sección vecina.", "section": "colors" },
       { "name": "La regla del glifo fijo", "body": "El glifo, el isotipo y el wordmark salen de sus SVG (`piloto/assets/marca/`) y no se redibujan ni se recolorean. El rojo del anillo vive solo ahí.", "section": "colors" },
-      { "name": "La regla del cartel", "body": "Archivo condensado es solo para titulares, números de paso y el sello; nunca para párrafos, etiquetas ni botones, y nunca por debajo de unos 24px. Todo lo que se lee o se llena va en Inter.", "section": "typography" },
+      { "name": "La regla del cartel", "body": "Graphik Semibold es solo para titulares, números de paso y el sello; nunca para párrafos, etiquetas ni botones, y nunca por debajo de unos 24px. Todo lo que se lee o se llena va en Inter.", "section": "typography" },
       { "name": "La regla de la caja baja", "body": "Los titulares van en caja de oración y con `text-wrap: balance`. No hay etiquetas en mayúsculas con espaciado sobre los titulares.", "section": "typography" },
       { "name": "La regla del campo antes que la sombra", "body": "Para separar, se cambia de campo de color; la sombra se reserva para la tarjeta y el boleto, y siempre es difusa y vertical.", "section": "elevation" }
     ],
     "dos": [
       "**Do** dar a cada sección un campo sólido de la familia (noche #0e1116, papel #faf9f6, mostaza #ebc46a, crema #f3e9b8, vitral #2c6a86) y cambiar de campo en vez de trazar divisores.",
       "**Do** usar el naranja (#ff4f00, o #c23a00 sobre claros) solo como subrayado, trazo, acento o foco.",
-      "**Do** poner los titulares en Archivo condensado (ancho 75–88 %, peso 800–850) y todo lo que se lee o se llena en Inter a 17px o más en celular.",
+      "**Do** poner los titulares en Graphik Semibold (ancho 75–88 %, peso 800–850) y todo lo que se lee o se llena en Inter a 17px o más en celular.",
       "**Do** usar una píldora por acción principal: noche sobre campos claros, mostaza sobre noche.",
       "**Do** marcar con la etiqueta de ejemplo cualquier plan, lugar o dato que no sea real.",
       "**Do** mostrar el plan como boleto: qué, cuándo, dónde y cuántos van, con conteos y sin nombres.",
@@ -156,7 +156,7 @@
       "**Don't** redibujar, recolorear ni deformar el glifo, el isotipo o el wordmark; el rojo #ff2500 no sale de ellos.",
       "**Don't** usar degradados de color en campos o fondos.",
       "**Don't** poner etiquetas en mayúsculas con espaciado sobre los titulares.",
-      "**Don't** usar Archivo condensado en párrafos, etiquetas, botones o por debajo de unos 24px.",
+      "**Don't** usar Graphik Semibold en párrafos, etiquetas, botones o por debajo de unos 24px.",
       "**Don't** usar sombras duras desplazadas; la profundidad es de campo, y la sombra difusa queda para la tarjeta y el boleto.",
       "**Don't** armar la página como una fila de tarjetas de beneficios sobre crema con un acento naranja."
     ]
