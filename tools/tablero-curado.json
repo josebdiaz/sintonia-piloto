@@ -1058,7 +1058,7 @@
 ,
     "76": {
       "frente": "plataforma",
-      "nota": "Nuevo (8/12): QA de textos de participantes; consentimiento de E1.5",
+      "nota": "8/12: autorización de E1.5 en frontend 2.18.4; falta desplegar el backend 2.14.2 y los ítems 2–7 al descongelar",
       "nivel": "base",
       "epica": "pl-congelada"
     }

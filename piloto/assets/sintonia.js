@@ -20,7 +20,7 @@
   var CONFIG = {
     BACKEND_URL: LS.get('SINTONIA_BACKEND_URL') || DEFAULT_BACKEND,
     BASE_PUBLICA: 'https://josebdiaz.github.io/sintonia-piloto/piloto/',
-    FRONTEND_VERSION: '2.18.3',     // SemVer; debe coincidir con el tag piloto/vX.Y.Z y con CHANGELOG.md
+    FRONTEND_VERSION: '2.18.4',     // SemVer; debe coincidir con el tag piloto/vX.Y.Z y con CHANGELOG.md
     CONTACTO_EMAIL: 'jbolanos.dmi@gmail.com',   // canal de consultas y reclamos (Ley 1581); aviso.html lo muestra
     AVISO_VERSION: 'v3-2026-12',
     TARJETAS_MOVIL: false,        // 2.17.0 (propuesta): inscripción, unirse y encuesta de cierre en tarjetas en el celular. Se enciende solo con decisión del equipo: cambia cómo se presentan los instrumentos (línea base, SEQ, SUS)
@@ -214,19 +214,24 @@
     ['mayor_18', 'Soy mayor de 18 años.'],
     ['consent_investigacion', 'Participo de forma voluntaria en una investigación académica de la Universidad Icesi. Sé que una persona del equipo revisa lo que propone Sintonía y que puedo retirarme cuando quiera, sin dar explicaciones.']
   ];
-  function consent(el) {
+  /** 2.18.4 (QA de textos, ítem 1): en E1.5 (valor interno 'E2') la 4.ª autorización dice lo mismo que el aviso v3. E1 no cambia. */
+  var CONSENT_E2 = { consent_investigacion: 'Participo de forma voluntaria en una investigación académica de la Universidad Icesi. Sé que los mensajes de Sintonía los escribe una IA y otra los revisa, que con HUMANO me responde una persona y que puedo retirarme cuando quiera, sin dar explicaciones.' };
+  function consentTexto(c, exp) { return (String(exp || '').toUpperCase() === 'E2' && CONSENT_E2[c[0]]) || c[1]; }
+  function consent(el, exp) {
     var usedButton = false;
     el.classList.add('consent');
     el.innerHTML = '<button type="button" class="btn btn-ghost btn-block" data-all>✓ Acepto las 4 autorizaciones</button>' +
       '<p class="tiny muted center" style="margin:6px 0 2px">Lee cada una: puedes desmarcar la que no aceptes. Sin las 4 no podemos incluirte en la prueba.</p>' +
-      CONSENT.map(function (c) { return '<label class="check"><input type="checkbox" name="' + c[0] + '"><span>' + c[1] + '</span></label>'; }).join('');
+      CONSENT.map(function (c) { return '<label class="check"><input type="checkbox" name="' + c[0] + '"><span>' + consentTexto(c, exp) + '</span></label>'; }).join('');
     function paint() { $$('.check', el).forEach(function (l) { l.classList.toggle('on', $('input', l).checked); }); }
     el.addEventListener('change', paint);
     $('[data-all]', el).addEventListener('click', function () { usedButton = true; $$('input[type=checkbox]', el).forEach(function (i) { i.checked = true; }); paint(); });
     return {
       valid: function () { return $$('input[type=checkbox]', el).every(function (i) { return i.checked; }); },
       values: function () { var o = {}; $$('input[type=checkbox]', el).forEach(function (i) { o[i.name] = i.checked; }); return o; },
-      metodo: function () { return usedButton ? 'boton_todo' : 'individual'; }
+      metodo: function () { return usedButton ? 'boton_todo' : 'individual'; },
+      /** unirse.html: la condición llega con la vista de la invitación; cambia solo el texto, no las casillas marcadas. */
+      setExp: function (e) { CONSENT.forEach(function (c) { var i = $('input[name="' + c[0] + '"]', el); if (i) i.nextElementSibling.innerHTML = consentTexto(c, e); }); }
     };
   }
 

@@ -89,6 +89,7 @@
       if (r.estado === 'excluido') return aviso('Este grupo ya no participa', 'El grupo quedó por fuera de la prueba. Gracias por tu interés.');
       if (r.estado !== 'reclutando') return aviso('Este grupo ya cerró las inscripciones', 'Si crees que es un error, escríbele a quien organiza tu parche.');
       if (r.lleno) return aviso('Este grupo ya está completo', 'Ya aceptaron todas las personas invitadas.');
+      if (r.experimento) cons.setExp(r.experimento);   // 2.18.4 (backend 2.14.2 devuelve la condición)
       agenda.propuestas(r.fechas || []);   // 2.10.0: un punto en las fechas que propuso quien organiza
     } else if (r && r.error === 'invitacion_invalida') return aviso('Este enlace no es válido', S.errMsg(r));
     S.show('#vistaForm', true);   // si la consulta falla por red, se deja seguir: el backend valida al enviar

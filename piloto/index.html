@@ -138,7 +138,7 @@
 
   var tipo = S.chips(S.$('#tipo'), 'tipo', [['amigos', 'Amigos'], ['familia', 'Familia'], ['pareja', 'Pareja'], ['otro', 'Otro']]);
   var fatiga = S.scale(S.$('#fatiga'), ['Nada', 'Muchísimo']);
-  var cons = S.consent(S.$('#consent'));
+  var cons = S.consent(S.$('#consent'), exp);   // 2.18.4: texto de la 4.ª autorización según la condición
   S.counter(S.$('#prefs'), S.$('#prefsN'));
 
   var labels = { 1: 'Paso 1 de 3 · Tu grupo', 2: 'Paso 2 de 3 · Gustos', 3: 'Paso 3 de 3 · Autorizaciones' };
@@ -217,7 +217,7 @@
       S.$('#okN').textContent = faltan === 1 ? '1 persona más' : 'las otras ' + faltan + ' personas';
       S.$('#okLink').textContent = inv;
       S.$('#okCopiar').onclick = function () { S.copy(inv); };
-      S.$('#okWa').href = S.waShare('¡Parche! Estoy probando Sintonía, nuestro +1 de confianza para que el plan sí se dé. Acepta aquí (toma 2 minutos): ' + inv);
+      S.$('#okWa').href = S.waShare('¡Parche! Estoy probando Sintonía para que el plan sí se dé. Acepta aquí (toma 2 minutos): ' + inv);
       S.$('#okPlan').href = S.link('plan.html', { pid: r.pid }); S.$('#okPlanE1').href = S.link('plan.html', { pid: r.pid });
       S.show('#okE2', false); S.show('#okE1', true);   // 2.1.0: E1 y E1.5 siguen por WhatsApp
       S.show('#vistaForm', false); S.show('#vistaOk', true); S.show('#toast', false); window.scrollTo(0, 0); S.$('#okWa').focus();

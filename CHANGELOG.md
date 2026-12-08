@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Frontend 2.18.4 y backend 2.14.2: autorización de E1.5 (76)
+- `piloto/assets/sintonia.js`: en E1.5 (`E2`) la 4.ª autorización dice «una IA escribe y otra revisa; con HUMANO, una persona», como el aviso v3; E1 igual. `unirse.html` toma la condición de la vista `invitacion` (backend 2.14.2, sin desplegar; QA 163 ✓).
+- Invitación única en `piloto/index.html` y `plan.html`, sin «nuestro +1»; guía: «ideal de 3 a 6; se aceptan de 2 a 8» (dec. José, 8/12).
+- Playwright a 390 px: inscripción y unirse con E1, E2 y sin el campo nuevo; sin desborde ni errores (verificación técnica, n = 0).
+
 ### 2026-12-08 · Textos de participantes: QA de voz y ajustes en guía, home y arranque (76)
 - `docs/guia-testers.html` (el formulario no pide nombres; «Sintonía te agregue»; sin «early adopters»), `index.html` (coma y menú con «parches» y «hay que vernos»), `piloto/arranque.html` (votar en la encuesta, «dos planes», sin género).
 - Pendiente nuevo 76: consentimiento de E1.5 y seis ajustes de plantillas, propuestos sin aplicar (`claude/qa-copy-touchpoints-2026-12-08.md`, Proyecto). Verificación de textos, n = 0.

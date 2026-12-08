@@ -114,7 +114,7 @@
       var inv = S.link('unirse.html', { inv: r.codigo_invitacion });
       h += '<div class="card"><h3>Tu enlace de invitación</h3><p class="small muted">Compártelo con quienes faltan. Cada persona acepta por sí misma.</p>' +
         '<div class="linkbox">' + S.esc(inv) + '</div><div class="actions split"><button class="btn btn-ghost" id="invCopiar" type="button">Copiar enlace</button>' +
-        '<a class="btn btn-primary" target="_blank" rel="noopener" href="' + S.esc(S.waShare('¡Parche! Estoy probando Sintonía para que el plan sí se dé. Únete aquí (toma 2 minutos): ' + inv)) + '">Compartir por WhatsApp</a></div></div>';
+        '<a class="btn btn-primary" target="_blank" rel="noopener" href="' + S.esc(S.waShare('¡Parche! Estoy probando Sintonía para que el plan sí se dé. Acepta aquí (toma 2 minutos): ' + inv)) + '">Compartir por WhatsApp</a></div></div>';
     }
     html(h + recorrido(r));
     if (r.codigo_invitacion) S.$('#invCopiar').onclick = function () { S.copy(S.link('unirse.html', { inv: r.codigo_invitacion })); };

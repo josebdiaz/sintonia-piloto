@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.14.1 — backend en Google Apps Script
+ * Sintonía · Piloto v2.14.2 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -928,7 +928,7 @@ function vistaInvitacion_(q) {
   var n = activos_(g.grupo_id).length, inv = Number(g.n_invitados) || MAX_GRUPO;
   var lb = findOne_('linea_base_grupo', 'grupo_id', g.grupo_id), fx = String((lb && lb.disponibilidad) || '').match(/fechas:\s*([^·]*)/);
   var fechas = fx ? fx[1].split(',').map(function (x) { return x.trim(); }).filter(function (x) { return /^\d{4}\/\d{2}\/\d{2}$/.test(x); }) : [];
-  return { ok: true, estado: g.estado, modo: g.modo || 'piloto', lleno: n >= Math.min(MAX_GRUPO, inv), fechas: fechas };
+  return { ok: true, estado: g.estado, modo: g.modo || 'piloto', experimento: g.experimento === 'E2' ? 'E2' : 'E1', lleno: n >= Math.min(MAX_GRUPO, inv), fechas: fechas };   // 2.14.2: unirse muestra la 4.ª autorización de su condición
 }
 
 /** sin plan_id, devuelve el plan más reciente del grupo de esa persona (un solo enlace por grupo). */
