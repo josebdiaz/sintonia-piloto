@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Textos de participantes: QA de voz y ajustes en guía, home y arranque (76)
+- `docs/guia-testers.html` (el formulario no pide nombres; «Sintonía te agregue»; sin «early adopters»), `index.html` (coma y menú con «parches» y «hay que vernos»), `piloto/arranque.html` (votar en la encuesta, «dos planes», sin género).
+- Pendiente nuevo 76: consentimiento de E1.5 y seis ajustes de plantillas, propuestos sin aplicar (`claude/qa-copy-touchpoints-2026-12-08.md`, Proyecto). Verificación de textos, n = 0.
+
 ### 2026-12-08 · Motor: reloj-auto v0.2 en n8n y encendido (75)
 - SW · Reloj y SW · Crear grupo con `reloj-auto.js` v0.2 (Claude por el navegador); SW · Reloj publicado con `reloj_auto = true` (dec. José, 8/12).
 - RA1, RA2 y RA4 pasaron (verificación técnica, n = 1); RA3 cubierta por la prueba sin red. Registro en `n8n/IMPORTAR-reloj-auto.md`.

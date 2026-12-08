@@ -412,7 +412,7 @@
           "estado": "hecho"
         }
       ],
-      "pendientes": []
+      "pendientes": [76]
     },
     {
       "id": "pl-despues",
@@ -1054,6 +1054,13 @@
       "nota": "Nuevo (8/12): diagnóstico de capacidad de E1.5 (n8n/CAPACIDAD.md)",
       "nivel": "adyacente",
       "epica": "m4"
+    }
+,
+    "76": {
+      "frente": "plataforma",
+      "nota": "Nuevo (8/12): QA de textos de participantes; consentimiento de E1.5",
+      "nivel": "base",
+      "epica": "pl-congelada"
     }
   },
   "hitos": [

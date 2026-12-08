@@ -51,6 +51,7 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 | 38 | Relay: salida v0.3 y filtro v0.4 en uso (B3, 6/12); `relay.D1` hecho el 7/12 (`GRUPOS` = solo el grupo del equipo con su `g_…`, `PAUSA=0`) y `SW · Enviar a una persona` encendido. Falta: B1, B2, B4, B5 (`relay.D3`, sin grp.V2) y T12. Detalle: `estado/motor.md` §4 | E1.5 con personas | Equipo, con Claude | motor |
 | 71 | Vistas previas en WhatsApp. **8/12, segunda vuelta (n = 1):** en Android no se ven las de los planes 2 y 3 y la de 1200 × 630 alarga la conversación; cambian a 400 × 400 (frontend 2.18.2, dec. José). Falta verlas en Android y iPhone; si en Android siguen sin salir, es la miniatura del conector (después del MVP, salvo decisión) | Mensajes de opciones y `/confirmado` de E1.5 | José, con Claude | motor |
 | 72 | Recorrido acelerado con testers (`n8n/PRUEBA-recorrido.md`, guía `docs/guia-testers.html`). Segunda vuelta hasta `/retro` el 8/12 (n = 1). Falta: abrir la convocatoria hoy (mensajes en `claude/tareas-jose-2026-12-08.md` §2, Proyecto) y los puntos 3, 5 y 6 de la lista de chequeo de `/retro` | SEQ y SUS en volumen antes del corte | Equipo (José: W1) | motor |
+| 76 | Textos de participantes (QA 8/12, `claude/qa-copy-touchpoints-2026-12-08.md` del Proyecto): el consentimiento de E1.5 dice que una persona revisa; decidir el texto antes del próximo parche real. Seis ajustes de plantillas, al descongelar | Parche real de E1.5 | Equipo, Néstor | plataforma |
 
 ### Siguiente · antes del grupo real de E1.5 y del pitch
 
