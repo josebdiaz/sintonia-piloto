@@ -9,7 +9,7 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 > Tope: 250 palabras y 10 viñetas (`tools/revisar-estado.py`). El detalle vive en `estado/`: aquí solo el presente y un puntero.
 
 - **Norte de la semana (dec. equipo, 30/11; E1 cerrado el 5/12):** correr E1.5 con un grupo real antes del corte del 11/12. Pitch el 12/12.
-- **Versiones:** frontend 2.18.2 (vistas previas cuadradas; aviso v3; consola sin cambios desde la 2.17.0, solo visual) · backend 2.14.0 desplegado (8/12, José: el grupo de E1.5 se crea solo al completar el parche); 2.14.1 en el repo, sin desplegar (candado, 74) · aviso v3-2026-12 publicado el 6/12 (OK de Néstor).
+- **Versiones:** frontend 2.18.2 (vistas previas cuadradas; aviso v3; consola sin cambios desde la 2.17.0, solo visual) · backend 2.14.0 desplegado (8/12, José: el grupo de E1.5 se crea solo al completar el parche); 2.14.1 sin desplegar (74) · aviso v3-2026-12 publicado el 6/12 (OK de Néstor).
 - **Dónde estamos:** sin resultados con personas reales. E1 cerrado el 5/12 sin la hoja de Cali (dec. José; metas de E1 sin leer). Número de Sintonía en el motor desde el 6/12. **PdC demostrada el 6/12** (dec. José; PdC-0 a PdC-3, n = 1, verificación técnica). → `estado/motor.md`
 - **Camino crítico:** ensayo de crear grupo y relay.D1 pasados (7–8/12, n = 1) → MVP con el parche que espera (73, 8–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
 - **Decidir esta semana:** regla de seguir o parar (25). El grupo del MVP lo crea el relay; si alguien no entra, el relay le manda el enlace (José, 6/12).
