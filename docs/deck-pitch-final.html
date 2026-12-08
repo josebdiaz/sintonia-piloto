@@ -45,6 +45,8 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .src{font-size:20px;line-height:1.45;margin:auto 0 0;padding-top:18px;color:var(--tinta);max-width:110ch}
 .s-noche .src{color:var(--papel-500)}
 .pend{display:inline-flex;align-items:center;border:2px dashed currentColor;border-radius:999px;padding:3px 14px;font-weight:700;font-size:18px;white-space:nowrap}
+.pc,.slide .pc{display:inline;font-family:var(--f-txt);font-weight:700;letter-spacing:0;font-size:inherit;margin:0;color:inherit;max-width:none;line-height:inherit}
+.bigdonut .c b .pc{font-size:inherit;color:inherit;max-width:none;margin:0;display:inline}
 .ej{display:inline-flex;align-items:center;border-radius:999px;padding:4px 14px;font:700 18px var(--f-txt);background:var(--papel-100);color:var(--tinta)}
 .s-noche .ej{background:var(--noche-3);color:var(--papel-300)}
 
@@ -140,8 +142,9 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .icesi{display:flex;align-items:center;gap:20px;margin-top:auto;font-size:26px;font-weight:600}
 .icesi::before{content:"";width:56px;height:4px;border-radius:2px;background:var(--naranja-700)}
 
-.tphotos{position:absolute;left:40px;bottom:0;display:flex}
-.tp{margin:0;position:relative;width:630px;height:630px}
+.tphotos{position:absolute;left:0;bottom:0;display:flex}
+.tp{margin:0;position:relative;width:730px;height:730px}
+.tp+.tp{margin-left:-80px}
 .tp img{width:100%;height:100%;display:block}
 .tp figcaption{position:absolute;left:34px;bottom:44px;max-width:330px;background:var(--noche);color:var(--papel-50);border-radius:18px;padding:18px 24px 20px}
 .tp figcaption b{display:block;font:600 32px var(--f-cartel);letter-spacing:-.02em}
@@ -151,10 +154,10 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .anim .active .tp img{animation:rise 1100ms var(--e-out) forwards;animation-delay:calc(var(--k)*220ms + 350ms)}
 .anim .tp figcaption{opacity:0;transform:translateY(16px)}
 .anim .active .tp figcaption{animation:rise 700ms var(--e-out) forwards;animation-delay:calc(var(--k)*220ms + 1300ms)}
-.tside{position:absolute;right:110px;top:330px;width:440px}
+.tside{position:absolute;right:90px;top:340px;width:450px}
 .tk1{font-size:24px;font-weight:600;margin:0 0 18px;color:var(--tinta)}
 .tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
-.tlist li{font:600 38px var(--f-cartel);letter-spacing:-.025em;line-height:1.05;padding-left:44px;position:relative}
+.tlist li{font:600 36px var(--f-cartel);letter-spacing:-.025em;line-height:1.05;padding-left:44px;position:relative}
 .tlist li::before{content:"";position:absolute;left:0;top:.48em;width:26px;height:6px;border-radius:3px;background:var(--noche)}
 .ticesi{margin:44px 0 0;font-size:22px;line-height:1.4;font-weight:600;max-width:24ch}
 
@@ -435,7 +438,8 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .m12t{font:600 19px var(--f-txt);fill:var(--tinta)}
 .cl1{fill:none;stroke:var(--noche);stroke-width:5;stroke-linecap:round}
 .cl2{fill:none;stroke:var(--naranja-700);stroke-width:6;stroke-linecap:round}
-.anim .cl1,.anim .cl2{stroke-dasharray:1 1.2;stroke-dashoffset:1.1}
+.anim .cl1:not(.st),.anim .cl2:not(.st){stroke-dasharray:1 1.2;stroke-dashoffset:1.1}
+.lgd text{font:600 20px var(--f-txt);fill:var(--noche)}
 .anim .active .cl1{animation:draw 2600ms var(--e-io) forwards 1.2s}
 .anim .active .cl2{animation:draw 2600ms var(--e-io) forwards 4.4s}
 .mk1 circle{fill:var(--noche);stroke:var(--papel-50);stroke-width:4} .mk2 circle{fill:var(--naranja-700);stroke:var(--papel-50);stroke-width:4}
@@ -638,18 +642,18 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 3 · Equipo · retratos sobre el mismo mostaza de la marca -->
 <section class="slide s-mostaza" data-chap="Inicio" data-title="Equipo" data-dur="25"
-  data-notes="Jose · 0:25 · «Somos Jose y Katherine.» Jose viene de la estrategia en consumo masivo y la industria cultural, y construyó el motor de Sintonía. Katherine trae el conocimiento del consumidor, la cultura y las personas. Nos une algo simple: queremos romper las barreras que nos impiden encontrarnos, y trabajar por Cali. Con el respaldo de la Maestría en Gestión de la Innovación de Icesi. (Perfiles por confirmar con el equipo.)">
-  <h2 class="in" style="--i:0">Dos fundadores, un empeño:<br>que en Cali el plan sí pase.</h2>
+  data-notes="Jose · 0:25 · «Somos Jose y Katherine, y cubrimos las dos mitades de Sintonía.» Jose lleva la estrategia y el modelo de negocio; Katherine, la experiencia de quien lo usa. Nos mueve una idea: que la tecnología nos junte, no nos aísle. Por eso diseñamos desde lo que la gente vive, y construimos un negocio que crece con cada plan que pasa. Con el respaldo de la Maestría en Gestión de la Innovación de Icesi. (Roles por confirmar con el equipo.)">
+  <h2 class="in" style="--i:0">El negocio y la experiencia,<br>en la misma mesa.</h2>
   <div class="tphotos">
-    <figure class="tp" style="--k:0"><img src="../equipo/jose.jpg" alt="Jose Bolaños Díaz"><figcaption><b>Jose Bolaños Díaz</b><span>Estrategia en consumo masivo e industria cultural. Construyó el motor.</span></figcaption></figure>
-    <figure class="tp" style="--k:1"><img src="../equipo/kathe.jpg" alt="Katherine Castro"><figcaption><b>Katherine Castro</b><span>Conocimiento del consumidor, cultura y personas.</span></figcaption></figure>
+    <figure class="tp" style="--k:0"><img src="../equipo/jose.jpg" alt="Jose Bolaños Díaz"><figcaption><b>Jose Bolaños Díaz</b><span>Cofundador · estrategia y modelo de negocio</span></figcaption></figure>
+    <figure class="tp" style="--k:1"><img src="../equipo/kathe.jpg" alt="Katherine Castro"><figcaption><b>Katherine Castro</b><span>Cofundadora · experiencia de usuario</span></figcaption></figure>
   </div>
   <div class="tside">
-    <p class="tk1 in" style="--i:5">Nos mueve</p>
+    <p class="tk1 in" style="--i:5">Lo que nos mueve</p>
     <ul class="tlist">
-      <li class="in" style="--i:6">Romper las barreras para encontrarnos</li>
-      <li class="in" style="--i:7">Trabajar por Cali</li>
-      <li class="in" style="--i:8">Diseñar para las personas</li>
+      <li class="in" style="--i:6">Que la tecnología nos junte, no nos aísle</li>
+      <li class="in" style="--i:7">Diseñar desde lo que la gente vive</li>
+      <li class="in" style="--i:8">Un negocio que crece con cada plan que pasa</li>
     </ul>
     <p class="ticesi in" style="--i:9">Con el respaldo de la Maestría en Gestión de la Innovación · Universidad Icesi</p>
   </div>
@@ -667,8 +671,8 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     <div class="tk dies" style="--k:4;--r:-2deg"><span>Domingo</span><b>Ciclovía</b></div>
   </div>
   <div class="facts">
-    <div class="fact in" style="--i:3"><b>96<small> %</small></b><span>dice que de 5 planes, pasan 2 o menos</span></div>
-    <div class="fact in" style="--i:4"><b>89<small> %</small></b><span>dice que el plan muere buscando fecha y hora</span></div>
+    <div class="fact in" style="--i:3"><b>96<small>&nbsp;<span class="pc">%</span></small></b><span>dice que de 5 planes, pasan 2 o menos</span></div>
+    <div class="fact in" style="--i:4"><b>89<small>&nbsp;<span class="pc">%</span></small></b><span>dice que el plan muere buscando fecha y hora</span></div>
     <div class="fact in" style="--i:5"><b>1<small> de cada </small>4</b><span>de quienes organizan ya dejó de hacerlo (18 de 76)</span></div>
   </div>
   <p class="src in" style="--i:6">Encuesta propia «Sintonízate con tu grupo» · vista parcial n = 76 (el formulario cerró con 92; porcentajes por recalcular) <span class="pend" style="color:var(--naranja-700)">Actualizar al corte final</span></p>
@@ -676,8 +680,8 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 5 · Pedazos de solución -->
 <section class="slide s-papel" data-chap="Problema" data-title="Competencia" data-dur="25"
-  data-notes="Jose · 0:25 · «Hoy hay pedazos de solución.» Doodle cuadra la fecha, pero fuera del chat y con calendario corporativo. Eventbrite, Civitatis, Airbnb Experiences, TripAdvisor y Google Maps inspiran o venden el plan, pero no lo cierran con tu grupo. Las encuestas de WhatsApp viven en el chat, pero nadie las cierra. Sintonía es la única que está dentro del chat y además cierra el plan, arriba a la derecha. Tres cosas para recordar: cero descargas, un solo mensaje con el plan cerrado y de una a tres opciones. (Ubicación: juicio del equipo.)">
-  <h2 class="in" style="--i:0;max-width:26ch">Hay pedazos de solución. Ninguno cierra el plan dentro del chat.</h2>
+  data-notes="Jose · 0:25 · «Todos ayudan a buscar el plan; ninguno lo cierra en el chat.» Doodle cuadra la fecha, pero fuera del chat y con calendario corporativo. Eventbrite, Civitatis, Airbnb Experiences, TripAdvisor y Google Maps inspiran o venden el plan, pero no lo cierran con tu grupo. Las encuestas de WhatsApp viven en el chat, pero nadie las cierra. Sintonía es la única que está dentro del chat y además cierra el plan, arriba a la derecha. Tres cosas para recordar: cero descargas, un solo mensaje con el plan cerrado y de una a tres opciones. (Ubicación: juicio del equipo.)">
+  <h2 class="in" style="--i:0;max-width:26ch">Todos ayudan a buscar el plan. Ninguno lo cierra en el chat.</h2>
   <div class="map" id="mapa">
     <div class="plane in" style="--i:1">
       <div class="quad"></div>
@@ -707,12 +711,12 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 <!-- 6 · Deseabilidad (encuesta) -->
 <section class="slide s-noche" data-chap="Problema" data-title="Lo que piden" data-dur="25"
   data-notes="Katherine · 0:25 · «¿Y qué quiere la gente?» El 89 % aceptaría ayuda dentro del mismo chat. Lo que más pide: que le crucen las agendas (53 %) y que le propongan planes (47 %). Es decir: quieren verse, sin que una sola persona cargue con organizar. Encuesta propia, vista parcial de 76.">
-  <h2 class="in" style="--i:0;max-width:24ch">El 89 % quiere ayuda para cuadrar, ahí mismo en el chat.</h2>
+  <h2 class="in" style="--i:0;max-width:24ch">El 89&nbsp;<span class="pc">%</span> quiere ayuda para cuadrar, ahí mismo en el chat.</h2>
   <div class="des">
-    <div class="bigdonut in" style="--i:1"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88" pathLength="100"/><circle class="fg" cx="100" cy="100" r="88" pathLength="100" style="--off:11"/></svg><div class="c"><b>89 %</b><span>aceptaría ayuda en el chat</span></div></div>
+    <div class="bigdonut in" style="--i:1"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88" pathLength="100"/><circle class="fg" cx="100" cy="100" r="88" pathLength="100" style="--off:11"/></svg><div class="c"><b>89&nbsp;<span class="pc">%</span></b><span>aceptaría ayuda en el chat</span></div></div>
     <div class="bars">
-      <div class="br in" style="--i:2"><div class="l">Que le crucen las agendas<b>53 %</b></div><div class="t"><i style="--w:.53;--bd:1.6s"></i></div></div>
-      <div class="br in" style="--i:3"><div class="l">Que le propongan planes<b>47 %</b></div><div class="t"><i style="--w:.47;--bd:2s"></i></div></div>
+      <div class="br in" style="--i:2"><div class="l">Que le crucen las agendas<b>53&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.53;--bd:1.6s"></i></div></div>
+      <div class="br in" style="--i:3"><div class="l">Que le propongan planes<b>47&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.47;--bd:2s"></i></div></div>
     </div>
   </div>
   <p class="src in" style="--i:4">Encuesta propia · vista parcial n = 76 · se complementa con 4 entrevistas a usuarios y 4 a expertos y con la encuesta de calibración (n = 143)</p>
@@ -901,36 +905,37 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 12 · Factible · economía de una cuenta y caja acumulada -->
 <section class="slide s-papel" data-chap="Modelo" data-title="Factible" data-dur="30" data-scene="tl"
-  data-notes="Katherine · 0:30 · «¿Y el negocio?» Paga solo quien organiza: $14.990 al mes por hasta 10 salidas; los invitados van gratis. Con 4 salidas al mes, cada cuenta deja unos $8.400, y podemos pagar hasta unos $24.000 por conseguirla. La meta es 3.000 organizadores en 12 meses, de cerca de 1,35 millones de adultos en WhatsApp en Cali. Miren la caja: el primer mes positivo llega en el mes 12 y la inversión se recupera en el 40. Con la expansión institucional, en el 31. Todo es hipótesis del equipo; el precio está en medición.">
+  data-notes="Katherine · 0:30 · «¿Y el negocio?» Paga solo quien organiza: $14.990 al mes por hasta 10 salidas; los invitados van gratis. Con 4 salidas al mes, cada cuenta deja unos $8.400, y podemos invertir hasta $24.000 para conseguirla. La meta: 3.000 organizadores en 12 meses, de 1,35 millones de adultos en WhatsApp en Cali. Miren la caja: el primer mes con utilidad llega en el mes 12. Con suscripciones y aliados, la inversión vuelve en el mes 40. Si sumamos ventas a instituciones, licencias para comunidades y marca blanca, vuelve en el mes 31 y la caja se triplica. Hipótesis del equipo; el precio está en medición.">
   <h2 class="in" style="--i:0">Paga quien organiza. El resto del parche va gratis.</h2>
   <div class="kpis">
     <div class="kp in" style="--i:1"><b>$14.990</b><span>al mes, hasta 10 salidas</span></div>
     <div class="kp in" style="--i:2"><b>≈ $8.400</b><span>aporte por cuenta al mes, con 4 salidas</span></div>
-    <div class="kp in" style="--i:3"><b>≈ $24.000</b><span>lo máximo que podemos pagar por cuenta</span></div>
+    <div class="kp in" style="--i:3"><b>≈ $24.000</b><span>lo que podemos invertir para ganar cada cuenta</span></div>
     <div class="kp in" style="--i:4"><b>3.000</b><span>organizadores en 12 meses, de 1,35 M adultos en WhatsApp en Cali</span></div>
   </div>
   <div class="cash">
-    <svg viewBox="0 0 1660 410" role="img" aria-label="Caja acumulada tras la inversión, en millones de pesos: con aliados se recupera en el mes 40 y llega a 46,8 millones en el mes 48; con la expansión institucional se recupera en el mes 31 y llega a 155 millones">
+    <svg viewBox="0 0 1660 410" role="img" aria-label="Caja acumulada tras la inversión, en millones de pesos: la ruta base se recupera en el mes 40 y llega a 46,8 millones en el mes 48; con ventas a instituciones se recupera en el mes 31 y llega a 155 millones">
       <rect class="negz" x="120" y="233.1" width="1480" height="135"/>
       <g class="grid"><line x1="120" x2="1600" y1="42.7" y2="42.7"/><line x1="120" x2="1600" y1="106.2" y2="106.2"/><line x1="120" x2="1600" y1="169.6" y2="169.6"/><line x1="120" x2="1600" y1="296.5" y2="296.5"/><line x1="120" x2="1600" y1="360" y2="360"/></g>
       <line class="zero" x1="120" x2="1600" y1="233.1" y2="233.1"/>
       <g class="yl"><text x="100" y="49">150</text><text x="100" y="112">100</text><text x="100" y="176">50</text><text x="100" y="239">0</text><text x="100" y="303">−50</text><text x="100" y="366">−100</text></g>
       <g class="xl"><text x="120" y="398">M0</text><text x="490" y="398">M12</text><text x="860" y="398">M24</text><text x="1230" y="398">M36</text><text x="1600" y="398">M48</text></g>
-      <line class="m12" x1="490" x2="490" y1="24" y2="370"/><text class="m12t" x="502" y="40">Primer mes positivo · M12</text>
+      <line class="m12" x1="490" x2="490" y1="24" y2="370"/><text class="m12t" x="502" y="40">Primer mes con utilidad · M12</text>
+      <g class="lgd"><line x1="580" x2="620" y1="96" y2="96" class="cl1 st"/><text x="632" y="103">Ruta base: suscripciones y aliados</text><line x1="580" x2="620" y1="132" y2="132" class="cl2 st"/><text x="632" y="139">Más ventas a instituciones: licencias y marca blanca</text></g>
       <path class="cl1" d="M120.0 261.7 C243.3 290.6 366.7 348.5 490.0 348.5 C613.3 348.5 736.7 339.3 860.0 324.3 C983.3 309.4 1106.7 282.2 1230.0 258.5 C1271.1 250.6 1312.2 242.3 1353.3 233.1 C1435.6 214.7 1517.8 193.5 1600.0 173.7" pathLength="1"/>
       <path class="cl2" d="M120.0 261.7 C243.3 291.2 366.7 350.2 490.0 350.2 C613.3 350.2 736.7 326.3 860.0 299.0 C931.9 283.0 1003.9 256.9 1075.8 233.1 C1127.2 216.1 1178.6 197.0 1230.0 178.0 C1353.3 132.4 1476.7 83.6 1600.0 36.3" pathLength="1"/>
-      <g class="mk1"><circle cx="1353.3" cy="233.1" r="12"/><text x="1353.3" y="276" text-anchor="middle">Recupera · M40</text></g>
-      <g class="mk2"><circle cx="1075.8" cy="233.1" r="12"/><text x="1075.8" y="208" text-anchor="middle">Recupera · M31</text></g>
-      <g class="end1"><text x="1596" y="162" text-anchor="end">$46,8 M · con aliados</text></g>
-      <g class="end2"><text x="1580" y="22" text-anchor="end">$155 M · con lo institucional</text></g>
+      <g class="mk1"><circle cx="1353.3" cy="233.1" r="12"/><text x="1353.3" y="276" text-anchor="middle">Recupera en el mes 40</text></g>
+      <g class="mk2"><circle cx="1075.8" cy="233.1" r="12"/><text x="1050" y="205" text-anchor="end">Recupera en el mes 31</text></g>
+      <g class="end1"><text x="1596" y="162" text-anchor="end">$46,8 M · ruta base</text></g>
+      <g class="end2"><text x="1580" y="22" text-anchor="end">$155 M · con ventas a instituciones</text></g>
     </svg>
   </div>
-  <p class="src in" style="--i:6">Caja acumulada tras la inversión, en millones de COP, con cierres anuales (trazo entre cierres interpolado) · hipótesis del equipo; precio en medición · modelo integral v3 (6/12) · universo: proyección DANE 2026 × 75 % de alcance de WhatsApp (Infobip, 2026), por verificar</p>
+  <p class="src in" style="--i:6">Caja acumulada tras la inversión, en millones de COP, con cierres anuales (trazo entre cierres interpolado) · hipótesis del equipo; precio en medición · modelo integral v3 (6/12) · universo: proyección DANE 2026 × 75&nbsp;<span class="pc">%</span> de alcance de WhatsApp (Infobip, 2026), por verificar</p>
 </section>
 
 <!-- 13 · Planes -->
 <section class="slide s-noche" data-chap="Modelo" data-title="Planes" data-dur="25"
-  data-notes="Katherine · 0:25 · «Tres puertas de entrada.» Uno, Personal: quien organiza paga $14.990 al mes por hasta 10 salidas. Dos, Comunidades: egresados, universidades o empleadores, $1 millón al mes por hasta 25 organizadores y 40 salidas; también hay un paquete para un solo evento. Tres, marca blanca: la institución usa el motor con su propia marca, $4 millones de implementación y $1,8 millones al mes. Lo personal prueba el servicio; lo institucional acelera la rentabilidad.">
+  data-notes="Katherine · 0:25 · «Tres puertas de entrada.» Uno, Personal: quien organiza paga $14.990 al mes por hasta 10 salidas. Dos, Comunidades: egresados, universidades o empleadores, $1 millón al mes por hasta 25 organizadores y 40 salidas; también hay un paquete para un solo evento. Tres, marca blanca: la institución usa el motor con su propia marca, $4 millones de implementación y $1,8 millones al mes. Lo personal prueba el servicio con parches reales; las ventas a instituciones aceleran la rentabilidad.">
   <h2 class="in" style="--i:0;max-width:28ch">Tres puertas de entrada. Una promesa: que el plan pase.</h2>
   <div class="plans">
     <div class="pl" style="--k:0;--r:-2deg"><span class="who">Para quien organiza</span><b>Personal</b><div class="price">$14.990<small> al mes</small></div><ul><li>Hasta 10 salidas, en varios parches</li><li>Los invitados van gratis</li></ul></div>
@@ -970,14 +975,14 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 15 · Invitación con QR -->
 <section class="slide s-mostaza" data-chap="Cierre" data-title="Invitación" data-dur="20" data-scene="cta"
-  data-notes="Jose y Katherine · 0:20 · Suena «Let's Go» (Janski) bajito. «No venimos a pedirles que crean en una idea. Venimos a invitarlos a que el plan pase.» Escaneen el código: pueden sumar su parche al piloto, agendar con nosotros o hablar de inversión. Cinco segundos en silencio para que escaneen. «Sintonía. Menos vueltas, más plan.» Y abrimos preguntas.">
+  data-notes="Jose y Katherine · 0:20 · Suena «Let's Go» (Janski) bajito. «No venimos a pedirles que crean en una idea. Venimos a invitarlos a que el plan pase.» Escaneen el código: pueden probarlo con su propio parche, agendar 20 minutos con nosotros o entrar en la ronda. Cinco segundos en silencio para que escaneen. «Sintonía. Menos vueltas, más plan.» Y abrimos preguntas.">
   <div class="cta">
     <div>
       <h1 class="in" style="--i:0">Inviertan en que el plan <span class="u" style="--td:1.4s">pase.<svg class="trazo" viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#0e1116" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
       <div class="opts">
-        <div class="in" style="--i:1"><i>1</i>Sumen su parche al piloto</div>
-        <div class="in" style="--i:2"><i>2</i>Agenden una conversación con los fundadores</div>
-        <div class="in" style="--i:3"><i>3</i>Hablemos de inversión</div>
+        <div class="in" style="--i:1"><i>1</i>Pruébenlo con su propio parche</div>
+        <div class="in" style="--i:2"><i>2</i>Agenden 20 minutos con los fundadores</div>
+        <div class="in" style="--i:3"><i>3</i>Entren en la ronda de inversión</div>
       </div>
       <div class="lema in" style="--i:4"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#glifo"/></svg>Sintonía · Menos vueltas, más plan.</div>
     </div>
@@ -1050,7 +1055,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   <button class="back" type="button">← Volver</button>
   <h2>Lo que nos van a preguntar.</h2>
   <div class="cols">
-    <div class="box"><b>Preguntas probables</b><ul><li><strong>¿El precio está validado?</strong> No: se mide en la encuesta de cierre; hoy orienta.</li><li><strong>¿De dónde salen 3.000?</strong> De un presupuesto construido hacia atrás; el 75 % depende del voz a voz, que aún no se mide.</li><li><strong>¿Por qué no lo copia una grande?</strong> Operar todo dentro del chat del parche, sin instalar nada y con cierre explícito. Ventaja de diseño, no barrera probada.</li><li><strong>¿Cuánta gente hace falta para operar?</strong> Es la pregunta del piloto: minutos de gestión por plan.</li></ul></div>
+    <div class="box"><b>Preguntas probables</b><ul><li><strong>¿El precio está validado?</strong> No: se mide en la encuesta de cierre; hoy orienta.</li><li><strong>¿De dónde salen 3.000?</strong> De un presupuesto construido hacia atrás; el 75&nbsp;<span class="pc">%</span> depende del voz a voz, que aún no se mide.</li><li><strong>¿Por qué no lo copia una grande?</strong> Operar todo dentro del chat del parche, sin instalar nada y con cierre explícito. Ventaja de diseño, no barrera probada.</li><li><strong>¿Cuánta gente hace falta para operar?</strong> Es la pregunta del piloto: minutos de gestión por plan.</li></ul></div>
     <div class="box"><b>Riesgos</b><ul><li><strong>Privacidad:</strong> sin historial del chat; conteos, nunca nombres.</li><li><strong>Exclusión:</strong> todo pasa en WhatsApp; quien no lo usa queda fuera.</li><li><strong>Seguridad:</strong> lugares verificados y acompañamiento hasta casa.</li><li><strong>Sesgo:</strong> testers early adopters; cada fuente con su n.</li><li><strong>Impacto emocional:</strong> un error visible del motor cuesta confianza; pausa por grupo y una persona en lo sensible.</li><li><strong>Producto:</strong> conector no oficial hoy; la API oficial de Meta va en el roadmap de la inversión.</li></ul></div>
   </div>
 </section>
