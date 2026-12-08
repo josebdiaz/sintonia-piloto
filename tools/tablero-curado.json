@@ -1048,6 +1048,12 @@
       "nota": "Nuevo (8/12): MVP con el parche real; el grupo lo crea el motor al completarse (grp.G5)",
       "nivel": "adyacente",
       "epica": "m4"
+    },
+    "75": {
+      "frente": "motor",
+      "nota": "Nuevo (8/12): diagnóstico de capacidad de E1.5 (n8n/CAPACIDAD.md)",
+      "nivel": "adyacente",
+      "epica": "m4"
     }
   },
   "hitos": [

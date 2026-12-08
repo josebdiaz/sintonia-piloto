@@ -55,6 +55,7 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 
 | # | Pendiente | Bloquea | Quién | Frente |
 |---|---|---|---|---|
+| 75 | Capacidad de E1.5 (8/12, n = 0): primer cuello, el candado del backend (74); segundo, el cupo mensual de n8n con el reloj a 5 min. Falta: contador de n8n, límites de Gemini, reloj o Pro después del corte y prueba de carga. `n8n/CAPACIDAD.md` | 10 grupos y el pitch | José decide; Claude | motor |
 | 59 | Lo que aprobó Néstor (29/11) está construido. d3.3 = 10 en el repo y en n8n (3/12). Falta: `enviar_solo` del cruce de agendas (d4.5), `/asistencia` con aviso y si el pulso de E1.5 va a `pulso_mago`. Detalle: `estado/motor.md` §4 | E1.5 con personas | Equipo; Claude | motor |
 | 65 | Contexto temporal (señales sin texto): decidido y construido el 29/11 en el repo, apagado (`n8n/agentes/contexto-temporal.md` v0.3, `senales.js` 68 ✓). Frase del aviso v3 aprobada (6/12). Falta: (importado y publicado con la tabla `e15_senales`, 30/11), encender `senales` en las pruebas del equipo y ampliar el Intérprete después de `prueba.P3` | E1.5 con personas | Equipo; Néstor (aviso v3) | motor |
 | 44 | `prueba.P1` en el grupo del equipo (Kathe, `sintonia.my/docs/prueba-entrada.html`): «2» y HUMANO, pasos 13–18. Ya pasaron 1–12, 19 y 20; la bienvenida al entrar el número se ve con el primer grupo nuevo. Detalle: `estado/motor.md` §4 | E1.5 (`tramo.T1–T2`) | Kathe escribe; Claude lee la tabla | motor |

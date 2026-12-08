@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Motor: diagnóstico de capacidad de E1.5 (nuevo 75)
+- `n8n/CAPACIDAD.md`: límites por componente (backend, n8n, reloj, conector, relay, Gemini), cuello de botella para 3, 10 y 50 grupos, ajuste mínimo para el MVP, prueba de carga ficticia y uso de la inversión para el pitch.
+- Pendiente nuevo: 75. Sin cambios de versión ni de decisión; 2.14.1 queda como propuesta del pendiente 74.
+- Evidencia: vuelta 72 (n = 1, verificación técnica) y documentación oficial; cálculos con supuestos declarados (n = 0).
+
 ### 2026-12-08 · Recorrido acelerado: vuelta con el grupo del equipo y arreglos del día simulado (72; frontend 2.18.1)
 - **Vuelta** (10:30–11:05, parche de prueba «Esta vez si que si», verificación técnica, n = 1; la SEQ y la SUS del equipo no cuentan como testers): plan 1 por la entrada «Desde el motor» de W1 (`crear_plan_motor = true` solo en el borrador, ejecución manual; pendiente 49, una corrida) → opciones y encuesta una vez → 3 de 3 votos → `/horario` (franjas sin acuerdo) → `/confirmado` × 3 → salto → día simulado → `/retro` con enlace personal por privado ✓. Claude corrió W3 a mano dos veces para no esperar al reloj de 30 min (intervención declarada). Registro en `n8n/PRUEBA-recorrido.md` §5.2.
 - **Hallazgos:** cada puerta de decisión espera al reloj (hasta 30 min); con el salto fuera del reloj el día simulado salió en desorden (`/en_casa` → `/checkpoint` → `/retro` en 6 s); vistas previas: plan 2 y «Hay plan» no cargan bien y la de `/retro` sale pixelada (`retro.html` sin `og:image`; el conector manda miniatura de 192 px con 3 s para traer la imagen); en `/confirmado` la hora sale en dos formatos («5:00 p. m.» y «16:00»), pendiente.
