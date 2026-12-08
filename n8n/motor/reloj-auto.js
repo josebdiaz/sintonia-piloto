@@ -1,4 +1,4 @@
-// Sintonía · E1.5 · reloj que se prende y se apaga solo (opción A de n8n/CAPACIDAD.md, dec. José 8/12/2026). v0.1. n = 0.
+// Sintonía · E1.5 · reloj que se prende y se apaga solo (opción A de n8n/CAPACIDAD.md, dec. José 8/12/2026). v0.2 (8/12: «confirmado» cuenta como cerrado; RA1). n = 0.
 // Lo usan `SW · Reloj` (decide si se apaga al final de la vuelta) y `SW · Crear grupo` (lo prende cuando el backend avisa
 // que un parche quedó completo). Generador: n8n/motor/construir-reloj-auto.py. Prueba: node n8n/motor/prueba-reloj-auto.js
 // Regla de oro: ante la duda, el reloj sigue prendido (es lo de hoy). Solo se apaga si sabe que no queda trabajo.
@@ -12,7 +12,7 @@ const RELOJ_AUTO = (() => {
   function pendiente(p, ahora, colaH) {
     const estado = String(p.estado || '').trim();
     if (estado === 'caido' || estado === 'cancelado') return false;
-    if (estado !== 'cerrado') return true;                                   // votando, vacío o desconocido: prendido
+    if (estado !== 'cerrado' && estado !== 'confirmado') return true;        // votando, vacío o desconocido: prendido (v0.2: «confirmado» = cerrado, como en e15_planes)
     if (!vacio(p.retro_enviado)) return false;                               // W5 ya mandó /retro
     const enc = t(p.hora_encuentro) || t(p.t_encuentro);
     if (enc) return ahora < enc + colaH * H;
@@ -57,6 +57,6 @@ const RELOJ_AUTO = (() => {
     const f = (filas || []).find((x) => x && x.clave === 'reloj_version' && !vacio(x.valor));
     return f ? { prender: true, versionId: String(f.valor) } : { prender: false, error: 'sin_version_guardada' };
   }
-  return { decidir, pendiente, versionPublicada, leerCambio, pedidoPrender, version: '0.1' };
+  return { decidir, pendiente, versionPublicada, leerCambio, pedidoPrender, version: '0.2' };
 })();
 if (typeof module !== 'undefined') module.exports = RELOJ_AUTO;

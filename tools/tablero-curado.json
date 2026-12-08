@@ -1,6 +1,6 @@
 {
   "_nota": "Capa curada del tablero de frentes. NO es fuente de pendientes: esos salen de ESTADO.md §4. Aquí va lo que ESTADO no dice: el roadmap (etapas), las épicas de cada frente con sus tareas ya hechas, a qué épica responde cada pendiente, fechas límite, hitos, decisiones abiertas y el plan. Cuando un pendiente sale de §4, pasa a «hechas» de su épica con su fecha: así el avance no se pierde. Lo actualiza la skill sintonia-tablero al cerrar cada frente.",
-  "actualizado": "2026-12-03",
+  "actualizado": "2026-12-08",
   "frentes": [
     {
       "id": "operacion",
@@ -209,10 +209,14 @@
           "t": "d2: qué cuenta como cerrar E1",
           "fecha": "2026-11-28",
           "estado": "hecho"
+        },
+        {
+          "t": "25: la regla de seguir o parar se reemplaza por la cocreación (José)",
+          "fecha": "2026-12-08",
+          "estado": "hecho"
         }
       ],
       "pendientes": [
-        25,
         66
       ]
     },
@@ -525,11 +529,14 @@
           "t": "Mensaje real del grupo pasa por el filtro v0.3",
           "fecha": "2026-11-29",
           "estado": "hecho"
+        },
+        {
+          "t": "60: 8 flujos de prueba archivados en n8n",
+          "fecha": "2026-12-08",
+          "estado": "hecho"
         }
       ],
-      "pendientes": [
-        60
-      ]
+      "pendientes": []
     },
     {
       "id": "m2",
@@ -821,13 +828,6 @@
       "nivel": "base",
       "epica": "pl-despues"
     },
-    "25": {
-      "frente": "investigacion",
-      "fecha": "2026-11-27",
-      "nota": "Definiciones decididas (27/11): falta la regla de salida",
-      "nivel": "nucleo",
-      "epica": "in-reglas"
-    },
     "27": {
       "frente": "investigacion",
       "fecha": "2026-11-29",
@@ -991,12 +991,6 @@
       "nota": "Construido en el repo (29/11); d3.3 = 10 en n8n (3/12); faltan d4.5 tras Cali, /horario y /asistencia y el SUS del pulso",
       "nivel": "adyacente",
       "epica": "m6"
-    },
-    "60": {
-      "frente": "motor",
-      "nota": "Nuevo (29/11): estaba solo en §0",
-      "nivel": "base",
-      "epica": "m1"
     },
     "62": {
       "frente": "motor",

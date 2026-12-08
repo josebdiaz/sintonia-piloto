@@ -37,6 +37,11 @@ caso('plan cerrado con /retro enviado: terminó', () => {
 caso('plan cerrado sin /retro, encuentro hace más de 48 h: ya no lo espera', () => {
   assert.strictEqual(decidir([{ plan_id: 'pl_1', estado: 'cerrado', hora_encuentro: iso(AHORA - 49 * H) }]).apagar, true);
 });
+caso('v0.2 · plan «confirmado» (estado real de e15_planes) con /retro enviado: terminó', () => {
+  assert.strictEqual(decidir([{ plan_id: 'pl_1', estado: 'confirmado', hora_encuentro: iso(AHORA - 10 * H), retro_enviado: iso(AHORA - H) }]).apagar, true);
+  assert.strictEqual(decidir([{ plan_id: 'pl_1', estado: 'confirmado', hora_encuentro: iso(AHORA - 10 * H) }]).apagar, false);
+  assert.strictEqual(decidir([{ plan_id: 'pl_1', estado: 'confirmado', hora_encuentro: iso(AHORA - 49 * H) }]).apagar, true);
+});
 caso('plan cerrado sin hora: prendido una semana desde la confirmación', () => {
   assert.strictEqual(decidir([{ plan_id: 'pl_1', estado: 'cerrado', t_confirmado: iso(AHORA - 3 * 24 * H) }]).apagar, false);
   assert.strictEqual(decidir([{ plan_id: 'pl_1', estado: 'cerrado', t_confirmado: iso(AHORA - 8 * 24 * H) }]).apagar, true);

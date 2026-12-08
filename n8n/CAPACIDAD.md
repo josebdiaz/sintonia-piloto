@@ -19,7 +19,7 @@ Leyenda: **V** = verificado (documentación oficial o medido en el repo o en n8n
 | **Conector y número** (Evolution 2.3.8, Baileys) | Un solo número; conector no oficial: Meta no publica límites para este uso · [Dato pendiente] | `ESTADO.md` §1 | Riesgo de bloqueo del número (todos los grupos caen a la vez) y de memoria en el VPS (KVM 1: 1 CPU, 4 GB; ya hubo un OOM el 28/11) · V | Estado de la instancia, memoria del VPS, errores de envío |
 | **Relay** (salida v0.3.1, filtro v0.4) | Por grupo: 1 mensaje a la vez, 1,5 s entre dos y máximo 6 por minuto (`PAUSA_MS`, `POR_MINUTO`); los grupos van en carriles paralelos · V | `n8n/relay/salida/salida.mjs` | Lo que pasa del ritmo espera en la cola (máx. 24 h en disco) · V. Sin tope global: 50 grupos salen al mismo tiempo hacia un solo número · I | `/metricas` del relay (cola, `cuenta`) |
 | | Solo grupos de su lista (`GRUPOS` + `GRUPOS_ARCHIVO`); el motor agrega los que crea y el filtro relee el archivo cada 5 s · V | `filtro.mjs`, `grupo.mjs` | Un grupo fuera de la lista no entra al motor ni recibe mensajes · V | `/salud`, prueba con el grupo nuevo (fila 73) |
-| **Gemini** (Redactor, Revisor, Intérprete; `proponer_ia`) | Límites por proyecto y por modelo (RPM, TPM, RPD); RPD se reinicia a medianoche del Pacífico; nivel Tier 1 · V. RPM y RPD de `gemini-3.8-flash`: [Dato pendiente: página de límites de AI Studio] | Documentación de límites de Gemini; 429 real del 28/11 (250 al día de `gemini-3.1-pro-preview`) | Error 429: el Redactor cae a plantilla y el Intérprete escala a una persona (degrada, no rompe) · V | AI Studio (límites y uso) y `e15_mensajes` (cuántos a plantilla) |
+| **Gemini** (Redactor, Revisor, Intérprete; `proponer_ia`) | Límites por proyecto y por modelo (RPM, TPM, RPD); RPD se reinicia a medianoche del Pacífico; nivel Tier 1 · V. `gemini-3.8-flash`: **1.000 RPM, 2 M TPM y 10.000 RPD**; uso máximo de los últimos 28 días: 141 RPM, 815,84 K TPM y 823 RPD (AI Studio, «Límite de frecuencia», leído el 8/12 a las 15:12 por Claude · V; proyecto que AI Studio abre por defecto: confirmar que es el de la clave del motor) | Documentación de límites de Gemini; 429 real del 28/11 (250 al día de `gemini-3.1-pro-preview`) | Error 429: el Redactor cae a plantilla y el Intérprete escala a una persona (degrada, no rompe) · V | AI Studio (límites y uso) y `e15_mensajes` (cuántos a plantilla) |
 | | Unos 13 s por llamada con fallas intermitentes (P3, 3/12, n = 0); `/confirmado` p95 36,9 s (banco 2235, n = 0) · V | `estado/motor.md` | La ejecución que llama a Gemini ocupa su cupo de n8n todo ese tiempo · I | Igual |
 | **Quien atiende** (HUMANO, sensible, error) | No es un límite de máquina, pero escala con los grupos y es la métrica del piloto (minutos humanos) · I | Prompt maestro §4 | Si dos grupos piden persona a la vez, uno espera · I | `e15_escalamientos` y el pulso |
 
@@ -37,7 +37,20 @@ Leyenda: **V** = verificado (documentación oficial o medido en el repo o en n8n
 
 ## 3. MVP antes del corte del 11/12
 
-**Lectura:** el parche real más el grupo del equipo, o 2–3 parches, es de riesgo bajo **si** se despliega el backend 2.14.1. Sin 2.14.1, el riesgo no está en cuántos grupos corren, sino en la retro de un solo parche: es probable que se caiga con 4 o más personas respondiendo a la vez, y la retro es el dato que alimenta las metas del piloto. El cupo de n8n alcanza hasta el pitch (cálculo: 338 + unas 288 al día + los grupos ≈ 1.500–1.800 el 12/12), pero no hasta fin de mes con el reloj a 5 min.
+**Lectura:** el parche real más el grupo del equipo, o 2–3 parches, es de riesgo bajo **si** se despliega el backend 2.14.1. Sin 2.14.1, el riesgo no está en cuántos grupos corren, sino en la retro de un solo parche: es probable que se caiga con 4 o más personas respondiendo a la vez, y la retro es el dato que alimenta las metas del piloto. El cupo de n8n se agota antes de fin de mes con el reloj a 5 min y, si hay más testers de los previstos, el mismo día del pitch (proyección abajo).
+
+**Proyección del cupo (8/12, 14:50, Claude; cálculo, I).** Base: 338 de 2.500 el 8/12 a las 11:00 (V, José). Supuestos: reloj a 5 min = 288 ejecuciones al día; unas 100 por parche y ciclo (§2); unas 30 al día de pruebas del equipo; con testers activos, `reloj_auto` no apaga el reloj (`recorrido_grupos` lleno), así que no ahorra hasta que la convocatoria cierre. Se corrige con el contador de «Usage» de n8n ([Dato pendiente: lectura del 9/12]).
+
+| Escenario | Parches (MVP + testers) | Uso al corte (11/12, 3:00) | Se agota |
+|---|---|---|---|
+| A · reloj a 5 min sin cambio | 1 + 4 (rec.L6) | ≈ 1.690 | **≈ 13/12, tarde** |
+| A2 · igual, con el doble de testers | 1 + 8 | ≈ 2.090 | **≈ 12/12, mañana (día del pitch)** |
+| A3 · como A, sin pruebas del equipo | 1 + 4 | ≈ 1.610 | ≈ 14/12, madrugada |
+| B · reloj a 30 min desde el corte | 1 + 4 | ≈ 1.690 | ≈ 21/12 (más tarde si `reloj_auto` lo apaga sin trabajo) |
+| C · reloj a 30 min desde el 13/12 | 1 + 4 | ≈ 1.690 | ≈ 15/12 |
+| D · plan Pro (10.000 al mes) | cualquiera | — | No se agota en diciembre |
+
+Al 100 %, n8n pausa los flujos activos hasta el reinicio del mes (I, foro). Lectura: el MVP y el pitch caben solo si la convocatoria no pasa de unos 6 parches o si el reloj vuelve a 30 min en el corte. Decidir el reloj después del corte es del equipo (pregunta del frente «Tareas de José», 8/12).
 
 **Ajuste mínimo (backend 2.14.1, pendiente 74), para un frente de construcción de Claude:**
 
@@ -54,7 +67,7 @@ No hace falta prompt para Gemini: el MVP no pide cambios en n8n.
 | **C1 · Backend** | Copia del proyecto de Apps Script con una hoja ficticia; un script de Node manda ráfagas de *k* = 3, 6, 12, 18 y 30 `POST` (`retro`, `evento`) con y sin un `proponer_ia` adelante, en 2.14.0 y en 2.14.1 | *d* por acción, % de candado vencido, p50 y p95 de espera | 0 USD y unas 5 llamadas a Gemini; unas 2 h (José despliega la copia en 30 min) | Solo si sirve como QA de 2.14.1; si no, después |
 | **C2 · Relay** | Salida y filtro locales con Evolution simulado (como `prueba-b3-servidor.js`), 10 y 50 grupos × 20 mensajes | Tiempo hasta vaciar la cola, orden por grupo, picos hacia Evolution | 0 USD; 1 h de Claude; nada sale a WhatsApp | Sí, fuera del camino crítico; mejor después |
 | **C3 · n8n** | Flujo de prueba aparte («Carga · espera 20 s», con webhook), 10 disparos a la vez | Cola FIFO, «x/5 active», si las subejecuciones cuentan | **10 ejecuciones del cupo**; 20 min | Sí |
-| **Gemini** | Sin prueba: leer la página de límites de AI Studio del proyecto | RPM, TPM y RPD de `gemini-3.8-flash` | 5 min | Sí |
+| **Gemini** | Leído el 8/12 (§1): el pico de TPM ya llegó al 41 % del límite; RPM y RPD tienen margen | RPM, TPM y RPD de `gemini-3.8-flash` | 5 min | Hecho |
 
 Lo que no se hace: ráfagas sobre los flujos reales del motor (gastan cupo y mandan a WhatsApp) ni pruebas de volumen con el número de Sintonía (riesgo de bloqueo).
 

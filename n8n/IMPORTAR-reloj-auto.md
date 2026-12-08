@@ -49,16 +49,16 @@ Lee n8n/IMPORTAR-reloj-auto.md completo.
 6. Borra .gemini/n8n-en-uso.md y deja el traspaso con versiones antes y después, huellas y lo que no coincidió.
 ```
 
-## Huellas (sha-256, primeros 16) · `construir-reloj-auto.py` v0.1
+## Huellas (sha-256, primeros 16) · `reloj-auto.js` v0.2 (8/12; las de v0.1 están en git)
 
 | Flujo | Nodo Code | sha-256 |
 |---|---|---|
 | SW · Reloj | ¿Otra vuelta? (recorrido) | `5f6ec5efcf5d8fc6` |
-| SW · Reloj | Decidir apagado (reloj-auto.js) | `27c7d6ba16e51751` |
-| SW · Reloj | Versión publicada (reloj-auto.js) | `f2e2102f7cf6fdeb` |
-| SW · Reloj | Revisar apagado (reloj-auto.js) | `4ed3c4fb0e4f1a7e` |
-| SW · Crear grupo | Pedido para prender (reloj-auto.js) | `c81e69dbaf355679` |
-| SW · Crear grupo | Revisar prendido (reloj-auto.js) | `a56fc50bfbc11fc2` |
+| SW · Reloj | Decidir apagado (reloj-auto.js) | `4cf5aaf323e8be74` |
+| SW · Reloj | Versión publicada (reloj-auto.js) | `430b2a442eabc58b` |
+| SW · Reloj | Revisar apagado (reloj-auto.js) | `49ff97534bad4c93` |
+| SW · Crear grupo | Pedido para prender (reloj-auto.js) | `b1e95fa688e85cf6` |
+| SW · Crear grupo | Revisar prendido (reloj-auto.js) | `e7fac98565a6c65d` |
 
 ## Cómo se prueba (grupo del equipo, verificación técnica)
 
@@ -68,5 +68,24 @@ Lee n8n/IMPORTAR-reloj-auto.md completo.
 | RA2 | Con el reloj despublicado, completar el parche de prueba (o llamar el webhook de grp.G5) | El reloj publicado otra vez, con la versión de la fila |
 | RA3 | Con un plan votando, ejecutar SW · Reloj | No se apaga (`planes_abiertos`) |
 | RA4 | Sin fila en `e15_motor` y el reloj despublicado, llamar el webhook | Error en `SW · Errores del motor` («prenderlo a mano»); el grupo se crea igual |
+
+### Registro de RA1–RA4 (verificación técnica, n = 1)
+
+| # | Fecha y hora | Resultado |
+|---|---|---|
+| RA1 | 8/12, 15:05 (Claude) | **No se corrió: la precondición falla.** En `e15_planes` no hay planes votando, pero los 6 planes terminados están en `estado = confirmado` (más 1 `caido`). `pendiente()` de `reloj-auto.js` v0.1 solo da por terminado `cerrado`, así que cuenta los 6 como abiertos (`planes_abiertos`, comprobado con `node` sobre la misma regla) y el reloj nunca se apagaría. Falla segura: no rompe nada, pero no ahorra |
+| RA2–RA4 | — | No se corrieron: dependen de RA1. `reloj_auto` sigue en `false` |
+
+**v0.2 en el repo (8/12, Claude; José confirma que el apagado sin trabajo se queda):** `reloj-auto.js` trata `confirmado` como `cerrado` (28 ✓ en `prueba-reloj-auto.js`, n = 0) y las huellas de abajo cambiaron. Falta llevarlo a n8n y correr RA1–RA4. Recomendado: el jueves 10/12 en la noche, después de procesar los datos; con testers activos no ahorra y n8n queda congelado hasta entonces.
+
+Prompt para Gemini (v0.2):
+
+```
+Frente: motor · reloj-auto v0.2. Base: gh/main. Antes de tocar n8n: revisa que no exista .gemini/n8n-en-uso.md y créalo.
+En SW · Reloj y SW · Crear grupo, reemplaza solo los 5 nodos Code «… (reloj-auto.js)» por los de n8n/flujos/sw-reloj.json y
+n8n/flujos/sw-crear-grupo.json. Verifica las huellas de la tabla de n8n/IMPORTAR-reloj-auto.md (v0.2). No cambies Config
+(reloj_auto sigue en false) ni ejecutes nada. Publica los dos como «gemini · reloj-auto v0.2». Renombra .gemini/n8n-en-uso.md
+a n8n-libre-<fecha>.md y deja el traspaso con versiones antes y después.
+```
 
 Encender `reloj_auto = true` solo después de RA1–RA4 (dec. José, 8/12: se corren ya, en una ventana sin planes vivos del parche del MVP, y se enciende al pasar). Mientras dure la convocatoria de testers (`recorrido_grupos` lleno), el reloj no se apaga.

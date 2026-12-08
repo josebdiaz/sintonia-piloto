@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Tareas de José: cupo, reloj_auto, Gemini, pitch y flujos (75, 25, 60)
+- `n8n/CAPACIDAD.md` §3: proyección del cupo por escenarios (se agota hacia el 13/12, o el 12/12 con 8 parches de testers; cálculo, I) y corrección de la línea del 8/12 14:40; §1: límites de `gemini-3.8-flash` (V, AI Studio).
+- 75: RA1 no corrió (v0.1 tomaba `confirmado` como abierto); `reloj-auto.js` v0.2 con huellas nuevas y prompt para Gemini en `n8n/IMPORTAR-reloj-auto.md`. 25 → cocreación; 29, 30, 32 y 27 aprobados (José, 8/12).
+- 60 cerrado: 8 flujos de prueba archivados en n8n (34 → 26). Borradores privados: `claude/tareas-jose-2026-12-08.md` (Proyecto).
+
 ### 2026-12-08 · Decisión: RA1–RA4 ya y reloj_auto encendido al pasar (75)
 - Decisión de José (8/12, 14:40): pruebas en el grupo del equipo, sin planes vivos del MVP; encender al pasar. Línea en `estado/decisiones.md`; fila 75 del §4.
 
