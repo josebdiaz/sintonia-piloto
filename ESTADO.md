@@ -12,7 +12,7 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 - **Versiones:** frontend 2.18.3 (retro del recorrido sin preguntas del plan; espera al enviar) · backend 2.14.1 desplegado (8/12, José: candado de 30 s, `ocupado`) · aviso v3-2026-12 publicado el 6/12 (OK de Néstor).
 - **Dónde estamos:** sin resultados con personas reales. E1 cerrado el 5/12 sin la hoja de Cali (dec. José; metas de E1 sin leer). Número de Sintonía en el motor desde el 6/12. **PdC demostrada el 6/12** (dec. José; PdC-0 a PdC-3, n = 1, verificación técnica). → `estado/motor.md`
 - **Camino crítico:** ensayo de crear grupo y relay.D1 pasados (7–8/12, n = 1) → MVP con el parche que espera (73, 8–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
-- **Decidir hoy (8/12):** techo de parches o plan Pro de n8n (caben unos 10 a 12 hasta el jueves; cálculo, I). → `n8n/CAPACIDAD.md` §3
+- **Techo (José, 8/12):** 12 parches de testers con el plan actual de n8n; si hace falta más data, plan Pro. → `n8n/CAPACIDAD.md` §3
 - **Reglas del equipo:** se pueden mover para iterar (José, 7/12), con registro de fecha, quién y qué lo motivó. Sin parada del 40 % en el MVP. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
 - **Riesgo de la semana:** poco margen antes del pitch; la pausa del relay y la del grupo son la red. Un error visible del motor cuesta más confianza.
 

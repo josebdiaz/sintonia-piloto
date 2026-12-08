@@ -50,7 +50,7 @@ Leyenda: **V** = verificado (documentación oficial o medido en el repo o en n8n
 | C · reloj a 30 min desde el 13/12 | 1 + 4 | ≈ 1.690 | ≈ 15/12 |
 | D · plan Pro (10.000 al mes) | cualquiera | — | No se agota en diciembre |
 
-Al 100 %, n8n pausa los flujos activos hasta el reinicio del mes (I, foro). Lectura: el MVP y el pitch caben solo si la convocatoria no pasa de unos 6 parches o si el reloj vuelve a 30 min en el corte. Decidir el reloj después del corte es del equipo (pregunta del frente «Tareas de José», 8/12).
+Al 100 %, n8n pausa los flujos activos hasta el reinicio del mes (I, foro). Lectura: el MVP y el pitch caben solo si la convocatoria no pasa de unos 6 parches o si el reloj vuelve a 30 min en el corte. Decidido (José, 8/12): techo de 12 parches de testers con Starter; si hace falta más data, plan Pro. El reloj vuelve a evaluarse el 10/12 en la noche, al llevar `reloj-auto` v0.2 a n8n.
 
 **Ajuste mínimo (backend 2.14.1, pendiente 74), para un frente de construcción de Claude:**
 
