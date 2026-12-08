@@ -124,6 +124,7 @@ footer a{color:var(--noche)}
 .quien.todos{background:var(--papel-0)}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:12px 18px;border-radius:999px;background:var(--noche);color:var(--papel-50);font:700 16px/1 var(--f);text-decoration:none;border:2px solid var(--noche)}
 a.btn:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
+a.btn.cta{display:flex;justify-content:center;width:100%;min-height:60px;margin:20px 0 28px;font-size:20px;box-sizing:border-box}
 .opciones{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
 .opciones li{font-size:14px;background:var(--papel-0);border:1.5px solid var(--papel-300);border-radius:999px;padding:6px 10px}
 </style>
@@ -139,6 +140,8 @@ a.btn:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
 
   <h1 id="titulo">Gracias por llegar primero</h1>
   <p class="lede" id="lede">Tú y tu parche son de los primeros en usar Sintonía, su +1 de confianza en el WhatsApp. Lo que nos cuenten hoy decide cómo será para los parches que vienen después.</p>
+
+  <a class="btn cta" id="cta" href="../piloto/index.html?exp=E2&amp;modo=prueba">Registra tu parche aquí</a>
 
   <div class="antes">
     <h2>Lo que hay que saber</h2>
@@ -277,6 +280,7 @@ a.btn:focus-visible{outline:3px solid var(--naranja-700);outline-offset:3px}
     parche: { h1: 'Gracias por llegar primero', lede: 'Alguien de tu parche te invitó a probar Sintonía, su +1 de confianza en el WhatsApp. Aceptas, entras al grupo y votan por el plan. Lo que nos cuentes al final decide cómo será para los que vienen.' }
   };
   var v = VISTAS[P];
+  if (P === 'parche') document.getElementById('cta').style.display = 'none';   // el registro lo hace quien organiza
   document.querySelectorAll('.vistas a').forEach(function (a) {
     var q = (new URLSearchParams(a.getAttribute('href').replace(/^\?/, '')).get('p') || '');
     if (q === (v ? P : '')) a.setAttribute('aria-current', 'page');

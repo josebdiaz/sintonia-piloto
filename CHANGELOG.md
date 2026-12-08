@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Guía de testers: botón grande «Registra tu parche aquí» arriba (72)
+- `docs/guia-testers.html`: botón de ancho completo bajo la entrada, con el `origen` del enlace; oculto en la vista «Soy del parche» (Playwright, 390 px, n = 0).
+
 ### 2026-12-08 · Guía de testers: individual con nombre, sin selector de papel (72)
 - `docs/guia-testers.html`: con `#hola=` la guía es de quien organiza sin pedir `?p=organiza`, oculta el selector de papel, guarda el avance por persona y recarga si cambia el enlace (Playwright, 390 px, n = 0).
 
