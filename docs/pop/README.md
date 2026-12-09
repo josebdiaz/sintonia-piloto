@@ -14,6 +14,8 @@ Cada pieza lleva su propio `origen`, que llega a la inscripción y a la lista de
 | `qr-sticker.svg` | https://sintonia.my/?o=qr-sticker | Sticker «¿Hay que vernos?» |
 | `qr-cubo.svg` | https://sintonia.my/?o=qr-cubo | Cubo de cartón 40 × 40 (1/12, Universo de Cartón) |
 | `qr-panel.svg` | https://sintonia.my/?o=qr-panel | Panel de cartón 30 × 100 (1/12) |
+| `qr-inversion.svg` | https://sintonia.my/?o=qr-inversion | Volante «Para tu parche · Para invertir», cara de inversión (9/12) |
+| `qr-metodo.svg` | https://sintonia.my/?o=qr-metodo | Volante «Cómo lo construimos» (9/12) |
 
 - Se regeneran con `python3 tools/qr-pop.py`.
 - Usan corrección de errores Q y una zona tranquila de 4 módulos.
@@ -38,6 +40,19 @@ Todas las piezas siguen `filosofia-visual.md`:
 | Tótem (roll-up) | `Totem-rollup_80x200cm` | 800 × 2000 mm, a 150 ppp, todo vectorial | 5 mm | 2 · 1/12 |
 | Volante (frente: «¿Hay que vernos?», el claim y QR de 55 mm; reverso: los 4 pasos) | `Volante-media-carta` | 139,7 × 215,9 mm, dos caras | 3 mm | 2 · 1/12 |
 | Hablador de mesa | `Hablador-mesa_media-carta` | Media carta vertical, para porta-aviso | 3 mm | 2 · 1/12 |
+| Volantes de la sustentación (2) | `Volante-parche-e-inversion_media-carta` y `Volante-metodologia_media-carta` | 139,7 × 215,9 mm, dos caras | 3 mm | 3 · 9/12 |
+
+## Volantes de la sustentación (9/12, sistema «Resonancia» con la paleta del cartón v3) · `artes/volante-*.jpg`
+
+Reemplazan el brochure plegable: dos volantes separados por función (sync del 6/12), sin precios ni cifras de plata (sync del 8/12).
+
+| Volante | Archivo | Frente | Reverso | QR |
+|---|---|---|---|---|
+| Para tu parche · Para invertir | `Volante-parche-e-inversion_media-carta` | Noche: «Hay que vernos»… y esta vez, sí., «tu +1 de confianza» y QR de 40 mm sobre placa crema | Papel: «Automatizamos un servicio que primero corre a mano.», cómo crece (parches, comunidades, marca blanca) y qué venimos a solicitar | `qr-volante` (frente), `qr-inversion` (reverso, 30 mm) |
+| Cómo lo construimos | `Volante-metodologia_media-carta` | Papel: «Hay que vernos»… y nadie pone la fecha., chat de ejemplo («Los graduados»), 96 % y 89 % (n = 76, Emergente) y el rival | Noche: Doble Diamante con su evidencia y su n, del mago al motor, la pregunta del piloto y las reglas del equipo | `qr-metodo` (25 mm) |
+
+- Media carta (139,7 × 215,9 mm), dos caras, sangrado de 3 mm y CMYK. PDF «press ready» en la misma carpeta del Escritorio.
+- Las ondas salen siempre del logo. El trazo rojo va en una sola palabra por cara.
 
 ### Para la imprenta
 

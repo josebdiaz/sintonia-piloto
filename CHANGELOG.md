@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 (noche) · POP: dos volantes para la sustentación
+- El brochure plegable se parte en dos volantes media carta de dos caras (sync del 6/12): «Para tu parche · Para invertir» y «Cómo lo construimos» (metodología). Diseño del cartón v3; sin precios (sync del 8/12); «Los graduados» en el chat de ejemplo; reglas al día (metas movibles con registro; MVP para aprender e iterar).
+- QR nuevos `qr-inversion` y `qr-metodo` en `tools/qr-pop.py` y `docs/pop/`; los 3 QR de los volantes decodifican a su URL en el render. Vistas previas en `docs/pop/artes/volante-*.jpg`; `.af` y PDF de imprenta en el Escritorio (`Sintonia POP`).
+
 ### 2026-12-08 · Incidente: WhatsApp bloqueó el número; envíos congelados (73, 72)
 - Cuenta Business bloqueada por «spam» (19:00). `SW · Enviar mensaje` con `envios_pausados = true`; relay en pausa (`/pausa` y `PAUSA=1`, salud `pausado: true`).
 - 73 y 72 detenidos hasta la revisión; plan B por decidir (`estado/decisiones.md`, 8/12).

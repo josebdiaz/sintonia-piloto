@@ -14,6 +14,8 @@ PIEZAS = [  # origen, pieza, tamaño mínimo impreso
     ('qr-sticker', 'Sticker «¿Hay que vernos?»', '2,5 × 2,5 cm'),
     ('qr-cubo', 'Cubo de cartón 40 × 40 (cara del QR)', '15 × 15 cm'),
     ('qr-panel', 'Panel de cartón 30 × 100', '15 × 15 cm'),
+    ('qr-inversion', 'Volante «Para tu parche · Para invertir», cara de inversión (9/12)', '2,5 × 2,5 cm'),
+    ('qr-metodo', 'Volante «Cómo lo construimos» (metodología, 9/12)', '2,5 × 2,5 cm'),
 ]
 OUT.mkdir(parents=True, exist_ok=True)
 filas = []
