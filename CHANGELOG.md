@@ -5,6 +5,10 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-08 · Incidente: WhatsApp bloqueó el número; envíos congelados (73, 72)
+- Cuenta Business bloqueada por «spam» (19:00). `SW · Enviar mensaje` con `envios_pausados = true`; relay en pausa (`/pausa` y `PAUSA=1`, salud `pausado: true`).
+- 73 y 72 detenidos hasta la revisión; plan B por decidir (`estado/decisiones.md`, 8/12).
+
 ### 2026-12-08 · Frontend 2.18.4 y backend 2.14.2: autorización de E1.5 (76)
 - `piloto/assets/sintonia.js`: en E1.5 (`E2`) la 4.ª autorización dice «una IA escribe y otra revisa; con HUMANO, una persona», como el aviso v3; E1 igual. `unirse.html` toma la condición de la vista `invitacion` (backend 2.14.2, sin desplegar; QA 163 ✓).
 - Invitación única en `piloto/index.html` y `plan.html`, sin «nuestro +1»; guía: «ideal de 3 a 6; se aceptan de 2 a 8» (dec. José, 8/12).

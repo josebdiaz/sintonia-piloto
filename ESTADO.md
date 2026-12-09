@@ -11,10 +11,11 @@ Piloto en WhatsApp con parches que ya existen en Cali. **E1** (WhatsApp + mago):
 - **Norte de la semana (dec. equipo, 30/11; José, 8/12):** E1.5 con un grupo real y registro de la mayor cantidad de parches el 8 y 9/12; datos procesados el 10/12 en la noche. Pitch 12/12.
 - **Versiones:** frontend 2.18.4 (4.ª autorización de E1.5 igual al aviso v3; invitación única) · backend 2.14.1 desplegado (8/12, José); 2.14.2 en el repo, sin desplegar (unirse sabe la condición) · aviso v3-2026-12 publicado el 6/12 (OK de Néstor).
 - **Dónde estamos:** sin resultados con personas reales. E1 cerrado el 5/12 sin la hoja de Cali (dec. José; metas de E1 sin leer). Número de Sintonía en el motor desde el 6/12. **PdC demostrada el 6/12** (dec. José; PdC-0 a PdC-3, n = 1, verificación técnica). → `estado/motor.md`
-- **Camino crítico:** ensayo de crear grupo y relay.D1 pasados (7–8/12, n = 1) → MVP con el parche que espera (73, 8–10/12) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
+- **Incidente (8/12, 19:00):** WhatsApp bloqueó el número por «spam». Envíos congelados (relay y n8n). Falta la revisión y decidir el plan B. → `estado/decisiones.md`
+- **Camino crítico:** revisión del número → MVP (73) → corte de la evidencia 11/12, 3:00 a. m. → §4 «Ahora»
 - **Techo (José, 8/12):** 12 parches de testers con el plan actual de n8n; si hace falta más data, plan Pro. → `n8n/CAPACIDAD.md` §3
 - **Reglas del equipo:** se pueden mover para iterar (José, 7/12), con registro de fecha, quién y qué lo motivó. Sin parada del 40 % en el MVP. → `estado/decisiones.md`, `docs/metricas-por-fase.md`
-- **Riesgo de la semana:** poco margen antes del pitch; la pausa del relay y la del grupo son la red. Un error visible del motor cuesta más confianza.
+- **Riesgo de la semana:** se materializó el del conector no oficial: sin número no hay MVP ni grupos de testers.
 
 ## 1. Versiones
 
@@ -46,7 +47,7 @@ Tres tramos. **Ahora** es el camino crítico de la semana (máximo 10 filas; lo 
 
 | # | Pendiente | Bloquea | Quién | Frente |
 |---|---|---|---|---|
-| 73 | MVP con el parche real: se inscribe con `exp=E2` (modo piloto) y el grupo lo crea el motor al completarse (grp.G5, backend 2.14.0). Relay v0.3.1 en uso (8/12): el enlace sale aunque Evolution no dé números (Kathe entró por el enlace, n = 1). | E1.5 con personas | José y Kathe, con Claude | motor |
+| 73 | Detenido por el bloqueo del número (8/12, 19:00): revisión pendiente; plan B por decidir (E1 a mano o ruta oficial). | E1.5 con personas | José y Kathe, con Claude | motor |
 | 74 | Candado del backend (retros simultáneas, `n8n/PRUEBA-recorrido.md` §5.3): backend 2.14.1 desplegado el 8/12 (José) y frontend 2.18.3 reintenta `ocupado`. Falta: repetir una retro con 3 o más personas a la vez | MVP: retros simultáneas | Equipo | motor |
 | 38 | Relay: salida v0.3 y filtro v0.4 en uso (B3, 6/12); `relay.D1` hecho el 7/12 (`GRUPOS` = solo el grupo del equipo con su `g_…`, `PAUSA=0`) y `SW · Enviar a una persona` encendido. Falta: B1, B2, B4, B5 (`relay.D3`, sin grp.V2) y T12. Detalle: `estado/motor.md` §4 | E1.5 con personas | Equipo, con Claude | motor |
 | 71 | Vistas previas en WhatsApp. **8/12, segunda vuelta (n = 1):** en Android no se ven las de los planes 2 y 3 y la de 1200 × 630 alarga la conversación; cambian a 400 × 400 (frontend 2.18.2, dec. José). Falta verlas en Android y iPhone; si en Android siguen sin salir, es la miniatura del conector (después del MVP, salvo decisión) | Mensajes de opciones y `/confirmado` de E1.5 | José, con Claude | motor |
