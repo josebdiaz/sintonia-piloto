@@ -242,6 +242,8 @@ El sistema es plano: la profundidad la dan los cambios de campo de color, no las
 
 Esquinas amplias y amables, y la píldora como forma de la acción. Los campos de formulario y los botones de escala tienen 14px; las imágenes de los pasos, 18px con borde de 2px en noche; las tarjetas, 22px; la portada mostaza y el boleto, 24px. Las etiquetas y las acciones son píldoras (999px). El boleto lleva dos muescas circulares de 14px de radio a los lados, a la altura del talón, y un talón con borde punteado de 2px. El glifo y el sello son círculos; el sello se gira -8°.
 
+**La regla de las tres esquinas (decks, 10/12).** En las presentaciones hay una sola escala: 14px para superficies pequeñas e imágenes, 24px para tarjetas y paneles, y píldora para acciones, chips y trazos. Las excepciones tienen nombre: el teléfono y las burbujas de WhatsApp imitan la app, y el boleto y el glifo conservan su forma.
+
 ## Components
 
 ### Buttons
