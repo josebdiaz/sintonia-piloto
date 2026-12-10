@@ -42,7 +42,7 @@ h1,h2,.cartel{font-family:var(--f-cartel);font-weight:600;letter-spacing:-.035em
 h1{font-size:150px} h2{font-size:80px;max-width:none}
 .sub{font-size:34px;line-height:1.35;font-weight:500;margin:26px 0 0;max-width:34ch;text-wrap:pretty}
 .s-noche .sub{color:var(--papel-300)} .s-papel .sub{color:var(--tinta)}
-.src{font-size:20px;line-height:1.45;margin:auto 0 0;padding-top:18px;color:var(--tinta);max-width:110ch}
+.src{font-size:20px;line-height:1.45;margin:auto 0 0;padding-top:18px;color:var(--tinta);max-width:min(110ch,calc(100% - 240px))}
 .s-noche .src{color:var(--papel-500)}
 .pend{display:inline-flex;align-items:center;border:2px dashed currentColor;border-radius:999px;padding:3px 14px;font-weight:700;font-size:18px;white-space:nowrap}
 .pc,.slide .pc{display:inline;font-family:var(--f-txt);font-weight:700;letter-spacing:0;font-size:inherit;margin:0;color:inherit;max-width:none;line-height:inherit}
@@ -142,21 +142,21 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .icesi{display:flex;align-items:center;gap:20px;margin-top:auto;font-size:26px;font-weight:600}
 .icesi::before{content:"";width:56px;height:4px;border-radius:2px;background:var(--naranja-700)}
 
-.tphotos{position:absolute;left:0;bottom:0;display:flex}
-.tp{margin:0;position:relative;width:690px;height:690px}
-.tp img{width:100%;height:100%;display:block}
-.tp figcaption{position:absolute;left:34px;bottom:44px;max-width:460px;background:var(--noche);color:var(--papel-50);border-radius:18px;padding:18px 24px 20px}
-.tp figcaption b{display:block;font:600 32px var(--f-cartel);letter-spacing:-.02em}
-.tp figcaption span{display:block;font-size:19px;line-height:1.35;color:var(--papel-300);margin-top:6px}
-.tp+.tp figcaption{left:auto;right:30px}
+.tphotos{position:absolute;left:110px;bottom:170px;display:flex;gap:40px}
+.tphotos::after{content:"";position:absolute;left:-20px;right:-20px;bottom:0;height:3px;border-radius:2px;background:var(--noche)}
+.tp{margin:0;position:relative;width:580px;height:580px}
+.tp img{width:100%;height:100%;display:block;object-fit:cover;object-position:center bottom}
+.tp figcaption{position:absolute;left:0;right:0;top:100%;padding-top:24px;text-align:center;color:var(--noche)}
+.tp figcaption b{display:block;font:600 34px var(--f-cartel);letter-spacing:-.02em}
+.tp figcaption span{display:block;font-size:20px;line-height:1.35;color:var(--tinta);margin-top:6px}
 .anim .tp img{opacity:0;transform:translateY(70px)}
 .anim .active .tp img{animation:rise 1100ms var(--e-out) forwards;animation-delay:calc(var(--k)*220ms + 350ms)}
 .anim .tp figcaption{opacity:0;transform:translateY(16px)}
 .anim .active .tp figcaption{animation:rise 700ms var(--e-out) forwards;animation-delay:calc(var(--k)*220ms + 1300ms)}
-.tside{position:absolute;right:56px;top:340px;width:476px}
+.tside{position:absolute;right:110px;top:300px;width:540px;padding-left:44px;border-left:3px solid var(--noche)}
 .tk1{font-size:24px;font-weight:600;margin:0 0 18px;color:var(--tinta)}
 .tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
-.tlist li{font:600 34px var(--f-cartel);letter-spacing:-.025em;line-height:1.05;padding-left:44px;position:relative}
+.tlist li{font:600 32px var(--f-cartel);letter-spacing:-.025em;line-height:1.05;padding-left:44px;position:relative}
 .tlist li::before{content:"";position:absolute;left:0;top:.48em;width:26px;height:6px;border-radius:3px;background:var(--noche)}
 .ticesi{margin:44px 0 0;font-size:22px;line-height:1.4;font-weight:600}
 
@@ -267,7 +267,8 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .refs .wb span{font-size:22px;color:var(--papel-300);margin-top:8px}
 
 /* ===== 8 · Metodología (doble diamante con cámara) ===== */
-.dd{flex:1;margin:22px -100px 0;position:relative}
+.dd{flex:1;min-height:0;margin:22px -100px 0;position:relative}
+.dd+.src{padding-top:22px;border-top:2px solid rgba(14,17,22,.12);margin-top:18px}
 .dd svg{width:100%;height:100%;overflow:hidden;display:block}
 .cam{transform-box:view-box;transform-origin:0 0;transition:transform 1500ms var(--e-io)}
 .dia{stroke-width:4;stroke-linejoin:round}
@@ -355,6 +356,9 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .vst .s2{font:500 20px var(--f-txt);fill:var(--tinta)}
 .hum path{fill:none;stroke:var(--tinta);stroke-width:3;stroke-dasharray:8 8}
 .msgdot{fill:var(--naranja);opacity:0;transition:opacity 300ms} .msgdot.go{opacity:1}
+.nuevo{position:absolute;left:130px;right:130px;bottom:150px;margin:0;font:600 40px/1.15 var(--f-cartel);letter-spacing:-.025em;color:var(--papel-50);opacity:0;transform:translateY(18px);transition:opacity 700ms var(--e-out),transform 700ms var(--e-out)}
+.nuevo b{color:var(--mostaza);font-weight:600}
+.nuevo.go{opacity:1;transform:none}
 .vchips{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
 .vchips span{font-size:24px;font-weight:600;border-radius:999px;padding:12px 24px;background:var(--papel-100)}
 
@@ -390,6 +394,7 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .gg b{font:600 38px var(--f-cartel);letter-spacing:-.02em}
 .gg span{font-size:22px;color:var(--papel-300);line-height:1.35}
 .gg .n{margin-top:auto;font-size:20px;color:var(--papel-500)}
+.gauges.imp{margin:auto 0}
 .imp .gg{min-height:420px}
 .gg .pz{font:700 18px var(--f-txt);letter-spacing:.08em;text-transform:uppercase;color:var(--mostaza)}
 .imp .gg .n.ok{color:var(--papel-50);font:600 34px var(--f-cartel)}
@@ -647,8 +652,8 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   data-notes="Jose · 0:30 · Dos mitades: Jose, diseño, tecnología y experiencia; Katherine, metodología, estrategia y negocio · «Que la tecnología nos junte, no nos aísle» · Icesi · Pasa: «Katherine les cuenta qué encontramos.»">
   <h2 class="in" style="--i:0">La experiencia y el negocio,<br>en la misma mesa.</h2>
   <div class="tphotos">
-    <figure class="tp" style="--k:0"><img src="../equipo/jose.jpg" alt="Jose Bolaños Díaz"><figcaption><b>Jose Bolaños Díaz</b><span>Cofundador<br>Diseño, tecnología y experiencia de usuario</span></figcaption></figure>
-    <figure class="tp" style="--k:1"><img src="../equipo/kathe.jpg" alt="Katherine Castro"><figcaption><b>Katherine Castro</b><span>Cofundadora<br>Metodología, estrategia y negocio</span></figcaption></figure>
+    <figure class="tp" style="--k:0"><img src="../equipo/jose.jpg" alt="Jose Bolaños Díaz"><figcaption><b>Jose Bolaños Díaz</b><span>Cofundador · Diseño, tecnología y experiencia de usuario</span></figcaption></figure>
+    <figure class="tp" style="--k:1"><img src="../equipo/kathe.jpg" alt="Katherine Castro"><figcaption><b>Katherine Castro</b><span>Cofundadora · Metodología, estrategia y negocio</span></figcaption></figure>
   </div>
   <div class="tside">
     <p class="tk1 in" style="--i:5">Lo que nos mueve</p>
@@ -776,7 +781,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       </g>
     </svg>
   </div>
-  <p class="src in" style="--i:6;font-size:22px;max-width:none;padding-top:0"><b>Lo que nos propusimos:</b> 60&nbsp;<span class="pc">%</span> llega al plan · la mitad de los parches quiere repetir · 3.000 organizadores en 12 meses (metas del equipo, movibles con registro)</p>
+  <p class="src in" style="--i:6;font-size:22px"><b>Metas del equipo:</b> 60&nbsp;<span class="pc">%</span> llega al plan · la mitad de los parches repite · 3.000 organizadores en 12 meses</p>
 </section>
 
 <!-- 9 · La solución -->
@@ -786,7 +791,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   <ol class="stepper" id="flowSteps" aria-label="Pasos de Sintonía">
     <li><i>1</i>Escucha</li><li><i>2</i>Propone</li><li><i>3</i>Votan</li><li><i>4</i>Cierra</li><li><i>5</i>Llegan y en casa</li>
   </ol>
-  <p class="sub in" style="--i:2;max-width:none;margin-top:14px;font-size:30px"><b style="color:var(--mostaza)">Lo nuevo:</b> la gestión del plan, automatizada. Le devolvemos el tiempo a quien organiza.</p>
+
   <div class="flow" id="flow" data-s="0">
     <svg viewBox="0 0 1920 640" role="img" aria-label="Ejemplo: el parche escribe, Sintonía propone tres opciones, el grupo vota, se cierra el plan y llegan 5 de 6, que avisan que están en casa">
       <g class="cam" id="flowCam">
@@ -858,6 +863,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       </g>
     </svg>
   </div>
+  <p class="nuevo" id="flowNuevo"><b>Lo nuevo:</b> la gestión del plan, automatizada. Le devolvemos el tiempo a quien organiza.</p>
 </section>
 
 <!-- 10 · Factible: lo que hay dentro (compuertas y flujos) -->
@@ -889,11 +895,6 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       <g class="gn" style="--gd:3.4s"><circle class="halo2" cx="1572" cy="200" r="66"/><use href="#glifo" x="1510" y="138" width="124" height="124"/><text class="gl" x="1572" y="104">Plan cerrado</text><text class="gl2" x="1572" y="302">en el chat</text></g>
     </svg>
   </div>
-  <div class="vchips">
-    <span class="in" style="--i:6">Probado de punta a punta el 6/12 · n = 1 · verificación técnica</span>
-    <span class="in" style="--i:7">Solo propone lugares verificados</span>
-    <span class="in" style="--i:8">HUMANO pausa el grupo</span>
-  </div>
 </section>
 
 <!-- 11 · Deseable: lo que deja la prueba -->
@@ -918,7 +919,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     <div class="gg in" style="--i:2" data-k="mediano"><span class="pz">Mediano plazo</span><b>El parche repite</b><span>Parches con mayoría de «Sí» para repetir · meta: la mitad</span><span class="n">Lo estamos midiendo · corte 11/12</span></div>
     <div class="gg in" style="--i:3" data-k="largo"><span class="pz">Largo plazo</span><b>Nadie organiza solo</b><span>Minutos humanos de gestión por plan y organizadores que vuelven</span><span class="n">Lo estamos midiendo · corte 11/12</span></div>
   </div>
-  <p class="src in" style="--i:4">Metas del equipo, no resultados · se leen con al menos 2 parches por condición · cada fuente con su n</p>
+  <p class="src in" style="--i:4;margin-top:0">Metas del equipo, no resultados · se leen con al menos 2 parches por condición · cada fuente con su n</p>
 </section>
 
 <!-- 13 · Viable · economía de una cuenta y caja acumulada -->
@@ -993,12 +994,12 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 15 · Invitación con QR -->
 <section class="slide s-mostaza" data-chap="Cierre" data-title="Invitación" data-dur="30" data-scene="cta"
-  data-notes="Jose y Katherine · 0:30 · «Let's Go» bajito · «No venimos a pedirles que crean en una idea: venimos a invitarlos a que el plan pase» · tres opciones del QR · 5 segundos de silencio · «Sintonía. Menos vueltas, más plan.» · abrimos preguntas.">
+  data-notes="Jose y Katherine · 0:30 · «Let's Go» bajito · «No venimos a pedirles que crean en una idea: venimos a invitarlos a que el plan pase» · tres opciones del QR: lista de espera, 20 minutos, ronda · 5 segundos de silencio · «Sintonía. Menos vueltas, más plan.» · abrimos preguntas.">
   <div class="cta">
     <div>
       <h1 class="in" style="--i:0">Inviertan en que el plan <span class="u" style="--td:1.4s">pase.<svg class="trazo" viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#0e1116" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
       <div class="opts">
-        <div class="in" style="--i:1"><i>1</i>Pruébenlo con su propio parche</div>
+        <div class="in" style="--i:1"><i>1</i>Súmense con su parche a la lista de espera</div>
         <div class="in" style="--i:2"><i>2</i>Agenden 20 minutos con los fundadores</div>
         <div class="in" style="--i:3"><i>3</i>Entren en la ronda de inversión</div>
       </div>
@@ -1234,8 +1235,11 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       zones.forEach((z,k) => { z.classList.toggle('on', k===i); z.classList.toggle('done', k<i); });
       steps.forEach((s,k) => { s.classList.toggle('on', k===i); s.classList.toggle('done', k<i); });
     };
+    const nuevo = document.getElementById('flowNuevo');
+    if (nuevo) nuevo.classList.remove('go');
     const whole = () => {
       flow.dataset.s = 'all';
+      if (nuevo) later(900, () => nuevo.classList.add('go'));
       const sc = 1920/3900; cam.style.transform = 'translate(' + (960 - 1945*sc) + 'px,' + (320 - 330*sc) + 'px) scale(' + sc + ')';
       zones.forEach(z => { z.classList.remove('on'); z.classList.add('done'); });
       steps.forEach(s => { s.classList.remove('done'); s.classList.add('on'); });
