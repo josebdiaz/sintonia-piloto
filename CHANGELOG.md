@@ -5,6 +5,9 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-09 (noche) · Backend 2.14.4 desplegado
+- José pegó el 2.14.4, corrió `probarMontaje()` (sin ❌: `feedback_abierto` con las 8 columnas de precio al final y `retro_publica` creada) y publicó la nueva versión. Trae la 2.14.3 y la 2.14.2: `unirse.html` ya muestra la autorización de E1.5 (76).
+
 ### 2026-12-09 · Frontend 2.18.6 y backend 2.14.4: precio en el feedback abierto (72)
 - `opina.html` (opina 1.2.0) pasa a 5 pasos: «Si Sintonía costara», igual al de `retro.html` (los cuatro precios solo con Sí o Tal vez, opcionales y del más bajo al más alto; preventa; quién paga; en cuántos parches).
 - Backend 2.14.4: `feedback_abierto` guarda `suscripcion`, `quien_paga`, `parches`, los 4 precios y `preventa` en la misma fila, en columnas nuevas al final; con «No», sin precios ni preventa. QA 170 ✓.
