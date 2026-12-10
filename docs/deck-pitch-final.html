@@ -152,16 +152,16 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 
 .team{position:absolute;inset:0;padding:96px 130px 96px}
 .team-txt{position:absolute;left:130px;top:96px;bottom:110px;width:740px;display:flex;flex-direction:column}
-.team-txt h2{font-size:86px;line-height:.96;color:var(--papel-0);text-wrap:initial}
-.team-lede{font-size:30px;line-height:1.45;color:var(--papel-0);opacity:.92;margin:44px 0 0;max-width:34ch}
-.team .icesi{margin-top:auto;color:var(--papel-0);font-size:22px}
-.team .icesi::before{background:var(--mostaza)}
-.tm{position:absolute;bottom:96px;width:430px;margin:0;border-radius:var(--r-l);overflow:hidden;background:var(--mostaza);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 0 rgba(14,17,22,.08),0 30px 60px -34px rgba(14,17,22,.6)}
-.tm{left:900px;top:330px} .tm.tm-alta{left:1360px;top:96px}
-.tm figcaption{padding:34px 36px 0;color:var(--noche)}
-.tm figcaption b{display:block;font:600 40px/1.02 var(--f-cartel);letter-spacing:-.025em}
-.tm figcaption span{display:block;font-size:21px;line-height:1.4;color:var(--noche);opacity:.78;margin-top:12px;max-width:26ch}
-.tm img{display:block;width:100%;flex:1;min-height:0;margin-top:24px;object-fit:cover;object-position:center bottom}
+.team-txt h2{font-size:86px;line-height:.96;color:var(--noche);text-wrap:initial}
+.team-lede{font:600 40px/1.18 var(--f-cartel);letter-spacing:-.02em;color:var(--noche);margin:48px 0 0;max-width:22ch;padding-left:32px;border-left:4px solid var(--naranja-700)}
+.team .icesi{margin-top:auto;color:var(--noche);font-size:22px}
+.team .icesi::before{background:var(--naranja-700)}
+.tm{position:absolute;top:190px;width:440px;margin:0}
+.tm{left:900px} .tm.tm-2{left:1370px}
+.tm img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-l);background:#d8af69;box-shadow:0 1px 0 rgba(14,17,22,.08),0 30px 60px -34px rgba(14,17,22,.55)}
+.tm figcaption{padding:26px 4px 0;color:var(--noche)}
+.tm figcaption b{display:block;font:600 36px/1.04 var(--f-cartel);letter-spacing:-.025em}
+.tm figcaption span{display:block;font-size:20px;line-height:1.4;color:var(--tinta);margin-top:8px;max-width:30ch}
 .anim .tm{opacity:0;transform:translateY(60px)}
 .anim .active .tm{animation:rise 1100ms var(--e-out) forwards;animation-delay:calc(var(--k)*200ms + 300ms)}
 
@@ -655,17 +655,17 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   </div>
 </section>
 
-<!-- 3 · Equipo · campo vitral, texto a la izquierda y retratos en mosaicos escalonados -->
-<section class="slide s-vitral" data-chap="Inicio" data-title="Equipo" data-dur="30"
-  data-notes="Jose · 0:30 · Dos mitades: Jose, diseño, tecnología y experiencia; Katherine, metodología, estrategia y negocio · «Que la tecnología nos junte, no nos aísle» · Icesi · Pasa: «Katherine les cuenta qué encontramos.»">
+<!-- 3 · Equipo · campo crema, texto a la izquierda y retratos en mosaicos escalonados -->
+<section class="slide s-crema" data-chap="Inicio" data-title="Equipo" data-dur="30"
+  data-notes="Jose · 0:30 · Dos mitades: Jose, diseño, tecnología y experiencia; Katherine, metodología, estrategia y negocio · «Queremos utilizar la tecnología para fomentar las conexiones humanas» · Icesi · Pasa: «Katherine les cuenta qué encontramos.»">
   <div class="team">
     <div class="team-txt">
       <h2 class="in" style="--i:0">La experiencia<br>y el negocio,<br>en la misma mesa.</h2>
-      <p class="team-lede in" style="--i:1">Queremos que la tecnología nos junte, no que nos aísle. Diseñamos desde lo que la gente vive y construimos un negocio que crece con cada plan que pasa.</p>
+      <p class="team-lede in" style="--i:1">«Queremos utilizar la tecnología para fomentar las conexiones humanas.»</p>
       <p class="icesi in" style="--i:2">Maestría en Gestión de la Innovación · Universidad Icesi</p>
     </div>
-    <figure class="tm" style="--k:0"><figcaption><b>Jose Bolaños Díaz</b><span>Cofundador. Diseño, tecnología y experiencia de usuario.</span></figcaption><img src="../equipo/jose.jpg" alt="Jose Bolaños Díaz"></figure>
-    <figure class="tm tm-alta" style="--k:1"><figcaption><b>Katherine Castro</b><span>Cofundadora. Metodología, estrategia y negocio.</span></figcaption><img src="../equipo/kathe.jpg" alt="Katherine Castro"></figure>
+    <figure class="tm" style="--k:0"><img src="../equipo/jose-34.jpg" alt="Jose Bolaños Díaz" width="960" height="1200"><figcaption><b>Jose Bolaños Díaz</b><span>Cofundador. Diseño, tecnología y experiencia de usuario.</span></figcaption></figure>
+    <figure class="tm tm-2" style="--k:1"><img src="../equipo/kathe-34.jpg" alt="Katherine Castro" width="960" height="1200"><figcaption><b>Katherine Castro</b><span>Cofundadora. Metodología, estrategia y negocio.</span></figcaption></figure>
   </div>
 </section>
 
