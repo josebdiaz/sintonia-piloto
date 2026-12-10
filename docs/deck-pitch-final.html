@@ -156,12 +156,15 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .team-lede{font:600 40px/1.18 var(--f-cartel);letter-spacing:-.02em;color:var(--noche);margin:48px 0 0;max-width:22ch;padding-left:32px;border-left:4px solid var(--naranja-700)}
 .team .icesi{margin-top:auto;color:var(--noche);font-size:22px}
 .team .icesi::before{background:var(--naranja-700)}
-.tm{position:absolute;top:190px;width:440px;margin:0}
+.tm{position:absolute;top:120px;width:440px;margin:0}
 .tm{left:900px} .tm.tm-2{left:1370px}
 .tm img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-l);background:#d8af69;box-shadow:0 1px 0 rgba(14,17,22,.08),0 30px 60px -34px rgba(14,17,22,.55)}
 .tm figcaption{padding:26px 4px 0;color:var(--noche)}
 .tm figcaption b{display:block;font:600 36px/1.04 var(--f-cartel);letter-spacing:-.025em}
-.tm figcaption span{display:block;font-size:20px;line-height:1.4;color:var(--tinta);margin-top:8px;max-width:30ch}
+.tm figcaption span{display:block;font-size:19px;line-height:1.4;color:var(--tinta);margin-top:6px}
+.tm figcaption .tm-rol{font-weight:600;color:var(--noche);margin-top:10px}
+.tm figcaption .tm-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0;color:var(--noche)}
+.tm figcaption .tm-co{display:inline;margin:0;font:600 17px var(--f-txt);color:var(--naranja-700)}
 .anim .tm{opacity:0;transform:translateY(60px)}
 .anim .active .tm{animation:rise 1100ms var(--e-out) forwards;animation-delay:calc(var(--k)*200ms + 300ms)}
 
@@ -657,15 +660,15 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 3 · Equipo · campo crema, texto a la izquierda y retratos en mosaicos escalonados -->
 <section class="slide s-crema" data-chap="Inicio" data-title="Equipo" data-dur="30"
-  data-notes="Jose · 0:30 · Dos mitades: Jose, diseño, tecnología y experiencia; Katherine, metodología, estrategia y negocio · «Queremos utilizar la tecnología para fomentar las conexiones humanas» · Icesi · Pasa: «Katherine les cuenta qué encontramos.»">
+  data-notes="Jose · 0:30 · Candidatos a magíster en Gestión de la Innovación · Jose: diseño del servicio y tecnología; Katherine: metodología de innovación y modelo de negocio · «Queremos utilizar la tecnología para fomentar las conexiones humanas» · Icesi · Pasa: «Katherine les cuenta qué encontramos.»">
   <div class="team">
     <div class="team-txt">
       <h2 class="in" style="--i:0">La experiencia<br>y el negocio,<br>en la misma mesa.</h2>
       <p class="team-lede in" style="--i:1">«Queremos utilizar la tecnología para fomentar las conexiones humanas.»</p>
       <p class="icesi in" style="--i:2">Maestría en Gestión de la Innovación · Universidad Icesi</p>
     </div>
-    <figure class="tm" style="--k:0"><img src="../equipo/jose-34.jpg" alt="Jose Bolaños Díaz" width="960" height="1200"><figcaption><b>Jose Bolaños Díaz</b><span>Cofundador. Diseño, tecnología y experiencia de usuario.</span></figcaption></figure>
-    <figure class="tm tm-2" style="--k:1"><img src="../equipo/kathe-34.jpg" alt="Katherine Castro" width="960" height="1200"><figcaption><b>Katherine Castro</b><span>Cofundadora. Metodología, estrategia y negocio.</span></figcaption></figure>
+    <figure class="tm" style="--k:0"><img src="../equipo/jose-34.jpg" alt="Jose Bolaños Díaz" width="960" height="1200"><figcaption><span class="tm-head"><b>Jose Bolaños Díaz</b><span class="tm-co">Cofundador</span></span><span class="tm-rol">Magíster (c) en Gestión de la Innovación</span><span>Lidera el diseño del servicio y la tecnología que lo opera.</span></figcaption></figure>
+    <figure class="tm tm-2" style="--k:1"><img src="../equipo/kathe-34.jpg" alt="Katherine Castro" width="960" height="1200"><figcaption><span class="tm-head"><b>Katherine Castro</b><span class="tm-co">Cofundadora</span></span><span class="tm-rol">Magíster (c) en Gestión de la Innovación</span><span>Lidera la metodología de innovación y el modelo de negocio.</span></figcaption></figure>
   </div>
 </section>
 
