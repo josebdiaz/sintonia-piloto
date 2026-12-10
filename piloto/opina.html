@@ -14,7 +14,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <style>
-/* opina 1.1.1 (backend 2.13.0) · feedback abierto con el estilo de la encuesta de cierre (retro.html 2.11.0+): mismos pasos, barra y escalas.
+/* opina 1.2.0 (frontend 2.18.6, backend 2.14.4) · + paso del precio, igual al de retro.html (textos, orden y validaciones); se guarda en la misma fila de feedback_abierto.
+   opina 1.1.1 (backend 2.13.0) · feedback abierto con el estilo de la encuesta de cierre (retro.html 2.11.0+): mismos pasos, barra y escalas.
    SEQ y SUS con los mismos enunciados de retro.html; sin nombre, sin número, sin pid. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 fieldset.paso { border: 0; min-width: 0; }
@@ -48,10 +49,10 @@ fieldset.paso[hidden] { display: none !important; }
   <section id="vistaForm">
     <div class="hero" id="hero">
       <h1 id="heroT">¿Cómo te fue con Sintonía?</h1>
-      <p id="heroP">Cuatro pasos cortos. No te pedimos nombre ni número.</p>
+      <p id="heroP">Cinco pasos cortos. No te pedimos nombre ni número.</p>
     </div>
     <div class="enc-nav" id="encNav" aria-live="polite">
-      <p class="enc-paso" id="encPaso">Paso 1 de 4</p>
+      <p class="enc-paso" id="encPaso">Paso 1 de 5</p>
       <div class="enc-barra" aria-hidden="true"><span id="encBarra"></span></div>
     </div>
     <form id="form" novalidate>
@@ -85,6 +86,26 @@ fieldset.paso[hidden] { display: none !important; }
           <p class="enc-cuenta" id="susCuenta" aria-live="polite">Llevas 0 de 10</p>
           <div id="susItems"></div>
         </div>
+      </fieldset>
+
+      <!-- opina 1.2.0: el mismo bloque de precio de retro.html (2.16.0): filtro de suscripción; los 4 precios solo con Sí o Tal vez (opcionales,
+           del más bajo al más alto); quién debería pagar y en cuántos parches lo usaría. -->
+      <fieldset class="card paso" data-paso="precio" id="bloqueWtp" hidden>
+        <legend class="sr">Precio</legend>
+        <h2>Si Sintonía costara</h2>
+        <p class="small muted enc-bajada">Imagina una suscripción mensual que coordina los planes de tu parche. Responde solo por tu parte.</p>
+        <div class="field" data-req="sub"><span class="label" id="lsub">¿La pagarías?</span><div id="suscripcion" aria-labelledby="lsub"></div></div>
+        <div class="hidden" id="bloquePrecios">
+          <span class="label" style="display:block">¿Qué precio al mes te parecería…?</span>
+          <span class="hint" style="display:block;margin:0 0 10px">En pesos. Opcional: si no sabes, déjalos vacíos.</span>
+          <div class="field"><label for="muyBarato">Tan barato que desconfiarías.</label><div class="prefix"><span>$</span><input id="muyBarato" type="number" inputmode="numeric" min="0" step="1000"></div></div>
+          <div class="field"><label for="barato">Una muy buena compra.</label><div class="prefix"><span>$</span><input id="barato" type="number" inputmode="numeric" min="0" step="1000"></div></div>
+          <div class="field"><label for="caro">Caro, pero aún lo pagarías.</label><div class="prefix"><span>$</span><input id="caro" type="number" inputmode="numeric" min="0" step="1000"></div></div>
+          <div class="field"><label for="muyCaro">Demasiado caro para pagarlo.</label><div class="prefix"><span>$</span><input id="muyCaro" type="number" inputmode="numeric" min="0" step="1000"></div></div>
+          <label class="consent"><span class="check" style="margin:0"><input type="checkbox" id="preventa"><span>Quiero apartar un cupo con precio fundador cuando Sintonía salga. <b>Hoy no se cobra nada</b> y no me compromete a pagar.</span></span></label>
+        </div>
+        <div class="field" data-req="pag"><span class="label" id="lpaga">¿Quién debería pagarla en tu parche?</span><div id="quienPaga" aria-labelledby="lpaga"></div></div>
+        <div class="field" data-req="par"><span class="label" id="lparches">¿En cuántos parches la usarías?</span><div id="parches" aria-labelledby="lparches"></div></div>
       </fieldset>
 
       <fieldset class="card paso" data-paso="cierre" hidden>
@@ -126,6 +147,24 @@ fieldset.paso[hidden] { display: none !important; }
   var rol = S.chips(S.$('#rol'), 'rol', [['organiza', 'Organicé el plan'], ['parche', 'Fui parte del parche'], ['probo', 'Solo lo probé']]);
   var seqA = S.scale(S.$('#seqActivacion'), SEQ_ENDS, 7), seqI = S.scale(S.$('#seqInteraccion'), SEQ_ENDS, 7), seqC = S.scale(S.$('#seqContinuidad'), SEQ_ENDS, 7);
   var rep = S.chips(S.$('#repetiria'), 'repetiria', [['si', 'Sí'], ['tal_vez', 'Tal vez'], ['no', 'No']]);
+  // opina 1.2.0 · precio: las mismas opciones de retro.html
+  var sub = S.chips(S.$('#suscripcion'), 'sub', [['si', 'Sí'], ['tal_vez', 'Tal vez, según el precio'], ['no', 'No']]);
+  var pag = S.chips(S.$('#quienPaga'), 'pag', [['organiza', 'Quien organiza'], ['dividimos', 'La dividimos entre todos'], ['cada_quien', 'Cada quien la suya, para todos sus parches'], ['nadie', 'Nadie la pagaría']]);
+  var par = S.chips(S.$('#parches'), 'par', [['1', '1'], ['2', '2'], ['3_mas', '3 o más']]);
+  function conPrecio() { return sub.value() === 'si' || sub.value() === 'tal_vez'; }
+  S.$('#suscripcion').addEventListener('change', function () {
+    S.show('#bloquePrecios', conPrecio());
+    if (!conPrecio()) { ['#muyBarato', '#barato', '#caro', '#muyCaro'].forEach(function (k) { S.$(k).value = ''; }); S.$('#preventa').checked = false; S.$('#preventa').parentNode.classList.remove('on'); }
+  });
+  function n(id) { var v = S.$(id).value; return v === '' ? '' : Math.max(0, parseInt(v, 10)); }
+  function precios() { return conPrecio() ? { muy_barato: n('#muyBarato'), barato: n('#barato'), caro: n('#caro'), muy_caro: n('#muyCaro') } : { muy_barato: '', barato: '', caro: '', muy_caro: '' }; }
+  function faltaPrecios() {   // las mismas reglas y textos de retro.html
+    if (!conPrecio()) return '';
+    var w = [n('#muyBarato'), n('#barato'), n('#caro'), n('#muyCaro')];
+    if (w.some(function (x) { return x !== ''; }) && w.some(function (x) { return x === ''; })) return 'Llena los 4 precios, o déjalos todos vacíos para saltar este paso.';
+    if (w.every(function (x) { return x !== ''; }) && !(w[0] <= w[1] && w[1] <= w[2] && w[2] <= w[3])) return 'Revisa los precios: van del más bajo al más alto.';
+    return '';
+  }
   // SUS: los mismos 10 ítems de retro.html, en el orden estándar (impares positivos, pares negativos)
   var SUS = [
     'Creo que me gustaría usar Sintonía con frecuencia.',
@@ -169,7 +208,10 @@ fieldset.paso[hidden] { display: none !important; }
     seqA: [seqA, '#naA', 'Cuéntanos qué tan fácil fue unirte y elegir el plan, o marca que no participaste.'],
     seqC: [seqC, '#naC', 'Cuéntanos qué tan fácil fue volver a armar el plan, o marca que no participaste.'],
     seqI: [seqI, '#naI', 'Cuéntanos qué tan fácil fue coordinar el día, o marca que no participaste.'],
-    rep: [rep, null, 'Cuéntanos si le pedirías a Sintonía el próximo plan.']
+    rep: [rep, null, 'Cuéntanos si le pedirías a Sintonía el próximo plan.'],
+    sub: [sub, null, 'Cuéntanos si la pagarías.'],
+    pag: [pag, null, 'Cuéntanos quién debería pagarla en tu parche.'],
+    par: [par, null, 'Cuéntanos en cuántos parches la usarías.']
   };
   function faltaEnPaso(p) {
     var msg = '';
@@ -179,6 +221,7 @@ fieldset.paso[hidden] { display: none !important; }
     });
     if (msg) return msg;
     if (p.dataset.paso === 'sintonia' && !S.$('#susOmitir').checked && sus.some(function (x) { return !x.value(); })) return 'Responde las diez afirmaciones o marca que prefieres no responderlas.';
+    if (p.dataset.paso === 'precio') return faltaPrecios();
     return '';
   }
   S.$('#form').addEventListener('click', function (ev) { var f = ev.target.closest && ev.target.closest('.field.falta'); if (f) setTimeout(function () { var r = REQ[f.dataset.req]; if (r && r[0].value()) f.classList.remove('falta'); }, 0); });
@@ -201,7 +244,9 @@ fieldset.paso[hidden] { display: none !important; }
     var payload = { action: 'feedback_abierto', req_id: rid, rol: rol.value(), repetiria: rep.value(),
       seq_activacion: seqVal(seqA, '#naA'), seq_interaccion: seqVal(seqI, '#naI'), seq_continuidad: seqVal(seqC, '#naC'), sus_omitido: omit,
       que_sirvio: S.$('#sirvio').value.trim(), que_cambiaria: S.$('#cambiaria').value.trim(),
-      origen: S.param('o') || '', web: S.$('#web').value, mayor_18: true, autoriza_datos: true, aviso_version: S.CONFIG.AVISO_VERSION };
+      origen: S.param('o') || '', web: S.$('#web').value, mayor_18: true, autoriza_datos: true, aviso_version: S.CONFIG.AVISO_VERSION,
+      suscripcion: sub.value(), quien_paga: pag.value(), parches: par.value(), preventa: conPrecio() && S.$('#preventa').checked };   // opina 1.2.0: con «No», sin precios ni preventa
+    Object.assign(payload, precios());
     sus.forEach(function (x, i) { payload['sus_' + (i < 9 ? '0' + (i + 1) : (i + 1))] = omit ? '' : x.value(); });
     S.busy(S.$('#enviar'), function () { return S.post(payload); }).then(function (r) {
       if (!r || !r.ok) { var c = r && r.error; return S.toast(ERR[c] || S.errMsg(r), true); }

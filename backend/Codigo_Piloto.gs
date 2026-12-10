@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.14.3 — backend en Google Apps Script
+ * Sintonía · Piloto v2.14.4 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -60,7 +60,9 @@ var SHEETS = {
   lista_espera:     ['ts','espera_id','nombre_pila','whatsapp','tamano_grupo','origen','autoriza_datos','mayor_18','aviso_version','estado'],
   // 2.13.0 · feedback abierto (piloto/opina.html): enlace público, sin pid ni grupo. Fuente aparte de E1/E1.5; sin nombres ni números
   feedback_abierto: ['ts','feedback_id','rol','repetiria','que_sirvio','que_cambiaria','seq_activacion','seq_interaccion','seq_continuidad',
-                     'sus_01','sus_02','sus_03','sus_04','sus_05','sus_06','sus_07','sus_08','sus_09','sus_10','sus_puntaje','sus_omitido','origen','mayor_18','autoriza_datos','aviso_version'],
+                     'sus_01','sus_02','sus_03','sus_04','sus_05','sus_06','sus_07','sus_08','sus_09','sus_10','sus_puntaje','sus_omitido','origen','mayor_18','autoriza_datos','aviso_version',
+                     // 2.14.4 · precio de opina.html, al final para no correr las filas que ya hay (probarMontaje agrega los encabezados)
+                     'suscripcion','quien_paga','parches','muy_barato','barato','caro','muy_caro','preventa'],
   // 2.14.3 · encuesta de cierre pública (piloto/retro.html sin enlace personal): la misma encuesta, sin pid ni grupo. Fuente aparte de E1/E1.5
   retro_publica:    ['ts','respuesta_id','rol','fatiga_post','carga_organizador','satisfaccion_plan','sentimiento','seq_activacion','seq_interaccion',
                      'confort_bot','repetiria','sus_01','sus_02','sus_03','sus_04','sus_05','sus_06','sus_07','sus_08','sus_09','sus_10','sus_puntaje','sus_omitido',
@@ -912,7 +914,13 @@ function feedbackAbierto_(d) {
   for (var i = 1; i <= 10; i++) sus.push(omitido ? '' : escala_(d['sus_' + (i < 10 ? '0' + i : i)]));
   var susVacio = sus.every(function (x) { return x === ''; });
   if (!omitido && !susVacio && sus.some(function (x) { return x === ''; })) return { ok: false, error: 'usabilidad_incompleta' };
-  if (!rep && !sirvio && !cambiaria && sa === '' && si === '' && sc === '' && susVacio) return { ok: false, error: 'feedback_vacio' };
+  // 2.14.4 · precio, con la misma regla que retro_publica: si dice «No», sin precios ni preventa
+  var enumv = function (v, ok) { v = String(v === undefined || v === null ? '' : v); return ok.indexOf(v) >= 0 ? v : ''; };
+  var suscripcion = enumv(d.suscripcion, ['si', 'tal_vez', 'no']), conPrecio = suscripcion !== 'no';
+  var precio = { suscripcion: suscripcion, quien_paga: enumv(d.quien_paga, ['organiza', 'dividimos', 'cada_quien', 'nadie']), parches: enumv(d.parches, ['1', '2', '3_mas']),
+    preventa: conPrecio && bool_(d.preventa) };
+  ['muy_barato', 'barato', 'caro', 'muy_caro'].forEach(function (k) { precio[k] = conPrecio ? int_(d[k]) : ''; });
+  if (!rep && !sirvio && !cambiaria && sa === '' && si === '' && sc === '' && susVacio && !suscripcion) return { ok: false, error: 'feedback_vacio' };
   try {
     var cache = CacheService.getScriptCache(), k = 'fb_cupo_' + Math.floor(Date.now() / 6e5), n = Number(cache.get(k) || 0);
     if (n >= 40) return { ok: false, error: 'feedback_saturado' };
@@ -922,6 +930,7 @@ function feedbackAbierto_(d) {
     seq_activacion: sa, seq_interaccion: si, seq_continuidad: sc, sus_puntaje: omitido || susVacio ? '' : susPuntaje_(sus), sus_omitido: omitido || susVacio,
     origen: str_(d.origen, 20).replace(/[^\w-]/g, ''), mayor_18: true, autoriza_datos: true, aviso_version: prop_('AVISO_VERSION', 'v1') };
   sus.forEach(function (x, k) { fila['sus_' + (k < 9 ? '0' + (k + 1) : (k + 1))] = x; });
+  Object.assign(fila, precio);
   append_('feedback_abierto', fila);
   return { ok: true };
 }
@@ -1241,7 +1250,7 @@ function probarMontaje() {
   r.push(rk ? ((rk === prop_('ADMIN_KEY', '') || rk === prop_('MOTOR_KEY', '')) ? '❌ RELAY_KEY no puede ser igual a ADMIN_KEY ni a MOTOR_KEY' : '✅ RELAY_KEY (relay de E1.5)') : 'ℹ️ sin RELAY_KEY: el relay no puede crear grupos de E1.5 (opcional)');
   try { var ss = ss_(); r.push('✅ Hoja: ' + ss.getName()); } catch (x) { r.push('❌ No abre la hoja (revisa SHEET_ID): ' + x); Logger.log(r.join('\n')); return; }
   Object.keys(SHEETS).forEach(function (n) { sheet_(n); }); r.push('✅ ' + Object.keys(SHEETS).length + ' hojas listas');
-  var enc = revisarEncabezados_(); r.push(enc.length ? enc.join('\n') : '✅ Encabezados al día (v2.11.0)');
+  var enc = revisarEncabezados_(); r.push(enc.length ? enc.join('\n') : '✅ Encabezados al día (v2.14.4)');
   if (notificarA_()) { try { MailApp.sendEmail(notificarA_(), 'Sintonía · prueba de avisos', 'Si te llegó este correo, los avisos de inscripción de la consola del mago funcionan.'); r.push('✅ Avisos por correo a ' + notificarA_() + ' (correo de prueba enviado; cupo diario: ' + MailApp.getRemainingDailyQuota() + ')'); } catch (x) { r.push('❌ Avisos por correo: ' + x); } }
   else r.push('ℹ️ sin NOTIFICAR_A: no se envían avisos de inscripción por correo (opcional)');
   var inv = inventarioActivo_(); r.push((inv.length ? '✅ ' : '⚠️ ') + 'Inventario activo: ' + inv.length + ' lugares (meta 12–15)');

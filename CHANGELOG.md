@@ -5,6 +5,11 @@ Las fechas son de 2026 (hora de Colombia).
 
 ## Repositorio
 
+### 2026-12-09 · Frontend 2.18.6 y backend 2.14.4: precio en el feedback abierto (72)
+- `opina.html` (opina 1.2.0) pasa a 5 pasos: «Si Sintonía costara», igual al de `retro.html` (los cuatro precios solo con Sí o Tal vez, opcionales y del más bajo al más alto; preventa; quién paga; en cuántos parches).
+- Backend 2.14.4: `feedback_abierto` guarda `suscripcion`, `quien_paga`, `parches`, los 4 precios y `preventa` en la misma fila, en columnas nuevas al final; con «No», sin precios ni preventa. QA 170 ✓.
+- Falta desplegar (José: pegar, `probarMontaje()`, «Nueva versión»); trae la 2.14.3 y la 2.14.2. Verificado con Playwright en Pixel 7 y backend simulado: Sí con precios, No y precios en desorden (n = 0).
+
 ### 2026-12-09 · Frontend 2.18.5 y backend 2.14.3: encuesta de cierre pública con precio (72)
 - `retro.html` sin enlace personal muestra la encuesta completa de la vista de revisión (más «¿Cómo estuviste en el plan?», 18+ y autorización) y la guarda con `retro_publica`; `?recorrido=1` quita las preguntas del plan y `?o=` marca el origen.
 - Backend 2.14.3: hoja nueva `retro_publica` (plan, SEQ, SUS, confort, «¿Le pedirías…?», precio y preventa), campo trampa, cupo de 60 por 10 min y se conserva al limpiar. QA 166 ✓. Corregido: la espera al enviar fallaba en la vista de revisión.

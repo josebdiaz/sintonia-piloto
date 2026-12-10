@@ -438,6 +438,23 @@ chk('2.5.0 ?view=mago&inv=0 no envía el inventario y sí cuántos hay', liv.ok 
   chk('2.14.3 retro pública: rol inválido sin carga, «No la pagaría» sin precios ni preventa, SUS omitido',
     r2.ok && v[c('rol')] === '' && v[c('carga_organizador')] === '' && v[c('muy_barato')] === '' && v[c('preventa')] === false && v[c('sus_omitido')] === true && v[c('sus_puntaje')] === '', v); }
 
+// 2.14.4 · precio en el feedback abierto (piloto/opina.html), en la misma fila
+{ const base = { action: 'feedback_abierto', autoriza_datos: true, mayor_18: true };
+  const FH = SHEETS.feedback_abierto.rows[0], c = k => FH.indexOf(k), n0 = SHEETS.feedback_abierto.rows.length;
+  const p1 = post(Object.assign({ rol: 'organiza', repetiria: 'si', suscripcion: 'tal_vez', quien_paga: 'dividimos', parches: '3_mas', muy_barato: '2000', barato: 6000, caro: 12000, muy_caro: 20000, preventa: true }, base));
+  const p2 = post(Object.assign({ repetiria: 'no', suscripcion: 'no', quien_paga: 'nadie', parches: '1', muy_barato: 3000, barato: 5000, caro: 9000, muy_caro: 15000, preventa: true }, base));
+  const p3 = post(Object.assign({ suscripcion: 'si' }, base));
+  const p4 = post(Object.assign({ que_sirvio: 'Rápido', suscripcion: 'quizas', quien_paga: 'el_jefe', parches: '7', muy_barato: 'mil' }, base));
+  const fr = SHEETS.feedback_abierto.rows.slice(n0), [a, b, d, e] = fr;
+  chk('2.14.4 feedback abierto: las 8 columnas de precio van al final del esquema (no corren las filas que ya hay)',
+    FH.slice(-8).join('|') === 'suscripcion|quien_paga|parches|muy_barato|barato|caro|muy_caro|preventa' && FH.indexOf('aviso_version') === FH.length - 9, FH.slice(-9));
+  chk('2.14.4 feedback abierto guarda el precio en la misma fila (Sí o Tal vez: precios y preventa)',
+    p1.ok && fr.length === 4 && a[c('suscripcion')] === 'tal_vez' && a[c('quien_paga')] === 'dividimos' && a[c('parches')] === '3_mas' && a[c('muy_barato')] === 2000 && a[c('muy_caro')] === 20000 && a[c('preventa')] === true && a[c('repetiria')] === 'si', a);
+  chk('2.14.4 feedback abierto: «No» la pagaría, sin precios ni preventa; quién paga y parches sí',
+    p2.ok && b[c('suscripcion')] === 'no' && ['muy_barato', 'barato', 'caro', 'muy_caro'].every(k => b[c(k)] === '') && b[c('preventa')] === false && b[c('quien_paga')] === 'nadie' && b[c('parches')] === '1', b);
+  chk('2.14.4 feedback abierto: solo el precio ya cuenta como contenido; valores fuera de lista quedan vacíos',
+    p3.ok && d[c('suscripcion')] === 'si' && d[c('preventa')] === false && p4.ok && e[c('suscripcion')] === '' && e[c('quien_paga')] === '' && e[c('parches')] === '' && e[c('muy_barato')] === '', [d, e]); }
+
 const opPre = SHEETS.operacion.rows.length, sesPre = SHEETS.sesiones.rows.length;
 const lim = post({ action: 'limpiar_registros', key: A, confirmar: 'EMPEZAR PILOTO' });
 chk('2.7.2 Empezar piloto real conserva minutos y sesiones del mago', lim.ok && opPre > 2 && sesPre > 2 && SHEETS.operacion.rows.length === opPre && SHEETS.sesiones.rows.length === sesPre && !('operacion' in lim.borradas), [opPre, sesPre, SHEETS.operacion.rows.length, SHEETS.sesiones.rows.length]);
