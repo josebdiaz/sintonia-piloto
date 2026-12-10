@@ -294,9 +294,15 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 @keyframes pvr{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
 .pvt{font:600 20px var(--f-cartel);fill:var(--naranja-700);text-anchor:middle}
 .pvs{font:500 12px var(--f-txt);fill:var(--noche);text-anchor:middle}
-.loop{fill:none;stroke:var(--naranja-700);stroke-width:3;stroke-dasharray:14 12;opacity:0;transition:opacity 600ms}
-.loop.on{opacity:.8;animation:circ 2200ms linear infinite}
-@keyframes circ{to{stroke-dashoffset:-260}}
+.loop{fill:none;stroke:var(--naranja-700);stroke-width:4;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;opacity:0;transition:opacity 400ms}
+.loop.on{opacity:1}
+.loop.lap{animation:lap 850ms var(--e-out) forwards}
+@keyframes lap{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
+.loopwave{fill:none;stroke:var(--naranja-700);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.loopwave.go{animation:loopwave 900ms var(--e-out) forwards}
+@keyframes loopwave{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.12)}}
+.itc.pop{animation:itpop 500ms var(--e-out);transform-box:fill-box;transform-origin:center}
+@keyframes itpop{from{transform:translateY(8px);opacity:.2}to{transform:none;opacity:1}}
 .itc{font:600 15px var(--f-txt);fill:var(--naranja-700);text-anchor:middle;opacity:0;transition:opacity 400ms}
 .itc.on{opacity:1}
 .endg{opacity:0;transition:opacity 700ms}
@@ -778,7 +784,8 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
         <text class="phl" x="240" y="168">Descubrir</text><text class="phl" x="640" y="168">Definir</text>
         <text class="phl" x="1040" y="168">Desarrollar</text><text class="phl" x="1440" y="168">Entregar</text>
         <g id="ddTools"></g>
-        <rect class="loop" id="ddLoop" x="858" y="206" width="424" height="306" rx="70" pathLength="260"/>
+        <rect class="loopwave" id="ddWave" x="858" y="206" width="424" height="306" rx="24"/>
+        <rect class="loop" id="ddLoop" x="858" y="206" width="424" height="306" rx="24" pathLength="260"/>
         <text class="itc" id="ddIt" x="1070" y="546">iteración 1</text>
         <g class="pv" id="ddPv"><circle class="pvring" cx="840" cy="380" r="26"/><circle cx="840" cy="380" r="9" fill="#c23a00"/>
           <text class="pvt" x="840" y="612">Pivote</text>
@@ -1218,7 +1225,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     const cam = document.getElementById('ddCam'), tools = [...document.querySelectorAll('#ddTools .tool')];
     const pv = document.getElementById('ddPv'), loop = document.getElementById('ddLoop'), it = document.getElementById('ddIt'), end = document.getElementById('ddEnd');
     const set = v => { cam.style.transform = CAM[v]; };
-    const off = () => { tools.forEach(t => t.classList.remove('on')); [pv,loop,it,end].forEach(e => e.classList.remove('on')); };
+    const off = () => { tools.forEach(t => t.classList.remove('on')); [pv,loop,it,end].forEach(e => e.classList.remove('on')); loop.classList.remove('lap'); const w = document.getElementById('ddWave'); if (w) w.classList.remove('go'); };
     if (reduce){ set('full'); tools.forEach(t => t.classList.add('on')); [pv,end].forEach(e => e.classList.add('on')); return; }
     cam.style.transition = 'none'; set('full'); off(); void cam.getBoundingClientRect(); cam.style.transition = '';
     later(1400, () => set('d1'));
@@ -1226,10 +1233,15 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     later(5600, () => { set('pv'); pv.classList.add('on'); });
     later(8400, () => { set('d2'); loop.classList.add('on'); it.classList.add('on'); });
     const protos = tools.filter(t => t.dataset.ph==='p');
-    protos.forEach((t,k) => later(9200 + k*1000, () => { t.classList.add('on'); it.textContent = 'iteración ' + (k+1); }));
+    const wave = document.getElementById('ddWave');
+    const restart = (el, c) => { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); };
+    protos.forEach((t,k) => {
+      later(9000 + k*1000, () => { restart(loop,'lap'); restart(it,'pop'); it.textContent = 'iteración ' + (k+1); });
+      later(9000 + k*1000 + 800, () => { t.classList.add('on'); restart(wave,'go'); });
+    });
     tools.filter(t => t.dataset.ph==='e').forEach((t,k) => later(14600 + k*300, () => t.classList.add('on')));
     later(14600, () => { it.textContent = 'del prototipo al piloto'; });
-    later(16200, () => { set('full'); loop.classList.remove('on'); it.classList.remove('on'); });
+    later(16200, () => { set('full'); loop.classList.remove('on','lap'); it.classList.remove('on'); });
     later(17600, () => end.classList.add('on'));
   }
 
