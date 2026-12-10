@@ -1,5 +1,5 @@
 /**
- * Sintonía · Piloto v2.14.2 — backend en Google Apps Script
+ * Sintonía · Piloto v2.14.3 — backend en Google Apps Script
  * E1 (WhatsApp + mago) y E1.5 (WhatsApp automatizado). Historial de versiones: CHANGELOG.md del repositorio.
  *
  * Desplegar: pegar este archivo completo, correr probarMontaje() si hay hojas o columnas nuevas, e Implementar → «Nueva versión».
@@ -60,7 +60,12 @@ var SHEETS = {
   lista_espera:     ['ts','espera_id','nombre_pila','whatsapp','tamano_grupo','origen','autoriza_datos','mayor_18','aviso_version','estado'],
   // 2.13.0 · feedback abierto (piloto/opina.html): enlace público, sin pid ni grupo. Fuente aparte de E1/E1.5; sin nombres ni números
   feedback_abierto: ['ts','feedback_id','rol','repetiria','que_sirvio','que_cambiaria','seq_activacion','seq_interaccion','seq_continuidad',
-                     'sus_01','sus_02','sus_03','sus_04','sus_05','sus_06','sus_07','sus_08','sus_09','sus_10','sus_puntaje','sus_omitido','origen','mayor_18','autoriza_datos','aviso_version']
+                     'sus_01','sus_02','sus_03','sus_04','sus_05','sus_06','sus_07','sus_08','sus_09','sus_10','sus_puntaje','sus_omitido','origen','mayor_18','autoriza_datos','aviso_version'],
+  // 2.14.3 · encuesta de cierre pública (piloto/retro.html sin enlace personal): la misma encuesta, sin pid ni grupo. Fuente aparte de E1/E1.5
+  retro_publica:    ['ts','respuesta_id','rol','fatiga_post','carga_organizador','satisfaccion_plan','sentimiento','seq_activacion','seq_interaccion',
+                     'confort_bot','repetiria','sus_01','sus_02','sus_03','sus_04','sus_05','sus_06','sus_07','sus_08','sus_09','sus_10','sus_puntaje','sus_omitido',
+                     'suscripcion','quien_paga','parches','muy_barato','barato','caro','muy_caro','preventa','que_agregaria','comentario',
+                     'origen','mayor_18','autoriza_datos','aviso_version']
 };
 
 var TIPOS_GRUPO  = ['amigos','familia','pareja','trabajo','otro'];
@@ -209,7 +214,7 @@ function doPost(e) {
       retro: retro_, wtp: wtp_, usabilidad: usabilidad_, revocar: revocar_, sesion_mago: sesionMago_, limpiar_registros: limpiarRegistros_,
       reabrir_opciones: reabrirOpciones_,
       pulso_mago: pulsoMago_, medicion_consola: medicionConsola_,
-      lista_espera: listaEspera_, feedback_abierto: feedbackAbierto_
+      lista_espera: listaEspera_, feedback_abierto: feedbackAbierto_, retro_publica: retroPublica_
     };
     var a = String(d.action || '');
     if (!H[a]) return json_({ ok: false, error: 'accion_desconocida' });
@@ -227,7 +232,7 @@ function doPost(e) {
 }
 
 /** acciones que escriben y que un reintento podría duplicar. */
-var IDEMPOTENTES_ = ['registrar', 'operacion', 'lista_espera', 'feedback_abierto', 'wtp', 'pulso_mago', 'evento', 'sesion_mago', 'medicion_consola', 'cerrar_plan', 'publicar_plan', 'crear_plan', 'reabrir_opciones'];
+var IDEMPOTENTES_ = ['registrar', 'operacion', 'lista_espera', 'feedback_abierto', 'retro_publica', 'wtp', 'pulso_mago', 'evento', 'sesion_mago', 'medicion_consola', 'cerrar_plan', 'publicar_plan', 'crear_plan', 'reabrir_opciones'];
 /** el pid activo de ese número en el grupo, o ''. */
 function pidTelEnGrupo_(gid, tel) {
   var act = {}; activos_(gid).forEach(function (p) { act[p.pid] = true; });
@@ -921,6 +926,43 @@ function feedbackAbierto_(d) {
   return { ok: true };
 }
 
+/**
+ * 2.14.3 · Encuesta de cierre pública (retro.html sin enlace personal). Las mismas preguntas que la retro, la usabilidad y el precio,
+ * en una sola fila, sin pid ni grupo: fuente aparte, como feedback_abierto. Con 18+ y autorización, campo trampa y cupo por 10 min.
+ */
+function retroPublica_(d) {
+  if (str_(d.web, 200).trim()) return { ok: true };   // campo trampa: un bot lo llena; no se guarda nada
+  if (!(bool_(d.autoriza_datos) && bool_(d.mayor_18))) return { ok: false, error: 'faltan_autorizaciones' };
+  var enumv = function (v, ok) { v = String(v === undefined || v === null ? '' : v); return ok.indexOf(v) >= 0 ? v : ''; };
+  var texto = function (v, n) { return quitarSensibles_(limpiar_(str_(v, n))).trim(); };
+  var rol = enumv(d.rol, ['organizador', 'miembro']);
+  var omitido = bool_(d.sus_omitido), sus = [];
+  for (var i = 1; i <= 10; i++) sus.push(omitido ? '' : escala_(d['sus_' + (i < 10 ? '0' + i : i)]));
+  var susVacio = sus.every(function (x) { return x === ''; });
+  if (!omitido && !susVacio && sus.some(function (x) { return x === ''; })) return { ok: false, error: 'usabilidad_incompleta' };
+  var fila = { respuesta_id: id_('rp'), rol: rol, fatiga_post: escala_(d.fatiga_post), carga_organizador: rol === 'organizador' ? escala_(d.carga_organizador) : '',
+    satisfaccion_plan: escala_(d.satisfaccion_plan), sentimiento: str_(d.sentimiento, 20).replace(/[^\w]/g, ''),
+    seq_activacion: seq_(d.seq_activacion), seq_interaccion: seq_(d.seq_interaccion), confort_bot: escala_(d.confort_bot),
+    repetiria: enumv(d.repetiria, ['si', 'tal_vez', 'no']), sus_puntaje: omitido || susVacio ? '' : susPuntaje_(sus), sus_omitido: omitido || susVacio,
+    suscripcion: enumv(d.suscripcion, ['si', 'tal_vez', 'no']), quien_paga: enumv(d.quien_paga, ['organiza', 'dividimos', 'cada_quien', 'nadie']), parches: enumv(d.parches, ['1', '2', '3_mas']),
+    que_agregaria: texto(d.que_agregaria, 300), comentario: texto(d.comentario, 600),
+    origen: str_(d.origen, 20).replace(/[^\w-]/g, ''), mayor_18: true, autoriza_datos: true, aviso_version: prop_('AVISO_VERSION', 'v1') };
+  var conPrecio = fila.suscripcion !== 'no';
+  ['muy_barato', 'barato', 'caro', 'muy_caro'].forEach(function (k) { fila[k] = conPrecio ? int_(d[k]) : ''; });
+  fila.preventa = conPrecio && bool_(d.preventa);
+  var hay = ['fatiga_post', 'satisfaccion_plan', 'seq_activacion', 'seq_interaccion', 'confort_bot', 'repetiria', 'suscripcion', 'que_agregaria', 'comentario']
+    .some(function (k) { return fila[k] !== ''; });
+  if (!hay && susVacio) return { ok: false, error: 'feedback_vacio' };
+  try {
+    var cache = CacheService.getScriptCache(), k = 'rp_cupo_' + Math.floor(Date.now() / 6e5), n = Number(cache.get(k) || 0);
+    if (n >= 60) return { ok: false, error: 'feedback_saturado' };
+    cache.put(k, String(n + 1), 660);
+  } catch (x) {}
+  sus.forEach(function (x, j) { fila['sus_' + (j < 9 ? '0' + (j + 1) : (j + 1))] = x; });
+  append_('retro_publica', fila);
+  return { ok: true };
+}
+
 /** vista pública de una invitación. Solo estado y modo: ni nombres, ni condición E1/E2, ni conteos. */
 function vistaInvitacion_(q) {
   var g = findOne_('grupos', 'codigo_invitacion', str_(q.inv, 20).toUpperCase());
@@ -1144,7 +1186,7 @@ function resumenUsab_(u, mean) {
  * Antes de borrar copia las pestañas con datos a una hoja de respaldo nueva en el Drive del dueño del script,
  * sin la pestaña contactos (minimización: los nombres y números de los ensayos no se copian).
  */
-var CONSERVAR_AL_LIMPIAR = ['tokens', 'inventario', 'bitacora', 'operacion', 'sesiones', 'lista_espera', 'feedback_abierto'];   // 2.13.0: + feedback abierto (personas reales)   // + lista de espera (personas reales, no ensayos)   // los minutos y las sesiones del mago son el registro de horas del monitor; no se borran. El panel solo cuenta los de grupos en modo piloto
+var CONSERVAR_AL_LIMPIAR = ['tokens', 'inventario', 'bitacora', 'operacion', 'sesiones', 'lista_espera', 'feedback_abierto', 'retro_publica'];   // 2.14.3: + encuesta pública   // 2.13.0: + feedback abierto (personas reales)   // + lista de espera (personas reales, no ensayos)   // los minutos y las sesiones del mago son el registro de horas del monitor; no se borran. El panel solo cuenta los de grupos en modo piloto
 var NO_RESPALDAR = ['contactos'];
 var FRASE_LIMPIAR = 'EMPEZAR PILOTO';
 function hojasALimpiar_(conservarCambios) {

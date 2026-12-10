@@ -66,6 +66,7 @@ body.tarjetas #bloquePrecios > .label { display: block; margin: 0 0 4px; font-fa
 /* 2.18.3 · los enunciados de las preguntas en peso regular (en negrita se hacía pesado); la frase clave marcada con <b> sigue resaltada */
 #form .field > .label, #form .field > label { font-weight: 400; }
 #form .field > .label b, #form .field > label b { font-weight: 650; }
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 /* 2.18.3 · espera al enviar */
 .fin { text-align: center; }
 .fin:focus { outline: none; }
@@ -100,6 +101,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
         <legend class="sr">Antes: armar el plan</legend>
         <h2>Armar el plan</h2>
         <p class="small muted enc-bajada">Desde la invitación hasta elegir qué hacer.</p>
+        <div class="field hidden" id="bloqueRol"><span class="label" id="lrol">¿Cómo estuviste en el plan?</span><div id="rolPub" aria-labelledby="lrol"></div></div>
         <div class="field f-retro f-plan"><span class="label" id="l2">¿Qué tan desgastante fue cuadrarlo?</span><div id="fatiga" aria-labelledby="l2"></div></div>
         <div class="field hidden f-plan" id="bloqueCarga"><span class="label" id="l3">¿Cuánto del trabajo de organizar recayó en ti?</span><span class="hint" style="margin:-2px 0 8px">Solo para quien organiza.</span><div id="carga" aria-labelledby="l3"></div></div>
         <div class="field f-usab"><span class="label" id="ls1">En general, ¿qué tan difícil o fácil fue <b>unirte y elegir el plan</b> con tu grupo (aceptar, ver las opciones y votar)?</span><div id="seqActivacion" aria-labelledby="ls1"></div></div>
@@ -160,6 +162,14 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
         <p class="small muted enc-bajada">Opcional.</p>
         <div class="field"><label for="agregaria">¿Qué le cambiarías o le agregarías a Sintonía? <span class="counter" id="agrN"></span></label><textarea id="agregaria" maxlength="300" placeholder="Una función, un tipo de plan, algo que sobró…"></textarea></div>
         <div class="field"><label for="comentario">¿Qué más quieres contarnos? <span class="counter" id="comN"></span></label><textarea id="comentario" maxlength="600"></textarea><span class="hint">Sin datos de otras personas.</span></div>
+        <!-- 2.18.5 · enlace público (sin pid): mismas casillas que opina.html y campo trampa para bots -->
+        <div class="hidden" id="bloquePublico">
+          <div class="trampa" aria-hidden="true"><label for="web">No llenes este campo</label><input id="web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
+          <div class="consent">
+            <label class="check"><input type="checkbox" id="mayor"><span>Tengo 18 años o más.</span></label>
+            <label class="check"><input type="checkbox" id="autoriza"><span>Autorizo que el equipo use estas respuestas, sin mi nombre, en el proyecto de maestría. <a href="aviso.html">Aviso de privacidad</a></span></label>
+          </div>
+        </div>
       </fieldset>
 
       <div class="actions split enc-botones">
@@ -218,6 +228,8 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     S.show('#bloquePrecios', conPrecio());
     if (!conPrecio()) { ['#muyBarato', '#barato', '#caro', '#muyCaro'].forEach(function (k) { S.$(k).value = ''; }); S.$('#preventa').checked = false; }
   });
+  var rolP = S.chips(S.$('#rolPub'), 'rolp', [['organizador', 'Organicé el plan'], ['miembro', 'Fui parte del parche']]);
+  S.$('#rolPub').addEventListener('change', function () { rol = rolP.value(); S.show('#bloqueCarga', rol === 'organizador' && !recorrido); if (modoT && cur) progresoT(); });
   var sen = S.chips(S.$('#sentimiento'), 'sen', [['contento', '😊 Contento'], ['tranqui', '😌 Tranqui'], ['normal', '😐 Normal'], ['cansado', '😮‍💨 Cansado'], ['incomodo', '😕 Incómodo']]);
 
   S.counter(S.$('#agregaria'), S.$('#agrN')); S.counter(S.$('#comentario'), S.$('#comN'));
@@ -247,7 +259,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   susBox.addEventListener('click', function () { setTimeout(contarSus, 0); });
   S.$('#susOmitir').addEventListener('change', function () { susBox.style.opacity = this.checked ? '.4' : ''; susBox.style.pointerEvents = this.checked ? 'none' : ''; S.$('#susCuenta').hidden = this.checked; if (this.checked) S.$$('#susItems .falta').forEach(function (f) { f.classList.remove('falta'); }); });
   S.$('#seqContNa').addEventListener('change', function () { var c = S.$('#seqContinuidad'); c.style.opacity = this.checked ? '.4' : ''; c.style.pointerEvents = this.checked ? 'none' : ''; });
-  var conUsab = false, soloUsab = false, ronda = 1, recorrido = false;   // 2.18.3: recorrido = el plan aún no ocurrió (recorrido acelerado con testers)   // conUsab: el backend ya tiene la 2.2.6; soloUsab: complemento de W1 (la retro ya estaba)
+  var conUsab = false, soloUsab = false, ronda = 1, recorrido = false, publico = false;   // 2.18.5: publico = enlace sin pid (retro_publica, backend 2.14.3)   // 2.18.3: recorrido = el plan aún no ocurrió (recorrido acelerado con testers)   // conUsab: el backend ya tiene la 2.2.6; soloUsab: complemento de W1 (la retro ya estaba)
   function usabOk() {
     if (!seqA.value() || !seqI.value()) return 'Cuéntanos qué tan fácil fue unirte y coordinar el día (escalas de 1 a 7).';
     if (ronda >= 2 && !seqC.value() && !S.$('#seqContNa').checked) return 'Cuéntanos qué tan fácil fue volver a armar el plan, o marca que no participaste.';
@@ -272,19 +284,19 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   if (modoT) document.body.classList.add('tarjetas');
   var TONO = { antes: 'mostaza', durante: 'naranja', sintonia: '', precio: 'vitral', cierre: '' };   // el color nombra el momento
   var GRUPOS = [
-    ['antes', ['#fatiga', '#carga']], ['antes', ['#seqActivacion', '#seqContinuidad']],
+    ['antes', ['#rolPub', '#fatiga', '#carga']], ['antes', ['#seqActivacion', '#seqContinuidad']],
     ['durante', ['#satisfaccion', '#sentimiento']], ['durante', ['#seqInteraccion']],
     ['sintonia', ['#confort', '#repetiria']],
     ['sintonia', 'sus', 0, 5], ['sintonia', 'sus', 5, 10],
     ['precio', ['#suscripcion', '#bloquePrecios']],
     ['precio', ['#quienPaga', '#parches']],
-    ['cierre', ['#agregaria', '#comentario']]
+    ['cierre', ['#agregaria', '#comentario', '#bloquePublico']]
   ];
   function construirT() {
     tarjetas = GRUPOS.map(function (g) {
       var paso = S.$('fieldset.paso[data-paso="' + g[0] + '"]');
       if (g[1] === 'sus') return { paso: paso, els: [S.$('#bloqueSus')], subs: S.$$('#susItems > .field').slice(g[2], g[3]), desde: g[2] };
-      return { paso: paso, els: g[1].map(function (q) { var el = S.$(q); return el.id === 'bloquePrecios' ? el : el.closest('.field'); }) };
+      return { paso: paso, els: g[1].map(function (q) { var el = S.$(q); return el.id === 'bloquePrecios' || el.id === 'bloquePublico' ? el : el.closest('.field'); }) };
     });
   }
   function camposDe(t) { return (t.subs || t.els).filter(function (e) { return e.classList.contains('field') && visible(e); }); }
@@ -366,6 +378,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     S.$$('.f-plan').forEach(function (x) { S.show(x, !soloUsab && !recorrido); });   // 2.18.3: en el recorrido no se evalúa un plan que no se vivió
     S.show('#bloqueSeqCont', conUsab && ronda >= 2);
     S.show('#bloqueCarga', rol === 'organizador' && !soloUsab && !recorrido);
+    S.show('#bloqueRol', publico); S.show('#bloquePublico', publico);
     S.show('#bloqueWtp', !soloUsab);   // 2.16.0: todo el parche
     pasos = S.$$('fieldset.paso').filter(function (p) { return !p.classList.contains('hidden') && S.$$('.field', p).some(function (f) { var a = f; while (a && a !== p) { if (a.classList.contains('hidden')) return false; a = a.parentElement; } return true; }); });
     if (soloUsab && !S.$('#bloqueUsab').classList.contains('hidden') && pasos.indexOf(S.$('#bloqueUsab')) < 0) pasos.push(S.$('#bloqueUsab'));
@@ -384,7 +397,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     S.show('#seguir', !ultimo); S.show('#enviar', ultimo);
   }
   /** Lo que falta en el paso actual. Marca cada pregunta pendiente y devuelve el mensaje, o '' si está completo. */
-  function reqs() { return [['#fatiga', fat], ['#carga', car], ['#seqActivacion', seqA], ['#satisfaccion', sat], ['#seqInteraccion', seqI], ['#confort', con], ['#repetiria', rep],
+  function reqs() { return [['#rolPub', rolP], ['#fatiga', fat], ['#carga', car], ['#seqActivacion', seqA], ['#satisfaccion', sat], ['#seqInteraccion', seqI], ['#confort', con], ['#repetiria', rep],
       ['#suscripcion', sub], ['#quienPaga', pag], ['#parches', par]]; }
   function faltaPrecios() {
     if (!conPrecio()) return '';
@@ -429,8 +442,11 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     S.$('#heroP').textContent = 'Vista de revisión, como ' + (rol === 'organizador' ? 'quien organiza' : 'miembro del parche') + (ronda === 2 ? ', en el plan 2' : '') + (recorrido ? ', en el recorrido acelerado' : '') + '. Nada de lo que marques se guarda.';
     S.show(estado, false); S.show('#vistaForm', true); aplicarModo();
   }
-  else if (!pid) return msg('', 'Abre tu enlace personal', 'Este formulario se abre desde el enlace del plan o desde el mensaje de Sintonía.');
-  if (revisar) return listeners_();
+  else if (!pid) {   // 2.18.5 · enlace público: la misma encuesta que la vista de revisión, y sí se guarda (retro_publica, backend 2.14.3)
+    publico = true; conUsab = true; ronda = 1; recorrido = S.param('recorrido') === '1'; planId = ''; rol = '';
+    S.show(estado, false); S.show('#vistaForm', true); aplicarModo();
+  }
+  if (revisar || publico) return listeners_();
   var q = { view: 'plan', pid: pid }; if (planId) q.plan_id = planId;
   var tarda = setTimeout(function () {   // 2.7.0 (F4): nunca un «Cargando…» sin salida
     msg('warn', 'Esto está tardando más de lo normal', 'Revisa tu conexión y vuelve a intentarlo. Si sigue igual, escríbenos por WhatsApp en el grupo del plan.');
@@ -468,6 +484,19 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
     ev.preventDefault();
     if (modoT ? visiblesT().indexOf(cur) < visiblesT().length - 1 : idx < pasos.length - 1) return S.$('#seguir').click();   // Enter en un campo: sigue al próximo paso
     var fp = modoT ? faltaT(cur) : faltaEnPaso(pasos[idx]); if (fp) return S.toast(fp, true);
+    if (publico) {
+      for (var j = 0; j < pasos.length; j++) { var fj = faltaEnPaso(pasos[j]); if (fj) { if (modoT) irT(visiblesT().filter(function (t) { return t.paso === pasos[j] && faltaT(t); })[0]); else ir(j); return S.toast(fj, true); } }
+      var fu0 = usabOk(); if (fu0) return S.toast(fu0, true);
+      if (!S.$('#mayor').checked || !S.$('#autoriza').checked) return S.toast(errp('faltan_autorizaciones'), true);
+      var w0 = conPrecio() ? { muy_barato: n('#muyBarato'), barato: n('#barato'), caro: n('#caro'), muy_caro: n('#muyCaro') } : { muy_barato: '', barato: '', caro: '', muy_caro: '' };
+      var o = Object.assign(usabPayload(false), { action: 'retro_publica', rol: rol,
+        fatiga_post: recorrido ? '' : fat.value(), carga_organizador: rol === 'organizador' && !recorrido ? car.value() : '', satisfaccion_plan: recorrido ? '' : sat.value(), sentimiento: recorrido ? '' : sen.value(),
+        confort_bot: con.value(), repetiria: rep.value(), suscripcion: sub.value(), quien_paga: pag.value(), parches: par.value(), preventa: conPrecio() && S.$('#preventa').checked,
+        que_agregaria: S.$('#agregaria').value.trim(), comentario: S.$('#comentario').value.trim(), origen: S.param('o') || S.param('origen') || 'publico',
+        web: S.$('#web').value, mayor_18: true, autoriza_datos: true, aviso_version: S.CONFIG.AVISO_VERSION }, w0);
+      delete o.plan_id; delete o.pid; delete o.junto_al_pulso; delete o.seq_continuidad;
+      esperar_(); return S.busy(S.$('#enviar'), function () { return post(o); }).then(fin_);
+    }
     if (soloUsab) {
       var f0 = usabOk(); if (f0) return S.toast(f0, true);
       esperar_(); return S.busy(S.$('#enviar'), function () { return post(usabPayload(false)); }).then(fin_);
@@ -503,20 +532,25 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
   }); }
   /* 2.18.3 · espera: el High-5 se repite mientras hay envíos (con movimiento reducido, el glifo queda quieto); el texto cambia al terminar.
      Sin trampa de foco: el foco pasa a la tarjeta (tabindex=-1) y se puede seguir navegando. */
-  var glifo = S.$('.fin-glifo svg'), anim = false, desde = 0;
-  var quieto = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
-  function saludar() { if (!anim || !window.SintoniaSaludo) return; SintoniaSaludo.reproducir(glifo).then(function () { if (anim && !quieto()) setTimeout(saludar, 450); }); }
+  // funciones (no var) porque la vista de revisión y el enlace público salen antes de llegar aquí
+  var anim, desde;
+  function glifo() { return S.$('.fin-glifo svg'); }
+  function quieto() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function saludar() { if (!anim || !window.SintoniaSaludo) return; SintoniaSaludo.reproducir(glifo()).then(function () { if (anim && !quieto()) setTimeout(saludar, 450); }); }
   function esperar_() {
     S.show('#toast', false); S.show('#vistaForm', false); S.show('#finAcc', false); S.show('#finP', false); S.show('#vistaOk', true); window.scrollTo(0, 0);
     S.$('#finT').textContent = ''; setTimeout(function () { S.$('#finT').textContent = 'Gracias por participar'; }, 60);   // el cambio dentro de la región viva se anuncia
     S.$('#finCard').focus({ preventScroll: true });
-    desde = Date.now(); anim = true; if (window.SintoniaSaludo) { if (quieto()) SintoniaSaludo.reposo(SintoniaSaludo.refs(glifo)); else saludar(); }
+    desde = Date.now(); anim = true; if (window.SintoniaSaludo) { if (quieto()) SintoniaSaludo.reposo(SintoniaSaludo.refs(glifo())); else saludar(); }
   }
+  function errp(k) { return ({ faltan_autorizaciones: 'Marca las dos casillas para poder guardar tus respuestas.', feedback_vacio: 'Cuéntanos algo antes de enviar.',   // función: el enlace público sale antes de llegar aquí
+    feedback_saturado: 'Llegaron muchas respuestas a la vez. Inténtalo de nuevo en unos minutos.', accion_desconocida: 'Esta encuesta todavía no está activa. Inténtalo más tarde.' })[k] || ''; }
   function fin_(r) {
     var ok = r && (r.ok || r.error === 'usabilidad_ya_enviada');
+    if (!ok && publico && r && errp(r.error)) r = { ok: false, error: '_p', _m: errp(r.error) };
     setTimeout(function () {   // «Gracias por participar» se alcanza a leer (mínimo 1,4 s)
       anim = false;
-      if (!ok) { S.show('#vistaOk', false); S.show('#vistaForm', true); S.$('#enviar').focus(); return S.toast(S.errMsg(r), true); }
+      if (!ok) { S.show('#vistaOk', false); S.show('#vistaForm', true); S.$('#enviar').focus(); return S.toast(r && r._m ? r._m : S.errMsg(r), true); }
       S.$('#finT').textContent = 'Ya puedes cerrar esta pantalla';
       if (revisar) {   // 2.10.0: lo que se habría guardado, por hoja
         var c = S.$('#finCard'), p = S.$('#finP'); p.textContent = 'Vista de revisión: no se guardó nada. Estas son las filas que irían a cada hoja.'; S.show(p, true);
@@ -524,7 +558,7 @@ body.tarjetas .enc-botones { position: sticky; bottom: 0; z-index: 3; margin: 12
         c.insertAdjacentHTML('beforeend', '<div style="text-align:left">' + enviado.map(function (o) { return '<h3 style="margin:16px 0 6px">' + S.esc(o.action === 'retro' ? 'retro (encuesta de cierre)' : o.action === 'wtp' ? 'wtp (disposición a pagar)' : o.action) + '</h3><table class="small" style="width:100%;text-align:left">' +
           Object.keys(o).filter(function (k) { return ['action', 'pid', 'plan_id', 'junto_al_pulso'].indexOf(k) < 0; }).map(function (k) { return '<tr><td class="muted">' + S.esc(k) + '</td><td>' + S.esc(String(o[k])) + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
       }
-      S.show('#finAcc', true);
+      S.show('#finAcc', !publico);
     }, Math.max(0, 1400 - (Date.now() - desde)));
   }
 })();

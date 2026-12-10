@@ -20,7 +20,7 @@
   var CONFIG = {
     BACKEND_URL: LS.get('SINTONIA_BACKEND_URL') || DEFAULT_BACKEND,
     BASE_PUBLICA: 'https://josebdiaz.github.io/sintonia-piloto/piloto/',
-    FRONTEND_VERSION: '2.18.4',     // SemVer; debe coincidir con el tag piloto/vX.Y.Z y con CHANGELOG.md
+    FRONTEND_VERSION: '2.18.5',     // SemVer; debe coincidir con el tag piloto/vX.Y.Z y con CHANGELOG.md
     CONTACTO_EMAIL: 'jbolanos.dmi@gmail.com',   // canal de consultas y reclamos (Ley 1581); aviso.html lo muestra
     AVISO_VERSION: 'v3-2026-12',
     TARJETAS_MOVIL: false,        // 2.17.0 (propuesta): inscripción, unirse y encuesta de cierre en tarjetas en el celular. Se enciende solo con decisión del equipo: cambia cómo se presentan los instrumentos (línea base, SEQ, SUS)
@@ -36,7 +36,7 @@
   /* 2.15.0 · reintentos sin duplicados. Cada acción que escribe lleva un req_id estable mientras no se confirme: el contenido del envío más
    * un contador por acción que solo avanza cuando el backend responde ok. Si se corta la conexión y la persona vuelve a tocar el botón, el
    * backend reconoce el req_id y devuelve la respuesta que ya había dado (2.9.3). Una acción igual después de un ok lleva otro req_id. */
-  var IDEMP = ['registrar', 'operacion', 'lista_espera', 'wtp', 'pulso_mago', 'evento', 'sesion_mago', 'medicion_consola', 'cerrar_plan', 'publicar_plan', 'crear_plan', 'reabrir_opciones'];
+  var IDEMP = ['registrar', 'operacion', 'lista_espera', 'retro_publica', 'wtp', 'pulso_mago', 'evento', 'sesion_mago', 'medicion_consola', 'cerrar_plan', 'publicar_plan', 'crear_plan', 'reabrir_opciones'];
   function huella(o) { var t = JSON.stringify(o), h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   /** 2.15.0: cuenta los envíos que no llegaron (sin red o sin respuesta en 30 s). La consola los manda con su medición. */
   function contarFallo(tipo) { try { var f = JSON.parse(LS.get('sintonia_fallos') || '{}'); f[tipo] = (f[tipo] || 0) + 1; LS.set('sintonia_fallos', JSON.stringify(f)); } catch (x) {} }

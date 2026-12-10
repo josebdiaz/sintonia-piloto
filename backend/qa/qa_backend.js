@@ -417,6 +417,27 @@ chk('2.5.0 ?view=mago&inv=0 no envía el inventario y sí cuántos hay', liv.ok 
   chk('2.14.1 si el candado no vuelve después de Gemini, responde «ocupado»', r4.error === 'ocupado' && r4.reintentar === true, r4);
   falla = false; ctx.LockService.getScriptLock = lk0; ctx.UrlFetchApp.fetch = fx; }
 
+// 2.14.3 · encuesta de cierre pública (retro.html sin enlace personal)
+{ const susOk = {}; for (let i = 1; i <= 10; i++) susOk['sus_' + (i < 10 ? '0' + i : i)] = 4;
+  const base = { action: 'retro_publica', autoriza_datos: true, mayor_18: true };
+  const sinA = post({ action: 'retro_publica', repetiria: 'si', mayor_18: true });
+  const bot = post(Object.assign({ web: 'http://spam', repetiria: 'si' }, base));
+  const vac = post(Object.assign({ comentario: '   ' }, base));
+  const medio = post(Object.assign({ confort_bot: 4, sus_01: 4 }, base));
+  const n0 = (SHEETS.retro_publica ? SHEETS.retro_publica.rows.length : 0);
+  const r1 = post(Object.assign({ rol: 'organizador', fatiga_post: 2, carga_organizador: 5, satisfaccion_plan: 4, sentimiento: 'contento', seq_activacion: 6, seq_interaccion: 9,
+    confort_bot: 5, repetiria: 'tal_vez', suscripcion: 'si', quien_paga: 'organiza', parches: '2', muy_barato: 3000, barato: 8000, caro: 15000, muy_caro: 25000, preventa: true,
+    que_agregaria: 'Escríbanme a ana@x.co', comentario: 'Bien', origen: 'qr<b>' }, susOk, base));
+  const r2 = post(Object.assign({ rol: 'hacker', carga_organizador: 5, suscripcion: 'no', muy_barato: 3000, preventa: true, sus_omitido: true, sus_01: 5, repetiria: 'no' }, base));
+  const H = SHEETS.retro_publica.rows[0], fr = SHEETS.retro_publica.rows.slice(1), c = k => H.indexOf(k), u = fr[fr.length - 2], v = fr[fr.length - 1];
+  chk('2.14.3 retro pública: sin autorizaciones no guarda; el campo trampa no guarda; vacía o SUS a medias se rechazan',
+    !sinA.ok && sinA.error === 'faltan_autorizaciones' && bot.ok && vac.error === 'feedback_vacio' && medio.error === 'usabilidad_incompleta' && n0 === SHEETS.retro_publica.rows.length - 2, { sinA, bot, vac, medio, n0, n: fr.length });
+  chk('2.14.3 retro pública guarda la encuesta completa en una fila (SEQ fuera de rango vacío, SUS 50, precios, sin correos)',
+    r1.ok && u[c('rol')] === 'organizador' && u[c('carga_organizador')] === 5 && u[c('seq_activacion')] === 6 && u[c('seq_interaccion')] === '' && u[c('sus_puntaje')] === 50 &&
+    u[c('confort_bot')] === 5 && u[c('suscripcion')] === 'si' && u[c('caro')] === 15000 && u[c('preventa')] === true && String(u[c('que_agregaria')]).indexOf('@') < 0 && u[c('origen')] === 'qrb', u);
+  chk('2.14.3 retro pública: rol inválido sin carga, «No la pagaría» sin precios ni preventa, SUS omitido',
+    r2.ok && v[c('rol')] === '' && v[c('carga_organizador')] === '' && v[c('muy_barato')] === '' && v[c('preventa')] === false && v[c('sus_omitido')] === true && v[c('sus_puntaje')] === '', v); }
+
 const opPre = SHEETS.operacion.rows.length, sesPre = SHEETS.sesiones.rows.length;
 const lim = post({ action: 'limpiar_registros', key: A, confirmar: 'EMPEZAR PILOTO' });
 chk('2.7.2 Empezar piloto real conserva minutos y sesiones del mago', lim.ok && opPre > 2 && sesPre > 2 && SHEETS.operacion.rows.length === opPre && SHEETS.sesiones.rows.length === sesPre && !('operacion' in lim.borradas), [opPre, sesPre, SHEETS.operacion.rows.length, SHEETS.sesiones.rows.length]);
