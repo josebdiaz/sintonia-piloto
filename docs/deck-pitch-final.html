@@ -1016,7 +1016,6 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       <p class="trv" style="--k:5"><b>Transversal</b><span>KTH Innovation Readiness Level</span><span>Gestión de supuestos</span><span>Modelo de negocio: Canvas y St. Gallen</span><span>Viabilidad financiera</span></p>
     </div>
   </div>
-  <p class="src in" style="--i:6;font-size:22px"><b>Metas del equipo:</b> 60&nbsp;<span class="pc">%</span> llega al plan · la mitad de los parches repite · 3.000 organizadores en 12 meses</p>
 </section>
 
 <!-- 9 · La solución -->
@@ -1445,11 +1444,11 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
     const loop = $('ddLoop'), it = $('ddIt'), stack = $('ddStack'), combo = $('ddCombo'), comboT = $('ddComboT');
     const decay = $('ddDecay'), decayG = $('ddDecayG'), burst = $('ddBurst'), flash = $('ddFlash'), hit = $('ddHit');
-    const WIN = 1300; let MAX = 3;
+    const WIN = 1300, ITS = 6; let MAX = ITS;
     let level = 0, done = false, live = false, t = null;
     const protos = () => [...document.querySelectorAll('#ddTools .tool')].filter(x => x.dataset.ph === 'p');
     const restart = (el, c) => { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); };
-    const render = () => { loop.style.strokeDashoffset = 260 * (1 - level / MAX); protos().forEach((x,i) => x.classList.toggle('on', i < level)); };
+    const render = () => { loop.style.strokeDashoffset = 260 * (1 - level / MAX); const n = protos().length; protos().forEach((x,i) => x.classList.toggle('on', level >= Math.ceil((i+1) * MAX / n))); };
     function boom(){ restart(flash,'go'); restart(burst,'go'); combo.classList.add('full'); combo.style.setProperty('--p', '1.7'); restart(combo,'pop'); it.textContent = 'listo para el piloto'; restart(it,'pop'); decayG.classList.remove('on'); }
     function fade(){
       if (done || !live) return;
@@ -1466,7 +1465,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       const r = document.createElementNS(NS,'rect');
       ['x','y','width','height','rx'].forEach(a => r.setAttribute(a, loop.getAttribute(a)));
       r.style.setProperty('--s', 1 + k * .028); stack.appendChild(r);
-      comboT.textContent = '×' + k; combo.style.setProperty('--p', 1.2 + k * .14); combo.classList.add('on'); restart(combo,'pop');
+      comboT.textContent = '×' + k; combo.style.setProperty('--p', 1.2 + k * .07); combo.classList.add('on'); restart(combo,'pop');
       it.textContent = 'iteración ' + k; restart(it,'pop');
       clearTimeout(t); render();
       if (k === MAX){ done = true; decay.classList.remove('run'); setTimeout(() => { if (live) boom(); }, 460); return; }
@@ -1479,7 +1478,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       decay.classList.remove('run'); decayG.classList.remove('on'); hit.classList.remove('live');
       loop.style.strokeDashoffset = ''; loop.style.strokeWidth = ''; loop.style.transitionDuration = '';
     }
-    function arm(){ MAX = Math.max(1, protos().length); live = true; hit.classList.add('live'); it.textContent = 'iteraciones'; }
+    function arm(){ MAX = ITS; live = true; hit.classList.add('live'); it.textContent = 'iteraciones'; }
     hit.addEventListener('click', e => { e.stopPropagation(); tap(); });
     return { tap, reset, arm, get done(){ return done; } };
   })();
@@ -1518,7 +1517,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       const svg = document.getElementById('ddSvg'), sum = document.getElementById('ddSum');
       svg.dataset.v = k; svg.classList.remove('sum'); sum.classList.remove('on');
       const frame = svg.closest('.dd'); frame.classList.toggle('framed', k > 0);
-      if (k === 3){ DDC.arm(); ph('p').forEach((t,j) => at(700 + j*820, () => { if (!DDC.done) DDC.tap(); })); }
+      if (k === 3){ DDC.arm(); for (let j = 0; j < 6; j++) at(700 + j*560, () => { if (!DDC.done) DDC.tap(); }); }
       // el resumen entra solo cuando la cámara terminó de alejarse (1,5 s), para no pisar el diamante
       if (k === 4){ at(2200, () => { set('sum'); on(tools, false); svg.classList.add('sum'); frame.classList.remove('framed'); }); at(3800, () => { sum.classList.add('on'); end.classList.add('on'); }); }
     }, [1400, 5600, 8400, 14600]);
