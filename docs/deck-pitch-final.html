@@ -294,6 +294,23 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 @keyframes pvr{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
 .pvt{font:600 20px var(--f-cartel);fill:var(--naranja-700);text-anchor:middle}
 .pvs{font:500 12px var(--f-txt);fill:var(--noche);text-anchor:middle}
+.phs{font:500 15px var(--f-txt);fill:var(--noche);fill-opacity:.7;text-anchor:middle}
+.phs,.pvt,.pvs{transition:opacity 500ms}
+#ddSvg[data-v="0"] .phs,#ddSvg.sum .phs,#ddSvg.sum .pvt,#ddSvg.sum .pvs{opacity:0}
+.ddsum{position:absolute;left:100px;right:100px;bottom:0;display:grid;align-items:start;grid-template-columns:1fr 1fr .95fr 1fr 1fr;column-gap:36px;row-gap:22px;opacity:0;transform:translateY(18px);transition:opacity 700ms var(--e-out),transform 700ms var(--e-out);pointer-events:none}
+.ddsum.on{opacity:1;transform:none}
+.ddsum>div{border-top:3px solid var(--noche);padding-top:14px}
+.ddsum b{display:block;font:600 30px/1.1 var(--f-cartel);color:var(--noche)}
+.ddsum span{display:block;font:500 18px/1.3 var(--f-txt);color:var(--noche);opacity:.66;margin-top:4px}
+.ddsum ul{list-style:none;margin:14px 0 0;padding:0;font:500 21px/1.3 var(--f-txt);color:var(--noche)}
+.ddsum li+li{margin-top:6px}
+.ddsum .pvc{border-top-color:var(--naranja-700)}
+.ddsum .pvc b{color:var(--naranja-700)}
+.ddsum .pvc p{margin:12px 0 0;font:600 22px/1.3 var(--f-txt);color:var(--noche);max-width:none}
+.ddsum .trv{grid-column:1/-1;margin:6px 0 0;max-width:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 22px;border-radius:var(--r-p);background:#f3e9b8;border:2px solid var(--noche)}
+.ddsum .trv b{display:inline;font:600 20px/1 var(--f-txt);color:var(--naranja-700);margin-right:6px}
+.ddsum .trv span{display:inline;margin:0;opacity:1;font:500 20px/1.2 var(--f-txt);color:var(--noche)}
+.ddsum .trv span+span::before{content:'·';margin-right:14px;opacity:.5}
 /* Iteraciones como botón de carga (10/12): cada toque llena el bucle con resorte, apila energía y sube el combo; la barra es la ventana antes de que decaiga */
 .loop{fill:none;stroke:var(--naranja-700);stroke-width:4;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;opacity:0;transition:opacity 400ms,stroke-dashoffset 640ms cubic-bezier(.34,1.56,.64,1),stroke-width 400ms cubic-bezier(.34,1.56,.64,1)}
 .loop.on{opacity:1}
@@ -427,8 +444,10 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .gg svg{width:240px;height:240px}
 .gg .bg{fill:none;stroke:var(--noche-3);stroke-width:16}
 .gg .fg{fill:none;stroke:var(--mostaza);stroke-width:16;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center;transform-box:fill-box;transition:stroke-dashoffset 1600ms var(--e-out) .6s}
+.gg .fg.flat{stroke-linecap:butt}
 .gg .wait{fill:none;stroke:var(--papel-500);stroke-width:16;stroke-dasharray:4 6}
 .gg text{font:600 64px var(--f-cartel);fill:var(--papel-50);text-anchor:middle}
+.gg text.long{font-size:50px}
 .gg b{font:600 38px var(--f-cartel);letter-spacing:-.02em}
 .gg span{font-size:22px;color:var(--papel-300);line-height:1.35}
 .gg .n{margin-top:auto;font-size:20px;color:var(--papel-500)}
@@ -704,7 +723,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 4 · Problema -->
 <section class="slide s-papel" data-chap="Problema" data-title="Problema" data-dur="45"
-  data-notes="Katherine · 0:45 · «No falta gente: falta concretar» · 96 % (2 de 5 planes) · 89 % (fecha y hora) · 1 de cada 4 organizadores se cansó · Puente a los objetivos: que el plan pase, que el parche repita, que nadie organice solo. [Cifras al corte de 92.]">
+  data-notes="Katherine · 0:45 · «No falta gente: falta concretar» · 96 % (2 de 5 planes o menos, 88 de 92) · 91 % (fecha y hora, 84 de 92) · 1 de cada 5 se cansó de organizar (20 de 92) · Puente a los objetivos: que el plan pase, que el parche repita, que nadie organice solo.">
   <h2 class="in" style="--i:0;max-width:24ch">Cada semana, un plan muere en el chat.</h2>
   <div class="tickets" aria-hidden="true">
     <div class="tk" style="--k:0"><span>Sábado</span><b>Asado</b></div>
@@ -715,10 +734,10 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   </div>
   <div class="facts">
     <div class="fact in" style="--i:3"><b>96<small>&nbsp;<span class="pc">%</span></small></b><span>dice que de 5 planes, pasan 2 o menos</span></div>
-    <div class="fact in" style="--i:4"><b>89<small>&nbsp;<span class="pc">%</span></small></b><span>dice que el plan muere buscando fecha y hora</span></div>
-    <div class="fact in" style="--i:5"><b>1<small> de cada </small>4</b><span>de quienes organizan ya dejó de hacerlo (18 de 76)</span></div>
+    <div class="fact in" style="--i:4"><b>91<small>&nbsp;<span class="pc">%</span></small></b><span>dice que el plan muere buscando fecha y hora</span></div>
+    <div class="fact in" style="--i:5"><b>1<small> de cada </small>5</b><span>se cansó y dejó de organizar (20 de 92)</span></div>
   </div>
-  <p class="src in" style="--i:6">Encuesta propia «Sintonízate con tu grupo» · vista parcial n = 76 (el formulario cerró con 92; porcentajes por recalcular)</p><!-- DATO: actualizar cifras y n al corte final (92) -->
+  <p class="src in" style="--i:6">Encuesta propia «Sintonízate con tu grupo» · n = 92, del 20 de octubre al 5 de noviembre de 2026</p>
 </section>
 
 <!-- 5 · Pedazos de solución -->
@@ -753,21 +772,21 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 6 · Deseabilidad (encuesta) -->
 <section class="slide s-noche" data-chap="Problema" data-title="Lo que piden" data-dur="30"
-  data-notes="Katherine · 0:30 · 89 % quiere ayuda en el chat · agendas 53 % · propuestas 47 % · «verse sin que uno solo cargue» · 4 + 4 entrevistas y calibración n = 143.">
-  <h2 class="in" style="--i:0;max-width:24ch">El 89&nbsp;<span class="pc">%</span> quiere ayuda para cuadrar, ahí mismo en el chat.</h2>
+  data-notes="Katherine · 0:30 · 91 % quiere ayuda en el chat (84 de 92) · agendas 55 % · propuestas 46 % · «verse sin que uno solo cargue» · 4 + 4 entrevistas y calibración n = 143.">
+  <h2 class="in" style="--i:0;max-width:24ch">El 91&nbsp;<span class="pc">%</span> quiere ayuda para cuadrar, ahí mismo en el chat.</h2>
   <div class="des">
-    <div class="bigdonut in" style="--i:1"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88" pathLength="100"/><circle class="fg" cx="100" cy="100" r="88" pathLength="100" style="--off:11"/></svg><div class="c"><b>89&nbsp;<span class="pc">%</span></b><span>aceptaría ayuda en el chat</span></div></div>
+    <div class="bigdonut in" style="--i:1"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88" pathLength="100"/><circle class="fg" cx="100" cy="100" r="88" pathLength="100" style="--off:9"/></svg><div class="c"><b>91&nbsp;<span class="pc">%</span></b><span>aceptaría ayuda en el chat</span></div></div>
     <div class="bars">
-      <div class="br in" style="--i:2"><div class="l">Que le crucen las agendas<b>53&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.53;--bd:1.6s"></i></div></div>
-      <div class="br in" style="--i:3"><div class="l">Que le propongan planes<b>47&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.47;--bd:2s"></i></div></div>
+      <div class="br in" style="--i:2"><div class="l">Que le crucen las agendas<b>55&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.55;--bd:1.6s"></i></div></div>
+      <div class="br in" style="--i:3"><div class="l">Que le propongan planes<b>46&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.46;--bd:2s"></i></div></div>
     </div>
   </div>
-  <p class="src in" style="--i:4">Encuesta propia · vista parcial n = 76 · se complementa con 4 entrevistas a usuarios y 4 a expertos y con la encuesta de calibración (n = 143)</p>
+  <p class="src in" style="--i:4">Encuesta propia · n = 92 · se complementa con 4 entrevistas a usuarios y 4 a expertos y con la encuesta de calibración (n = 143)</p>
 </section>
 
 <!-- 7 · Fogg -->
 <section class="slide s-noche" data-chap="Enfoque" data-title="Teoría" data-dur="45"
-  data-notes="Katherine · 0:45 · Fogg: motivación, facilidad, disparador · Olson y di Leonardo: coordinar recae en pocos · Iyengar y Lepper: 1 a 3 opciones · Baumeister y Leary: pertenencia · Nuestra lectura (abajo): quitar el trabajo invisible.">
+  data-notes="Katherine · 0:45 · Fogg: motivación, facilidad, disparador · Olson y di Leonardo: coordinar recae en pocos · Iyengar y Lepper: 3 opciones claras · Baumeister y Leary: pertenencia · Nuestra lectura (abajo): quitar el trabajo invisible.">
   <h2 class="in" style="--i:0">No faltan ganas. <span style="color:var(--mostaza)">Falta facilidad.</span></h2>
   <div class="fogg">
     <svg viewBox="0 0 1000 660" role="img" aria-label="Modelo de conducta de Fogg: quien organiza hoy está bajo la línea de acción; con Sintonía sube en diagonal al cuadrante superior derecho">
@@ -787,7 +806,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     <div class="refs">
       <div class="ref wb" style="--wd:2.4s"><b>Sintonía es el disparador</b><span>Fogg, 2009: la conducta pasa con motivación, facilidad y un disparador.</span></div>
       <div class="ref wb" style="--wd:3.2s"><b>Nadie quiere organizar solo</b><span>Olson, 1965 · di Leonardo, 1987: el trabajo de coordinar recae en pocos.</span></div>
-      <div class="ref wb" style="--wd:4s"><b>Menos opciones, más decisión</b><span>Iyengar y Lepper, 2000: por eso proponemos de 1 a 3.</span></div>
+      <div class="ref wb" style="--wd:4s"><b>Menos opciones, más decisión</b><span>Iyengar y Lepper, 2000: por eso proponemos 3&nbsp;opciones claras.</span></div>
       <div class="ref wb" style="--wd:4.8s"><b>Verse es pertenecer</b><span>Baumeister y Leary, 1995: la necesidad de pertenencia.</span></div>
     </div>
   </div>
@@ -796,10 +815,10 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 8 · Metodología: doble diamante con cámara -->
 <section class="slide s-papel" data-chap="Enfoque" data-title="Método" data-dur="50" data-scene="dd"
-  data-notes="Katherine · 0:50 · Doble diamante, en macro · descubrir (calibración, entrevistas, escucha social, Mateo) · definir (JTBD, matriz, curva de valor, ERIC) · pivote · iterar (storyboard, landing, mago de Oz, motor) · metas abajo, movibles con registro · Pasa: «Jose les muestra cómo funciona.» [Lista de herramientas por confirmar.]">
-  <h2 class="in" style="--i:0">Llegamos aquí con método, no con intuición.</h2>
+  data-notes="Katherine · 0:50 · Doble diamante con La travesía del innovador · descubrir: entrevistas, encuestas, service safari → la intención no basta · definir: JTBD, journey, triangulación → pivote: de que desconocidos se conozcan a que los conocidos se encuentren · desarrollar: ideación, supuestos, blueprint → coordinar vale más que recomendar · entregar: mago de Oz, pruebas de automatización, piloto con 16 parches · transversal: KTH IRL, supuestos, modelo de negocio (Canvas y St. Gallen), finanzas · protagonista: cómo cambió lo que pensábamos, no cuántas herramientas · Pasa: «Jose les muestra cómo funciona.»">
+  <h2 class="in" style="--i:0">La investigación nos hizo cambiar de problema.</h2>
   <div class="dd">
-    <svg viewBox="0 0 1740 760" id="ddSvg" role="img" aria-label="Doble diamante: descubrir, definir, pivote, desarrollar con iteraciones de prototipo y entregar el piloto">
+    <svg viewBox="0 0 1740 760" id="ddSvg" role="img" aria-label="Doble diamante: descubrir, definir, pivote de que desconocidos se conozcan a que los conocidos se encuentren, desarrollar con iteraciones y entregar; tres herramientas por etapa y una capa transversal">
       <g class="cam" id="ddCam">
         <path class="dia" d="M40 380 L440 200 L840 380 L440 560 Z" fill="#f3e9b8" stroke="#c23a00"/>
         <path class="dia" d="M840 380 L1240 200 L1640 380 L1240 560 Z" fill="#ebc46a" stroke="#0e1116"/>
@@ -807,6 +826,8 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
         <line x1="1240" y1="196" x2="1240" y2="564" stroke="#0e1116" stroke-opacity=".18" stroke-width="2" stroke-dasharray="6 8"/>
         <text class="phl" x="240" y="168">Descubrir</text><text class="phl" x="640" y="168">Definir</text>
         <text class="phl" x="1040" y="168">Desarrollar</text><text class="phl" x="1440" y="168">Entregar</text>
+        <text class="phs" x="240" y="194">Comprender la fricción</text><text class="phs" x="640" y="194">Reencuadrar el problema</text>
+        <text class="phs" x="1040" y="194">Diseñar el servicio</text><text class="phs" x="1440" y="194">Probar que funciona</text>
         <g class="ddch" id="ddCharge">
           <rect class="ddflash" id="ddFlash" x="858" y="206" width="424" height="306" rx="24"/>
           <g id="ddStack"></g>
@@ -823,10 +844,18 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
         <rect id="ddHit" x="858" y="206" width="424" height="306" rx="24"/>
         <g class="pv" id="ddPv"><circle class="pvring" cx="840" cy="380" r="26"/><circle cx="840" cy="380" r="9" fill="#c23a00"/>
           <text class="pvt" x="840" y="612">Pivote</text>
-          <text class="pvs" x="840" y="634">De conectar desconocidos a que el plan del parche pase</text></g>
+          <text class="pvs" x="840" y="634">De que desconocidos se conozcan a que los conocidos se encuentren</text></g>
         <g class="endg" id="ddEnd"><circle class="halo" cx="1648" cy="380" r="36"/><use href="#glifo" x="1612" y="344" width="72" height="72"/></g>
       </g>
     </svg>
+    <div class="ddsum" id="ddSum" aria-hidden="true">
+      <div><b>Descubrir</b><span>Comprender la fricción</span><ul><li>Entrevistas en profundidad</li><li>Encuestas y calibración</li><li>Service Safari</li></ul></div>
+      <div><b>Definir</b><span>Reencuadrar el problema</span><ul><li>Jobs to be Done</li><li>Customer Journey Map</li><li>Triangulación y afinidad</li></ul></div>
+      <div class="pvc"><b>Pivote</b><p>De que desconocidos se conozcan a que los conocidos se encuentren</p></div>
+      <div><b>Desarrollar</b><span>Diseñar el servicio</span><ul><li>Ideación divergente</li><li>Assumption Mapping</li><li>Service Blueprint</li></ul></div>
+      <div><b>Entregar</b><span>Probar que funciona</span><ul><li>Mago de Oz</li><li>Pruebas de automatización</li><li>Piloto con 16 parches</li></ul></div>
+      <p class="trv"><b>Transversal</b><span>KTH Innovation Readiness Level</span><span>Gestión de supuestos</span><span>Modelo de negocio: Canvas y St. Gallen</span><span>Viabilidad financiera</span></p>
+    </div>
   </div>
   <p class="src in" style="--i:6;font-size:22px"><b>Metas del equipo:</b> 60&nbsp;<span class="pc">%</span> llega al plan · la mitad de los parches repite · 3.000 organizadores en 12 meses</p>
 </section>
@@ -876,7 +905,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
           <g class="oc popin" style="--d:200ms"><rect x="920" y="236" width="500" height="104" rx="24"/><text class="t1" x="956" y="290">Asado</text><text class="t2" x="956" y="322">Sábado · 4:00 p. m.</text></g>
           <g class="oc popin" style="--d:400ms"><rect x="920" y="362" width="500" height="104" rx="24"/><text class="t1" x="956" y="416">Cine</text><text class="t2" x="956" y="448">Viernes · 7:30 p. m.</text></g>
           <g class="oc popin" style="--d:600ms"><rect x="920" y="500" width="500" height="72" rx="24" style="stroke-dasharray:8 8"/><text class="t2" x="956" y="545">Ninguna me sirve</text></g>
-          <text class="fh" x="1170" y="58">De 1 a 3 opciones, solo de lugares verificados</text>
+          <text class="fh" x="1170" y="58">3 opciones claras, solo de lugares verificados</text>
         </g>
         <!-- Z3 · Votan (x 1580–2280) -->
         <g class="fz" data-z="3">
@@ -921,7 +950,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 <!-- 10 · Factible: lo que hay dentro (compuertas y flujos) -->
 <section class="slide s-papel" data-chap="Modelo" data-title="Factible" data-dur="40" data-scene="gates"
   data-notes="Jose · 0:40 · Compuertas, no improvisación · conteos, nunca nombres · otra ronda o desempate · lo sensible: entra una persona · «automatizamos un servicio que primero corre a mano» · PdC 6/12, n = 1, verificación técnica. [Clip del grupo real si existe.]">
-  <h2 class="in" style="--i:0">Por dentro: reglas claras, no improvisación.</h2>
+  <h2 class="in" style="--i:0">Sintonía sabe cuándo insistir y cuándo llamar a una persona.</h2>
   <p class="sub in" style="--i:1;max-width:48ch;margin-top:18px">Cada mensaje del parche pasa por compuertas. Si algo se sale de la regla, entra una persona.</p>
   <div class="gates">
     <svg viewBox="0 0 1660 560" role="img" aria-label="Flujo: mensaje del parche, tres compuertas con sus caminos de vuelta, y plan cerrado en el chat">
@@ -958,7 +987,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     <div class="gg in" style="--i:2" data-k="sus"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="80" pathLength="100"/><circle class="fg" cx="100" cy="100" r="80" pathLength="100"/><text x="100" y="122">–</text></svg><b>Usabilidad</b><span>SUS, de 0 a 100</span><span class="n">Dato pendiente · corte 11/12</span></div>
     <div class="gg in" style="--i:3" data-k="dap"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="80" pathLength="100"/><circle class="fg" cx="100" cy="100" r="80" pathLength="100"/><text x="100" y="122">–</text></svg><b>Lo pagaría</b><span>Quien organiza, a $14.990 al mes</span><span class="n">Dato pendiente · corte 11/12</span></div>
   </div>
-  <p class="src in" style="--i:4">Recorrido acelerado con testers y MVP con un parche real: fuentes aparte, cada una con su n · la disposición a pagar orienta, no valida</p>
+  <p class="src in" style="--i:4">Piloto con 16 parches reales · encuesta de cierre del 1 al 8 de diciembre, n = 76 · SEQ: promedio de unirse y elegir, y coordinar el día · la disposición a pagar orienta, no valida</p>
 </section>
 
 
@@ -967,41 +996,11 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   data-notes="Katherine · 0:40 · Corto: el plan pasa (llegadas) · mediano: el parche repite · largo: nadie organiza solo (minutos de gestión) · lo que enseñó el MVP y qué cambiamos [Dato pendiente] · metas del equipo, no resultados.">
   <h2 class="in" style="--i:0;max-width:24ch">Cuando el plan pasa, <span style="color:var(--mostaza)">el parche vuelve.</span></h2>
   <div class="gauges imp" id="impacto">
-    <div class="gg in" style="--i:1" data-k="corto"><span class="pz">Corto plazo</span><b>El plan pasa</b><span>Llegadas sobre apuntados · meta del equipo: 60&nbsp;<span class="pc">%</span></span><span class="n">Lo estamos midiendo · corte 11/12</span></div>
-    <div class="gg in" style="--i:2" data-k="mediano"><span class="pz">Mediano plazo</span><b>El parche repite</b><span>Parches con mayoría de «Sí» para repetir · meta: la mitad</span><span class="n">Lo estamos midiendo · corte 11/12</span></div>
-    <div class="gg in" style="--i:3" data-k="largo"><span class="pz">Largo plazo</span><b>Nadie organiza solo</b><span>Minutos humanos de gestión por plan y organizadores que vuelven</span><span class="n">Lo estamos midiendo · corte 11/12</span></div>
+    <div class="gg in" style="--i:1" data-k="corto"><span class="pz">Corto plazo</span><b>El plan pasa</b><span>Llegadas sobre apuntados · meta del equipo: 60&nbsp;<span class="pc">%</span></span><span class="n"></span></div>
+    <div class="gg in" style="--i:2" data-k="mediano"><span class="pz">Mediano plazo</span><b>El parche repite</b><span>Parches con mayoría de «Sí» para repetir · meta: la mitad</span><span class="n"></span></div>
+    <div class="gg in" style="--i:3" data-k="largo"><span class="pz">Largo plazo</span><b>Nadie organiza solo</b><span>Minutos humanos de gestión por plan y organizadores que vuelven</span><span class="n"></span></div>
   </div>
-  <p class="src in" style="--i:4;margin-top:0">Metas del equipo, no resultados · se leen con al menos 2 parches por condición · cada fuente con su n</p>
-</section>
-
-<!-- 13 · Viable · economía de una cuenta y caja acumulada -->
-<section class="slide s-papel" data-chap="Modelo" data-title="Viable" data-dur="50" data-scene="tl"
-  data-notes="Katherine · 0:50 · Paga quien organiza, invitados gratis · $14.990, hasta 10 salidas · $8.400 por cuenta · techo de $24.000 para conseguirla · 3.000 en 12 meses · M12 primera utilidad · recupera en M40, o M31 con instituciones · hipótesis, precio en medición.">
-  <h2 class="in" style="--i:0">Paga quien organiza. El resto del parche va gratis.</h2>
-  <div class="kpis">
-    <div class="kp in" style="--i:1"><b>$14.990</b><span>al mes, hasta 10 salidas</span></div>
-    <div class="kp in" style="--i:2"><b>≈ $8.400</b><span>aporte por cuenta al mes, con 4 salidas</span></div>
-    <div class="kp in" style="--i:3"><b>≈ $24.000</b><span>lo que podemos invertir para ganar cada cuenta</span></div>
-    <div class="kp in" style="--i:4"><b>3.000</b><span>organizadores en 12 meses, de 1,35 M adultos en WhatsApp en Cali</span></div>
-  </div>
-  <div class="cash">
-    <svg viewBox="0 0 1660 410" role="img" aria-label="Caja acumulada tras la inversión, en millones de pesos: la ruta base se recupera en el mes 40 y llega a 46,8 millones en el mes 48; con ventas a instituciones se recupera en el mes 31 y llega a 155 millones">
-      <rect class="negz" x="120" y="233.1" width="1480" height="135"/>
-      <g class="grid"><line x1="120" x2="1600" y1="42.7" y2="42.7"/><line x1="120" x2="1600" y1="106.2" y2="106.2"/><line x1="120" x2="1600" y1="169.6" y2="169.6"/><line x1="120" x2="1600" y1="296.5" y2="296.5"/><line x1="120" x2="1600" y1="360" y2="360"/></g>
-      <line class="zero" x1="120" x2="1600" y1="233.1" y2="233.1"/>
-      <g class="yl"><text x="100" y="49">150</text><text x="100" y="112">100</text><text x="100" y="176">50</text><text x="100" y="239">0</text><text x="100" y="303">−50</text><text x="100" y="366">−100</text></g>
-      <g class="xl"><text x="120" y="398">M0</text><text x="490" y="398">M12</text><text x="860" y="398">M24</text><text x="1230" y="398">M36</text><text x="1600" y="398">M48</text></g>
-      <line class="m12" x1="490" x2="490" y1="24" y2="370"/><text class="m12t" x="502" y="40">Primer mes con utilidad · M12</text>
-      <g class="lgd"><line x1="580" x2="620" y1="96" y2="96" class="cl1 st"/><text x="632" y="103">Ruta base: suscripciones y aliados</text><line x1="580" x2="620" y1="132" y2="132" class="cl2 st"/><text x="632" y="139">Más ventas a instituciones: licencias y marca blanca</text></g>
-      <path class="cl1" d="M120.0 261.7 C243.3 290.6 366.7 348.5 490.0 348.5 C613.3 348.5 736.7 339.3 860.0 324.3 C983.3 309.4 1106.7 282.2 1230.0 258.5 C1271.1 250.6 1312.2 242.3 1353.3 233.1 C1435.6 214.7 1517.8 193.5 1600.0 173.7" pathLength="1"/>
-      <path class="cl2" d="M120.0 261.7 C243.3 291.2 366.7 350.2 490.0 350.2 C613.3 350.2 736.7 326.3 860.0 299.0 C931.9 283.0 1003.9 256.9 1075.8 233.1 C1127.2 216.1 1178.6 197.0 1230.0 178.0 C1353.3 132.4 1476.7 83.6 1600.0 36.3" pathLength="1"/>
-      <g class="mk1"><circle cx="1353.3" cy="233.1" r="12"/><text x="1353.3" y="276" text-anchor="middle">Recupera en el mes 40</text></g>
-      <g class="mk2"><circle cx="1075.8" cy="233.1" r="12"/><text x="1050" y="205" text-anchor="end">Recupera en el mes 31</text></g>
-      <g class="end1"><text x="1596" y="162" text-anchor="end">$46,8 M · ruta base</text></g>
-      <g class="end2"><text x="1580" y="22" text-anchor="end">$155 M · con ventas a instituciones</text></g>
-    </svg>
-  </div>
-  <p class="src in" style="--i:6">Caja acumulada tras la inversión, en millones de COP, con cierres anuales (trazo entre cierres interpolado) · hipótesis del equipo; precio en medición · modelo integral v3 (6/12) · universo: proyección DANE 2026 × 75&nbsp;<span class="pc">%</span> de alcance de WhatsApp (Infobip, 2026), por verificar</p>
+  <p class="src in" style="--i:4;margin-top:0">Metas del equipo · se leen con al menos 2 parches por condición · cada fuente con su n</p>
 </section>
 
 <!-- 13 · Planes -->
@@ -1018,7 +1017,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 14 · Horizontes -->
 <section class="slide s-noche" data-chap="Modelo" data-title="Horizontes" data-dur="30"
-  data-notes="Jose · 0:30 · Cada horizonte devuelve más tiempo · H1 Cali · H2 más catálogo · H3 ocasiones · H4 planeadores completos · H5 nuevas poblaciones · «Si cuesta más, tiene que hacer más.»">
+  data-notes="Jose · 0:30 · Cada horizonte devuelve más tiempo · H1 Cali · H2 más catálogo · H3 ocasiones · H4 planeadores completos (vacaciones, bodas, fin de año) · H5 nuevas poblaciones · «Si cuesta más, tiene que hacer más.»">
   <h2 class="in" style="--i:0;max-width:24ch">Cada horizonte le devuelve más tiempo al parche.</h2>
   <div class="hz">
     <svg viewBox="0 0 720 720" role="img" aria-label="Cinco horizontes como ondas que salen del logo">
@@ -1038,7 +1037,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       <div style="--d:.5s"><b>H1</b><p>Cali<span>Personal, Comunidades y la primera marca blanca</span></p></div>
       <div style="--d:3.8s"><b>H2</b><p>Más catálogo<span>Cali fuera de Cali, Sintonía Pets y campañas de marca</span></p></div>
       <div style="--d:6.8s"><b>H3</b><p>Planes de ocasión<span>Despedidas, cumpleaños, boletas y reservas</span></p></div>
-      <div style="--d:9.6s"><b>H4</b><p>Planeadores completos<span>Vacaciones y fiestas de fin de año</span></p></div>
+      <div style="--d:9.6s"><b>H4</b><p>Planeadores completos<span>Vacaciones, bodas y fiestas de fin de año</span></p></div>
       <div style="--d:12.4s"><b>H5</b><p>Nuevas poblaciones<span>Familias, con supervisión de adultos</span></p></div>
     </div>
   </div>
@@ -1046,14 +1045,14 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 15 · Invitación con QR -->
 <section class="slide s-mostaza" data-chap="Cierre" data-title="Invitación" data-dur="30" data-scene="cta"
-  data-notes="Jose y Katherine · 0:30 · «Let's Go» bajito · «No venimos a pedirles que crean en una idea: venimos a invitarlos a que el plan pase» · tres opciones del QR: lista de espera, 20 minutos, ronda · 5 segundos de silencio · «Sintonía. Menos vueltas, más plan.» · abrimos preguntas.">
+  data-notes="Jose y Katherine · 0:30 · «Let's Go» bajito · «No venimos a pedirles que crean en una idea: venimos a invitarlos a que el plan pase» · tres opciones del QR: súmate a la lista de espera, agenda 20 minutos, entra en Sintonía (la ronda) · 5 segundos de silencio · «Sintonía. Menos vueltas, más plan.» · abrimos preguntas.">
   <div class="cta">
     <div>
-      <h1 class="in" style="--i:0">Inviertan en que el plan <span class="u" style="--td:1.4s">pase.<svg class="trazo" viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#0e1116" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
+      <h1 class="in" style="--i:0">Invierte en que el plan <span class="u" style="--td:1.4s">pase.<svg class="trazo" viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#0e1116" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
       <div class="opts">
-        <div class="in" style="--i:1"><i>1</i>Súmense con su parche a la lista de espera</div>
-        <div class="in" style="--i:2"><i>2</i>Agenden 20 minutos con los fundadores</div>
-        <div class="in" style="--i:3"><i>3</i>Entren en la ronda de inversión</div>
+        <div class="in" style="--i:1"><i>1</i>Súmate con tu parche a la lista de espera</div>
+        <div class="in" style="--i:2"><i>2</i>Agenda 20 minutos con los fundadores</div>
+        <div class="in" style="--i:3"><i>3</i>Entra en Sintonía</div>
       </div>
       <div class="lema in" style="--i:4"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#glifo"/></svg>Sintonía · Menos vueltas, más plan.</div>
     </div>
@@ -1170,27 +1169,25 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
   /* Datos de la lámina «Deseable». Llenar después del corte del 11/12 (3:00 a. m.): valor y n por fuente. null = pendiente. */
   const DESEABLE = {
-    seq: { valor: null, max: 7,   n: null, fuente: '' },   // ej. { valor: 6.1, max: 7, n: 12, fuente: 'recorrido acelerado' }
-    sus: { valor: null, max: 100, n: null, fuente: '' },
-    dap: { valor: null, max: 100, n: null, fuente: '' }     // % de quien organiza que pagaría $14.990
+    seq: { valor: 6.0,  max: 7,   n: 76,   fuente: 'Piloto, 16 parches' },   // ej. { valor: 6.1, max: 7, n: 12, fuente: 'recorrido acelerado' }
+    sus: { valor: 82.5, max: 100, n: 76,   fuente: 'Piloto, 16 parches' },
+    dap: { valor: 94,   max: 100, n: 16,   fuente: '15 de 16 organizadores' }     // % de quien organiza que pagaría $14.990
   };
 
-  /* Datos de la lámina «Impacto». Llenar después del corte: texto corto con su n y su fuente. null = «Lo estamos midiendo». */
+  /* Datos de la lámina «Impacto»: texto corto con su n y su fuente. null = la tarjeta queda sin dato. */
   const IMPACTO = {
     corto:   null,   // ej. '5 de 6 llegaron · MVP, n = 1 parche'
-    mediano: null,   // ej. '4 de 5 dijeron «Sí» · MVP, n = 1 parche'
+    mediano: '12 de 16 parches, mayoría de «Sí» · piloto, n = 76',   // ej. '4 de 5 dijeron «Sí» · MVP, n = 1 parche'
     largo:   null    // ej. '12 min de gestión por plan · MVP, n = 1 plan'
   };
 
   /* Herramientas del doble diamante (por confirmar con el equipo): fase, nombre, ícono, posición */
+  /* Herramientas del doble diamante: Top 3 por etapa (documento del equipo, 11/12): fase, nombre, ícono, posición */
   const TOOLS = [
-    ['d',['Encuesta de','calibración'],'list',160,240],['d',['Entrevistas','4 + 4'],'chat',300,240],
-    ['d',['Escucha','social'],'wave',160,380],['d',['Proto-persona','Mateo'],'user',300,380],
-    ['f',['Jobs to','be Done'],'target',460,240],['f',['Matriz de','oportunidades'],'grid',600,240],
-    ['f',['Curva de','valor'],'curve',460,380],['f',['Matriz','ERIC'],'eric',600,380],
-    ['p',['Storyboard','8 momentos'],'frames',880,230],['p',['Landing','de prueba'],'browser',1010,230],
-    ['p',['Mago','de Oz'],'wand',1140,230],['p',['Consola','del mago'],'screen',940,380],['p',['Motor','automatizado'],'nodes',1070,380],
-    ['e',['Piloto','con un parche'],'flag',1290,300],['e',['Canvas y','St. Gallen'],'canvas',1420,230],['e',['Blueprint','del servicio'],'lanes',1420,380]
+    ['d',['Entrevistas','en profundidad'],'chat',160,240],['d',['Encuestas y','calibración'],'list',300,240],['d',['Service','Safari'],'eye',230,380],
+    ['f',['Jobs to','be Done'],'target',460,240],['f',['Customer','Journey Map'],'curve',600,240],['f',['Triangulación','y afinidad'],'tri',530,380],
+    ['p',['Ideación','divergente'],'bulb',930,240],['p',['Assumption','Mapping'],'eric',1090,240],['p',['Service','Blueprint'],'lanes',1010,380],
+    ['e',['Mago','de Oz'],'wand',1290,300],['e',['Pruebas de','automatización'],'nodes',1420,230],['e',['Piloto con','16 parches'],'flag',1420,380]
   ];
   const ICON = {
     list:'M8 10h4M16 10h16M8 20h4M16 20h16M8 30h4M16 30h12', chat:'M6 8h28v18H16l-8 7v-7H6z', wave:'M6 20c4-8 8-8 12 0s8 8 12 0 6-6 6-6',
@@ -1198,7 +1195,8 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     grid:'M6 6h28v28H6zM20 6v28M6 20h28', curve:'M6 32V6M6 32h28M8 26l7-8 6 5 11-13', eric:'M6 6h12v12H6zM22 6h12v12H22zM6 22h12v12H6zM22 22h12v12H22z',
     frames:'M4 10h10v12H4zM15 10h10v12H15zM26 10h10v12H26zM6 28h28', browser:'M5 7h30v26H5zM5 13h30M9 10h1M13 10h1', wand:'M8 32 26 14M28 6v6M25 9h6M32 16v4M30 18h4',
     screen:'M5 7h30v20H5zM14 33h12M20 27v6', nodes:'M10 20h8M24 20l6-6M24 20l6 6M10 20a3 3 0 1 0 0 .1M30 14a3 3 0 1 0 0 .1M30 26a3 3 0 1 0 0 .1',
-    flag:'M10 36V5M10 6h20l-5 7 5 7H10', canvas:'M5 8h30v24H5zM15 8v24M25 8v24M5 20h30', lanes:'M5 9h30M5 20h30M5 31h30M12 9v22M28 9v22'
+    flag:'M10 36V5M10 6h20l-5 7 5 7H10', eye:'M4 20c5-8 11-12 16-12s11 4 16 12c-5 8-11 12-16 12S9 28 4 20zM20 25a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+    tri:'M20 6 34 32H6zM20 6v26M6 32l14-10 14 10', bulb:'M14 27c-4-3-6-6-6-10a12 12 0 0 1 24 0c0 4-2 7-6 10v3H14zM15 35h10', canvas:'M5 8h30v24H5zM15 8v24M25 8v24M5 20h30', lanes:'M5 9h30M5 20h30M5 31h30M12 9v22M28 9v22'
   };
   (function buildTools(){
     const g = document.getElementById('ddTools'); if (!g) return; const NS = 'http://www.w3.org/2000/svg';
@@ -1264,7 +1262,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
     const loop = $('ddLoop'), it = $('ddIt'), stack = $('ddStack'), combo = $('ddCombo'), comboT = $('ddComboT');
     const decay = $('ddDecay'), decayG = $('ddDecayG'), burst = $('ddBurst'), flash = $('ddFlash'), hit = $('ddHit');
-    const MAX = 5, WIN = 1300;
+    const WIN = 1300; let MAX = 3;
     let level = 0, done = false, live = false, t = null;
     const protos = () => [...document.querySelectorAll('#ddTools .tool')].filter(x => x.dataset.ph === 'p');
     const restart = (el, c) => { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); };
@@ -1298,29 +1296,48 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       decay.classList.remove('run'); decayG.classList.remove('on'); hit.classList.remove('live');
       loop.style.strokeDashoffset = ''; loop.style.strokeWidth = ''; loop.style.transitionDuration = '';
     }
-    function arm(){ live = true; hit.classList.add('live'); it.textContent = 'iteraciones'; }
+    function arm(){ MAX = Math.max(1, protos().length); live = true; hit.classList.add('live'); it.textContent = 'iteraciones'; }
     hit.addEventListener('click', e => { e.stopPropagation(); tap(); });
     return { tap, reset, arm, get done(){ return done; } };
   })();
 
-  const CAM = { full:'translate(30px,0px) scale(1)', d1:'translate(122px,-232px) scale(1.7)', pv:'translate(-474px,-372px) scale(1.6)', d2:'translate(-1238px,-232px) scale(1.7)' };
+  const CAM = { sum:'translate(316px,-36px) scale(.64)', full:'translate(30px,0px) scale(1)', d1:'translate(122px,-232px) scale(1.7)', pv:'translate(-474px,-372px) scale(1.6)', d2:'translate(-1238px,-232px) scale(1.7)' };
+  /* Etapas: en presentación manual, flecha o clic avanzan una etapa y la flecha atrás la devuelve; en modo stand corren solas */
+  let build = null, enterEnd = false;
+  function makeBuild(n, apply, autoTimes){
+    let i = 0, own = [];
+    const at = (ms, fn) => { const id = setTimeout(fn, reduce ? 0 : ms); own.push(id); timers.push(id); };
+    const goTo = k => { own.forEach(clearTimeout); own = []; i = k; apply(k, at); };
+    build = { get i(){ return i; }, n, goTo };
+    goTo(enterEnd ? n-1 : 0);
+    if (auto && !enterEnd) autoTimes.forEach((ms,k) => later(ms, () => goTo(k+1)));
+  }
+
   function sceneDD(){
     const cam = document.getElementById('ddCam'), tools = [...document.querySelectorAll('#ddTools .tool')];
     const pv = document.getElementById('ddPv'), loop = document.getElementById('ddLoop'), it = document.getElementById('ddIt'), end = document.getElementById('ddEnd');
     const set = v => { cam.style.transform = CAM[v]; };
-    const off = () => { tools.forEach(t => t.classList.remove('on')); [pv,loop,it,end].forEach(e => e.classList.remove('on')); DDC.reset(); };
-    if (reduce){ set('full'); tools.forEach(t => t.classList.add('on')); [pv,end].forEach(e => e.classList.add('on')); return; }
-    cam.style.transition = 'none'; set('full'); off(); void cam.getBoundingClientRect(); cam.style.transition = '';
-    later(1400, () => set('d1'));
-    tools.filter(t => t.dataset.ph==='d' || t.dataset.ph==='f').forEach((t,k) => later(2600 + k*260, () => t.classList.add('on')));
-    later(5600, () => { set('pv'); pv.classList.add('on'); });
-    later(8400, () => { set('d2'); loop.classList.add('on'); it.classList.add('on'); });
-    const protos = tools.filter(t => t.dataset.ph==='p');
-    later(8400, () => DDC.arm());
-    protos.forEach((t,k) => later(9100 + k*820, () => { if (!DDC.done) DDC.tap(); }));
-    tools.filter(t => t.dataset.ph==='e').forEach((t,k) => later(14600 + k*300, () => t.classList.add('on')));
-    later(16200, () => { set('full'); loop.classList.remove('on'); it.classList.remove('on'); DDC.reset(); });
-    later(17600, () => end.classList.add('on'));
+    const ph = p => tools.filter(t => p.includes(t.dataset.ph));
+    const on = (els, v) => els.forEach(e => e.classList.toggle('on', v));
+    cam.style.transition = 'none'; set('full'); void cam.getBoundingClientRect(); cam.style.transition = '';
+    // 0 vista completa · 1 descubrir y definir · 2 pivote · 3 iteraciones (botón de carga) · 4 entregar y cierre
+    makeBuild(5, (k, at) => {
+      DDC.reset();
+      set(['full','d1','pv','d2','d2'][k]);
+      const df = ph('df');
+      if (k === 1){ on(df, false); df.forEach((t,j) => at(1200 + j*260, () => t.classList.add('on'))); } else on(df, k >= 1);
+      on(ph('p'), k >= 4);
+      const e = ph('e');
+      if (k === 4){ on(e, false); e.forEach((t,j) => at(600 + j*300, () => t.classList.add('on'))); } else on(e, false);
+      pv.classList.toggle('on', k >= 2);
+      loop.classList.toggle('on', k === 3); it.classList.toggle('on', k === 3);
+      end.classList.remove('on');
+      const svg = document.getElementById('ddSvg'), sum = document.getElementById('ddSum');
+      svg.dataset.v = k; svg.classList.remove('sum'); sum.classList.remove('on');
+      if (k === 3){ DDC.arm(); ph('p').forEach((t,j) => at(700 + j*820, () => { if (!DDC.done) DDC.tap(); })); }
+      // el resumen entra solo cuando la cámara terminó de alejarse (1,5 s), para no pisar el diamante
+      if (k === 4){ at(2200, () => { set('sum'); on(tools, false); svg.classList.add('sum'); }); at(3800, () => { sum.classList.add('on'); end.classList.add('on'); }); }
+    }, [1400, 5600, 8400, 14600]);
   }
 
   // Solución: la cámara se mueve etapa por etapa (centro a color, lados en gris) y al final muestra el flujo completo
@@ -1343,10 +1360,15 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       zones.forEach(z => { z.classList.remove('on'); z.classList.add('done'); });
       steps.forEach(s => { s.classList.remove('done'); s.classList.add('on'); });
     };
-    if (reduce){ whole(); return; }
-    cam.style.transition = 'none'; focus(0); zones[0].classList.remove('on'); steps[0].classList.remove('on'); void cam.getBoundingClientRect(); cam.style.transition = '';
-    [0,1,2,3,4].forEach(i => later(900 + i*3600, () => focus(i)));
-    later(900 + 5*3600, whole);
+    const pre = () => { focus(0); zones[0].classList.remove('on'); steps[0].classList.remove('on'); };
+    cam.style.transition = 'none'; pre(); void cam.getBoundingClientRect(); cam.style.transition = '';
+    // 0 a 4: una etapa del flujo cada vez · 5: el flujo completo
+    makeBuild(6, (k, at) => {
+      if (nuevo) nuevo.classList.remove('go');
+      if (k === 5) whole();
+      else if (k === 0 && !enterEnd){ pre(); at(900, () => focus(0)); }
+      else focus(k);
+    }, [1,2,3,4,5].map(i => 900 + i*3600));
   }
 
   function sceneViable(slide){
@@ -1360,9 +1382,14 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       const d = DESEABLE[g.dataset.k], fg = g.querySelector('.fg'), tx = g.querySelector('text'), n = g.querySelector('.n');
       if (!d || d.valor == null){ fg.style.strokeDashoffset = 100; return; }
       tx.textContent = g.dataset.k === 'dap' ? Math.round(d.valor) + ' %' : String(d.valor).replace('.', ',');
+      tx.classList.toggle('long', tx.textContent.length > 2);
+      // largo real del anillo (sin pathLength, que Safari no aplica igual) y puntas rectas cuando casi se cierra
+      const C = 2 * Math.PI * 80, r = Math.max(0, Math.min(1, d.valor / d.max));
+      fg.removeAttribute('pathLength'); fg.style.strokeDasharray = C;
+      fg.style.strokeLinecap = r > .85 ? 'butt' : 'round';
       n.textContent = (d.fuente || 'fuente por indicar') + ' · n = ' + (d.n ?? '[Dato pendiente]');
-      fg.style.strokeDashoffset = 100; void fg.getBoundingClientRect();
-      later(100, () => { fg.style.strokeDashoffset = 100 - Math.max(0, Math.min(100, d.valor / d.max * 100)); });
+      fg.style.strokeDashoffset = C; void fg.getBoundingClientRect();
+      later(100, () => { fg.style.strokeDashoffset = C * (1 - r); });
     });
   }
 
@@ -1392,8 +1419,9 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   /* ---------- navegación ---------- */
   function show(el){
     if (el !== curEl){ curEl.classList.remove('active'); curEl = el; curEl.classList.add('active'); }
-    clearScenes(); if (el.dataset.title !== 'Invitación') stopAudio();
+    clearScenes(); build = null; if (el.dataset.title !== 'Invitación') stopAudio();
     const f = SCENES[el.dataset.title]; if (f) f(el);
+    enterEnd = false;
     const dark = el.classList.contains('s-noche') || el.classList.contains('s-vitral');
     logo.classList.toggle('dark', dark);
     const mi = main.indexOf(el);
@@ -1412,7 +1440,10 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     if (auto) schedule();
   }
   const go = n => show(main[(n + N) % N]);
-  const step = d => { const ai = anx.indexOf(curEl); if (ai >= 0){ const n = ai + d; if (n >= 0 && n < anx.length) show(anx[n]); else show(main[lastMain]); } else go(lastMain + d); };
+  const step = d => {
+    if (build && !auto){ const k = build.i + d; if (k >= 0 && k < build.n){ build.goTo(k); return; } }
+    enterEnd = d < 0 && !!SCENES[(main[lastMain + d] || {}).dataset?.title] && anx.indexOf(curEl) < 0;
+    const ai = anx.indexOf(curEl); if (ai >= 0){ const n = ai + d; if (n >= 0 && n < anx.length) show(anx[n]); else show(main[lastMain]); } else go(lastMain + d); };
 
   // menú de anexos
   const amenu = document.getElementById('amenu'), anxBtn = document.getElementById('anxBtn');
