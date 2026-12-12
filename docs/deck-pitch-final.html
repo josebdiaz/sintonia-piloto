@@ -275,8 +275,10 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .refs .wb span{font-size:22px;color:var(--papel-300);margin-top:8px}
 
 /* ===== 8 · Metodología (doble diamante con cámara) ===== */
-.dd{flex:1;min-height:0;margin:22px -100px 0;position:relative}
-.dd+.src{padding-top:22px;border-top:2px solid rgba(14,17,22,.12);margin-top:18px}
+.dd{flex:1;min-height:0;margin:22px -130px 0;position:relative;border-top:1px solid transparent;border-bottom:1px solid transparent;transition:border-color 700ms,box-shadow 700ms}
+/* solo en los zooms: el mismo filo fino de la barra de control, sin cambiar el fondo */
+.dd.framed{border-color:rgba(14,17,22,.1);box-shadow:inset 0 8px 10px -10px rgba(14,17,22,.12),inset 0 -8px 10px -10px rgba(14,17,22,.12)}
+.dd+.src{padding-top:22px;margin-top:0}
 .dd svg{width:100%;height:100%;overflow:hidden;display:block}
 .cam{transform-box:view-box;transform-origin:0 0;transition:transform 1500ms var(--e-io)}
 .dia{stroke-width:4;stroke-linejoin:round}
@@ -297,8 +299,9 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .phs{font:500 15px var(--f-txt);fill:var(--noche);fill-opacity:.7;text-anchor:middle}
 .phs,.pvt,.pvs{transition:opacity 500ms}
 #ddSvg[data-v="0"] .phs,#ddSvg.sum .phs,#ddSvg.sum .pvt,#ddSvg.sum .pvs{opacity:0}
-.ddsum{position:absolute;left:100px;right:100px;bottom:0;display:grid;align-items:start;grid-template-columns:1fr 1fr .95fr 1fr 1fr;column-gap:36px;row-gap:22px;opacity:0;transform:translateY(18px);transition:opacity 700ms var(--e-out),transform 700ms var(--e-out);pointer-events:none}
-.ddsum.on{opacity:1;transform:none}
+.ddsum{position:absolute;left:130px;right:130px;bottom:34px;display:grid;align-items:start;grid-template-columns:1fr 1fr .95fr 1fr 1fr;column-gap:36px;row-gap:22px;pointer-events:none}
+.ddsum>*{opacity:0;transform:translateY(18px);transition:opacity 550ms var(--e-out),transform 650ms var(--e-out);transition-delay:0ms}
+.ddsum.on>*{opacity:1;transform:none;transition-delay:calc(var(--k) * 260ms)}
 .ddsum>div{border-top:3px solid var(--noche);padding-top:14px}
 .ddsum b{display:block;font:600 30px/1.1 var(--f-cartel);color:var(--noche)}
 .ddsum span{display:block;font:500 18px/1.3 var(--f-txt);color:var(--noche);opacity:.66;margin-top:4px}
@@ -442,6 +445,20 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:70px}
 .gg{border-radius:var(--r-l);background:var(--noche-2);padding:40px 44px;display:flex;flex-direction:column;gap:18px;min-height:470px}
 .gg svg{width:240px;height:240px}
+.gg .big{font:600 112px/.9 var(--f-cartel);letter-spacing:-.04em;color:var(--papel-50);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gg .big small{font-size:.4em;letter-spacing:0;color:var(--mostaza);margin-left:.12em}
+.gg .viz{height:92px;display:flex;align-items:center;margin-bottom:6px}
+.gg .dots{gap:12px}
+.dots i{width:40px;height:40px;border-radius:50%;border:3px solid var(--noche-3);transition:background 300ms,border-color 300ms,transform 400ms var(--e-out)}
+.dots i.on{background:var(--mostaza);border-color:var(--mostaza);transform:scale(1.08)}
+.gg .scale{flex-direction:column;align-items:stretch;justify-content:center;gap:14px}
+.scale .tr{position:relative;display:block;height:22px;border-radius:var(--r-p);background:var(--noche-3)}
+.scale .fl{position:absolute;inset:0 auto 0 0;width:0;border-radius:var(--r-p);background:var(--mostaza);transition:width 1400ms var(--e-out)}
+.scale .bm{position:absolute;top:-10px;bottom:-10px;width:3px;left:68%;background:var(--papel-50);border-radius:2px}
+.scale .bml{font:500 17px var(--f-txt);font-style:normal;color:var(--papel-50);opacity:.7;white-space:nowrap;padding-left:calc(68% - 6.2em)}
+.gg .ppl{display:grid;grid-template-columns:repeat(8,1fr);gap:8px 10px;align-items:end}
+.ppl svg{width:100%;height:40px;color:var(--noche-3);transition:color 250ms,transform 350ms var(--e-out)}
+.ppl svg.on{color:var(--mostaza);transform:translateY(-2px)}
 .gg .bg{fill:none;stroke:var(--noche-3);stroke-width:16}
 .gg .fg{fill:none;stroke:var(--mostaza);stroke-width:16;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center;transform-box:fill-box;transition:stroke-dashoffset 1600ms var(--e-out) .6s}
 .gg .fg.flat{stroke-linecap:butt}
@@ -525,6 +542,15 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .pl li{font-size:24px;line-height:1.3;color:var(--papel-300);padding-left:30px;position:relative}
 .pl li::before{content:"";position:absolute;left:0;top:.55em;width:14px;height:4px;border-radius:var(--r-p);background:var(--naranja)}
 .pl:first-child li{color:var(--noche)} .pl:first-child li::before{background:var(--noche)}
+.ev{margin-top:6px}
+.evbar{position:relative;height:14px;border-radius:var(--r-p);background:rgba(14,17,22,.16)}
+.evbar .seg{position:absolute;top:0;bottom:0;left:30%;width:40%;border-radius:var(--r-p);background:var(--noche);transform-origin:left;transform:scaleX(0);transition:transform 1200ms var(--e-out) 1.2s}
+.active .evbar .seg{transform:none}
+.evbar .mk{position:absolute;top:-9px;bottom:-9px;left:33.3%;width:4px;margin-left:-2px;border-radius:2px;background:var(--naranja-700)}
+.evl{position:relative;height:52px;margin-top:10px}
+.evl span{position:absolute;top:0;transform:translateX(-50%);font:600 20px/1.1 var(--f-txt);color:var(--noche);text-align:center;white-space:nowrap}
+.evl small{display:block;font:500 15px/1.2 var(--f-txt);opacity:.75;margin-top:3px}
+.ev p{margin:6px 0 0;font:500 16px/1.3 var(--f-txt);color:var(--noche);opacity:.75;max-width:none}
 .anim .pl{opacity:0;transform:translateY(40px) rotate(var(--r,0deg))}
 .anim .active .pl{animation:plin 800ms var(--e-out) forwards;animation-delay:calc(var(--k)*260ms + 400ms)}
 @keyframes plin{to{opacity:1;transform:none}}
@@ -849,12 +875,12 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       </g>
     </svg>
     <div class="ddsum" id="ddSum" aria-hidden="true">
-      <div><b>Descubrir</b><span>Comprender la fricción</span><ul><li>Entrevistas en profundidad</li><li>Encuestas y calibración</li><li>Service Safari</li></ul></div>
-      <div><b>Definir</b><span>Reencuadrar el problema</span><ul><li>Jobs to be Done</li><li>Customer Journey Map</li><li>Triangulación y afinidad</li></ul></div>
-      <div class="pvc"><b>Pivote</b><p>De que desconocidos se conozcan a que los conocidos se encuentren</p></div>
-      <div><b>Desarrollar</b><span>Diseñar el servicio</span><ul><li>Ideación divergente</li><li>Assumption Mapping</li><li>Service Blueprint</li></ul></div>
-      <div><b>Entregar</b><span>Probar que funciona</span><ul><li>Mago de Oz</li><li>Pruebas de automatización</li><li>Piloto con 16 parches</li></ul></div>
-      <p class="trv"><b>Transversal</b><span>KTH Innovation Readiness Level</span><span>Gestión de supuestos</span><span>Modelo de negocio: Canvas y St. Gallen</span><span>Viabilidad financiera</span></p>
+      <div style="--k:0"><b>Descubrir</b><span>Comprender la fricción</span><ul><li>Entrevistas en profundidad</li><li>Encuestas y calibración</li><li>Service Safari</li></ul></div>
+      <div style="--k:1"><b>Definir</b><span>Reencuadrar el problema</span><ul><li>Jobs to be Done</li><li>Customer Journey Map</li><li>Triangulación y afinidad</li></ul></div>
+      <div class="pvc" style="--k:2"><b>Pivote</b><p>De que desconocidos se conozcan a que los conocidos se encuentren</p></div>
+      <div style="--k:3"><b>Desarrollar</b><span>Diseñar el servicio</span><ul><li>Ideación divergente</li><li>Assumption Mapping</li><li>Service Blueprint</li></ul></div>
+      <div style="--k:4"><b>Entregar</b><span>Probar que funciona</span><ul><li>Mago de Oz</li><li>Pruebas de automatización</li><li>Piloto con 16 parches</li></ul></div>
+      <p class="trv" style="--k:5"><b>Transversal</b><span>KTH Innovation Readiness Level</span><span>Gestión de supuestos</span><span>Modelo de negocio: Canvas y St. Gallen</span><span>Viabilidad financiera</span></p>
     </div>
   </div>
   <p class="src in" style="--i:6;font-size:22px"><b>Metas del equipo:</b> 60&nbsp;<span class="pc">%</span> llega al plan · la mitad de los parches repite · 3.000 organizadores en 12 meses</p>
@@ -983,9 +1009,9 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   data-notes="Jose · 0:40 · «¿Le sirve a quien lo usa?» · SEQ, SUS y si pagaría, cada fuente con su n · testers con sesgo de early adopters · si no hay dato: «lo estamos midiendo» · corte 11/12, 3:00 a. m.">
   <h2 class="in" style="--i:0;max-width:24ch">Lo que dicen quienes ya lo probaron.</h2>
   <div class="gauges" id="gauges">
-    <div class="gg in" style="--i:1" data-k="seq"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="80" pathLength="100"/><circle class="fg" cx="100" cy="100" r="80" pathLength="100"/><text x="100" y="122">–</text></svg><b>Facilidad</b><span>SEQ, de 1 a 7: qué tan fácil fue cuadrar el plan</span><span class="n">Dato pendiente · corte 11/12</span></div>
-    <div class="gg in" style="--i:2" data-k="sus"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="80" pathLength="100"/><circle class="fg" cx="100" cy="100" r="80" pathLength="100"/><text x="100" y="122">–</text></svg><b>Usabilidad</b><span>SUS, de 0 a 100</span><span class="n">Dato pendiente · corte 11/12</span></div>
-    <div class="gg in" style="--i:3" data-k="dap"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="80" pathLength="100"/><circle class="fg" cx="100" cy="100" r="80" pathLength="100"/><text x="100" y="122">–</text></svg><b>Lo pagaría</b><span>Quien organiza, a $14.990 al mes</span><span class="n">Dato pendiente · corte 11/12</span></div>
+    <div class="gg in" style="--i:1" data-k="seq"><div class="big">–</div><div class="viz dots"></div><b>Facilidad</b><span>SEQ, de 1 a 7: qué tan fácil fue cuadrar el plan</span><span class="n">Dato pendiente</span></div>
+    <div class="gg in" style="--i:2" data-k="sus"><div class="big">–</div><div class="viz scale"><i class="tr"><i class="fl"></i><i class="bm"></i></i><em class="bml">Promedio de referencia: 68</em></div><b>Usabilidad</b><span>SUS, de 0 a 100</span><span class="n">Dato pendiente</span></div>
+    <div class="gg in" style="--i:3" data-k="dap"><div class="big">–</div><div class="viz ppl"></div><b>Lo pagaría</b><span>Quien organiza, a $14.990 al mes</span><span class="n">Dato pendiente</span></div>
   </div>
   <p class="src in" style="--i:4">Piloto con 16 parches reales · encuesta de cierre del 1 al 8 de diciembre, n = 76 · SEQ: promedio de unirse y elegir, y coordinar el día · la disposición a pagar orienta, no valida</p>
 </section>
@@ -1005,14 +1031,14 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 13 · Planes -->
 <section class="slide s-noche" data-chap="Modelo" data-title="Planes" data-dur="35"
-  data-notes="Katherine · 0:35 · Tres puertas · Personal prueba el servicio · Comunidades $1 M · marca blanca $4 M + $1,8 M · lo institucional acelera la rentabilidad · precios en medición.">
+  data-notes="Katherine · 0:35 · Tres puertas · Personal prueba el servicio · Comunidades $1 M · marca blanca $4 M + $1,8 M · lo institucional acelera la rentabilidad · piloto: quien organiza ve una muy buena compra en $14.500 y caro pero pagable en $20.500 (mediana, n = 16) → $14.990 queda en la parte baja del rango · 14 de 16 apartarían cupo fundador · 12 de 16 lo usarían en 3 o más parches · los 16 dicen que paga quien organiza · Comunidades y marca blanca sin dato.">
   <h2 class="in" style="--i:0;max-width:28ch">Tres puertas de entrada. Una promesa: que el plan pase.</h2>
   <div class="plans">
-    <div class="pl" style="--k:0;--r:-2deg"><span class="who">Para quien organiza</span><b>Personal</b><div class="price">$14.990<small> al mes</small></div><ul><li>Hasta 10 salidas, en varios parches</li><li>Los invitados van gratis</li></ul></div>
+    <div class="pl" style="--k:0;--r:-2deg"><span class="who">Para quien organiza</span><b>Personal</b><div class="price">$14.990<small> al mes</small></div><div class="ev"><div class="evbar"><i class="seg"></i><i class="mk"></i></div><div class="evl"><span style="left:30%">$14.500<small>muy buena compra</small></span><span style="left:70%">$20.500<small>caro, pero lo pagaría</small></span></div><p>Así lo ve quien organiza en el piloto · mediana, n = 16</p></div><ul><li>Hasta 10 salidas, en varios parches</li><li>Los invitados van gratis</li></ul></div>
     <div class="pl" style="--k:1;--r:1deg"><span class="who">Egresados, universidades, empleadores</span><b>Comunidades</b><div class="price">$1 M<small> al mes</small></div><ul><li>Hasta 25 organizadores y 40 salidas</li><li>Paquete para un solo evento <span class="pend" style="font-size:16px">precio por definir</span></li></ul></div>
     <div class="pl" style="--k:2;--r:2deg"><span class="who">Instituciones con marca propia</span><b>Marca blanca</b><div class="price">$1,8 M<small> al mes</small></div><ul><li>$4 M de implementación</li><li>El motor con la identidad de la institución</li></ul></div>
   </div>
-  <p class="src in" style="--i:5">Precios de hipótesis · en medición con la encuesta de cierre · valores en COP</p>
+  <p class="src in" style="--i:5">Personal: rango del piloto con quien organiza (n = 16, Van Westendorp); la línea naranja marca $14.990 · Comunidades y Marca blanca: precios de hipótesis, sin dato del piloto · valores en COP</p>
 </section>
 
 <!-- 14 · Horizontes -->
@@ -1171,7 +1197,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   const DESEABLE = {
     seq: { valor: 6.0,  max: 7,   n: 76,   fuente: 'Piloto, 16 parches' },   // ej. { valor: 6.1, max: 7, n: 12, fuente: 'recorrido acelerado' }
     sus: { valor: 82.5, max: 100, n: 76,   fuente: 'Piloto, 16 parches' },
-    dap: { valor: 94,   max: 100, n: 16,   fuente: '15 de 16 organizadores' }     // % de quien organiza que pagaría $14.990
+    dap: { valor: 94,   max: 100, n: 16,   fuente: '94 % de quienes organizan' }     // % de quien organiza que pagaría $14.990
   };
 
   /* Datos de la lámina «Impacto»: texto corto con su n y su fuente. null = la tarjeta queda sin dato. */
@@ -1334,9 +1360,10 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       end.classList.remove('on');
       const svg = document.getElementById('ddSvg'), sum = document.getElementById('ddSum');
       svg.dataset.v = k; svg.classList.remove('sum'); sum.classList.remove('on');
+      const frame = svg.closest('.dd'); frame.classList.toggle('framed', k > 0);
       if (k === 3){ DDC.arm(); ph('p').forEach((t,j) => at(700 + j*820, () => { if (!DDC.done) DDC.tap(); })); }
       // el resumen entra solo cuando la cámara terminó de alejarse (1,5 s), para no pisar el diamante
-      if (k === 4){ at(2200, () => { set('sum'); on(tools, false); svg.classList.add('sum'); }); at(3800, () => { sum.classList.add('on'); end.classList.add('on'); }); }
+      if (k === 4){ at(2200, () => { set('sum'); on(tools, false); svg.classList.add('sum'); frame.classList.remove('framed'); }); at(3800, () => { sum.classList.add('on'); end.classList.add('on'); }); }
     }, [1400, 5600, 8400, 14600]);
   }
 
@@ -1378,18 +1405,22 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   }
 
   function sceneDeseable(){
+    const PERSON = '<svg viewBox="0 0 24 30" aria-hidden="true"><circle cx="12" cy="7" r="5.5" fill="currentColor"/><path d="M2 30c0-7 4.5-11.5 10-11.5S22 23 22 30z" fill="currentColor"/></svg>';
     document.querySelectorAll('#gauges .gg').forEach(g => {
-      const d = DESEABLE[g.dataset.k], fg = g.querySelector('.fg'), tx = g.querySelector('text'), n = g.querySelector('.n');
-      if (!d || d.valor == null){ fg.style.strokeDashoffset = 100; return; }
-      tx.textContent = g.dataset.k === 'dap' ? Math.round(d.valor) + ' %' : String(d.valor).replace('.', ',');
-      tx.classList.toggle('long', tx.textContent.length > 2);
-      // largo real del anillo (sin pathLength, que Safari no aplica igual) y puntas rectas cuando casi se cierra
-      const C = 2 * Math.PI * 80, r = Math.max(0, Math.min(1, d.valor / d.max));
-      fg.removeAttribute('pathLength'); fg.style.strokeDasharray = C;
-      fg.style.strokeLinecap = r > .85 ? 'butt' : 'round';
-      n.textContent = (d.fuente || 'fuente por indicar') + ' · n = ' + (d.n ?? '[Dato pendiente]');
-      fg.style.strokeDashoffset = C; void fg.getBoundingClientRect();
-      later(100, () => { fg.style.strokeDashoffset = C * (1 - r); });
+      const k = g.dataset.k, d = DESEABLE[k], big = g.querySelector('.big'), viz = g.querySelector('.viz'), n = g.querySelector('.n');
+      const ok = d && d.valor != null;
+      if (k === 'seq'){
+        viz.innerHTML = Array.from({length: d ? d.max : 7}, () => '<i></i>').join('');
+        if (ok){ big.innerHTML = String(Math.round(d.valor)) + '<small>de ' + d.max + '</small>'; [...viz.children].forEach((e,i) => { if (i < Math.round(d.valor)) later(500 + i*160, () => e.classList.add('on')); }); }
+      } else if (k === 'sus'){
+        const fl = viz.querySelector('.fl'); fl.style.transition = 'none'; fl.style.width = '0'; void fl.getBoundingClientRect(); fl.style.transition = '';
+        if (ok){ big.textContent = String(d.valor).replace('.', ','); later(500, () => { fl.style.width = Math.min(100, d.valor / d.max * 100) + '%'; }); }
+      } else if (k === 'dap'){
+        const tot = d && d.n ? d.n : 16, si = ok ? Math.round(d.valor / 100 * tot) : 0;
+        viz.innerHTML = Array.from({length: tot}, () => PERSON).join('');
+        if (ok){ big.innerHTML = si + '<small>de ' + tot + '</small>'; [...viz.children].forEach((e,i) => { if (i < si) later(500 + i*90, () => e.classList.add('on')); }); }
+      }
+      if (ok) n.textContent = (d.fuente || 'fuente por indicar') + ' · n = ' + (d.n ?? '[Dato pendiente]');
     });
   }
 
