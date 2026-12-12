@@ -771,7 +771,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 1 · Portada · High-5 -->
 <section class="slide s-noche active" data-chap="Inicio" data-title="Portada" data-dur="15"
-  data-notes="Jose · 0:15 · Saludo y marca. «Somos Sintonía, su +1 de confianza en el WhatsApp del parche. Menos vueltas, más plan.» Al avanzar, el logo choca las manos y pasa solo a la lámina 2.">
+  data-notes="Jose · 0:15 · El saludo abre con el titular, mientras el logo choca las manos: «Menos vueltas, más plan. Buenos días, somos Sintonía, su +1 de confianza en el WhatsApp del parche.» · Avanza normal a la lámina 2.">
   <div class="cover" style="height:100%;display:flex">
     <div class="glyph" id="glifoPortada" role="img" aria-label="Logo animado de Sintonía">
       <svg viewBox="-40 -40 280 280" aria-hidden="true">
@@ -1415,9 +1415,9 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     const svg = document.querySelector('#glifoPortada svg');
     if (!svg || !window.SintoniaSaludo) return;
     SintoniaSaludo.reposo(SintoniaSaludo.refs(svg));
-    // el choque de manos (pose Interstate) es la transición a la lámina 2; en modo stand se dispara solo, justo antes de pasar
-    if (reduce || !auto) return;
-    later(Math.max(0, (+main[0].dataset.dur || 15) * 1000 - 3400), () => SintoniaSaludo.reproducir(svg));
+    // el choque de manos acompaña al titular «Menos vueltas, más plan» apenas aparece la portada
+    if (reduce) return;
+    later(900, () => SintoniaSaludo.reproducir(svg));
   }
 
   function sceneChat(){
@@ -1636,13 +1636,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     if (auto) schedule();
   }
   const go = n => show(main[(n + N) % N]);
-  let coverBusy = false;
   const step = d => {
-    if (d > 0 && curEl === main[0] && !auto && !reduce && window.SintoniaSaludo){
-      if (coverBusy) return;
-      const svg = document.querySelector('#glifoPortada svg');
-      if (svg){ coverBusy = true; SintoniaSaludo.reproducir(svg).then(() => { coverBusy = false; if (curEl === main[0]) go(1); }); return; }
-    }
     if (build && !auto){ const k = build.i + d; if (k >= 0 && k < build.n){ build.goTo(k); return; } }
     enterEnd = d < 0 && !!SCENES[(main[lastMain + d] || {}).dataset?.title] && anx.indexOf(curEl) < 0;
     const ai = anx.indexOf(curEl); if (ai >= 0){ const n = ai + d; if (n >= 0 && n < anx.length) show(anx[n]); else show(main[lastMain]); } else go(lastMain + d); };
