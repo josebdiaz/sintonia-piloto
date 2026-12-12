@@ -220,6 +220,25 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 
 /* ===== 6 · Deseabilidad (encuesta) ===== */
 .des{display:grid;grid-template-columns:auto 1fr;gap:110px;align-items:center;flex:1}
+.pt .ptd{display:block;font:600 17px/1.25 var(--f-txt);color:var(--naranja-700);margin-top:4px;max-width:20ch;white-space:normal}
+.rkw{display:flex;flex-direction:column;gap:22px;margin:auto 0;max-width:1500px}
+.rkl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-bottom:10px;font:600 20px var(--f-txt);color:var(--papel-300)}
+.rkl span{display:inline-flex;align-items:center;gap:10px}
+.rkl span::before{content:"";width:28px;height:14px;border-radius:4px;background:var(--mostaza)}
+.rkl span.n::before{background:#5d6168}
+.rkl em{font-style:normal;font-weight:500;opacity:.75;margin-left:auto}
+.rk{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr) 150px;align-items:center;gap:28px}
+.rk>span{font:600 30px/1.2 var(--f-txt);color:var(--papel-50)}
+.rk .rkt{height:32px;overflow:hidden;border-radius:4px;background:var(--noche-2)}
+.rk .rkt>div{height:32px;width:calc(var(--w) * 100%);border-radius:0 4px 4px 0;background:var(--mostaza);transition:width 1300ms var(--e-out);transition-delay:var(--rd)}
+.anim .rk .rkt>div{width:0} .anim .active .rk .rkt>div{width:calc(var(--w) * 100%)}
+.rk.nx .rkt>div{background:#5d6168}
+.rk>b{font:600 56px/1 var(--f-cartel);letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums;color:var(--papel-50)}
+.rk.nx>span,.rk.nx>b{color:var(--papel-300)}
+.rk.no{margin-top:18px;padding-top:24px;border-top:1px solid rgba(250,249,246,.1)}
+.rk.no>span,.rk.no>b{color:var(--papel-500)}
+.rk.no>b{font-size:40px}
+.rk.no .rkt>div{background:transparent;border:2px dashed var(--papel-500);border-radius:4px}
 .bigdonut{position:relative;width:500px;height:500px}
 .bigdonut svg{width:100%;height:100%;transform:rotate(-90deg)}
 .bigdonut .bg{fill:none;stroke:var(--noche-3);stroke-width:20}
@@ -469,6 +488,38 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .ln em{font:600 18px var(--f-txt);color:var(--papel-50)}
 .ln u{top:186px;transform:translateX(-50%)}
 
+/* ===== KTH IRL ===== */
+.pl .price small.b{display:block;margin-top:10px}
+.kth{display:grid;grid-template-columns:620px minmax(0,1fr);gap:70px;align-items:center;margin:auto 0}
+.krd{position:relative;width:560px;height:560px;margin-left:20px}
+.krd svg{display:block;overflow:visible}
+.kr{fill:none;stroke:var(--papel-50);stroke-opacity:.1;stroke-width:1}
+.ka{stroke:var(--papel-50);stroke-opacity:.14;stroke-width:1}
+.kp{transform-origin:280px 280px;transform:scale(0);transition:transform 1200ms var(--e-out)}
+.kp.may{fill:#5d6168;fill-opacity:.35;stroke:#8d8f93;stroke-width:2;transition-delay:.5s}
+.kp.dic{fill:var(--mostaza);fill-opacity:.22;stroke:var(--mostaza);stroke-width:3;transition-delay:1.4s}
+.active .kp{transform:none}
+.kd{fill:var(--mostaza);stroke:var(--noche);stroke-width:3;opacity:0;transition:opacity 400ms 2.4s}
+.active .kd{opacity:1}
+.km{stroke:var(--naranja);stroke-width:9;stroke-linecap:round;opacity:0;transition:opacity 500ms 2.8s}
+.kmd{fill:none;stroke:var(--naranja);stroke-width:4;opacity:0;transition:opacity 500ms 2.8s}
+.active .km,.active .kmd{opacity:1}
+.kl{position:absolute;transform:translate(-50%,-50%);text-align:center;font:500 17px/1.2 var(--f-txt);color:var(--papel-300);white-space:nowrap}
+.kl b{display:block;font:600 24px var(--f-cartel);color:var(--papel-50)}
+.kt{position:absolute;font:500 13px var(--f-txt);font-style:normal;color:var(--papel-500)}
+.kside{display:flex;flex-direction:column;gap:22px}
+.klg{display:flex;flex-wrap:wrap;gap:10px 26px;font:600 17px var(--f-txt);color:var(--papel-300)}
+.klg span{display:inline-flex;align-items:center;gap:10px}
+.klg span::before{content:"";width:26px;height:14px;border-radius:4px}
+.klg .m::before{background:#5d6168;border:2px solid #8d8f93}
+.klg .d::before{background:var(--mostaza)}
+.klg .t::before{height:6px;background:var(--naranja);border-radius:3px}
+.kc{border-radius:var(--r-l);background:var(--noche-2);padding:24px 28px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.kc b{font:600 30px/1.1 var(--f-cartel);color:var(--papel-50)}
+.kc>span{font:600 16px var(--f-txt);color:var(--naranja);border:2px solid var(--naranja);border-radius:var(--r-p);padding:3px 12px}
+.kc>span.ok{color:var(--noche);background:var(--mostaza);border-color:var(--mostaza)}
+.kc p{flex-basis:100%;margin:4px 0 0;font:500 20px/1.35 var(--f-txt);color:var(--papel-300);max-width:none}
+
 /* ===== 11 · Deseable (resultado de las pruebas) ===== */
 .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:70px}
 .gg{border-radius:var(--r-l);background:var(--noche-2);padding:40px 44px;display:flex;flex-direction:column;gap:18px;min-height:470px}
@@ -497,6 +548,24 @@ h1{font-size:150px} h2{font-size:80px;max-width:none}
 .gg span{font-size:22px;color:var(--papel-300);line-height:1.35}
 .gg .n{margin-top:auto;font-size:20px;color:var(--papel-500)}
 .gauges.imp{margin:auto 0}
+.ich{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px;margin:auto 0 0}
+.icc{position:relative;border-radius:var(--r-l);background:var(--noche-2);padding:36px 40px 34px;display:flex;flex-direction:column;gap:12px;min-height:440px}
+.icc+.icc::before{content:"";position:absolute;left:-52px;top:96px;width:40px;height:4px;border-radius:2px;background:var(--mostaza)}
+.icc+.icc::after{content:"";position:absolute;left:-24px;top:89px;width:14px;height:14px;border-top:4px solid var(--mostaza);border-right:4px solid var(--mostaza);transform:rotate(45deg)}
+.icr{width:120px;height:120px;margin:-8px 0 6px -8px}
+.icr circle{fill:none;stroke:var(--mostaza);stroke-width:3;opacity:0;transition:opacity 500ms;transition-delay:calc(var(--rd) + 900ms)}
+.icr .dot{fill:var(--mostaza);stroke:none;opacity:1}
+.anim .active .icr circle{opacity:.85}
+.icc .pz{font:600 18px var(--f-txt);color:var(--mostaza)}
+.icc b{font:600 44px/1.05 var(--f-cartel);letter-spacing:-.02em;color:var(--papel-50)}
+.icc .d{font:500 22px/1.35 var(--f-txt);color:var(--papel-300)}
+.icc .ev{margin-top:auto;font:600 22px/1.3 var(--f-txt);color:var(--noche);background:var(--mostaza);border-radius:var(--r-s);padding:14px 18px}
+.icc.icz{background:transparent;border:2px dashed rgba(250,249,246,.28)}
+.icc.icz .ev{background:transparent;color:var(--papel-50);border:2px dashed var(--mostaza)}
+.icl{display:flex;gap:28px;margin:22px 0 0;font:600 17px var(--f-txt);color:var(--papel-300)}
+.icl span{display:inline-flex;align-items:center;gap:10px}
+.icl span::before{content:"";width:26px;height:14px;border-radius:4px;background:var(--mostaza)}
+.icl span.h::before{background:transparent;border:2px dashed var(--mostaza)}
 .imp .gg{min-height:420px}
 .gg .pz{font:700 18px var(--f-txt);letter-spacing:.08em;text-transform:uppercase;color:var(--mostaza)}
 .imp .gg .n.ok{color:var(--papel-50);font:600 34px var(--f-cartel)}
@@ -831,7 +900,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 5 · Pedazos de solución -->
 <section class="slide s-papel" data-chap="Problema" data-title="Competencia" data-dur="40"
-  data-notes="Katherine · 0:40 · Ayudan a buscar, no cierran · Doodle fuera del chat · plataformas inspiran o venden · encuesta de WhatsApp sin cierre · el rival real: no hacer nada · Sintonía arriba a la derecha · cero descargas, un mensaje, 1 a 3 opciones.">
+  data-notes="Katherine · 0:40 · Ayudan a buscar, no cierran · Doodle fuera del chat · plataformas inspiran o venden · encuesta de WhatsApp sin cierre (la usa el 59 %, 54 de 92; 32 % escribe uno por uno) · el rival real: no hacer nada · Sintonía arriba a la derecha · cero descargas, un mensaje, 3 opciones claras.">
   <h2 class="in" style="--i:0;max-width:26ch">Todos ayudan a buscar el plan. Ninguno lo cierra en el chat.</h2>
   <div class="map" id="mapa">
     <div class="plane in" style="--i:1">
@@ -847,28 +916,29 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
       <div class="pt" style="left:14%;bottom:10%;--pd:1.9s"><i></i><span>TripAdvisor</span></div>
       <div class="pt" style="left:36%;bottom:6%;--pd:2.1s"><i></i><span>Google Maps</span></div>
       <div class="pt" style="left:24%;bottom:56%;--pd:2.3s"><i></i><span>Meetup</span></div>
-      <div class="pt" style="left:70%;bottom:28%;--pd:2.5s"><i></i><span>Encuestas de WhatsApp</span></div>
+      <div class="pt" style="left:70%;bottom:28%;--pd:2.5s"><i></i><span>Encuestas de WhatsApp<small class="ptd">las usa el 59&nbsp;<span class="pc">%</span>, y el plan sigue sin cerrar</small></span></div>
       <div class="pt us" style="--pd:2.9s"><i><svg viewBox="0 0 200 200"><use href="#glifo"/></svg></i><span>Sintonía</span></div>
     </div>
     <div class="why">
       <div class="wb" style="--wd:4.6s"><b>Cero descargas</b><span>Vive en el WhatsApp que el parche ya usa.</span></div>
       <div class="wb" style="--wd:5.4s"><b>Un solo mensaje</b><span>Cierra con día, hora y lugar. Sin debate abierto.</span></div>
-      <div class="wb" style="--wd:6.2s"><b>De 1 a 3 opciones</b><span>Propone y cuenta votos. No es un calendario.</span></div>
+      <div class="wb" style="--wd:6.2s"><b>3 opciones claras</b><span>Propone y cuenta votos. No es un calendario.</span></div>
     </div>
   </div>
-  <p class="src in" style="--i:7">Ubicación en el mapa: juicio del equipo, con revisión de cada servicio en diciembre de 2026</p>
+  <p class="src in" style="--i:7">Uso de encuestas de WhatsApp: encuesta propia, n = 92</p>
 </section>
 
 <!-- 6 · Deseabilidad (encuesta) -->
 <section class="slide s-noche" data-chap="Problema" data-title="Lo que piden" data-dur="30"
-  data-notes="Katherine · 0:30 · 91 % quiere ayuda en el chat (84 de 92) · agendas 55 % · propuestas 46 % · «verse sin que uno solo cargue» · 4 + 4 entrevistas y calibración n = 143.">
+  data-notes="Katherine · 0:30 · 91 % quiere ayuda en el chat (84 de 92) · lo más pedido es justo lo que Sintonía ya hace: agendas 55 %, propuestas 46 % · cobrar y hacer seguimiento, 23 % cada uno, son el siguiente paso · 9 % no quiere un bot, y lo decimos · «verse sin que uno solo cargue» · 4 + 4 entrevistas y calibración n = 143.">
   <h2 class="in" style="--i:0;max-width:24ch">El 91&nbsp;<span class="pc">%</span> quiere ayuda para cuadrar, ahí mismo en el chat.</h2>
-  <div class="des">
-    <div class="bigdonut in" style="--i:1"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88" pathLength="100"/><circle class="fg" cx="100" cy="100" r="88" pathLength="100" style="--off:9"/></svg><div class="c"><b>91&nbsp;<span class="pc">%</span></b><span>aceptaría ayuda en el chat</span></div></div>
-    <div class="bars">
-      <div class="br in" style="--i:2"><div class="l">Que le crucen las agendas<b>55&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.55;--bd:1.6s"></i></div></div>
-      <div class="br in" style="--i:3"><div class="l">Que le propongan planes<b>46&nbsp;<span class="pc">%</span></b></div><div class="t"><i style="--w:.46;--bd:2s"></i></div></div>
-    </div>
+  <div class="rkw">
+    <div class="rkl in" style="--i:1"><span class="y">Lo que Sintonía ya hace</span><span class="n">Siguiente paso</span><em>Lo que más le quitaría peso · hasta 2 respuestas por persona</em></div>
+    <div class="rk on" style="--w:0.554;--rd:900ms" title="Cruzar agendas y cerrar fecha y hora: 51 de 92 (55 %)"><span>Cruzar agendas y cerrar fecha y hora</span><div class="rkt"><div></div></div><b>55&nbsp;<span class="pc">%</span></b></div>
+    <div class="rk on" style="--w:0.457;--rd:1120ms" title="Proponer planes según gustos, zona y presupuesto: 42 de 92 (46 %)"><span>Proponer planes según gustos, zona y presupuesto</span><div class="rkt"><div></div></div><b>46&nbsp;<span class="pc">%</span></b></div>
+    <div class="rk nx" style="--w:0.228;--rd:1340ms" title="Cobrar o dividir los gastos: 21 de 92 (23 %)"><span>Cobrar o dividir los gastos</span><div class="rkt"><div></div></div><b>23&nbsp;<span class="pc">%</span></b></div>
+    <div class="rk nx" style="--w:0.228;--rd:1560ms" title="Hacer seguimiento a quien deja en visto: 21 de 92 (23 %)"><span>Hacer seguimiento a quien deja en visto</span><div class="rkt"><div></div></div><b>23&nbsp;<span class="pc">%</span></b></div>
+    <div class="rk no" style="--w:0.087;--rd:1900ms" title="Ninguna, no se sentiría cómodo con un bot en el chat: 8 de 92 (9 %)"><span>Ninguna: no quiere un bot en su chat</span><div class="rkt"><div></div></div><b>9&nbsp;<span class="pc">%</span></b></div>
   </div>
   <p class="src in" style="--i:4">Encuesta propia · n = 92 · se complementa con 4 entrevistas a usuarios y 4 a expertos y con la encuesta de calibración (n = 143)</p>
 </section>
@@ -1080,28 +1150,29 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 </section>
 
 
-<!-- 12 · Impacto: corto, mediano y largo plazo (se llena con IMPACTO en el script) -->
+<!-- 13 · Impacto: cadena de impacto, del parche a la sociedad (cierra el círculo de la lámina 4) -->
 <section class="slide s-noche" data-chap="Modelo" data-title="Impacto" data-dur="40" id="sImpacto"
-  data-notes="Katherine · 0:40 · Corto: el plan pasa (llegadas) · mediano: el parche repite · largo: nadie organiza solo (minutos de gestión) · lo que enseñó el MVP y qué cambiamos [Dato pendiente] · metas del equipo, no resultados.">
-  <h2 class="in" style="--i:0;max-width:24ch">Cuando el plan pasa, <span style="color:var(--mostaza)">el parche vuelve.</span></h2>
-  <div class="gauges imp" id="impacto">
-    <div class="gg in" style="--i:1" data-k="corto"><span class="pz">Corto plazo</span><b>El plan pasa</b><span>Llegadas sobre apuntados · meta del equipo: 60&nbsp;<span class="pc">%</span></span><span class="n"></span></div>
-    <div class="gg in" style="--i:2" data-k="mediano"><span class="pz">Mediano plazo</span><b>El parche repite</b><span>Parches con mayoría de «Sí» para repetir · meta: la mitad</span><span class="n"></span></div>
-    <div class="gg in" style="--i:3" data-k="largo"><span class="pz">Largo plazo</span><b>Nadie organiza solo</b><span>Minutos humanos de gestión por plan y organizadores que vuelven</span><span class="n"></span></div>
+  data-notes="Katherine · 0:40 · Empezamos por el plan, apuntamos a la soledad · corto: el plan pasa, los 16 parches del piloto cerraron su plan · mediano: el parche repite, 12 de 16 con mayoría de «Sí» para pedirle el próximo plan · largo: más conexiones humanas, la frase del equipo: usamos la tecnología para que las personas se queden con el encuentro; es el horizonte, no un resultado: volvemos al 1 de cada 6 de la OMS · Pasa a Planes.">
+  <h2 class="in" style="--i:0;max-width:24ch">Empezamos por el plan. <span style="color:var(--mostaza)">Apuntamos a la soledad.</span></h2>
+  <div class="ich" id="impacto">
+    <div class="icc in" style="--i:1"><svg class="icr" viewBox="0 0 120 120" aria-hidden="true"><circle class="dot" cx="60" cy="60" r="8"/><circle cx="60" cy="60" r="14" style="--rd:0ms"/></svg><span class="pz">Corto plazo · el parche</span><b>El plan pasa</b><span class="d">El grupo se ve en persona sin que una sola persona cargue con todo.</span><span class="ev">16 parches cerraron su plan en el piloto</span></div>
+    <div class="icc in" style="--i:2"><svg class="icr" viewBox="0 0 120 120" aria-hidden="true"><circle class="dot" cx="60" cy="60" r="8"/><circle cx="60" cy="60" r="14" style="--rd:0ms"/><circle cx="60" cy="60" r="34" style="--rd:220ms"/></svg><span class="pz">Mediano plazo · el grupo</span><b>El parche repite</b><span class="d">Verse deja de ser un esfuerzo y se vuelve costumbre.</span><span class="ev">12 de 16 parches quieren pedirle el próximo plan</span></div>
+    <div class="icc icz in" style="--i:3"><svg class="icr" viewBox="0 0 120 120" aria-hidden="true"><circle class="dot" cx="60" cy="60" r="8"/><circle cx="60" cy="60" r="14" style="--rd:0ms"/><circle cx="60" cy="60" r="34" style="--rd:220ms"/><circle cx="60" cy="60" r="54" style="--rd:440ms"/></svg><span class="pz">Largo plazo · la sociedad</span><b>Más conexiones humanas</b><span class="d">La tecnología carga con la coordinación para que las personas se queden con el encuentro.</span><span class="ev">El reto de fondo: hoy, 1 de cada 6 personas en el mundo se siente sola</span></div>
   </div>
-  <p class="src in" style="--i:4;margin-top:0">Metas del equipo · se leen con al menos 2 parches por condición · cada fuente con su n</p>
+  <div class="icl in" style="--i:4"><span>Dato del piloto</span><span class="h">Horizonte, no resultado</span></div>
+  <p class="src in" style="--i:5;margin-top:0">Piloto con 16 parches, encuesta de cierre, n = 76 · OMS, Comisión sobre Conexión Social, 2025</p>
 </section>
 
 <!-- 13 · Planes -->
 <section class="slide s-noche" data-chap="Modelo" data-title="Planes" data-dur="35"
-  data-notes="Katherine · 0:35 · Tres puertas · Personal prueba el servicio · Comunidades $1 M · marca blanca $4 M + $1,8 M · lo institucional acelera la rentabilidad · piloto: quien organiza ve una muy buena compra en $14.500 y caro pero pagable en $20.500 (mediana, n = 16) → $14.990 queda en la parte baja del rango · 14 de 16 apartarían cupo fundador · 12 de 16 lo usarían en 3 o más parches · los 16 dicen que paga quien organiza · Comunidades y marca blanca sin dato.">
+  data-notes="Katherine · 0:35 · Tres puertas · Personal: $14.990, cinco salidas al mes en varios parches, invitados gratis; trimestral de $42.990 tras el primer plan · Comunidades: $890.000 + IVA, 3 líderes y 10 salidas, 3 meses y activación de $600.000 · Marca blanca: $4,8 M + IVA, 15 líderes y 50 salidas, 12 meses e implementación de $12 M · con 3.000 organizadores, la operación se cubre en M8 y la inversión se recupera en M15 (pico de $77,99 M en M7) · riesgo: si la primera renovación es 42 %, la adquisición sube a $88,48 M · piloto: quien organiza ve una muy buena compra en $14.500 y caro pero pagable en $20.500 (mediana, n = 16) → $14.990 queda en la parte baja del rango · 14 de 16 apartarían cupo fundador · 12 de 16 lo usarían en 3 o más parches · los 16 dicen que paga quien organiza · Comunidades y marca blanca sin dato.">
   <h2 class="in" style="--i:0;max-width:28ch">Tres puertas de entrada. Una promesa: que el plan pase.</h2>
   <div class="plans">
-    <div class="pl" style="--k:0;--r:-2deg"><span class="who">Para quien organiza</span><b>Personal</b><div class="price">$14.990<small> al mes</small></div><div class="ev"><div class="evbar"><i class="seg"></i><i class="mk"></i></div><div class="evl"><span style="left:30%">$14.500<small>muy buena compra</small></span><span style="left:70%">$20.500<small>caro, pero lo pagaría</small></span></div><p>Así lo ve quien organiza en el piloto · mediana, n = 16</p></div><ul><li>Hasta 10 salidas, en varios parches</li><li>Los invitados van gratis</li></ul></div>
-    <div class="pl" style="--k:1;--r:1deg"><span class="who">Egresados, universidades, empleadores</span><b>Comunidades</b><div class="price">$1 M<small> al mes</small></div><ul><li>Hasta 25 organizadores y 40 salidas</li><li>Paquete para un solo evento <span class="pend" style="font-size:16px">precio por definir</span></li></ul></div>
-    <div class="pl" style="--k:2;--r:2deg"><span class="who">Instituciones con marca propia</span><b>Marca blanca</b><div class="price">$1,8 M<small> al mes</small></div><ul><li>$4 M de implementación</li><li>El motor con la identidad de la institución</li></ul></div>
+    <div class="pl" style="--k:0;--r:-2deg"><span class="who">Para quien organiza</span><b>Personal</b><div class="price">$14.990<small> al mes</small></div><div class="ev"><div class="evbar"><i class="seg"></i><i class="mk"></i></div><div class="evl"><span style="left:30%">$14.500<small>muy buena compra</small></span><span style="left:70%">$20.500<small>caro, pero lo pagaría</small></span></div><p>Así lo ve quien organiza en el piloto · mediana, n = 16</p></div><ul><li>5 salidas al mes, en varios parches</li><li>Los invitados van gratis</li></ul></div>
+    <div class="pl" style="--k:1;--r:1deg"><span class="who">Egresados, Bienestar y clubes</span><b>Comunidades</b><div class="price">$890.000<small class="b">al mes + IVA</small></div><ul><li>3 líderes y 10 salidas al mes entre todos</li><li>Compromiso de 3 meses · activación de $600.000 + IVA</li></ul></div>
+    <div class="pl" style="--k:2;--r:2deg"><span class="who">Marcas, agencias e instituciones</span><b>Marca blanca</b><div class="price">$4,8 M<small class="b">al mes + IVA</small></div><ul><li>15 líderes y 50 salidas al mes, con su identidad</li><li>Contrato de 12 meses · implementación de $12 M + IVA</li></ul></div>
   </div>
-  <p class="src in" style="--i:5">Personal: rango del piloto con quien organiza (n = 16, Van Westendorp); la línea naranja marca $14.990 · Comunidades y Marca blanca: precios de hipótesis, sin dato del piloto · valores en COP</p>
+  <p class="src in" style="--i:5">Personal: rango del piloto con quien organiza (n = 16, Van Westendorp); la línea naranja marca $14.990 · Comunidades y Marca blanca: precios de lanzamiento propuestos, modelo económico de diciembre de 2026 · valores en COP</p>
 </section>
 
 <!-- 14 · Horizontes -->
@@ -1189,32 +1260,32 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     <div><b>Recursos</b><p>Motor propio (n8n, relay, backend), IA que redacta y revisa, catálogo verificado y quien atiende excepciones.</p></div>
     <div><b>Canales</b><p>Voz a voz, egresados y Bienestar, Meta por zona, microcreadores, sintonia.my y WhatsApp.</p></div>
     <div class="half"><b>Costos</b><p>Atención de excepciones, tecnología, variable por salida (IA y ejecuciones) y adquisición.</p></div>
-    <div class="half3"><b>Ingresos</b><p>Personal ($14.990/mes), Comunidades ($1 M/mes) y marca blanca ($4 M + $1,8 M/mes). Después: campañas de marca.</p></div>
+    <div class="half3"><b>Ingresos</b><p>Personal ($14.990/mes), Comunidades ($890.000/mes + IVA) y marca blanca ($4,8 M/mes + IVA e implementación de $12 M). Después: campañas de marca.</p></div>
   </div>
 </section>
 
-<section class="slide s-papel anx" data-anexo="1" data-chap="Anexos" data-title="A4 · Escenarios" data-notes="Anexo. Millones de COP. Hipótesis del equipo; el monto de la ronda está por conciliar.">
+<section class="slide s-papel anx" data-anexo="1" data-chap="Anexos" data-title="A4 · Escenarios" data-notes="Anexo. Millones de COP. El riesgo más grande de caja es la captación lenta. La primera renovación es la variable que más mueve la adquisición: por eso la pauta se libera por tramos según cobros y renovaciones.">
   <button class="back" type="button">← Volver</button>
   <h2>Seis escenarios, una misma meta.</h2>
   <table class="t">
-    <thead><tr><th>Escenario</th><th>Activos M12</th><th>Adquisición</th><th>Primer mes positivo</th><th>Recuperación</th><th>Pico económico</th></tr></thead>
+    <thead><tr><th>Escenario</th><th>Pagadores M12</th><th>Adquisición Y1</th><th>Equilibrio operativo</th><th>Recuperación total</th><th>Pico de capital nuevo</th></tr></thead>
     <tbody>
-      <tr><td>Presupuesto de prueba</td><td>807</td><td>7,17</td><td>M18</td><td>Fuera de 48 meses</td><td>140,06</td></tr>
-      <tr><td>Meta 3.000 · orgánico medio</td><td>3.000</td><td>32,44</td><td>M13</td><td>M44</td><td>111,30</td></tr>
-      <tr><td>Meta 3.000 · orgánico fuerte</td><td>3.000</td><td>18,36</td><td>M12</td><td>M41</td><td>97,78</td></tr>
-      <tr><td>Meta 3.000 · fuerte sin ancla</td><td>3.000</td><td>18,36</td><td>M12</td><td>M46</td><td>100,33</td></tr>
-      <tr><td>Meta 3.000 · aliados y orgánico fuerte</td><td>3.000</td><td>14,86</td><td>M12</td><td>M40</td><td>94,47</td></tr>
-      <tr class="hl"><td>Meta 3.000 · aliados + expansión institucional</td><td>3.000</td><td>14,86</td><td>M11</td><td>M31</td><td>95,64</td></tr>
+      <tr class="hl"><td>Meta de 3.000 + contratos institucionales</td><td>3.000</td><td>31,04</td><td>M8</td><td>M15</td><td>77,99 en M7</td></tr>
+      <tr><td>Solo organizadores, misma meta</td><td>3.000</td><td>31,04</td><td>M10</td><td>M19</td><td>74,42</td></tr>
+      <tr><td>Todos usan las cinco salidas</td><td>3.000</td><td>31,04</td><td>M10</td><td>M20</td><td>88,13</td></tr>
+      <tr><td>42 % de primera renovación, misma adquisición</td><td>1.149</td><td>31,04</td><td>M10</td><td>M27</td><td>91,15 en M10</td></tr>
+      <tr><td>42 % de primera renovación, adquisición ajustada</td><td>3.000</td><td>88,48</td><td>M10</td><td>M20</td><td>94,99 en M10</td></tr>
+      <tr><td>Captación lenta y contratos demorados</td><td>1.449</td><td>31,04</td><td>M13</td><td>M30</td><td>119,14</td></tr>
     </tbody>
   </table>
-  <p class="src">Millones de COP · modelo integral v3 y Excel «Portafolio y ruta a 3.000» (6/12) · la cadencia institucional es meta comercial del equipo, no proyección de demanda · monto de la ronda <span class="pend" style="color:var(--naranja-700)">por conciliar</span></p>
+  <p class="src">Millones de COP · modelo económico de diciembre de 2026 · la recuperación incluye $22,52 M de inversión previa · 42 %: mediana de primera renovación en apps Social &amp; Lifestyle (RevenueCat, 2026)</p>
 </section>
 
-<section class="slide s-papel anx" data-anexo="1" data-chap="Anexos" data-title="A5 · Riesgos y preguntas" data-notes="Anexo. Respuestas honestas de hoy (modelo integral v3, §9). Quién responde: precio, 3.000 y $24.000, Katherine; copia, operación y Meta, Jose.">
+<section class="slide s-papel anx" data-anexo="1" data-chap="Anexos" data-title="A5 · Riesgos y preguntas" data-notes="Anexo. Respuestas honestas de hoy (modelo integral v3, §9). Quién responde: precio, 3.000 y costo de adquisición, Katherine; copia, operación y Meta, Jose.">
   <button class="back" type="button">← Volver</button>
   <h2>Lo que nos van a preguntar.</h2>
   <div class="cols">
-    <div class="box"><b>Preguntas probables</b><ul><li><strong>¿El precio está validado?</strong> No: se mide en la encuesta de cierre; hoy orienta.</li><li><strong>¿De dónde salen 3.000?</strong> De un presupuesto construido hacia atrás; el 75&nbsp;<span class="pc">%</span> depende del voz a voz, que aún no se mide.</li><li><strong>¿Por qué no lo copia una grande?</strong> Operar todo dentro del chat del parche, sin instalar nada y con cierre explícito. Ventaja de diseño, no barrera probada.</li><li><strong>¿Cuánta gente hace falta para operar?</strong> Es la pregunta del piloto: minutos de gestión por plan.</li><li><strong>¿Por qué pagar si la encuesta de WhatsApp es gratis?</strong> La encuesta no cruza agendas, no propone ni cierra: paga el tiempo que le devolvemos a quien organiza.</li><li><strong>¿De dónde salen los $24.000?</strong> Del aporte por cuenta en su vida esperada: es el techo para conseguir cada organizador, no un costo medido.</li><li><strong>¿Y si Meta bloquea el conector?</strong> Es riesgo de producto: la API oficial va en el roadmap y la paga la inversión.</li></ul></div>
+    <div class="box"><b>Preguntas probables</b><ul><li><strong>¿El precio está validado?</strong> Todavía no hay cobros reales. En el piloto, quien organiza ve una muy buena compra en $14.500 y caro pero pagable en $20.500 (n = 16).</li><li><strong>¿De dónde salen 3.000?</strong> 1.951 por voz a voz, 1.200 por medios y creadores y 317 por aliados, menos 468 bajas, con $31,04 M de adquisición en el año 1.</li><li><strong>¿Por qué no lo copia una grande?</strong> Operar todo dentro del chat del parche, sin instalar nada y con cierre explícito. Ventaja de diseño, no barrera probada.</li><li><strong>¿Cuánta gente hace falta para operar?</strong> En el piloto, 26,2 min por plan con Mago de Oz y 13,4 automatizado. Al lanzar, una persona entra solo ante excepciones: $252 por salida en promedio.</li><li><strong>¿Por qué pagar si la encuesta de WhatsApp es gratis?</strong> La encuesta no cruza agendas, no propone ni cierra: paga el tiempo que le devolvemos a quien organiza.</li><li><strong>¿Cuánto cuesta conseguir un organizador?</strong> $23.365 por primer pago atribuido. Con 42 % de primera renovación, los tres primeros meses dejan $16.796: la pauta se libera por tramos según cobros.</li><li><strong>¿Y si Meta bloquea el conector?</strong> Es riesgo de producto: la API oficial va en el roadmap y la paga la inversión.</li></ul></div>
     <div class="box"><b>Riesgos</b><ul><li><strong>Privacidad:</strong> sin historial del chat; conteos, nunca nombres.</li><li><strong>Exclusión:</strong> todo pasa en WhatsApp; quien no lo usa queda fuera.</li><li><strong>Seguridad:</strong> lugares verificados y acompañamiento hasta casa.</li><li><strong>Sesgo:</strong> testers early adopters; cada fuente con su n.</li><li><strong>Impacto emocional:</strong> un error visible del motor cuesta confianza; pausa por grupo y una persona en lo sensible.</li><li><strong>Producto:</strong> conector no oficial hoy; la API oficial de Meta va en el roadmap de la inversión.</li></ul></div>
   </div>
 </section>
@@ -1223,6 +1294,28 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
   <button class="back" type="button">← Volver</button>
   <h2>Así lo imaginamos antes de construirlo.</h2>
   <div class="sb"><figure class="sbf"><img src="../storyboard_M2/01.png" alt="Momento 1: «Hay que vernos» y nadie concreta" loading="lazy"><figcaption><b>1</b>«Hay que vernos» y nadie concreta</figcaption></figure><figure class="sbf"><img src="../storyboard_M2/02.png" alt="Momento 2: Quien organiza inscribe al parche" loading="lazy"><figcaption><b>2</b>Quien organiza inscribe al parche</figcaption></figure><figure class="sbf"><img src="../storyboard_M2/03.png" alt="Momento 3: Cada uno acepta y marca cuándo puede" loading="lazy"><figcaption><b>3</b>Cada uno acepta y marca cuándo puede</figcaption></figure><figure class="sbf"><img src="../storyboard_M2/04.png" alt="Momento 4: Detrás, Sintonía arma la propuesta" loading="lazy"><figcaption><b>4</b>Detrás, Sintonía arma la propuesta</figcaption></figure><figure class="sbf"><img src="../storyboard_M2/05.png" alt="Momento 5: Llegan de 1 a 3 opciones" loading="lazy"><figcaption><b>5</b>Llegan de 1 a 3 opciones</figcaption></figure><figure class="sbf"><img src="../storyboard_M2/06.png" alt="Momento 6: Plan cerrado, con ruta y mapa" loading="lazy"><figcaption><b>6</b>Plan cerrado, con ruta y mapa</figcaption></figure><figure class="sbf"><img src="../storyboard_M2/07.png" alt="Momento 7: Se encuentran" loading="lazy"><figcaption><b>7</b>Se encuentran</figcaption></figure><figure class="sbf"><img src="../storyboard_M2/08.png" alt="Momento 8: Todos avisan que están en casa" loading="lazy"><figcaption><b>8</b>Todos avisan que están en casa</figcaption></figure></div>
+</section>
+
+<!-- A7 · KTH IRL: madurez en tres cortes (resumen KTH del equipo, dic. 2026) -->
+<section class="slide s-noche anx" data-anexo="1" data-chap="Anexos" data-title="A7 · KTH"
+  data-notes="Anexo. Autoevaluación KTH IRL, escala 1 a 9 · Cumplimos una de las dos metas prioritarias: consumidor, CRL 5 · Modelo de negocio subió de BRL 1 a 4 frente a una meta de 5–6: falta contrastar costos con proveedores o aliados y llevar la evidencia de mercado al estado de resultados · Tecnología TRL 5: Mago de Oz y después la versión automatizada · Equipo TMRL 4 (meta 4–5): falta el acuerdo firmado entre fundadores · IPRL 2 y FRL 3 sin meta asignada">
+  <button class="back" type="button">← Volver</button>
+  <h2 class="in" style="--i:0;max-width:26ch">Cumplimos una de las dos metas prioritarias.</h2>
+  <div class="kth">
+    <div class="krd in" style="--i:1">
+      <svg viewBox="0 0 560 560" width="560" height="560" role="img" aria-label="Radar KTH IRL. Mayo: CRL 2, TRL 2, BRL 1, IPRL 1, TMRL 2, FRL 1. Diciembre: CRL 5, TRL 5, BRL 4, IPRL 2, TMRL 4, FRL 3. Metas: CRL 5, BRL 5 a 6, TMRL 4 a 5."><polygon class="kr" points="280.0,254.4 302.1,267.2 302.1,292.8 280.0,305.6 257.9,292.8 257.9,267.2"/><polygon class="kr" points="280.0,203.3 346.4,241.7 346.4,318.3 280.0,356.7 213.6,318.3 213.6,241.7"/><polygon class="kr" points="280.0,152.2 390.7,216.1 390.7,343.9 280.0,407.8 169.3,343.9 169.3,216.1"/><polygon class="kr" points="280.0,101.1 434.9,190.6 434.9,369.4 280.0,458.9 125.1,369.4 125.1,190.6"/><polygon class="kr" points="280.0,50.0 479.2,165.0 479.2,395.0 280.0,510.0 80.8,395.0 80.8,165.0"/><line class="ka" x1="280" y1="280" x2="280.0" y2="50.0"/><line class="ka" x1="280" y1="280" x2="479.2" y2="165.0"/><line class="ka" x1="280" y1="280" x2="479.2" y2="395.0"/><line class="ka" x1="280" y1="280" x2="280.0" y2="510.0"/><line class="ka" x1="280" y1="280" x2="80.8" y2="395.0"/><line class="ka" x1="280" y1="280" x2="80.8" y2="165.0"/>
+        <polygon class="kp may" points="280.0,228.9 324.3,254.4 302.1,292.8 280.0,305.6 235.7,305.6 257.9,267.2"/>
+        <polygon class="kp dic" points="280.0,152.2 390.7,216.1 368.5,331.1 280.0,331.1 191.5,331.1 213.6,241.7"/><circle class="kmd" cx="280.0" cy="152.2" r="9"/><line class="km" x1="390.7" y1="343.9" x2="412.8" y2="356.7"/><line class="km" x1="191.5" y1="331.1" x2="169.3" y2="343.9"/><circle class="kd" cx="280.0" cy="152.2" r="7"><title>CRL: 5</title></circle><circle class="kd" cx="390.7" cy="216.1" r="7"><title>TRL: 5</title></circle><circle class="kd" cx="368.5" cy="331.1" r="7"><title>BRL: 4</title></circle><circle class="kd" cx="280.0" cy="331.1" r="7"><title>IPRL: 2</title></circle><circle class="kd" cx="191.5" cy="331.1" r="7"><title>TMRL: 4</title></circle><circle class="kd" cx="213.6" cy="241.7" r="7"><title>FRL: 3</title></circle>
+      </svg><em class="kt" style="left:260px;top:244px">1</em><em class="kt" style="left:260px;top:193px">3</em><em class="kt" style="left:260px;top:142px">5</em><em class="kt" style="left:260px;top:91px">7</em><em class="kt" style="left:260px;top:40px">9</em><span class="kl" style="left:280px;top:17px"><b>CRL 5</b>Consumidor</span><span class="kl" style="left:508px;top:148px"><b>TRL 5</b>Tecnología</span><span class="kl" style="left:508px;top:412px"><b>BRL 4</b>Modelo de negocio</span><span class="kl" style="left:280px;top:543px"><b>IPRL 2</b>Propiedad intelectual</span><span class="kl" style="left:52px;top:412px"><b>TMRL 4</b>Equipo</span><span class="kl" style="left:52px;top:148px"><b>FRL 3</b>Financiación</span>
+    </div>
+    <div class="kside">
+      <div class="klg in" style="--i:2"><span class="m">Anteproyecto · mayo</span><span class="d">Cierre · diciembre</span><span class="t">Meta acordada</span></div>
+      <div class="kc in" style="--i:3"><b>CRL 5 · Consumidor</b><span class="ok">Meta cumplida</span><p>Quienes organizan reconocieron que Sintonía les ayuda a coordinar sus planes.</p></div>
+      <div class="kc in" style="--i:4"><b>BRL 4 · Modelo de negocio</b><span>Meta 5–6</span><p>Subimos de BRL 1 a 4 y medimos disposición a pagar. Falta contrastar costos y llevar la evidencia de mercado a las proyecciones.</p></div>
+      <div class="kc in" style="--i:5"><b>TRL 5 · Tecnología</b><p>Probamos el Mago de Oz y después la versión automatizada.</p></div>
+    </div>
+  </div>
+  <p class="src in" style="--i:6">Autoevaluación con los descriptores KTH Innovation Readiness Level, escala de 1 a 9 · inicio en 0 en los seis ejes · BRL de mayo reevaluado con el alcance final · equipo TMRL 4 (meta 4–5), propiedad intelectual IPRL 2 y financiación FRL 3</p>
 </section>
 
 </div>
