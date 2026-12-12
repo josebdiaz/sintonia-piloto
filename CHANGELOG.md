@@ -18,6 +18,10 @@ Las fechas son de 2026 (hora de Colombia).
 - Backend 2.14.3: hoja nueva `retro_publica` (plan, SEQ, SUS, confort, «¿Le pedirías…?», precio y preventa), campo trampa, cupo de 60 por 10 min y se conserva al limpiar. QA 166 ✓. Corregido: la espera al enviar fallaba en la vista de revisión.
 - Falta desplegar (José: pegar, `probarMontaje()` por la hoja nueva, «Nueva versión»); trae también la 2.14.2. Verificado con Playwright en Pixel 7 (n = 0).
 
+### 2026-12-09 · POP: un solo volante con el storyboard al reverso
+- Los dos volantes del 8/12 pasan a uno (dec. José, 9/12): frente con el llamado a la acción y el QR `qr-volante`; reverso «Así se arma el plan.» con 4 viñetas cuadradas del storyboard M2 (02, 05, 06 y 07) y «sintonía» escrito abajo a la derecha. Sale la viñeta del mago.
+- `Volante-media-carta_v4` (`.af` y PDF de imprenta en el Escritorio); vistas previas `docs/pop/artes/volante-frente.jpg` y `volante-reverso.jpg`; fuera las de los volantes del 8/12. QR verificado en el render.
+
 ### 2026-12-08 (noche) · POP: dos volantes para la sustentación
 - El brochure plegable se parte en dos volantes media carta de dos caras (sync del 6/12): «Para tu parche · Para invertir» y «Cómo lo construimos» (metodología). Diseño del cartón v3; sin precios (sync del 8/12); «Los graduados» en el chat de ejemplo; reglas al día (metas movibles con registro; MVP para aprender e iterar).
 - QR nuevos `qr-inversion` y `qr-metodo` en `tools/qr-pop.py` y `docs/pop/`; los 3 QR de los volantes decodifican a su URL en el render. Vistas previas en `docs/pop/artes/volante-*.jpg`; `.af` y PDF de imprenta en el Escritorio (`Sintonia POP`).
