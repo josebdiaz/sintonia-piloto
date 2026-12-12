@@ -771,7 +771,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
 
 <!-- 1 · Portada · High-5 -->
 <section class="slide s-noche active" data-chap="Inicio" data-title="Portada" data-dur="15"
-  data-notes="Jose · 0:15 · Saludo y marca. «Somos Sintonía, su +1 de confianza en el WhatsApp del parche. Menos vueltas, más plan.» Deja que el logo salude.">
+  data-notes="Jose · 0:15 · Saludo y marca. «Somos Sintonía, su +1 de confianza en el WhatsApp del parche. Menos vueltas, más plan.» Al avanzar, el logo choca las manos y pasa solo a la lámina 2.">
   <div class="cover" style="height:100%;display:flex">
     <div class="glyph" id="glifoPortada" role="img" aria-label="Logo animado de Sintonía">
       <svg viewBox="-40 -40 280 280" aria-hidden="true">
@@ -794,7 +794,7 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     <div>
       <h1 class="in" style="--i:2">Menos vueltas,<br><span class="u" style="--td:1.6s">más plan.<svg class="trazo" viewBox="0 0 128 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q16 0 32 8 T64 8 T96 8 T128 8" fill="none" stroke="#ff4f00" stroke-width="7" stroke-linecap="round" pathLength="1"/></svg></span></h1>
       <p class="sub in" style="--i:3">Su +1 de confianza en el WhatsApp del parche.</p>
-      <div class="meta in" style="--i:4"><span><small>Fundadores</small>Jose Bolaños Díaz · Katherine Castro</span><span><small>Ronda de inversión</small>12 de diciembre de 2026</span></div>
+      <div class="meta in" style="--i:4"><span><small>Fundadores</small>Jose Bolaños Díaz · Katherine Castro</span><span><small>Sustentación final</small>12 de diciembre de 2026</span></div>
     </div>
   </div>
 </section>
@@ -1415,8 +1415,9 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     const svg = document.querySelector('#glifoPortada svg');
     if (!svg || !window.SintoniaSaludo) return;
     SintoniaSaludo.reposo(SintoniaSaludo.refs(svg));
-    if (reduce) return;
-    later(3300, () => SintoniaSaludo.reproducir(svg));
+    // el choque de manos (pose Interstate) es la transición a la lámina 2; en modo stand se dispara solo, justo antes de pasar
+    if (reduce || !auto) return;
+    later(Math.max(0, (+main[0].dataset.dur || 15) * 1000 - 3400), () => SintoniaSaludo.reproducir(svg));
   }
 
   function sceneChat(){
@@ -1635,7 +1636,13 @@ table.t tr.hl td{background:var(--crema);font-weight:600}
     if (auto) schedule();
   }
   const go = n => show(main[(n + N) % N]);
+  let coverBusy = false;
   const step = d => {
+    if (d > 0 && curEl === main[0] && !auto && !reduce && window.SintoniaSaludo){
+      if (coverBusy) return;
+      const svg = document.querySelector('#glifoPortada svg');
+      if (svg){ coverBusy = true; SintoniaSaludo.reproducir(svg).then(() => { coverBusy = false; if (curEl === main[0]) go(1); }); return; }
+    }
     if (build && !auto){ const k = build.i + d; if (k >= 0 && k < build.n){ build.goTo(k); return; } }
     enterEnd = d < 0 && !!SCENES[(main[lastMain + d] || {}).dataset?.title] && anx.indexOf(curEl) < 0;
     const ai = anx.indexOf(curEl); if (ai >= 0){ const n = ai + d; if (n >= 0 && n < anx.length) show(anx[n]); else show(main[lastMain]); } else go(lastMain + d); };
