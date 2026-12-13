@@ -272,7 +272,6 @@ Cierra con implicaciones para el JTBD, la matriz de oportunidades y la siguiente
 ## 5. Lo que no se toca en esta ronda
 
 - **n8n y licencias** quedan aplazados (decisión del 19/11). Lo que se aprenda en estas pruebas manuales actualiza `ESTADO.md` §3.1 para cuando se retome.
-- **SEQ y SUS** no cambian: las validó Néstor.
 - La **consola** no se rediseña. Son ajustes puntuales sobre la 2.7.x, con su versión y su CHANGELOG.
 
 ## 6. Implicaciones
